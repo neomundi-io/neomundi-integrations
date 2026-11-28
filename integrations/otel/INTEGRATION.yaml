@@ -17,6 +17,14 @@ package:
   name: otel-neomundi
   import_name: otel_neomundi
   version: 0.1.0
+  # 🔴 RESTE 0.1.0 DELIBEREMENT, et ce n'est pas un oubli. Le code de ce dossier
+  # est en 0.2.0 depuis le 2026-11-28 -- fermeture differee et correlation, les
+  # deux en opt-in -- et 0.2.0 N'EST PAS SUR PyPI : sa publication est une
+  # decision du proprietaire. Ce champ decrit ce qui est INSTALLABLE, parce que
+  # l'index en rend un `pip install` copiable.
+  # ⚠ Ne pas l'aligner sur `pyproject.toml` avant que la version soit publiee.
+  # ⚠ Et `tools/check_conformance.py` NE COMPARE PAS les deux : rien
+  # n'attraperait l'erreur a notre place.
   # This field describes the version declared just above, not the project's
   # whole history. 0.1.0 was installed from PyPI into a clean virtual
   # environment and inspected there before this flipped -- the index renders
