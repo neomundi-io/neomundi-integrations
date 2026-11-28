@@ -3,16 +3,18 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## 0.2.0 — 🔴 DEVELOPPEE, NON PUBLIEE
+## 0.2.0 — released 2026-11-28
 
-**2026-11-28.** Deux capacites generiques, **toutes deux en opt-in**, pour les
-hotes qui terminent leur span de modele apres le rappel de l'application —
-Google ADK en est un, mesure sur 2.15.1.
+Deux capacites generiques, **toutes deux en opt-in**, pour les hotes qui
+terminent leur span de modele apres le rappel de l'application — Google ADK en
+est un, mesure sur 2.15.1.
 
-🔴 **Cette version n'est PAS sur PyPI.** `INTEGRATION.yaml` continue d'annoncer
-**0.1.0**, parce que c'est la seule version installable : l'index rend un
-`pip install` copiable et il ne doit jamais citer une version qui n'existe pas.
-**La publication est une decision du proprietaire.**
+🟢 **Publiee le 2026-11-28, sur autorisation explicite du proprietaire**, apres
+validation des controles de release : convention de tag, `HEAD` au commit tague,
+et accord de `pyproject.toml` avec `INTEGRATION.yaml`.
+
+⚠ **PyPI est immuable pour une version donnee.** Ce qui est ecrit ci-dessous ne
+se corrige pas apres coup : seule une 0.2.1 le pourrait.
 
 ### Ajoute
 
