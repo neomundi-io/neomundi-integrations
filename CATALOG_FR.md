@@ -23,7 +23,7 @@
 | Cible vérifiée | `google-adk` 2.15.1 (bornes 2.15.1 → <3.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.2.0 |
 | `measurement_version` vérifiée | **none (E1)** |
-| Tests hors ligne | 18 |
+| Tests hors ligne | 23 |
 | Observations réelles | 0, dont 0 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-11-28 |

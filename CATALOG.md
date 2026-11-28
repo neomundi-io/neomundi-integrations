@@ -23,7 +23,7 @@
 | Target verified | `google-adk` 2.15.1 (bounds 2.15.1 → <3.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.2.0 |
 | `measurement_version` verified | **none (E1)** |
-| Offline tests | 18 |
+| Offline tests | 23 |
 | Real observations | 0, of which 0 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-11-28 |

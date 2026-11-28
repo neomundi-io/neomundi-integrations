@@ -40,12 +40,12 @@
       "maturity": "experimental",
       "evidence": {
         "level": "e1",
-        "offline_tests": 18,
+        "offline_tests": 23,
         "real_observations": 0,
         "observations_verified_persisted": 0,
         "cost_chf": 0.0,
         "proof": null,
-        "reason": "Eighteen deterministic offline tests, no credential and no socket: the one-slot mailbox refuses rather than overwrites, both callbacks return None and never raise, the count comes from the provider's response and never from a span, and the interaction is handed to otel-neomundi's deferred close rather than decided here. The chain was additionally run end to end against google-adk 2.15.1 with a stub model: measurement and model-to-tool join both succeeded on the default telemetry schema. No real provider call has been made."
+        "reason": "Twenty-three deterministic offline tests, no credential and no socket: the one-slot mailbox refuses rather than overwrites, both callbacks return None and never raise, the count comes from the provider's response and never from a span, and the interaction is handed to otel-neomundi's deferred close rather than decided here. The chain was additionally run end to end against google-adk 2.15.1 with a stub model: measurement and model-to-tool join both succeeded on the default telemetry schema. No real provider call has been made."
       },
       "compatibility": {
         "python": [
@@ -69,7 +69,7 @@
           "verified": "2.2.0"
         },
         "requires": [
-          "otel-neomundi>=0.2.0,<0.3 -- NOT published; this integration cannot ship before it"
+          "otel-neomundi 0.2.0 REQUIRED at runtime; floor declared >=0.1.0 because 0.2.0 is not published"
         ],
         "measurement_version_verified": "none (E1)"
       },
