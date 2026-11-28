@@ -15,7 +15,7 @@
 | | |
 | --- | --- |
 | Package | `adk-neomundi` 0.1.0 |
-| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/adk'` |
+| Install | `pip install adk-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |
 | Python | 3.11, 3.12, 3.13 |
@@ -26,7 +26,7 @@
 | Offline tests | 23 |
 | Real observations | 0, of which 0 re-read as persisted |
 | Metered | yes |
-| Delivered | None · last verified 2026-11-28 |
+| Delivered | 2026-11-28 · last verified 2026-11-28 |
 
 **What the technology keeps.** Google ADK keeps the agent, the tools, the runner, its own telemetry and the tracing backend you already run. Nothing is replaced and no model call is rewritten, blocked or read.
 
