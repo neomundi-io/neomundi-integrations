@@ -225,6 +225,64 @@ def test_une_interaction_HOSTILE_ne_casse_pas_l_agent() -> None:
     assert apres(None, FausseReponse(1)) is None
 
 
+# ================================ le controle de capacite, ajoute apres la CI
+
+
+class ProcesseurDe010:
+    """Ce que `otel-neomundi` 0.1.0 expose : pas de `close_on_model_span`."""
+
+    def interaction(self, *, metadata: Any = None) -> Any:
+        raise AssertionError("ne doit jamais etre appele")
+
+
+class ProcesseurDe020:
+    """Ce que 0.2.0 expose."""
+
+    def interaction(self, *, metadata: Any = None, close_on_model_span: bool = False) -> Any:
+        return FauxInteraction()
+
+
+def test_un_processeur_SANS_fermeture_differee_est_REFUSE_au_cablage() -> None:
+    """🔴 Sans elle, CHAQUE tour serait refuse `not_submitted_no_genai_span`.
+
+    ⚠ Un refus uniforme ressemble a un silence : le dire au cablage coute une
+    exception lisible, le taire coute une apres-midi de diagnostic.
+    """
+    with pytest.raises(RuntimeError, match="close_on_model_span"):
+        callbacks(ProcesseurDe010())
+
+
+def test_le_message_de_refus_NOMME_la_version_a_installer() -> None:
+    try:
+        callbacks(ProcesseurDe010())
+    except RuntimeError as erreur:
+        assert "otel-neomundi>=0.2.0" in str(erreur)
+    else:  # pragma: no cover
+        raise AssertionError("aurait du lever")
+
+
+def test_un_processeur_de_0_2_0_passe() -> None:
+    avant, apres, boite = callbacks(ProcesseurDe020())
+    avant(None, None)
+    assert boite.pending
+
+
+def test_un_processeur_a_kwargs_est_ACCEPTE_et_c_est_dit() -> None:
+    """⚠ Un `**kwargs` ne dit rien sur la capacite. On accepte plutot que de
+    refuser un processeur peut-etre valide -- et le code le dit.
+    """
+    avant, _apres, _boite = callbacks(FauxProcesseur())
+    assert avant(None, None) is None
+
+
+def test_le_controle_leve_AU_CABLAGE_et_jamais_pendant_un_appel() -> None:
+    """🔴 La distinction qui compte : mesurer ne doit pas casser repondre."""
+    avant, apres, _ = callbacks(ProcesseurDe020())
+    # Une fois cable, plus rien ne leve -- meme sur une reponse absurde.
+    assert avant(None, None) is None
+    assert apres(None, object()) is None
+
+
 # ============================== 🔴 l absence de duplication, gardee par un test
 
 

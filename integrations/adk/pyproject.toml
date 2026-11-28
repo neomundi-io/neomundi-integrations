@@ -34,8 +34,21 @@ classifiers = [
 # Deux dependances, et pas une de plus : la mesure et l'hote.
 # 🔴 `otel-neomundi>=0.2.0` porte la fermeture differee et la jointure. Sans
 # elle, ce paquet n'a rien a faire : il n'en porte aucune copie.
+# 🔴 Le plancher declare ce qui est INSTALLABLE, pas ce qui est REQUIS.
+#
+# Ce paquet a besoin de `otel-neomundi` **0.2.0** -- la fermeture differee et la
+# jointure -- et 0.2.0 n'est PAS sur PyPI. Declarer `>=0.2.0` rend ce paquet
+# non installable : la CI l'a prouve, `No matching distribution found`.
+#
+# ⚠ Alors le plancher dit la verite du moment, et l'exigence reelle est tenue
+# par un CONTROLE DE CAPACITE a l'appel de `callbacks()`, qui leve un message
+# nommant 0.2.0. Un controle de capacite plutot qu'une chaine de version :
+# il reste juste si la capacite arrive autrement.
+#
+# 🔴 A RELEVER A `>=0.2.0,<0.3` DANS LE COMMIT D'ACTIVATION, le jour ou 0.2.0
+# est publiee. C'est la meme etape qui retire `Private :: Do Not Upload`.
 dependencies = [
-    "otel-neomundi>=0.2.0,<0.3",
+    "otel-neomundi>=0.1.0,<0.3",
     "google-adk>=2.15.1,<3",
 ]
 

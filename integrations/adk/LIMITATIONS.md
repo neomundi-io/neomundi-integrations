@@ -66,10 +66,23 @@ Les reponses partielles ne terminent pas le span de modele. 🔴 **Non mesure.**
   celui demande -- `gemini-2.5-flash` est **reroute** vers
   `gemini-3.5-flash-lite` depuis le 2026-12-01.
 
-## 7. 🔴 Ce paquet ne peut pas etre installe aujourd'hui
+## 7. 🔴 Le plancher declare et l'exigence reelle ne sont pas la meme chose
 
-Il depend de `otel-neomundi>=0.2.0`, **non publiee**. Et sa propre publication
-est bloquee par le classifieur `Private :: Do Not Upload`.
+Le `pyproject.toml` declare `otel-neomundi>=0.1.0`, et **ce paquet a besoin de
+0.2.0**. ⚠ **Ce n'est pas un oubli** : declarer `>=0.2.0` rendrait ce paquet
+**non installable**, parce que 0.2.0 n'est pas sur PyPI -- la CI l'a prouve avec
+`No matching distribution found`.
+
+🟢 **L'exigence est tenue autrement** : `callbacks()` **refuse au cablage** si le
+processeur ne sait pas differer sa fermeture, avec un message qui nomme 0.2.0.
+Un **controle de capacite**, pas une chaine de version -- il reste juste si la
+capacite arrive par une autre route.
+
+⚠ **Un `**kwargs` ne dit rien** et est donc accepte : on ne refuse pas un
+processeur peut-etre valide. **Dit, pas cache.**
+
+🔴 **Le plancher doit etre releve a `>=0.2.0,<0.3` dans le commit d'activation**,
+celui qui retire aussi `Private :: Do Not Upload`.
 
 ⚠ **L'ordre n'est pas negociable** : `otel-neomundi` 0.2.0 d'abord, celui-ci
 ensuite.

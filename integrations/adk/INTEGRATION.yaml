@@ -37,13 +37,13 @@ evidence:
   # identifiant Google et une execution autorisee -- elle est preparee et
   # bloquee, pas oubliee.
   level: e1
-  offline_tests: 18
+  offline_tests: 23
   real_observations: 0
   observations_verified_persisted: 0
   cost_chf: 0.0
   proof: null
   reason: >-
-    Eighteen deterministic offline tests, no credential and no socket:
+    Twenty-three deterministic offline tests, no credential and no socket:
     the one-slot mailbox refuses rather than overwrites, both callbacks
     return None and never raise, the count comes from the provider's
     response and never from a span, and the interaction is handed to
@@ -65,7 +65,11 @@ compatibility:
     verified: "2.2.0"
   # 🔴 La dependance qui porte tout le travail generique.
   requires:
-    - "otel-neomundi>=0.2.0,<0.3 -- NOT published; this integration cannot ship before it"
+    # 🔴 Le plancher du paquet dit `>=0.1.0` parce que 0.2.0 n'est PAS sur PyPI
+    # et qu'un plancher a `>=0.2.0` rend ce paquet NON INSTALLABLE -- la CI l'a
+    # prouve. L'exigence reelle est tenue par un controle de capacite a l'appel
+    # de `callbacks()`, qui refuse avec un message nommant 0.2.0.
+    - "otel-neomundi 0.2.0 REQUIRED at runtime; floor declared >=0.1.0 because 0.2.0 is not published"
   measurement_version_verified: "none (E1)"
 
 value:

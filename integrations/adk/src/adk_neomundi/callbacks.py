@@ -66,6 +66,40 @@ class Mailbox:
             return self._interaction is not None
 
 
+def _require_deferred_close(processor: Any) -> None:
+    """🔴 Refuse early, and say exactly what is missing.
+
+    ``otel-neomundi`` **0.2.0** introduced ``close_on_model_span``. Without it,
+    ADK closes the interaction before its model span ends and **every** turn
+    returns ``not_submitted_no_genai_span`` -- a silent-looking uniform refusal
+    that costs an afternoon to diagnose.
+
+    ⚠ **A capability check, not a version string**: it stays correct if the
+    capability arrives by another route. And it runs at **wiring** time, not
+    during a model call -- the callbacks themselves still never raise.
+    """
+    import inspect
+
+    try:
+        parameters = inspect.signature(processor.interaction).parameters
+    except (TypeError, ValueError, AttributeError) as erreur:  # pragma: no cover
+        raise RuntimeError(
+            f"processor does not look like an otel_neomundi.NeoMundiSpanProcessor: {erreur}"
+        ) from erreur
+    # ⚠ Un `**kwargs` ne dit rien : on ne peut pas savoir, donc on accepte
+    # plutot que de refuser un processeur peut-etre valide. Dit, pas cache.
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
+        return
+    if "close_on_model_span" not in parameters:
+        raise RuntimeError(
+            "this processor's interaction() does not accept "
+            "`close_on_model_span`, which otel-neomundi 0.2.0 introduced. "
+            "Google ADK ends its model span AFTER the after-model callback, so "
+            "without it every turn would be refused with "
+            "`not_submitted_no_genai_span`. Install otel-neomundi>=0.2.0."
+        )
+
+
 def callbacks(processor: Any, mailbox: Mailbox | None = None) -> tuple[Any, Any, Mailbox]:
     """Return ``(before_model_callback, after_model_callback, mailbox)``.
 
@@ -81,9 +115,12 @@ def callbacks(processor: Any, mailbox: Mailbox | None = None) -> tuple[Any, Any,
     🔴 **Both callbacks return ``None``**, which is how ADK is told to carry on
     unchanged. Neither reads, rewrites or blocks the model call.
 
-    ⚠ **Nothing here raises.** A failure to measure must never become a failure
-    to answer -- the same rule the processor states for itself.
+    ⚠ **The two callbacks never raise**: a failure to measure must never become
+    a failure to answer. 🔴 **This function, however, DOES raise** -- if the
+    processor cannot defer its close, every turn would be refused and the
+    honest moment to say so is now, at wiring time, not silently at run time.
     """
+    _require_deferred_close(processor)
     box = mailbox if mailbox is not None else Mailbox()
 
     def before_model(callback_context: Any, llm_request: Any) -> None:

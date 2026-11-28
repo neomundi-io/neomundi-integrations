@@ -35,7 +35,7 @@ not a feature.
 
 ### Measured
 
-- **18 offline tests**, no credential and no socket;
+- **23 offline tests**, no credential and no socket;
 - the full chain run end to end against `google-adk` **2.15.1** with a **stub
   model**: measurement **and** model-to-tool join both succeeded on the
   **default** telemetry schema, via `gen_ai.tool.call.result`;
