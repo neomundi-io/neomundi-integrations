@@ -44,12 +44,23 @@ evidence:
   # verification key, so no real observation exists. qualify.py is ready
   # and its dry run was run (free); E2 needs a separately authorised run.
   level: e2
-  offline_tests: 48
+  # 🔴 48 -> 101 le 2026-11-28 : 0.2.0 a ajoute 44 tests (correlation,
+  # fermeture differee) puis 9 de concurrence, et ce champ n'avait PAS suivi.
+  # ⚠ Le registre publie a donc annonce 48 pendant la journee. Trouve par
+  # `check_claims.py` cote DevRel, qui lit le registre et le compare a ce que
+  # l'inventaire cite -- pas par une relecture.
+  offline_tests: 101
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
   proof: evidence/e2_qualification_20261126T210719Z.json
   reason: >-
+    0.2.0 adds two opt-in generic capabilities -- a deferred close for hosts
+    that end their model span after the application's callback, and a
+    read-only model-to-tool join -- with 44 further offline tests and 9
+    concurrency tests up to 24 threads. 🔴 Neither changes what is submitted:
+    the count stays caller-declared and the refusal set is unchanged. The E2
+    evidence below is unchanged and still describes 0.1.0's real run.
     Four real interactions through the openai client instrumented by
     opentelemetry-instrumentation-openai-v2, against Ollama's
     OpenAI-compatible endpoint, with NeoMundiSpanProcessor on the tracer

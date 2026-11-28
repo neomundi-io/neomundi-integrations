@@ -17,12 +17,22 @@ package:
   name: adk-neomundi
   import_name: adk_neomundi
   version: 0.1.0
-  # 🟢 PUBLIEE le 2026-11-28, apres `otel-neomundi` 0.2.0 et dans cet ordre --
-  # l'inverse aurait livre une dependance installable par personne.
-  # ⚠ PyPI est IMMUABLE pour une version donnee : ce champ ne se corrige pas
-  # apres coup, seule une 0.1.1 le pourrait.
-  published_on: pypi
-  pypi_url: https://pypi.org/project/adk-neomundi/
+  # 🔴 `none` TANT QUE LE PAQUET N'EST PAS REELLEMENT SUR PyPI, et ce n'est
+  # pas une precaution de forme : ces deux champs pilotent un `pip install`
+  # COPIABLE dans l'index genere et un lien vers la page du projet.
+  #
+  # ⚠ DEFAUT PAYE LE 2026-11-28, et c'est la SECONDE fois dans la journee.
+  # Le commit d'activation les avait passes a `pypi` AVANT la publication,
+  # en anticipant l'approbation de l'environnement. Pour `otel-neomundi` la
+  # sequence a tenu en quelques minutes ; ici la porte est restee fermee, et
+  # `main` a annonce pendant ce temps un paquet qui renvoyait 404.
+  #
+  # 🟢 LA REGLE : ces champs decrivent ce qui EST SERVI PAR PyPI, pas ce qui
+  # va l'etre. Ils se mettent a jour APRES la publication, jamais avant.
+  # ⚠ `tools/check_conformance.py` verifie la coherence INTERNE du manifeste,
+  # pas PyPI : il ne peut pas attraper cette erreur a notre place.
+  published_on: none
+  pypi_url: null
 
 # Package lifecycle, not evidence.
 maturity: experimental
@@ -122,5 +132,6 @@ links:
   notebook: notebooks/quickstart.ipynb
   examples: examples/
 
-delivered: 2026-11-28
+# 🔴 `null` jusqu'a la publication effective -- voir `published_on` ci-dessus.
+delivered: null
 last_verified: 2026-11-28
