@@ -1,0 +1,75 @@
+# Limitations — adk-neomundi
+
+🔴 **A lire avant de citer un chiffre produit par ce paquet.** Niveau de
+preuve **E1** : des tests hors ligne, et **aucun appel reel**.
+
+## 1. 🔴 Aucun appel reel n'a eu lieu
+
+Le modele des sondes est **factice** et la verite terrain est **fabriquee**. La
+chaine a bien tourne de bout en bout contre `google-adk` 2.15.1 -- mesure **et**
+jointure -- mais contre un modele que nous avons ecrit.
+
+⚠ **Rien ici ne dit quoi que ce soit de Gemini, de Google Maps, ni d'aucun
+fournisseur.** E2 demande un identifiant Google et une execution autorisee.
+
+## 2. 🔴 La jointure modele-outil demande une variable d'environnement
+
+`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` doit valoir **`SPAN_ONLY`**
+ou **`SPAN_AND_EVENT`**. Sans elle, la jointure refuse avec
+`tool_result_not_captured` -- un refus **explicite**, jamais un succes vide.
+
+⚠ **Deux valeurs echouent en silence, et c'est un defaut de l'hote** :
+
+| ecrit | resout vers | diagnostic |
+|---|---|---|
+| `true` | **`EVENT_ONLY`** -- pas sur le span | 🔴 aucun |
+| `SPAN_AND_EVENTS` *(faute de frappe)* | **`NO_CONTENT`** | 🔴 aucun |
+
+Signale en amont : [google/adk-python#8432](https://github.com/google/adk-python/issues/8432).
+⚠ **Tant que ce n'est pas corrige, une configuration fautive ressemble a une
+telemetrie vide.**
+
+## 3. 🔴 Et cette variable met du contenu d'outil dans vos spans
+
+Activer `SPAN_ONLY` ecrit **le resultat des outils** sur les spans. Si un outil
+manipule des adresses, des noms ou toute autre donnee personnelle, **votre
+telemetrie les porte aussi**.
+
+🔴 **C'est une decision de confidentialite, pas un reglage.** Ce paquet ne la
+prend pas pour vous et ne l'active jamais lui-meme.
+
+## 4. Un seul appel de modele a la fois
+
+La boite tient **une** interaction. Un second appel pendant qu'un premier est en
+attente est **refuse**, et `mailbox.refused` le compte.
+
+⚠ **Lire ce compteur** : non nul, il signifie que des tours ont tourne **non
+mesures**. Ce n'est pas une erreur a avaler -- c'est un fait sur votre
+deploiement.
+
+🔴 **Un agent reellement parallele n'a pas ete eprouve.** `otel-neomundi` 0.2.0
+tient des interactions **distinctes** sous 24 fils (9 tests, 12 passes de
+stress) ; ce qui n'est pas eprouve, c'est un agent ADK qui emettrait deux appels
+de modele **simultanes partageant ces rappels**.
+
+## 5. Le streaming
+
+Les reponses partielles ne terminent pas le span de modele. 🔴 **Non mesure.**
+
+## 6. Ce qui n'est pas de notre ressort
+
+- **le decompte lui-meme** : il vient de `llm_response.usage_metadata`. Si le
+  fournisseur n'en publie pas, l'interaction est **refusee** -- et c'est le
+  resultat honnete, pas un repli sur une estimation ;
+- **la latence** : celle que l'instrumentation de l'ADK a observee ;
+- **le modele servi** : celui que le span rapporte. ⚠ Et il peut differer de
+  celui demande -- `gemini-2.5-flash` est **reroute** vers
+  `gemini-3.5-flash-lite` depuis le 2026-12-01.
+
+## 7. 🔴 Ce paquet ne peut pas etre installe aujourd'hui
+
+Il depend de `otel-neomundi>=0.2.0`, **non publiee**. Et sa propre publication
+est bloquee par le classifieur `Private :: Do Not Upload`.
+
+⚠ **L'ordre n'est pas negociable** : `otel-neomundi` 0.2.0 d'abord, celui-ci
+ensuite.
