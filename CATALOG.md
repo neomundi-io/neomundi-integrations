@@ -282,7 +282,7 @@
 
 | | |
 | --- | --- |
-| Package | `otel-neomundi` 0.1.0 |
+| Package | `otel-neomundi` 0.2.0 |
 | Install | `pip install otel-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |

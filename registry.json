@@ -713,7 +713,7 @@
       "package": {
         "name": "otel-neomundi",
         "import_name": "otel_neomundi",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/otel-neomundi/"
       },
