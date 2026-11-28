@@ -3,17 +3,18 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## 0.1.0 — 🔴 NOT RELEASED
+## 0.1.0 — released 2026-11-28
 
-**2026-11-28.** First shape. Evidence level **E1**: offline tests only, no real
-provider call.
+First shape. 🔴 **Evidence level E1**: offline tests only, **no real provider
+call**. ⚠ **Publishing a package does not raise its evidence level**, and this
+release does not pretend otherwise.
 
-🔴 **Publication is blocked on purpose**, by the `Private :: Do Not Upload`
-classifier in `pyproject.toml`. Two independent reasons:
+🟢 **Published after `otel-neomundi` 0.2.0, and in that order** -- the reverse
+would have delivered a dependency **nobody can install**, which the CI matrix
+proved on ten cells before the floor was corrected.
 
-1. publishing this package is not authorised;
-2. 🔴 it depends on `otel-neomundi>=0.2.0`, which is **not on PyPI** --
-   shipping this one first would deliver a dependency **nobody can install**.
+⚠ **PyPI is immutable for a given version.** What is written below cannot be
+corrected afterwards; only a 0.1.1 could.
 
 ### Added
 
@@ -23,6 +24,13 @@ classifier in `pyproject.toml`. Two independent reasons:
 - `adk_neomundi.Mailbox` — **one slot**, and it **refuses** rather than
   overwrites. `mailbox.refused` counts the handovers turned away: ⚠ **a
   non-zero value means model turns ran unmeasured**.
+
+### Measured, and not claimed beyond that
+
+🔴 **`real_observations: 0`.** The chain was exercised end to end against
+`google-adk` 2.15.1 with a **stub model** and a **fabricated** ground truth.
+**Nothing here says anything about Gemini, about Google Maps, or about any
+provider.** E2 needs a real, authorised call.
 
 ### 🔴 Deliberately NOT added
 

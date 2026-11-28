@@ -17,13 +17,12 @@ package:
   name: adk-neomundi
   import_name: adk_neomundi
   version: 0.1.0
-  # 🔴 PAS SUR PyPI, et la publication est bloquee par le classifieur
-  # `Private :: Do Not Upload` dans `pyproject.toml`. Deux raisons, chacune
-  # suffisante : elle n'est pas autorisee, et ce paquet depend de
-  # `otel-neomundi>=0.2.0` qui n'est pas publiee non plus -- livrer celui-ci
-  # d'abord donnerait une dependance installable par personne.
-  published_on: none
-  pypi_url: null
+  # 🟢 PUBLIEE le 2026-11-28, apres `otel-neomundi` 0.2.0 et dans cet ordre --
+  # l'inverse aurait livre une dependance installable par personne.
+  # ⚠ PyPI est IMMUABLE pour une version donnee : ce champ ne se corrige pas
+  # apres coup, seule une 0.1.1 le pourrait.
+  published_on: pypi
+  pypi_url: https://pypi.org/project/adk-neomundi/
 
 # Package lifecycle, not evidence.
 maturity: experimental
@@ -65,11 +64,8 @@ compatibility:
     verified: "2.2.0"
   # 🔴 La dependance qui porte tout le travail generique.
   requires:
-    # 🔴 Le plancher du paquet dit `>=0.1.0` parce que 0.2.0 n'est PAS sur PyPI
-    # et qu'un plancher a `>=0.2.0` rend ce paquet NON INSTALLABLE -- la CI l'a
-    # prouve. L'exigence reelle est tenue par un controle de capacite a l'appel
-    # de `callbacks()`, qui refuse avec un message nommant 0.2.0.
-    - "otel-neomundi 0.2.0 REQUIRED at runtime; floor declared >=0.1.0 because 0.2.0 is not published"
+    # 🟢 Plancher et exigence s'accordent desormais : 0.2.0 est sur PyPI.
+    - "otel-neomundi>=0.2.0,<0.3 -- published 2026-11-28; the floor and the runtime requirement now agree"
   measurement_version_verified: "none (E1)"
 
 value:
@@ -126,5 +122,5 @@ links:
   notebook: notebooks/quickstart.ipynb
   examples: examples/
 
-delivered: null
+delivered: 2026-11-28
 last_verified: 2026-11-28

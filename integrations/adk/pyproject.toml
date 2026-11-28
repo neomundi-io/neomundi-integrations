@@ -12,16 +12,11 @@ license = "Apache-2.0"
 authors = [{ name = "NeoMundi" }]
 keywords = ["neomundi", "google-adk", "opentelemetry", "genai", "agents"]
 classifiers = [
-    # 🔴 PUBLICATION DELIBEREMENT BLOQUEE. `tools/check_release.py` refuse de
-    # publier tant que ce classifieur est la, et il ne doit etre retire que
-    # dans un commit d'activation separe et approuve.
-    #
-    # Deux raisons, et chacune suffit :
-    #   1. la publication de ce paquet n'est pas autorisee ;
-    #   2. 🔴 il depend de `otel-neomundi>=0.2.0`, qui N'EST PAS sur PyPI --
-    #      publier celui-ci avant celui-la livrerait une dependance
-    #      INSTALLABLE PAR PERSONNE.
-    "Private :: Do Not Upload",
+    # 🟢 `Private :: Do Not Upload` RETIRE le 2026-11-28, commit d'activation,
+    # sur autorisation explicite du proprietaire. Les deux raisons qui le
+    # tenaient sont levees : la publication est autorisee, et
+    # `otel-neomundi` 0.2.0 est sur PyPI.
+    # ⚠ Le remettre est la facon de bloquer une publication future.
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
@@ -34,21 +29,18 @@ classifiers = [
 # Deux dependances, et pas une de plus : la mesure et l'hote.
 # 🔴 `otel-neomundi>=0.2.0` porte la fermeture differee et la jointure. Sans
 # elle, ce paquet n'a rien a faire : il n'en porte aucune copie.
-# 🔴 Le plancher declare ce qui est INSTALLABLE, pas ce qui est REQUIS.
+# 🟢 RELEVE A `>=0.2.0` le 2026-11-28, parce que 0.2.0 EST MAINTENANT SUR PyPI.
 #
-# Ce paquet a besoin de `otel-neomundi` **0.2.0** -- la fermeture differee et la
-# jointure -- et 0.2.0 n'est PAS sur PyPI. Declarer `>=0.2.0` rend ce paquet
-# non installable : la CI l'a prouve, `No matching distribution found`.
+# ⚠ Il disait `>=0.1.0` avant, et ce n'etait pas une approximation : declarer un
+# plancher qui n'existe pas rend un paquet NON INSTALLABLE, et la CI l'avait
+# prouve sur dix cellules -- `No matching distribution found`.
 #
-# ⚠ Alors le plancher dit la verite du moment, et l'exigence reelle est tenue
-# par un CONTROLE DE CAPACITE a l'appel de `callbacks()`, qui leve un message
-# nommant 0.2.0. Un controle de capacite plutot qu'une chaine de version :
-# il reste juste si la capacite arrive autrement.
-#
-# 🔴 A RELEVER A `>=0.2.0,<0.3` DANS LE COMMIT D'ACTIVATION, le jour ou 0.2.0
-# est publiee. C'est la meme etape qui retire `Private :: Do Not Upload`.
+# 🟢 Le controle de capacite de `callbacks()` RESTE en place : il refuse au
+# cablage un processeur qui ne sait pas differer sa fermeture. Un plancher
+# protege l'installation ; un controle de capacite protege l'execution, y
+# compris quand quelqu'un epingle une version par un autre chemin.
 dependencies = [
-    "otel-neomundi>=0.1.0,<0.3",
+    "otel-neomundi>=0.2.0,<0.3",
     "google-adk>=2.15.1,<3",
 ]
 

@@ -23,7 +23,7 @@ One measurement API. 8 integrations. Verifiable evidence.
 
 | Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |
 | --- | --- | --- | --- | --- | --- |
-| **[Google ADK](integrations/adk/)** | `adk-neomundi` | repo | experimental | **E1** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
+| **[Google ADK](integrations/adk/)** | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | PyPI | experimental | **E1** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
 | **[LangChain](integrations/langchain/)** | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each LLM interaction -- five signals with explicit provenance and an explicit measured / not-measured state -- without writing a measurement call per call site. |
 | **[Langfuse](integrations/langfuse/)** | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the same interaction, written onto that Langfuse trace as scores -- one per signal the server declared measured -- with the NeoMundi request_id attached so the trace links to the signed record. |
 | **[LiteLLM](integrations/litellm/)** | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every chat completion the gateway routes, to any provider, from one attachment point -- with the latency LiteLLM observed, and only token counts the provider itself published. |
@@ -36,10 +36,8 @@ One measurement API. 8 integrations. Verifiable evidence.
 
 With **Google ADK**. Every integration follows the same shape: build the handler, pass it as a callback, read the outcome.
 
-This package is not published on PyPI yet. Install from the repository:
-
 ```bash
-pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/adk'
+pip install adk-neomundi
 ```
 
 ```python
