@@ -31,8 +31,15 @@ package:
   # va l'etre. Ils se mettent a jour APRES la publication, jamais avant.
   # ⚠ `tools/check_conformance.py` verifie la coherence INTERNE du manifeste,
   # pas PyPI : il ne peut pas attraper cette erreur a notre place.
-  published_on: none
-  pypi_url: null
+  #
+  # 🟢 PUBLIE le 2026-11-28, et ces deux champs ne sont passes a `pypi`
+  # qu'APRES verification : PyPI sert `adk_neomundi-0.1.0-py3-none-any.whl`
+  # et son sdist, et la roue TELECHARGEE a ete installee dans un
+  # environnement propre ou les 23 tests passent, modules charges depuis
+  # `site-packages`. ⚠ Le run etait `success` -- ce n'est pas ce qui a
+  # autorise cette ligne ; l'installation reelle l'a autorisee.
+  published_on: pypi
+  pypi_url: https://pypi.org/project/adk-neomundi/
 
 # Package lifecycle, not evidence.
 maturity: experimental
@@ -132,6 +139,6 @@ links:
   notebook: notebooks/quickstart.ipynb
   examples: examples/
 
-# 🔴 `null` jusqu'a la publication effective -- voir `published_on` ci-dessus.
-delivered: null
+# 🟢 La publication est effective -- voir `published_on` ci-dessus.
+delivered: 2026-11-28
 last_verified: 2026-11-28
