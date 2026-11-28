@@ -182,9 +182,7 @@ def test_les_quatre_revendications_oidc_sont_celles_du_workflow():
     """🔴 Si une revendication derive entre le workflow et ce message, le
     message enverrait enregistrer de mauvaises valeurs -- un defaut pire que
     l'absence de message."""
-    workflow = (ICI.parent / ".github" / "workflows" / "release.yml").read_text(
-        encoding="utf-8"
-    )
+    workflow = (ICI.parent / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     for cle, valeur in cr.OIDC.items():
         assert valeur in workflow, f"{cle}={valeur} absent de release.yml"
     assert cr.OIDC["workflow"] == "release.yml"
