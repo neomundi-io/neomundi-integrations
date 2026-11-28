@@ -6,3 +6,8 @@ pyyaml>=6.0
 # disagree the day a new release changes formatting -- which is exactly how
 # this file came to exist.
 ruff==0.17.6
+
+# La suite du garde-fou de publication, `tools/test_check_release.py`. Epinglee
+# pour la meme raison que ruff : CI et poste d'un contributeur doivent voir le
+# meme resultat.
+pytest==9.1.1

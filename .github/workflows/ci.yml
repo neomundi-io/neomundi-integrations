@@ -36,6 +36,11 @@ jobs:
       - name: The generated index is current
         run: python tools/render_index.py --check
 
+      # Le garde-fou de publication a lui-meme une suite, depuis que ses
+      # quatre branches ont ete exercees a la main une fois de trop.
+      - name: The release gate keeps its own promises
+        run: python -m pytest tools/ -q
+
       - name: Discover the integration matrix
         id: discover
         run: python tools/ci_matrix.py >> "$GITHUB_OUTPUT"

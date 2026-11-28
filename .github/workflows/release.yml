@@ -29,8 +29,19 @@ name: Release to PyPI (manual, gated)
 # 🟢 `tools/check_release.py` porte desormais un PREVOL : si le projet n'existe
 # pas encore sur PyPI, il refuse DANS LE JOB `build` -- donc avant que
 # quiconque ait a cliquer -- et imprime les quatre valeurs a enregistrer.
-# ⚠ Il ne peut pas voir un publisher en attente : PyPI ne les expose pas. Un
-# `RELEASE_FIRST_PUBLICATION=1` sert a declarer qu'il est enregistre.
+# ⚠ Il ne peut pas voir un publisher en attente : PyPI ne les expose pas. La
+# case `first_publication` de ce dispatch sert a declarer qu'il est enregistre,
+# et elle est fausse par defaut.
+#
+# 🔴 UNE SECONDE FOIS LE MEME PIEGE, trouve le 2026-11-28 en relancant : le job
+# `build` extrait le depot AU TAG, donc il execute le `tools/check_release.py`
+# DU TAG. Un correctif present sur `main` mais absent du tag ne s'applique pas.
+# Un tag anterieur au prevol doit donc etre recree sur un commit qui le porte.
+# ⚠ `release.yml` lui-meme vient de `main`, puisque le dispatch exige `main` --
+# d'ou l'asymetrie qui rend le piege facile a manquer.
+#
+# 🟢 `tools/test_check_release.py` couvre desormais les quatre branches du
+# prevol, et la CI la execute.
 # ---------------------------------------------------------------------------
 on:
   workflow_dispatch:
@@ -47,6 +58,15 @@ on:
         description: 'Type exactly PUBLISH_TO_PYPI'
         required: true
         type: string
+      first_publication:
+        description: >-
+          FIRST publication of this package? Tick ONLY if a PENDING trusted
+          publisher is already registered on PyPI for this exact project name.
+          Leave unticked otherwise: the preflight will then tell you what to
+          register, and will do so BEFORE anyone is asked to approve.
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -76,6 +96,9 @@ jobs:
         env:
           RELEASE_SLUG: ${{ inputs.slug }}
           RELEASE_TAG: ${{ inputs.tag }}
+          # Declare par la case cochee au lancement, donc VISIBLE dans le run
+          # et dans son journal -- et non cache dans une variable de depot.
+          RELEASE_FIRST_PUBLICATION: ${{ inputs.first_publication && '1' || '' }}
         run: python tools/check_release.py
 
       - name: The integration must still keep its promises at that tag

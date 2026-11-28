@@ -84,8 +84,8 @@ def prevol_premiere_publication(projet: str) -> int:
     apres avoir fait cliquer un humain.
 
     🟢 Ce prevol tourne dans le job `build`, **avant** le job `publish` et donc
-    **avant** l'approbation. Il transforme un 400 opaque en une liste de quatre
-    valeurs a enregistrer.
+    **avant** l'approbation. Il transforme un 400 opaque en la liste des cinq
+    valeurs a enregistrer, nom du projet compris.
     """
     etat = existe_sur_pypi(projet)
     if etat is True:
@@ -98,12 +98,26 @@ def prevol_premiere_publication(projet: str) -> int:
             "Not treated as absent: a network failure is not an answer."
         )
         return 0
-    if os.environ.get(AVEU_PREMIERE, "").strip() == "1":
+    aveu = os.environ.get(AVEU_PREMIERE, "").strip()
+    if aveu == "1":
         print(
             f"ok: {projet} is NOT yet on PyPI, and {AVEU_PREMIERE}=1 "
             "acknowledges a first publication"
         )
         return 0
+    if aveu:
+        # 🔴 Un aveu mal orthographie ne doit PAS se taire. C'est exactement le
+        # defaut que nous avons signale en amont chez Google ADK
+        # (google/adk-python#8432) : une valeur non reconnue y est ecartee EN
+        # SILENCE. Refuser est sans danger ; refuser sans dire pourquoi
+        # laisserait chercher du cote de PyPI un probleme qui est dans la
+        # commande.
+        return fail(
+            f"{AVEU_PREMIERE}={aveu!r} is not a recognised value; only the exact "
+            'string "1" acknowledges a first publication. '
+            f"{projet} is not on PyPI, so the release is refused rather than "
+            "silently treated as unacknowledged."
+        )
 
     lignes = [
         f"{projet} does not exist on PyPI yet, so this is its FIRST",
