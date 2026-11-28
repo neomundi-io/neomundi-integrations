@@ -144,6 +144,58 @@ def prevol_premiere_publication(projet: str) -> int:
     return fail("\n".join(lignes))
 
 
+def le_manifeste_ne_doit_pas_se_dire_deja_publie(manifest: dict, projet: str) -> int:
+    """🔴 Refuse un instantané qui pretend etre deja publie alors qu'il ne l'est pas.
+
+    **Ce que cela a deja coute.** Une session a ecrit `published_on: pypi` et une
+    `pypi_url` dans le manifeste d'`adk-neomundi` **avant** la publication. La
+    publication a ensuite echoue, et `main` a donc annonce `pip install
+    adk-neomundi` pour un paquet qui repondait **404**. Corrige sur `main` par
+    la PR #45 -- mais 🔴 **le tag `adk-v0.1.0` porte toujours l'affirmation
+    fausse**, et c'est lui que `release.yml` extrait.
+
+    ⚠ `check_conformance.py` ne peut pas attraper cela : il verifie la coherence
+    **interne** du manifeste, et un manifeste peut etre parfaitement coherent
+    tout en mentant sur PyPI.
+
+    🟢 La regle que ce controle tient : **ces champs decrivent ce qui EST SERVI
+    PAR PyPI, pas ce qui va l'etre.** Elle etait deja ecrite en commentaire dans
+    le manifeste ; elle a desormais un mecanisme.
+
+    ⚠ Ce controle interroge PyPI une seconde fois, apres le prevol. C'est
+    delibere : les deux restent independamment testables, et le cout est une
+    requete sur un JSON statique.
+    """
+    paquet = manifest.get("package") or {}
+    annonce = str(paquet.get("published_on", "")).strip().lower()
+    if annonce != "pypi":
+        return 0
+
+    etat = existe_sur_pypi(projet)
+    if etat is not False:
+        # True -> l'annonce est vraie. None -> on ne sait pas, et une question
+        # sans reponse n'est pas une reponse.
+        if etat is None:
+            print(
+                f"UNCHECKED: could not ask PyPI whether {projet} is really served. "
+                "The manifest's claim is left standing rather than guessed at."
+            )
+        return 0
+
+    lignes = [
+        f"INTEGRATION.yaml declares published_on: pypi for {projet},",
+        "but PyPI answers 404 -- the source about to be published asserts that",
+        "it is ALREADY published, which is false.",
+        "",
+        "These fields describe what PyPI SERVES, never what it is about to",
+        "serve. They are updated AFTER a publication, never before.",
+        "",
+        f"If this is a tag cut before that rule was enforced, re-create {os.environ.get('RELEASE_TAG', '<tag>')}",
+        "on a commit whose manifest tells the truth.",
+    ]
+    return fail("\n".join(lignes))
+
+
 def main() -> int:
     slug = os.environ.get("RELEASE_SLUG", "").strip()
     tag = os.environ.get("RELEASE_TAG", "").strip()
@@ -187,6 +239,13 @@ def main() -> int:
     # publication non enregistree echouera de toute facon, et le dire tot coute
     # moins qu'un 400 apres une approbation humaine.
     souci = prevol_premiere_publication(project["name"])
+    if souci:
+        return souci
+
+    # 🔴 Et l'inverse du prevol : le manifeste ne doit pas se dire deja publie
+    # quand PyPI dit 404. Le prevol regarde ce qui MANQUE sur PyPI, celui-ci
+    # regarde ce que la source PRETEND.
+    souci = le_manifeste_ne_doit_pas_se_dire_deja_publie(manifest, project["name"])
     if souci:
         return souci
 

@@ -278,3 +278,86 @@ def test_aucun_test_de_cette_suite_n_ouvre_une_connexion(monkeypatch):
     monkeypatch.setattr(cr.urllib.request, "urlopen", interdit)
     with pytest.raises(AssertionError, match="vraie connexion"):
         cr.urllib.request.urlopen("https://pypi.org")
+
+
+# --------------------------------------------------------------------------
+# 🔴 Un manifeste ne doit pas se dire deja publie quand PyPI dit 404
+# --------------------------------------------------------------------------
+
+
+def _manifeste(publie: str | None, url: str | None = None) -> dict:
+    paquet: dict = {"name": "adk-neomundi", "version": "0.1.0"}
+    if publie is not None:
+        paquet["published_on"] = publie
+    if url is not None:
+        paquet["pypi_url"] = url
+    return {"package": paquet}
+
+
+def test_un_manifeste_qui_se_dit_publie_pour_un_404_est_refuse(monkeypatch, capsys):
+    """🔴 Le cas exact du tag `adk-v0.1.0` : `published_on: pypi` et une
+    `pypi_url` pointant un paquet qui repond 404."""
+    monkeypatch.setattr(cr, "existe_sur_pypi", lambda _p: False)
+    monkeypatch.setenv("RELEASE_TAG", "adk-v0.1.0")
+    manifest = _manifeste("pypi", "https://pypi.org/project/adk-neomundi/")
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie(manifest, "adk-neomundi") == 1
+    erreur = capsys.readouterr().err
+    assert "asserts that" in erreur
+    assert "ALREADY published" in erreur
+    assert "adk-v0.1.0" in erreur
+
+
+def test_un_manifeste_qui_se_dit_publie_et_qui_l_est_passe(monkeypatch, capsys):
+    monkeypatch.setattr(cr, "existe_sur_pypi", lambda _p: True)
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie(_manifeste("pypi"), "otel-neomundi") == 0
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("annonce", ["none", "None", "NONE", "", None])
+def test_un_manifeste_qui_ne_revendique_rien_n_est_pas_interroge(monkeypatch, annonce):
+    """⚠ `published_on: none` est la verite d'AVANT publication : elle ne doit
+    declencher aucune question, et surtout aucun appel reseau."""
+
+    def interdit(_p):
+        raise AssertionError("PyPI n a pas a etre interroge ici")
+
+    monkeypatch.setattr(cr, "existe_sur_pypi", interdit)
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie(_manifeste(annonce), "adk-neomundi") == 0
+
+
+def test_une_non_reponse_laisse_l_affirmation_debout_sans_refuser(monkeypatch, capsys):
+    """⚠ Meme regle que partout ailleurs : une question sans reponse n'est pas
+    une reponse. On ne devine pas, et on ne bloque pas."""
+    monkeypatch.setattr(cr, "existe_sur_pypi", lambda _p: None)
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie(_manifeste("pypi"), "adk-neomundi") == 0
+    sortie = capsys.readouterr().out
+    assert "UNCHECKED" in sortie
+    assert "left standing rather than guessed at" in sortie
+
+
+def test_un_manifeste_sans_bloc_package_ne_casse_pas(monkeypatch):
+    monkeypatch.setattr(cr, "existe_sur_pypi", lambda _p: False)
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie({}, "adk-neomundi") == 0
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie({"package": None}, "adk-neomundi") == 0
+
+
+def test_les_deux_controles_regardent_des_choses_opposees(monkeypatch, capsys):
+    """🟢 Le prevol regarde ce qui MANQUE sur PyPI ; celui-ci ce que la source
+    PRETEND. Avec le meme 404 et l'aveu pose, le premier passe et le second
+    refuse -- et c'est exactement ce qu'on veut."""
+    monkeypatch.setattr(cr, "existe_sur_pypi", lambda _p: False)
+    monkeypatch.setenv(cr.AVEU_PREMIERE, "1")
+    assert cr.prevol_premiere_publication("adk-neomundi") == 0
+    assert cr.le_manifeste_ne_doit_pas_se_dire_deja_publie(_manifeste("pypi"), "adk-neomundi") == 1
+    capsys.readouterr()
+
+
+def test_le_controle_passe_APRES_le_prevol_et_main_propage_son_refus():
+    source = (ICI / "check_release.py").read_text(encoding="utf-8")
+    corps = source.split("def main()", 1)[1]
+    assert corps.index("prevol_premiere_publication(") < corps.index(
+        "le_manifeste_ne_doit_pas_se_dire_deja_publie("
+    )
+    bloc = corps.split("le_manifeste_ne_doit_pas_se_dire_deja_publie(", 1)[1]
+    assert "if souci:" in bloc
+    assert "return souci" in bloc
