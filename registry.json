@@ -5,7 +5,7 @@
     "active": 8,
     "archived": 0,
     "evidence_e2_or_better": 7,
-    "published": 8
+    "published": 7
   },
   "evidence_levels": {
     "e0": "nothing probative yet",
@@ -34,8 +34,8 @@
         "name": "adk-neomundi",
         "import_name": "adk_neomundi",
         "version": "0.1.0",
-        "published_on": "pypi",
-        "pypi_url": "https://pypi.org/project/adk-neomundi/"
+        "published_on": "none",
+        "pypi_url": null
       },
       "maturity": "experimental",
       "evidence": {
@@ -112,11 +112,11 @@
         "notebook": "notebooks/quickstart.ipynb",
         "examples": "examples/"
       },
-      "delivered": "2026-11-28",
+      "delivered": null,
       "last_verified": "2026-11-28",
       "directory": "integrations/adk",
       "archived": false,
-      "install": "pip install adk-neomundi"
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/adk'"
     },
     {
       "slug": "langchain",
