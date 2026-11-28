@@ -13,6 +13,7 @@ tourne derriere un vrai agent ADK est etabli separement, par execution.
 from __future__ import annotations
 
 import threading
+from importlib.metadata import metadata, requires
 from pathlib import Path
 from typing import Any
 
@@ -343,8 +344,29 @@ def test_la_surface_publique_est_MINUSCULE() -> None:
 
 
 def test_le_paquet_declare_sa_dependance_a_otel_neomundi() -> None:
-    """🔴 Sans elle, ce paquet n'a rien a faire : il n'en porte aucune copie."""
-    pyproject = (SOURCE.parents[1] / "pyproject.toml").read_text(encoding="utf-8")
-    assert "otel-neomundi>=0.2.0" in pyproject
-    # 🔴 Et la publication est bloquee tant que cette dependance n'existe pas.
-    assert "Private :: Do Not Upload" in pyproject
+    """🔴 Sans elle, ce paquet n'a rien a faire : il n'en porte aucune copie.
+
+    **Lu dans les METADONNEES DE LA DISTRIBUTION, pas dans le `pyproject.toml`
+    du depot.** Deux raisons, et la seconde a ete payee.
+
+    ⚠ *Lisible hors du depot* : ce test tournait contre un fichier source, donc
+    il etait **inexecutable contre une roue telechargee** -- exactement la
+    verification qui compte apres une publication.
+
+    🔴 *Et surtout : la version precedente est passee a cote de son propre
+    sujet.* Elle affirmait aussi `"Private :: Do Not Upload" in pyproject`,
+    pour dire *« la publication est bloquee »*. Le classifier a ete **retire**
+    le 2026-11-28, mais la chaine **survit dans le commentaire qui trace ce
+    retrait** -- donc l'assertion continuait de passer **en citant la preuve de
+    son propre contraire**. Juste dans l'intention, fausse dans la portee.
+    """
+    exigences = requires("adk-neomundi") or []
+    assert any(
+        exigence.startswith("otel-neomundi") and ">=0.2.0" in exigence for exigence in exigences
+    ), exigences
+
+    # 🔴 La verite INVERSE de celle d'avant, et c'est la bonne : la publication
+    # est desormais voulue, donc le classifier bloquant doit etre ABSENT de ce
+    # que la distribution declare.
+    classifiers = metadata("adk-neomundi").get_all("Classifier") or []
+    assert "Private :: Do Not Upload" not in classifiers, classifiers
