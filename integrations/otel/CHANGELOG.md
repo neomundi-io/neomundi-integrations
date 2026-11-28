@@ -63,10 +63,39 @@ Google ADK en est un, mesure sur 2.15.1.
   d'outil l'a ete. 🟢 **Aucun statut n'est invente pour ce cas.** Et `shutdown`
   est idempotent : un second `Outcome` serait une seconde observation.
 
+### 🟢 La concurrence -- EPROUVEE, et une fenetre fermee avec elle
+
+**Ajoute le 2026-11-28, precondition posee a la publication.**
+`tests/test_concurrency.py` -- **9 tests**, jusqu'a **24 fils** par test, et un
+degre de parallelisme **variable** parce qu'un test de concurrence a un seul
+degre ne dit rien.
+
+| ce qui est eprouve | |
+|---|---|
+| des interactions differees **concurrentes** ne se melangent pas | 🟢 chaque fil declare un decompte et un modele **differents**, et l'appariement est verifie |
+| aucune interaction decidee **deux fois** | 🟢 identifiants uniques sous 24 fils |
+| 🔴 **`shutdown` au milieu des fils** | 🟢 appele **cinq fois** pendant l'execution : aucun Outcome en double, **aucune interaction sans statut** |
+| un fil qui **leve** | 🟢 refuse immediatement, et les autres restent mesures |
+| le **contexte OTel** ne fuit pas entre fils | 🟢 chaque fil revient au span invalide |
+| le chemin **`async with`** | 🟢 `asyncio.gather` sur 24 taches entrelacees |
+
+🔴 **Et une fenetre de course a ete FERMEE, pas seulement testee.** `_finish`
+verifiait son idempotence par un `if` **non synchronise** : `on_end` et
+`shutdown` peuvent viser la meme interaction depuis deux fils. **12 passes de
+stress ne l'ont pas attrapee** -- ce qui ne prouve pas qu'elle n'y etait pas, et
+un second Outcome serait une seconde **facturation**. Elle est desormais sous
+verrou, et l'ordre de prise est documente pour qu'aucune inversion ne s'installe.
+
+⚠ **Ce que ces tests ne prouvent pas** : **l'absence** de course. Des tests de
+concurrence qui passent montrent qu'on n'a pas trouve, pas qu'il n'y a rien.
+
 ### Ce que 0.2.0 n'etablit pas
 
-- 🔴 **la concurrence.** Un agent, un fil. ⚠ Deux appels de modele simultanes
-  partageant une interaction differee **n'ont pas ete eprouves** ;
+- 🔴 **le partage d'UNE SEULE interaction entre deux appels de modele
+  concurrents.** ⚠ Ce n'est pas un defaut du paquet : le second `declare`
+  ecrase le premier, et c'est le choix de l'appelant. **Un test le dit
+  explicitement**, et c'est pourquoi une couche hote garde une boite a une place
+  qui **refuse** plutot que d'ecraser ;
 - **le streaming** en mode differe ;
 - 🔴 **aucune observation reelle de la jointure sur un fournisseur reel** : elle
   est demontree sur `google-adk` 2.15.1 avec un **modele factice** et une verite
