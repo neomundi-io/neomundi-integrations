@@ -10,6 +10,8 @@ latency it observed, the model and the trace identity, and the NeoMundi
 See ``LIMITATIONS.md`` before drawing conclusions from a score.
 """
 
+from . import correlate
+from .correlate import Join, join
 from .processor import (
     INTERACTION_SPAN_NAME,
     NOT_SUBMITTED_AMBIGUOUS_SPANS,
@@ -33,6 +35,10 @@ from .version import __version__
 
 __all__ = [
     "__version__",
+    # 0.2.0 -- la correlation, en lecture seule. Elle ne soumet rien.
+    "correlate",
+    "join",
+    "Join",
     "NeoMundiSpanProcessor",
     "Interaction",
     "Outcome",

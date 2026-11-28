@@ -260,6 +260,18 @@ class Interaction:
         self._response: Any = None
         self._enter_error: str | None = None
         self.outcome: Outcome | None = None
+        #: 🔴 Opt-in, 0.2.0. Quand c'est vrai, `__exit__` NE finalise PAS :
+        #: le processeur finalise a la fin du span de modele de l'hote. Faux
+        #: par defaut, donc le comportement de 0.1.0 est inchange.
+        self._deferred = False
+        self._finished = False
+        #: 🔴 En mode differe, la decision attend les DEUX : la fin du span de
+        #: modele ET la sortie du bloc. Measure du 2026-11-28 : sans cela, un
+        #: hote dont le span finit DANS le bloc declenchait la fermeture avant
+        #: `declare()`, et le decompte etait perdu -- refus explicite, mais
+        #: piege. Attendre le dernier des deux rend l'option sure partout.
+        self._model_span_seen = False
+        self._block_exited = False
 
     # ------------------------------------------------------------ declare
 
@@ -324,6 +336,13 @@ class Interaction:
             pass
 
     def _finish(self, exc_type: Any) -> Outcome:
+        # 🔴 Idempotent. En mode differe, `on_end` et `shutdown` peuvent tous
+        # deux atteindre la meme interaction ; un second Outcome serait une
+        # seconde observation, donc une mesure inventee.
+        if self._finished and self.outcome is not None:
+            return self.outcome
+        self._finished = True
+        self._processor._forget_deferred(self)
         try:
             outcome = self._processor._decide(self, exc_type)
         except Exception as exc:  # noqa: BLE001 - rule 2
@@ -345,6 +364,22 @@ class Interaction:
         return self
 
     def __exit__(self, exc_type, exc, tb) -> bool:
+        # 🔴 Une exception de l'application n'est JAMAIS differee. Un echec
+        # applicatif est un refus immediat et explicite : attendre un span de
+        # modele qui n'arrivera peut-etre jamais rendrait le refus silencieux,
+        # ce que la regle 3 interdit.
+        if self._deferred and exc_type is None:
+            try:
+                if self._token is not None:
+                    otel_context.detach(self._token)
+                    self._token = None
+            except Exception:  # noqa: BLE001 - rule 2
+                pass
+            self._block_exited = True
+            if self._model_span_seen:
+                # L'hote a termine son span DANS le bloc : rien a differer.
+                self._finish(None)
+            return False
         self._finish(exc_type)
         return False  # the application's own exception is never swallowed
 
@@ -362,6 +397,14 @@ class Interaction:
                 self._token = None
         except Exception:  # noqa: BLE001
             pass
+        if self._deferred and exc_type is None:
+            self._block_exited = True
+            if self._model_span_seen:
+                try:
+                    await asyncio.to_thread(self._finish, None)
+                except Exception:  # noqa: BLE001 - rule 2
+                    pass
+            return False
         try:
             await asyncio.to_thread(self._finish, exc_type)
         except Exception:  # noqa: BLE001 - rule 2
@@ -453,6 +496,9 @@ class NeoMundiSpanProcessor(SpanProcessor):
         #: every descendant that has started and not yet ended).
         self._owners: dict[int, Interaction] = {}
         self._outcomes: list[Outcome] = []
+        #: 🔴 0.2.0 : les interactions differees encore ouvertes. `shutdown`
+        #: les finalise, pour qu'aucune ne reste sans Outcome -- regle 3.
+        self._deferred_pending: list[Interaction] = []
 
     # ---------------------------------------------------------------- state
 
@@ -486,9 +532,49 @@ class NeoMundiSpanProcessor(SpanProcessor):
             raise ValueError("sample_rate must be between 0.0 and 1.0")
         self._sample_rate = float(value)
 
-    def interaction(self, *, metadata: Mapping[str, Any] | None = None) -> Interaction:
-        """Delimit one model call. See :class:`Interaction`."""
-        return Interaction(self, metadata)
+    def interaction(
+        self,
+        *,
+        metadata: Mapping[str, Any] | None = None,
+        close_on_model_span: bool = False,
+    ) -> Interaction:
+        """Delimit one model call. See :class:`Interaction`.
+
+        ``close_on_model_span`` (**0.2.0, opt-in, default off**) defers the
+        decision to the end of the host's model span instead of the end of the
+        ``with`` block.
+
+        🔴 **Why it exists.** Some hosts end their model span *after* the
+        callback an application can hook. Google ADK does: it ends
+        ``generate_content`` after its after-model callback has run. A
+        caller-side block therefore closes **too early**, no GenAI span has
+        ended inside the interaction, and the status is invariably
+        ``not_submitted_no_genai_span`` -- measured on ``google-adk`` 2.15.1.
+
+        ⚠ **What changes for the caller, and it is a real change.** With this
+        on, ``interaction.outcome`` is **None when the block exits**. Read the
+        outcome from ``on_outcome``, :attr:`outcomes` or
+        :attr:`last_outcome`. ⚠ **And the decision then runs on whatever
+        thread ends the model span**, inside the host's ``span.end()``: with
+        ``submit=True`` that round trip is paid there, not in the ``with``
+        block. Use ``submit=False`` first.
+
+        🟢 **What does NOT change**: the count stays caller-declared, the
+        refusals are the same closed set, and an exception raised by the
+        application is **never** deferred -- it is refused immediately.
+
+        🟢 **It is safe on a host that ends its span early too**: the decision
+        waits for the **last** of the two events -- the model span ending and
+        the block exiting. ⚠ An earlier version decided on the span alone, and
+        a host that ends inside the block lost the declared count.
+
+        🔴 **And nothing becomes silent**: an interaction still pending at
+        :meth:`shutdown` is finalised there, with the status its own evidence
+        earns -- no new status is invented for it.
+        """
+        interaction = Interaction(self, metadata)
+        interaction._deferred = bool(close_on_model_span)
+        return interaction
 
     # ------------------------------------------------------- SpanProcessor
     #
@@ -524,12 +610,44 @@ class NeoMundiSpanProcessor(SpanProcessor):
                 ):
                     return
                 del self._owners[span.context.span_id]
-            if _is_genai(span.attributes or {}):
+            attributes = span.attributes or {}
+            if _is_genai(attributes):
                 owner._observed.append(_observe(span))
+            # 🔴 0.2.0 : la fermeture differee. L'ordre compte et il est garanti
+            # par le SDK -- la collecte ci-dessus precede la decision ci-dessous
+            # dans le MEME appel, donc l'interaction voit bien son span.
+            if (
+                owner._deferred
+                and not owner._finished
+                and attributes.get(_OPERATION) in MEASURED_OPERATIONS
+            ):
+                owner._model_span_seen = True
+                # 🔴 On ne decide qu'une fois le bloc SORTI : decider pendant
+                # que l'application est encore dedans fermerait l'interaction
+                # avant son `declare()`.
+                if owner._block_exited:
+                    owner._finish(None)
         except Exception:  # noqa: BLE001 - rule 2
             pass
 
     def shutdown(self) -> None:
+        # 🔴 Regle 3, et c'est ici qu'elle se tient en mode differe : une
+        # interaction dont le span de modele n'est jamais arrive finit quand
+        # meme sur un statut EXPLICITE.
+        #
+        # 🟢 Et aucun statut n'est invente pour elle : `_decide` parle sur les
+        # preuves qu'elle porte -- aucun span GenAI observe donne
+        # `not_submitted_no_genai_span`, un span d'outil seul donne
+        # `not_submitted_unsupported_operation`. Les deux sont deja dans le jeu
+        # ferme, et les deux sont vrais.
+        with self._lock:
+            pendantes = list(self._deferred_pending)
+            self._deferred_pending.clear()
+        for interaction in pendantes:
+            try:
+                interaction._finish(None)
+            except Exception:  # noqa: BLE001 - rule 2
+                pass
         return None
 
     def force_flush(self, timeout_millis: int = 30000) -> bool:
@@ -544,6 +662,14 @@ class NeoMundiSpanProcessor(SpanProcessor):
     def _expect(self, interaction: Interaction) -> None:
         with self._lock:
             self._expected[interaction.interaction_id] = interaction
+            if interaction._deferred and interaction not in self._deferred_pending:
+                self._deferred_pending.append(interaction)
+
+    def _forget_deferred(self, interaction: Interaction) -> None:
+        """Une interaction finalisee ne doit plus etre reprise par `shutdown`."""
+        with self._lock:
+            if interaction in self._deferred_pending:
+                self._deferred_pending.remove(interaction)
 
     def _is_attached(self, interaction: Interaction) -> bool:
         with self._lock:
