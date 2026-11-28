@@ -11,20 +11,123 @@ from the manifest.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 import tomllib
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml  # noqa: E402
 
+#: Les quatre revendications OIDC que `release.yml` presente a PyPI. Elles
+#: sont lues ici pour que le message de prevol ne puisse pas deriver du
+#: workflow : si l'une change la-bas, elle doit changer ici.
+OIDC = {
+    "owner": "neomundi-io",
+    "repository": "neomundi-integrations",
+    "workflow": "release.yml",
+    "environment": "pypi",
+}
+
+#: Mis a `1` pour reconnaitre qu'une PREMIERE publication est voulue et que le
+#: publisher en attente est enregistre cote PyPI.
+AVEU_PREMIERE = "RELEASE_FIRST_PUBLICATION"
+
 
 def fail(message: str) -> int:
     print(f"REFUSED: {message}", file=sys.stderr)
     return 1
+
+
+def existe_sur_pypi(projet: str) -> bool | None:
+    """Vrai, faux, ou None quand la question n'a pas pu etre posee.
+
+    🔴 None n'est PAS faux. Une panne reseau ne doit pas bloquer une
+    publication legitime, et elle ne doit pas non plus passer pour une reponse.
+    """
+    url = f"https://pypi.org/pypi/{projet}/json"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as reponse:  # noqa: S310
+            json.load(reponse)
+        return True
+    except urllib.error.HTTPError as erreur:
+        if erreur.code == 404:
+            return False
+        return None
+    except (OSError, ValueError):
+        return None
+
+
+def prevol_premiere_publication(projet: str) -> int:
+    """🔴 Refuse une PREMIERE publication non reconnue comme telle.
+
+    **Pourquoi ce prevol existe, et ce qu'il a coute.** Le 2026-11-28,
+    `adk-neomundi` 0.1.0 a echoue A L'UPLOAD, **apres** une approbation
+    humaine de l'environnement, sur::
+
+        400 Non-user identities cannot create new projects. This was probably
+        caused by successfully using a pending publisher but specifying the
+        project name incorrectly.
+
+    🟢 La cause n'etait ni le nom -- libre sur PyPI -- ni les metadonnees --
+    `adk-neomundi`, exactement. C'etait l'absence d'un **publisher en attente**
+    cote PyPI : une identite de confiance **ne peut pas creer un projet neuf**.
+
+    ⚠ L'en-tete de `release.yml` le disait deja : *« to register once per
+    package »*. 🔴 **Mais rien ne le verifiait**, donc la premiere publication
+    d'un paquet neuf echouait toujours -- et elle echouait **au pire moment**,
+    apres avoir fait cliquer un humain.
+
+    🟢 Ce prevol tourne dans le job `build`, **avant** le job `publish` et donc
+    **avant** l'approbation. Il transforme un 400 opaque en une liste de quatre
+    valeurs a enregistrer.
+    """
+    etat = existe_sur_pypi(projet)
+    if etat is True:
+        print(f"ok: {projet} already exists on PyPI; its publisher is in place")
+        return 0
+    if etat is None:
+        # 🔴 UNCHECKED, et surtout pas "absent".
+        print(
+            f"UNCHECKED: could not ask PyPI whether {projet} exists. "
+            "Not treated as absent: a network failure is not an answer."
+        )
+        return 0
+    if os.environ.get(AVEU_PREMIERE, "").strip() == "1":
+        print(
+            f"ok: {projet} is NOT yet on PyPI, and {AVEU_PREMIERE}=1 "
+            "acknowledges a first publication"
+        )
+        return 0
+
+    lignes = [
+        f"{projet} does not exist on PyPI yet, so this is its FIRST",
+        "publication -- and a Trusted Publisher is a non-user identity, which",
+        "cannot create a new project. PyPI will answer 400 at upload time,",
+        "AFTER a human has approved the environment.",
+        "",
+        "Register a PENDING publisher on PyPI first, with EXACTLY these values:",
+        "",
+        f"    PyPI project name   {projet}",
+    ]
+    lignes += [f"    {cle:<20}{valeur}" for cle, valeur in OIDC.items()]
+    lignes += [
+        "",
+        "    https://pypi.org/manage/account/publishing/",
+        "",
+        "Then re-run this release. Once the project exists, its publisher is",
+        "permanent and this preflight passes on its own.",
+        "",
+        f"If the pending publisher IS already registered, set {AVEU_PREMIERE}=1",
+        "to say so -- this preflight cannot see pending publishers, PyPI does",
+        "not expose them.",
+    ]
+    return fail("\n".join(lignes))
 
 
 def main() -> int:
@@ -65,6 +168,13 @@ def main() -> int:
             "publication is intentionally blocked by the 'Private :: Do Not Upload' "
             "classifier; remove it only in a separate, approved activation commit"
         )
+
+    # 🔴 Le prevol passe AVANT la verification du tag : une premiere
+    # publication non enregistree echouera de toute facon, et le dire tot coute
+    # moins qu'un 400 apres une approbation humaine.
+    souci = prevol_premiere_publication(project["name"])
+    if souci:
+        return souci
 
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     try:

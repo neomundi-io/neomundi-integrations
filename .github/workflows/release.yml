@@ -20,6 +20,17 @@ name: Release to PyPI (manual, gated)
 #
 # One workflow file serves every integration, so this is registered once per
 # PyPI project name and never changes afterwards.
+#
+# 🔴 CE PARAGRAPHE ETAIT VRAI ET NON VERIFIE, et cela s'est paye le 2026-11-28 :
+# `adk-neomundi` 0.1.0 a echoue A L'UPLOAD, APRES une approbation humaine, sur
+# `400 Non-user identities cannot create new projects`. Le nom etait libre et
+# les metadonnees exactes ; il manquait le publisher EN ATTENTE.
+#
+# 🟢 `tools/check_release.py` porte desormais un PREVOL : si le projet n'existe
+# pas encore sur PyPI, il refuse DANS LE JOB `build` -- donc avant que
+# quiconque ait a cliquer -- et imprime les quatre valeurs a enregistrer.
+# ⚠ Il ne peut pas voir un publisher en attente : PyPI ne les expose pas. Un
+# `RELEASE_FIRST_PUBLICATION=1` sert a declarer qu'il est enregistre.
 # ---------------------------------------------------------------------------
 on:
   workflow_dispatch:
