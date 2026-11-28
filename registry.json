@@ -2,7 +2,7 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 7,
+    "active": 8,
     "archived": 0,
     "evidence_e2_or_better": 7,
     "published": 7
@@ -22,6 +22,102 @@
     "archived"
   ],
   "integrations": [
+    {
+      "slug": "adk",
+      "name": "Google ADK",
+      "technology": {
+        "name": "Google Agent Development Kit (Python)",
+        "homepage": "https://google.github.io/adk-docs/",
+        "what_it_is": "Google's framework for building agents. It emits OpenTelemetry GenAI spans of its own for the model calls and the tool calls it runs, which an application exports to the tracing backend it already has."
+      },
+      "package": {
+        "name": "adk-neomundi",
+        "import_name": "adk_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": null
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 23,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0,
+        "proof": null,
+        "reason": "Twenty-three deterministic offline tests, no credential and no socket: the one-slot mailbox refuses rather than overwrites, both callbacks return None and never raise, the count comes from the provider's response and never from a span, and the interaction is handed to otel-neomundi's deferred close rather than decided here. The chain was additionally run end to end against google-adk 2.15.1 with a stub model: measurement and model-to-tool join both succeeded on the default telemetry schema. No real provider call has been made."
+      },
+      "compatibility": {
+        "python": [
+          "3.11",
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "google-adk",
+          "min": "2.15.1",
+          "max": "<3.0",
+          "verified": "2.15.1"
+        },
+        "neomundi_sdk": {
+          "min": "2.1.0",
+          "verified": "2.2.0"
+        },
+        "requires": [
+          "otel-neomundi 0.2.0 REQUIRED at runtime; floor declared >=0.1.0 because 0.2.0 is not published"
+        ],
+        "measurement_version_verified": "none (E1)"
+      },
+      "value": {
+        "host_keeps": "Google ADK keeps the agent, the tools, the runner, its own telemetry and the tracing backend you already run. Nothing is replaced and no model call is rewritten, blocked or read.",
+        "neomundi_adds": "Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed.",
+        "complements_not_replaces": [
+          "Google ADK's own OpenTelemetry telemetry",
+          "otel-neomundi, which this integration DEPENDS ON and never duplicates",
+          "your tracing backend (Jaeger, Tempo, Cloud Trace, Datadog...)"
+        ],
+        "typical_use": [
+          "Measure the model turns of an ADK agent without a second timer or a second instrumentation.",
+          "Read a tool's recorded result next to the model answer that consumed it, from telemetry alone.",
+          "Find out, for free, which of your agent's turns could be measured, with submit=False."
+        ]
+      },
+      "entrypoint": {
+        "kind": "callbacks",
+        "symbol": "adk_neomundi.callbacks",
+        "snippet": "processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)\nprovider.add_span_processor(processor)\nbefore, after, mailbox = callbacks(processor)\nagent = LlmAgent(..., before_model_callback=before, after_model_callback=after)\n# the Outcome arrives on processor.outcomes, after ADK ends its model span\n# join(spans, trace_id=o.trace_id, span_id) gives the tool result it consumed\n"
+      },
+      "refusals": [
+        "A token count read from a span is never submitted; only the count the provider returned in its response.",
+        "A second model call while one is still pending is REFUSED, not overwritten -- a wrong measurement is worse than a missing one, and mailbox.refused counts them.",
+        "An exception raised by the application is refused immediately and never deferred.",
+        "A model span that never ends yields an explicit refusal at shutdown, never a fabricated measurement.",
+        "Several tool spans in one trace are ambiguous; which one the model consumed is not guessed."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's response is submitted. Start with submit=False, which needs no key and opens no socket."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": null,
+      "last_verified": "2026-11-28",
+      "directory": "integrations/adk",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/adk'"
+    },
     {
       "slug": "langchain",
       "name": "LangChain",

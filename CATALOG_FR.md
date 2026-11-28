@@ -8,6 +8,45 @@
 ---
 
 
+## Google ADK
+
+> Google's framework for building agents. It emits OpenTelemetry GenAI spans of its own for the model calls and the tool calls it runs, which an application exports to the tracing backend it already has.
+
+| | |
+| --- | --- |
+| Paquet | `adk-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/adk'` |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.11, 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `google-adk` 2.15.1 (bornes 2.15.1 → <3.0) |
+| SDK NeoMundi | ≥ 2.1.0, vérifié 2.2.0 |
+| `measurement_version` vérifiée | **none (E1)** |
+| Tests hors ligne | 23 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | None · dernière vérification 2026-11-28 |
+
+**Ce que la technologie garde.** Google ADK keeps the agent, the tools, the runner, its own telemetry and the tracing backend you already run. Nothing is replaced and no model call is rewritten, blocked or read.
+
+**Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed.
+
+**Complète, ne remplace pas :** Google ADK's own OpenTelemetry telemetry, otel-neomundi, which this integration DEPENDS ON and never duplicates, your tracing backend (Jaeger, Tempo, Cloud Trace, Datadog...).
+
+**Ce qu'elle refuse de faire.**
+
+- A token count read from a span is never submitted; only the count the provider returned in its response.
+- A second model call while one is still pending is REFUSED, not overwritten -- a wrong measurement is worse than a missing one, and mailbox.refused counts them.
+- An exception raised by the application is refused immediately and never deferred.
+- A model span that never ends yields an explicit refusal at shutdown, never a fabricated measurement.
+- Several tool spans in one trace are ambiguous; which one the model consumed is not guessed.
+
+🔴 Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's response is submitted. Start with submit=False, which needs no key and opens no socket.
+
+[Guide](integrations/adk/README_FR.md) · [Limites](integrations/adk/LIMITATIONS.md) · [Valeur et ROI](integrations/adk/VALUE.md) · [Notebook](integrations/adk/notebooks/quickstart.ipynb) · [Exemples](integrations/adk/examples/) · [Journal](integrations/adk/CHANGELOG.md)
+
+
 ## LangChain
 
 > The most widely used framework for composing LLM applications: chains, retrievers, agents and tools.

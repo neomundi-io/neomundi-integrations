@@ -1,0 +1,72 @@
+# adk-neomundi
+
+Mesurer les appels de modele d'un agent **Google ADK** avec NeoMundi, par les
+spans OpenTelemetry que l'ADK emet deja.
+
+> 🔴 **Non publie.** Ce paquet n'est pas sur PyPI, et sa publication est
+> bloquee par un classifieur `Private :: Do Not Upload`. Il depend en outre de
+> `otel-neomundi>=0.2.0`, qui n'est pas publiee non plus.
+
+## Ce qu'il est, et ce qu'il n'est pas
+
+🔴 **Ce paquet est deliberement mince** : **deux rappels ADK et une boite a
+une place**. Le processeur de spans, l'`Outcome`, l'appartenance par parente, le
+jeu ferme de refus, la fermeture differee et la jointure modele-outil vivent
+tous dans [`otel-neomundi`](../otel/README_FR.md) et sont **importes**.
+
+⚠ **Pourquoi cela compte** : aucune de ces pieces ne connait Google. Une copie
+dans un paquet nomme `adk-neomundi` ferait payer le prochain hote une seconde
+fois.
+
+## Utiliser
+
+```python
+from opentelemetry.sdk.trace import TracerProvider
+from otel_neomundi import NeoMundiSpanProcessor, join
+from adk_neomundi import callbacks
+
+provider = TracerProvider()
+# Commencer ici : submit=False ne demande aucune cle et n'ouvre aucun socket.
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)
+provider.add_span_processor(processor)
+
+before, after, mailbox = callbacks(processor)
+
+agent = LlmAgent(
+    name="validateur",
+    model="gemini-3.5-flash-lite",
+    tools=[valider_adresse],
+    before_model_callback=before,
+    after_model_callback=after,
+)
+```
+
+L'`Outcome` arrive sur `processor.outcomes` **apres que l'ADK a termine son span
+de modele** -- plus tard que la fin de n'importe quel rappel. C'est toute la
+raison d'etre de `close_on_model_span=True`.
+
+### Lire le resultat d'outil que le modele a consomme
+
+🔴 **Demande `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY`.**
+⚠ **Et cette valeur met le contenu des reponses d'outil dans les spans** : si
+votre outil manipule des donnees personnelles, votre telemetrie aussi.
+
+⚠ **La valeur `true` NE MARCHE PAS pour cela** : elle resout vers `EVENT_ONLY`,
+donc sur l'evenement et **pas** sur le span. Signale en amont :
+[google/adk-python#8432](https://github.com/google/adk-python/issues/8432).
+
+## Ce qu'il refuse de faire
+
+- soumettre un decompte **lu sur un span** -- seulement celui que le fournisseur
+  a rendu ;
+- mesurer un **second** appel de modele pendant qu'un premier est en attente : la
+  boite **refuse**, et `mailbox.refused` les compte. ⚠ **Lire ce nombre** : non
+  nul, il signifie que des tours ont tourne **non mesures** ;
+- differer une interaction dans laquelle l'**application a leve** ;
+- **deviner** quel resultat d'outil un appel de modele a consomme quand plusieurs
+  sont candidats.
+
+## Avant d'en tirer une conclusion
+
+Lire [`LIMITATIONS.md`](LIMITATIONS.md). Le niveau de preuve est **E1** : des
+tests hors ligne. 🔴 **Aucun appel reel n'a eu lieu.**

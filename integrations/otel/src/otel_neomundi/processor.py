@@ -272,6 +272,14 @@ class Interaction:
         #: piege. Attendre le dernier des deux rend l'option sure partout.
         self._model_span_seen = False
         self._block_exited = False
+        #: 🔴 Garde l'idempotence de `_finish` sous concurrence. `on_end` et
+        #: `shutdown` peuvent viser la MEME interaction depuis deux fils, et
+        #: un `if` non synchronise laisse les deux passer. 12 passes de stress
+        #: n'ont pas attrape la fenetre -- ce qui ne prouve pas qu'elle n'y est
+        #: pas, et un second Outcome serait une seconde FACTURATION.
+        #: ⚠ Ordre de prise : cette serrure PUIS celle du processeur. `shutdown`
+        #: relache la sienne avant d'appeler `_finish`, donc pas d'inversion.
+        self._verrou = threading.Lock()
 
     # ------------------------------------------------------------ declare
 
@@ -336,12 +344,22 @@ class Interaction:
             pass
 
     def _finish(self, exc_type: Any) -> Outcome:
-        # 🔴 Idempotent. En mode differe, `on_end` et `shutdown` peuvent tous
-        # deux atteindre la meme interaction ; un second Outcome serait une
-        # seconde observation, donc une mesure inventee.
-        if self._finished and self.outcome is not None:
-            return self.outcome
-        self._finished = True
+        # 🔴 Idempotent, et synchronise. En mode differe, `on_end` et
+        # `shutdown` peuvent tous deux atteindre la meme interaction depuis
+        # deux fils ; un second Outcome serait une seconde observation, donc
+        # une mesure inventee -- et en `submit=True`, une seconde facturation.
+        with self._verrou:
+            if self._finished:
+                return (
+                    self.outcome
+                    if self.outcome is not None
+                    else Outcome(
+                        interaction_id=self.interaction_id,
+                        status=NOT_SUBMITTED_INTERNAL_ERROR,
+                        reason="finish re-entered before the first one completed",
+                    )
+                )
+            self._finished = True
         self._processor._forget_deferred(self)
         try:
             outcome = self._processor._decide(self, exc_type)
