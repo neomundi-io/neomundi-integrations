@@ -115,8 +115,7 @@ def _carrier_of(attributes: dict[str, Any]) -> tuple[str | None, str | None]:
     return None, None
 
 
-def join(spans: Any, *, trace_id: str | None = None,
-         model_span_id: str | None = None) -> Join:
+def join(spans: Any, *, trace_id: str | None = None, model_span_id: str | None = None) -> Join:
     """Find the tool result the model call consumed. 🔴 Never raises.
 
     ``spans`` is any iterable of ended spans — what an in-memory exporter or a
@@ -137,9 +136,9 @@ def join(spans: Any, *, trace_id: str | None = None,
             return Join(False, NO_ANCHOR)
 
         outils = [
-            span for span in spans
-            if _trace_id(span) == trace_id
-            and _attributes(span).get(_OPERATION) == _TOOL_OPERATION
+            span
+            for span in spans
+            if _trace_id(span) == trace_id and _attributes(span).get(_OPERATION) == _TOOL_OPERATION
         ]
         if not outils:
             return Join(False, NO_TOOL_SPAN, trace_id=trace_id)
@@ -149,8 +148,7 @@ def join(spans: Any, *, trace_id: str | None = None,
             attributes = _attributes(span)
             carrier, result = _carrier_of(attributes)
             if carrier is not None:
-                nom = next((attributes[k] for k in _TOOL_NAME if attributes.get(k)),
-                           None)
+                nom = next((attributes[k] for k in _TOOL_NAME if attributes.get(k)), None)
                 porteurs.append((carrier, result, nom))
 
         if not porteurs:
@@ -161,7 +159,6 @@ def join(spans: Any, *, trace_id: str | None = None,
             return Join(False, AMBIGUOUS_TOOL_SPANS, trace_id=trace_id)
 
         carrier, result, nom = porteurs[0]
-        return Join(True, None, carrier, nom if isinstance(nom, str) else None,
-                    result, trace_id)
+        return Join(True, None, carrier, nom if isinstance(nom, str) else None, result, trace_id)
     except Exception:  # noqa: BLE001 - same rule 2 as the processor
         return Join(False, NO_ANCHOR)

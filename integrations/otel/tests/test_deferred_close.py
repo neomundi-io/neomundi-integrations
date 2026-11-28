@@ -47,12 +47,15 @@ def _tard(pipeline: Pipeline, processeur: Any, *, submit: bool = False) -> Any:
     interaction = processeur.interaction(close_on_model_span=True)
     span = None
     with interaction:
-        span = tracer.start_span("generate_content faux-modele", attributes={
-            "gen_ai.operation.name": "generate_content",
-            "gen_ai.provider.name": "faux",
-            "gen_ai.request.model": "faux-modele",
-            "gen_ai.response.model": "faux-modele",
-        })
+        span = tracer.start_span(
+            "generate_content faux-modele",
+            attributes={
+                "gen_ai.operation.name": "generate_content",
+                "gen_ai.provider.name": "faux",
+                "gen_ai.request.model": "faux-modele",
+                "gen_ai.response.model": "faux-modele",
+            },
+        )
         interaction.declare(token_count=64)
     # 🔴 Hors du bloc : c'est ici que l'hote termine son span.
     assert interaction.outcome is None, "rien ne doit etre decide a la sortie"
@@ -62,16 +65,20 @@ def _tard(pipeline: Pipeline, processeur: Any, *, submit: bool = False) -> Any:
 
 # ============================================================ le chemin repare
 
+
 def test_sans_l_option_le_defaut_se_reproduit(pipeline: Pipeline) -> None:
     """🔴 La preuve que le probleme est reel : meme sequence, option OFF."""
     processeur = pipeline.attach(submit=False)
     tracer = pipeline.provider.get_tracer("faux_hote")
-    interaction = processeur.interaction()          # <- 0.1.0, par defaut
+    interaction = processeur.interaction()  # <- 0.1.0, par defaut
     with interaction:
-        span = tracer.start_span("generate_content faux-modele", attributes={
-            "gen_ai.operation.name": "generate_content",
-            "gen_ai.provider.name": "faux",
-        })
+        span = tracer.start_span(
+            "generate_content faux-modele",
+            attributes={
+                "gen_ai.operation.name": "generate_content",
+                "gen_ai.provider.name": "faux",
+            },
+        )
         interaction.declare(token_count=64)
     span.end()
     assert interaction.outcome is not None
@@ -105,10 +112,13 @@ def test_sans_declaration_le_refus_est_le_meme(pipeline: Pipeline) -> None:
     tracer = pipeline.provider.get_tracer("faux_hote")
     interaction = processeur.interaction(close_on_model_span=True)
     with interaction:
-        span = tracer.start_span("generate_content m", attributes={
-            "gen_ai.operation.name": "generate_content",
-            "gen_ai.provider.name": "faux",
-        })
+        span = tracer.start_span(
+            "generate_content m",
+            attributes={
+                "gen_ai.operation.name": "generate_content",
+                "gen_ai.provider.name": "faux",
+            },
+        )
         # 🔴 rien n'est declare
     span.end()
     assert processeur.last_outcome.status == "not_submitted_no_token_count"
@@ -116,8 +126,8 @@ def test_sans_declaration_le_refus_est_le_meme(pipeline: Pipeline) -> None:
 
 # ======================================================== ce qui ne doit PAS ceder
 
-def test_une_exception_de_l_application_n_est_JAMAIS_differee(
-        pipeline: Pipeline) -> None:
+
+def test_une_exception_de_l_application_n_est_JAMAIS_differee(pipeline: Pipeline) -> None:
     """🔴 Garantie 3, dans son cas le plus dangereux.
 
     Attendre un span de modele qui n'arrivera peut-etre jamais rendrait le
@@ -133,8 +143,7 @@ def test_une_exception_de_l_application_n_est_JAMAIS_differee(
     assert interaction.outcome.status == NOT_SUBMITTED_APPLICATION_ERROR
 
 
-def test_un_span_de_modele_qui_n_arrive_JAMAIS_finit_sur_un_statut(
-        pipeline: Pipeline) -> None:
+def test_un_span_de_modele_qui_n_arrive_JAMAIS_finit_sur_un_statut(pipeline: Pipeline) -> None:
     """🔴 Garantie 3. `shutdown` ne laisse aucune interaction sans Outcome.
 
     🟢 Et aucun statut n'est invente : `not_submitted_no_genai_span` dit
@@ -151,8 +160,7 @@ def test_un_span_de_modele_qui_n_arrive_JAMAIS_finit_sur_un_statut(
     assert interaction.outcome.status in OUTCOMES
 
 
-def test_shutdown_est_idempotent_et_ne_produit_pas_deux_Outcomes(
-        pipeline: Pipeline) -> None:
+def test_shutdown_est_idempotent_et_ne_produit_pas_deux_Outcomes(pipeline: Pipeline) -> None:
     """🔴 Un second Outcome serait une seconde observation, donc une mesure
     inventee -- et en mode `submit=True`, une facturation en double.
     """
@@ -166,8 +174,7 @@ def test_shutdown_est_idempotent_et_ne_produit_pas_deux_Outcomes(
     assert len(processeur.outcomes) == 1
 
 
-def test_le_span_de_modele_puis_shutdown_ne_decide_QU_UNE_FOIS(
-        pipeline: Pipeline) -> None:
+def test_le_span_de_modele_puis_shutdown_ne_decide_QU_UNE_FOIS(pipeline: Pipeline) -> None:
     processeur = pipeline.attach(submit=False)
     _tard(pipeline, processeur)
     processeur.shutdown()
@@ -185,10 +192,13 @@ def test_un_span_d_OUTIL_ne_ferme_PAS_l_interaction(pipeline: Pipeline) -> None:
     tracer = pipeline.provider.get_tracer("faux_hote")
     interaction = processeur.interaction(close_on_model_span=True)
     with interaction:
-        outil = tracer.start_span("execute_tool x", attributes={
-            "gen_ai.operation.name": "execute_tool",
-            "gen_ai.tool.name": "x",
-        })
+        outil = tracer.start_span(
+            "execute_tool x",
+            attributes={
+                "gen_ai.operation.name": "execute_tool",
+                "gen_ai.tool.name": "x",
+            },
+        )
         interaction.declare(token_count=64)
     outil.end()
     assert interaction.outcome is None, "un span d'outil ne decide rien"
@@ -198,7 +208,8 @@ def test_un_span_d_OUTIL_ne_ferme_PAS_l_interaction(pipeline: Pipeline) -> None:
 
 
 def test_deux_interactions_differees_SEQUENTIELLES_sont_chacune_mesurees(
-        pipeline: Pipeline) -> None:
+    pipeline: Pipeline,
+) -> None:
     """Le cas reel d'un agent : un tour d'outil puis un tour de reponse."""
     processeur = pipeline.attach(submit=False)
     _tard(pipeline, processeur)
@@ -215,8 +226,8 @@ def test_rien_ne_fuit_dans_l_outcome_differe(pipeline: Pipeline) -> None:
 
 # ================================================ et le chemin ordinaire tient
 
-def test_le_defaut_est_inchange_sur_un_vrai_appel_instrumente(
-        pipeline: Pipeline) -> None:
+
+def test_le_defaut_est_inchange_sur_un_vrai_appel_instrumente(pipeline: Pipeline) -> None:
     """🔴 Retrocompatibilite : sans l'option, 0.1.0 a l'identique."""
     processeur = pipeline.attach(submit=False)
     with processeur.interaction() as interaction:
@@ -226,8 +237,7 @@ def test_le_defaut_est_inchange_sur_un_vrai_appel_instrumente(
     assert interaction.outcome.status == NOT_SUBMITTED_LOCAL_ONLY
 
 
-def test_l_option_marche_aussi_sur_un_vrai_appel_instrumente(
-        pipeline: Pipeline) -> None:
+def test_l_option_marche_aussi_sur_un_vrai_appel_instrumente(pipeline: Pipeline) -> None:
     """🟢 Ici le span de l'instrumentation finit DANS le bloc -- donc la
     fermeture differee se declenche immediatement, et le resultat est le meme.
     """
