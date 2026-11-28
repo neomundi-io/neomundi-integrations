@@ -291,7 +291,7 @@
 | Target verified | `opentelemetry-sdk` 1.45.2 (bounds 1.45.2 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.1.0 |
 | `measurement_version` verified | **3.5.0 (E2, 2026-11-26)** |
-| Offline tests | 48 |
+| Offline tests | 101 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |

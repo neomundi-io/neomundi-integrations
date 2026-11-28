@@ -720,12 +720,12 @@
       "maturity": "beta",
       "evidence": {
         "level": "e2",
-        "offline_tests": 48,
+        "offline_tests": 101,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "cost_chf": 0.12,
         "proof": "evidence/e2_qualification_20261126T210719Z.json",
-        "reason": "Four real interactions through the openai client instrumented by opentelemetry-instrumentation-openai-v2, against Ollama's OpenAI-compatible endpoint, with NeoMundiSpanProcessor on the tracer provider. The application declares the count from reply.usage.total_tokens; all four served measurement_version 3.5.0 and were re-read as persisted. Two further phases were refused on real spans and billed nothing: a span carrying the provider's usage where the application declared nothing, and a streamed call without include_usage. OpenTelemetry has no attribute distinguishing a published count from an estimate, so a count the application does not declare is refused rather than read off the span."
+        "reason": "0.2.0 adds two opt-in generic capabilities -- a deferred close for hosts that end their model span after the application's callback, and a read-only model-to-tool join -- with 44 further offline tests and 9 concurrency tests up to 24 threads. 🔴 Neither changes what is submitted: the count stays caller-declared and the refusal set is unchanged. The E2 evidence below is unchanged and still describes 0.1.0's real run. Four real interactions through the openai client instrumented by opentelemetry-instrumentation-openai-v2, against Ollama's OpenAI-compatible endpoint, with NeoMundiSpanProcessor on the tracer provider. The application declares the count from reply.usage.total_tokens; all four served measurement_version 3.5.0 and were re-read as persisted. Two further phases were refused on real spans and billed nothing: a span carrying the provider's usage where the application declared nothing, and a streamed call without include_usage. OpenTelemetry has no attribute distinguishing a published count from an estimate, so a count the application does not declare is refused rather than read off the span."
       },
       "compatibility": {
         "python": [

@@ -291,7 +291,7 @@
 | Cible vérifiée | `opentelemetry-sdk` 1.45.2 (bornes 1.45.2 → <2.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.1.0 |
 | `measurement_version` vérifiée | **3.5.0 (E2, 2026-11-26)** |
-| Tests hors ligne | 48 |
+| Tests hors ligne | 101 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-11-26 · dernière vérification 2026-11-26 |
