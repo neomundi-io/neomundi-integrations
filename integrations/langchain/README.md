@@ -178,4 +178,4 @@ python scripts/real_execution_proof.py --max-billed 10
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](../../LICENSE).
