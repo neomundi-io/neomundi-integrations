@@ -35,7 +35,7 @@ evidence:
   # 🔴 E1, et declare comme tel. Aucun appel reel n'a eu lieu : le modele du
   # banc est un BOUCHON LOCAL. E2 demande une campagne facturee, non menee.
   level: e1
-  offline_tests: 24
+  offline_tests: 32
   real_observations: 0
   observations_verified_persisted: 0
   cost_chf: 0.0
@@ -51,7 +51,16 @@ evidence:
     and wiring is REFUSED when CrewAI already writes spans into the target
     provider, which would give not_submitted_ambiguous_spans. The chain was
     additionally run end to end against crewai 1.15.45 with a local stub
-    provider over real HTTP. No real provider call has been made.
+    provider over real HTTP: the chain DECIDED -- not_submitted_local_only
+    rather than not_submitted_no_genai_span -- with a token count of 40,
+    exactly what the provider declared. Eight further tests cover the
+    per-provider usage aliases found by reading crewAIInc/crewAI#8197:
+    Gemini publishes no total_tokens at all, Bedrock's aliases are missing
+    from the host normaliser so its usage reads all-zero, and a partial
+    payload makes the normaliser RECONSTITUTE a total the provider never
+    published. In the last three cases the connector declares None, never
+    a zero and never a reconstituted total. No real provider call has
+    been made.
 
 compatibility:
   python: ["3.11", "3.12", "3.13"]

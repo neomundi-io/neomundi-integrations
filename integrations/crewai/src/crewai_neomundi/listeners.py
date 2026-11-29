@@ -149,6 +149,132 @@ def _refuser_la_fermeture_differee(processor: Any) -> None:
         raise RuntimeError("processor.interaction() takes no parameters at all")
 
 
+#: Les cles qui portent un TOTAL explicitement publie par un fournisseur.
+#: ⚠ Un total RECONSTITUE n'en fait pas partie -- voir `_total_du_fournisseur`.
+CLES_TOTAL = ("total_tokens", "total_token_count", "totalTokens")
+
+
+def _brut(usage: Any) -> dict | None:
+    """La charge `usage` sous forme de dictionnaire, quelle que soit sa forme.
+
+    ⚠ Trois formes ont ete rencontrees : un dictionnaire, un objet Pydantic
+    (`model_dump`), et un objet a attributs de CLASSE -- dont le `__dict__`
+    d'instance est **vide**. La troisieme a fait echouer un test, et c'est elle
+    qui a motive cette fonction.
+    """
+    if usage is None:
+        return None
+    if isinstance(usage, dict):
+        return usage
+    for methode in ("model_dump", "dict"):
+        f = getattr(usage, methode, None)
+        if callable(f):
+            try:
+                rendu = f()
+            except Exception:  # noqa: BLE001
+                rendu = None
+            if isinstance(rendu, dict) and rendu:
+                return rendu
+    # 🔴 Dernier recours : balayer les noms connus, y compris les attributs de
+    # classe que `__dict__` ne montre pas.
+    noms = (
+        "total_tokens",
+        "total_token_count",
+        "totalTokens",
+        "prompt_tokens",
+        "prompt_token_count",
+        "input_tokens",
+        "inputTokens",
+        "completion_tokens",
+        "candidates_token_count",
+        "output_tokens",
+        "outputTokens",
+        "cached_tokens",
+        "cached_prompt_tokens",
+        "cache_read_input_tokens",
+    )
+    recolte = {n: getattr(usage, n) for n in noms if getattr(usage, n, None) is not None}
+    return recolte or None
+
+
+def _normalise(brut: dict | None) -> Any:
+    """Passe par le normaliseur DE L'HOTE, ou rend `None`.
+
+    🟢 **Utiliser le normaliseur de l'hote plutot que recopier sa table
+    d'alias** : `UsageMetrics.from_provider_dict` accepte `prompt_tokens` /
+    `prompt_token_count` (Gemini) / `input_tokens` (Anthropic) et leurs
+    equivalents. ⚠ Recopier la table nous ferait diverger des fournisseurs que
+    l'hote ajoute.
+    """
+    if not brut:
+        return None
+    try:
+        from crewai.types.usage_metrics import UsageMetrics  # noqa: PLC0415
+
+        return UsageMetrics.from_provider_dict(brut)
+    except Exception:  # noqa: BLE001 - l'hote peut changer de chemin
+        return None
+
+
+def _total_du_fournisseur(usage: Any) -> int | None:
+    """Le total que le FOURNISSEUR a publie, ou `None`. **Jamais reconstitue.**
+
+    🔴 **Deux defauts trouves le 2026-11-29, et le second contre moi-meme.**
+
+    1. une premiere version ne lisait que `total_tokens`. Chez Gemini cette
+       cle **n'existe pas** -- `crewAIInc/crewAI#8197` -- donc chaque tour
+       aurait ete refuse ;
+    2. la correction suivante passait par le normaliseur de l'hote et
+       declarait **tout ce qu'il rendait**. 🔴 Or
+       `from_provider_dict({"prompt_tokens": 17})` rend un total de **17** :
+       le normaliseur **reconstitue** un total a partir d'une charge
+       **partielle**. Declarer ce 17 aurait annonce un total que le
+       fournisseur **n'a pas publie**.
+
+    🟢 **La regle retenue** : un total n'est declare que si la charge le
+    **soutient** -- une cle de total explicite, **ou** une entree ET une sortie
+    toutes deux presentes. Sinon `None`, et le processeur refuse honnetement.
+
+    ⚠ **Et un zero n'est jamais substitue a une absence** : les alias Bedrock
+    manquent encore au normaliseur (`#8197`), donc un usage Bedrock ressort
+    **tout a zero**. `0` se lirait comme *« zero jeton mesure »*.
+    """
+    brut = _brut(usage)
+    if not brut:
+        return None
+
+    explicite = next((brut[c] for c in CLES_TOTAL if brut.get(c)), None)
+    n = _normalise(brut)
+    if n is None:
+        return int(explicite) if explicite else None
+
+    invite = getattr(n, "prompt_tokens", None) or None
+    reponse = getattr(n, "completion_tokens", None) or None
+    total = getattr(n, "total_tokens", None) or None
+
+    if explicite:
+        return int(explicite)
+    # 🔴 Reconstitue seulement si les DEUX cotes sont la.
+    if invite is not None and reponse is not None and total:
+        return int(total)
+    return None
+
+
+def _entree_sortie_du_fournisseur(usage: Any) -> tuple[int | None, int | None]:
+    """Entree et sortie, normalisees PAR L'HOTE. ⚠ Memes alias que le total.
+
+    🟢 Celles-ci se posent **independamment** du total : un span qui porte une
+    entree sans sortie est informatif, alors qu'un total incomplet serait faux.
+    """
+    n = _normalise(_brut(usage))
+    if n is None:
+        return None, None
+    return (
+        getattr(n, "prompt_tokens", None) or None,
+        getattr(n, "completion_tokens", None) or None,
+    )
+
+
 def listen(
     processor: Any,
     *,
@@ -227,36 +353,14 @@ def listen(
             if interaction is None:
                 return
             usage = getattr(event, "usage", None)
-            total = None
-            if usage is not None:
-                # ⚠ `usage` est un objet Pydantic OU un dictionnaire selon le
-                # chemin. Les deux formes ont été observées.
-                total = (
-                    usage.get("total_tokens")
-                    if isinstance(usage, dict)
-                    else getattr(usage, "total_tokens", None)
-                )
+            total = _total_du_fournisseur(usage)
             if span is not None:
                 # 🟢 Le décompte figure AUSSI sur le span, en entrée/sortie,
                 # parce que la convention OTel ne définit pas de total.
-                entree = (
-                    (
-                        usage.get("prompt_tokens")
-                        if isinstance(usage, dict)
-                        else getattr(usage, "prompt_tokens", None)
-                    )
-                    if usage is not None
-                    else None
-                )
-                sortie = (
-                    (
-                        usage.get("completion_tokens")
-                        if isinstance(usage, dict)
-                        else getattr(usage, "completion_tokens", None)
-                    )
-                    if usage is not None
-                    else None
-                )
+                # ⚠ Memes alias que pour le total : chez Gemini la cle est
+                # `prompt_token_count`, chez Anthropic `input_tokens`. Lire
+                # `prompt_tokens` seul posait un span MUET sur ces fournisseurs.
+                entree, sortie = _entree_sortie_du_fournisseur(usage)
                 if entree is not None:
                     span.set_attribute("gen_ai.usage.input_tokens", int(entree))
                 if sortie is not None:

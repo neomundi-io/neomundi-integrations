@@ -393,3 +393,67 @@ def test_le_paquet_declare_sa_dependance_a_otel_neomundi():
         assert re.search(r">=0\.2\.", brut), brut
         return
     raise AssertionError("the distribution declares no `otel-neomundi>=` floor")
+
+
+# ==========================================================================
+# 🔴 Les alias de `usage` changent selon le fournisseur -- crewAIInc/crewAI#8197
+# ==========================================================================
+
+
+@pytest.mark.parametrize(
+    ("nom", "charge", "attendu"),
+    [
+        # 🟢 OpenAI : un total explicite.
+        ("openai", {"prompt_tokens": 17, "completion_tokens": 23, "total_tokens": 40}, 40),
+        # 🟢 Gemini : AUCUN `total_tokens`. Une premiere version du connecteur
+        # declarait None ici, donc chaque tour aurait ete refuse.
+        ("gemini", {"prompt_token_count": 11, "candidates_token_count": 7}, 18),
+        # 🟢 Anthropic : `input_tokens` / `output_tokens`.
+        ("anthropic", {"input_tokens": 5, "output_tokens": 3}, 8),
+        # 🔴 Bedrock : les alias MANQUENT au normaliseur de l'hote (#8197), donc
+        # tout ressort a zero. ⚠ `0` se lirait comme « zero jeton mesure » :
+        # on declare `None`, et le processeur refuse honnetement.
+        ("bedrock", {"inputTokens": 5, "outputTokens": 3}, None),
+        # 🔴 Charge PARTIELLE : le normaliseur reconstitue un total de 17. Le
+        # declarer annoncerait un total que le fournisseur n'a pas publie.
+        ("partielle", {"prompt_tokens": 17}, None),
+        ("vide", {}, None),
+    ],
+)
+def test_le_total_n_est_declare_que_si_la_charge_le_SOUTIENT(nom, charge, attendu):
+    """🔴 Le test qui garde la correction la plus subtile du connecteur.
+
+    ⚠ Deux defauts successifs, le second **contre moi-meme** : lire
+    `total_tokens` seul cassait Gemini ; declarer tout ce que le normaliseur
+    rend annoncait un total **reconstitue** sur une charge partielle.
+    """
+    proc, _prov, bus, _boite = brancher()
+    bus.emettre(Debut())
+    bus.emettre(Fin(usage=charge))
+    assert proc.rendues[0].declares == [attendu], nom
+
+
+def test_le_span_porte_entree_et_sortie_meme_quand_le_total_est_refuse():
+    """🟢 Les deux se posent INDEPENDAMMENT : une entree sans sortie est
+    informative sur un span, alors qu'un total incomplet serait faux."""
+    _proc, prov, bus, _boite = brancher()
+    bus.emettre(Debut())
+    bus.emettre(Fin(usage={"prompt_tokens": 17}))
+    span = prov.traceur.spans[0]
+    assert span.attributs["gen_ai.usage.input_tokens"] == 17
+    assert "gen_ai.usage.output_tokens" not in span.attributs
+
+
+def test_un_usage_a_attributs_de_CLASSE_est_lu():
+    """⚠ Son `__dict__` d'instance est VIDE -- c'est ce cas qui a motive
+    l'extraction par balayage des noms connus."""
+
+    class UsageDeClasse:
+        prompt_tokens = 17
+        completion_tokens = 23
+        total_tokens = 40
+
+    proc, _prov, bus, _boite = brancher()
+    bus.emettre(Debut())
+    bus.emettre(Fin(usage=UsageDeClasse()))
+    assert proc.rendues[0].declares == [40]
