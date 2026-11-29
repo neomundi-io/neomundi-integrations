@@ -8,6 +8,46 @@
 ---
 
 
+## CrewAI
+
+> A framework for orchestrating role-playing autonomous agents. It carries OpenTelemetry as a hard dependency and declares more than twenty gen_ai.* attributes of its own -- but it builds its OWN tracer provider and never calls set_tracer_provider, so an application's tracing pipeline receives none of them. Measured 2026-11-29: 0 spans, 0 gen_ai attributes in the application's provider.
+
+| | |
+| --- | --- |
+| Paquet | `crewai-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'` |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.11, 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `crewai` 1.15.45 (bornes 1.15.45 → <2.0) |
+| SDK NeoMundi | ≥ 2.1.0, vérifié 2.2.0 |
+| `measurement_version` vérifiée | **none (E1)** |
+| Tests hors ligne | 24 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | None · dernière vérification 2026-11-29 |
+
+**Ce que la technologie garde.** CrewAI keeps the crew, the agents, the tasks, the event bus and its own product telemetry. Nothing is replaced and no model call is rewritten, blocked or read.
+
+**Ce que NeoMundi ajoute.** The GenAI span itself, in the application's own OpenTelemetry pipeline -- which CrewAI does not provide there -- plus a signed, independently verifiable behavioural measurement of each model call, with the token count taken from the provider's usage payload rather than from any span.
+
+**Complète, ne remplace pas :** CrewAI's own product telemetry, which goes to its own collector and is opt-out via OTEL_SDK_DISABLED, otel-neomundi, which this integration DEPENDS ON and never duplicates, your tracing backend (Jaeger, Tempo, Cloud Trace, Datadog...).
+
+**Ce qu'elle refuse de faire.**
+
+- {'The served model is NEVER asserted': 'CrewAI publishes only the requested model, and event.response is plain text. gen_ai.response.model is deliberately absent.'}
+- A token count read from a span is never submitted; only the total the provider returned in its usage payload.
+- No gen_ai.usage.total_tokens is set on the span, because the OpenTelemetry convention defines no such attribute.
+- {'Wiring is REFUSED when CrewAI already writes spans into the target provider': 'two model spans in one interaction give not_submitted_ambiguous_spans, the right refusal but a lost measurement.'}
+- A second model call while one is still pending is REFUSED, not overwritten, and mailbox.refused counts them.
+- {'Deferred close is NOT requested, unlike adk-neomundi': 'the span is ours and ends in the same block, so waiting for a host model span would stall every interaction.'}
+
+🔴 Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's usage payload is submitted. Start with submit=False, which needs no key and opens no socket.
+
+[Guide](integrations/crewai/README_FR.md) · [Limites](integrations/crewai/LIMITATIONS.md) · [Valeur et ROI](integrations/crewai/VALUE.md) · [Notebook](integrations/crewai/notebooks/quickstart.ipynb) · [Exemples](integrations/crewai/examples/) · [Journal](integrations/crewai/CHANGELOG.md)
+
+
 ## Google ADK
 
 > Google's framework for building agents. It emits OpenTelemetry GenAI spans of its own for the model calls and the tool calls it runs, which an application exports to the tracing backend it already has.

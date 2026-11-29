@@ -1,0 +1,126 @@
+slug: crewai
+name: CrewAI
+
+technology:
+  name: CrewAI (Python)
+  homepage: https://docs.crewai.com/
+  what_it_is: >-
+    A framework for orchestrating role-playing autonomous agents. It carries
+    OpenTelemetry as a hard dependency and declares more than twenty
+    gen_ai.* attributes of its own -- but it builds its OWN tracer provider
+    and never calls set_tracer_provider, so an application's tracing
+    pipeline receives none of them. Measured 2026-11-29: 0 spans, 0 gen_ai
+    attributes in the application's provider.
+
+package:
+  name: crewai-neomundi
+  import_name: crewai_neomundi
+  version: 0.1.0
+  # 🔴 `none` TANT QUE LE PAQUET N'EST PAS REELLEMENT SUR PyPI. Ces deux
+  # champs pilotent un `pip install` COPIABLE dans l'index genere.
+  #
+  # ⚠ Defaut paye le 2026-11-28 sur `adk-neomundi` : ils avaient ete passes
+  # a `pypi` AVANT la publication, et `main` a annonce un paquet qui
+  # renvoyait 404. 🟢 LA REGLE : ces champs decrivent ce qui EST SERVI par
+  # PyPI, pas ce qui va l'etre.
+  published_on: none
+  pypi_url: null
+
+maturity: experimental
+
+evidence:
+  # E0 nothing yet, E1 offline tests, E2 + real execution against
+  # production, E3 + independently reproduced.
+  #
+  # 🔴 E1, et declare comme tel. Aucun appel reel n'a eu lieu : le modele du
+  # banc est un BOUCHON LOCAL. E2 demande une campagne facturee, non menee.
+  level: e1
+  offline_tests: 24
+  real_observations: 0
+  observations_verified_persisted: 0
+  cost_chf: 0.0
+  proof: null
+  reason: >-
+    Twenty-four deterministic offline tests, no credential and no socket:
+    crewai itself is NOT imported by the suite -- the event bus and the two
+    event classes are injected -- so the layer is provable without the
+    host. The tests guard what matters most: the span never asserts the
+    served model, because CrewAI does not publish it; the submitted count
+    comes from the provider's usage payload and never from a span; the
+    one-slot mailbox refuses rather than overwrites and counts refusals;
+    and wiring is REFUSED when CrewAI already writes spans into the target
+    provider, which would give not_submitted_ambiguous_spans. The chain was
+    additionally run end to end against crewai 1.15.45 with a local stub
+    provider over real HTTP. No real provider call has been made.
+
+compatibility:
+  python: ["3.11", "3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: crewai
+    min: "1.15.45"
+    max: "<2.0"
+    verified: "1.15.45"
+  neomundi_sdk:
+    min: "2.1.0"
+    verified: "2.2.0"
+  requires:
+    - "otel-neomundi>=0.2.0,<0.3 -- the Outcome, the closed refusal set and the decision live there and are never copied here"
+  measurement_version_verified: "none (E1)"
+
+value:
+  host_keeps: >-
+    CrewAI keeps the crew, the agents, the tasks, the event bus and its own
+    product telemetry. Nothing is replaced and no model call is rewritten,
+    blocked or read.
+  neomundi_adds: >-
+    The GenAI span itself, in the application's own OpenTelemetry pipeline
+    -- which CrewAI does not provide there -- plus a signed, independently
+    verifiable behavioural measurement of each model call, with the token
+    count taken from the provider's usage payload rather than from any
+    span.
+  complements_not_replaces:
+    - CrewAI's own product telemetry, which goes to its own collector and is opt-out via OTEL_SDK_DISABLED
+    - otel-neomundi, which this integration DEPENDS ON and never duplicates
+    - your tracing backend (Jaeger, Tempo, Cloud Trace, Datadog...)
+  typical_use:
+    - Get GenAI spans for a CrewAI crew in the tracing backend you already run.
+    - Measure each model turn of a crew without a second timer or a second instrumentation.
+    - Find out, for free, which of your crew's turns could be measured, with submit=False.
+
+entrypoint:
+  kind: listeners
+  symbol: crewai_neomundi.listen
+  snippet: |
+    processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)
+    provider.add_span_processor(processor)
+    mailbox = listen(processor, tracer_provider=provider)
+
+refusals:
+  - The served model is NEVER asserted: CrewAI publishes only the requested model, and event.response is plain text. gen_ai.response.model is deliberately absent.
+  - A token count read from a span is never submitted; only the total the provider returned in its usage payload.
+  - No gen_ai.usage.total_tokens is set on the span, because the OpenTelemetry convention defines no such attribute.
+  - Wiring is REFUSED when CrewAI already writes spans into the target provider: two model spans in one interaction give not_submitted_ambiguous_spans, the right refusal but a lost measurement.
+  - A second model call while one is still pending is REFUSED, not overwritten, and mailbox.refused counts them.
+  - Deferred close is NOT requested, unlike adk-neomundi: the span is ours and ends in the same block, so waiting for a host model span would stall every interaction.
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement. Nothing is billed
+    for a span alone: only an interaction with a count declared from the
+    provider's usage payload is submitted. Start with submit=False, which
+    needs no key and opens no socket.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+
+# 🔴 `null` jusqu'a la publication effective -- voir `published_on` ci-dessus.
+delivered: null
+last_verified: 2026-11-29

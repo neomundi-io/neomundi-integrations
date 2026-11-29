@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crewai-neomundi"
+version = "0.1.0"
+description = "Measure a CrewAI agent's model calls with NeoMundi, over OpenTelemetry"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "NeoMundi" }]
+keywords = ["neomundi", "crewai", "opentelemetry", "genai", "agents"]
+classifiers = [
+    # 🔴 `Private :: Do Not Upload` est ICI, et il y reste.
+    #
+    # Ce paquet n'a jamais ete publie, et son prevol de premiere publication
+    # exige un *pending publisher* enregistre cote PyPI -- lecon payee le
+    # 2026-11-28 par `adk-neomundi`, dont l'upload a echoue APRES une
+    # approbation humaine.
+    #
+    # ⚠ Le retirer est un commit d'activation SEPARE, sur autorisation
+    # explicite, et seulement quand une campagne reelle aura qualifie ce que
+    # ce paquet mesure.
+    "Private :: Do Not Upload",
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Monitoring",
+]
+
+# Deux dependances, et pas une de plus : la mesure et l'hote.
+#
+# 🔴 `otel-neomundi>=0.2.0` : ce paquet n'en porte AUCUNE copie. L'`Outcome`, le
+# jeu ferme de refus, la decision et la soumission y vivent.
+#
+# ⚠ Et contrairement a `adk-neomundi`, ce paquet n'a PAS besoin de la fermeture
+# differee -- il emet son propre span, qui se termine dans le meme bloc. Le
+# plancher reste a 0.2.0 parce que c'est la version publiee et eprouvee, pas
+# parce qu'une capacite de 0.2.0 serait requise.
+dependencies = [
+    "otel-neomundi>=0.2.0,<0.3",
+    "crewai>=1.15.45,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations"
+Source = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/crewai"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crewai_neomundi"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+# La meme selection que les huit autres integrations. 🔴 Sans ce bloc, le
+# `pyproject.toml` le plus proche gagne et ruff retombe sur ses defauts, donc
+# ce dossier serait lint differemment du reste de la bibliotheque.
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/crewai_neomundi/__init__.py" = ["E402"]

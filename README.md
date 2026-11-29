@@ -7,9 +7,9 @@
 
 **Integrate with your existing AI stack.**
 
-One measurement API. 8 integrations. Verifiable evidence.
+One measurement API. 9 integrations. Verifiable evidence.
 
-![](https://img.shields.io/badge/integrations-8-0f766e?style=flat-square) ![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) ![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)
+![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square) ![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) ![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)
 
 **[Full catalogue](CATALOG.md)** · **[How maturity is decided](#maturity-and-evidence-level)** · **[Contribute](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
@@ -23,6 +23,7 @@ One measurement API. 8 integrations. Verifiable evidence.
 
 | Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |
 | --- | --- | --- | --- | --- | --- |
+| **[CrewAI](integrations/crewai/)** | `crewai-neomundi` | repo | experimental | **E1** | The GenAI span itself, in the application's own OpenTelemetry pipeline -- which CrewAI does not provide there -- plus a signed, independently verifiable behavioural measurement of each model call, with the token count taken from the provider's usage payload rather than from any span. |
 | **[Google ADK](integrations/adk/)** | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | PyPI | experimental | **E1** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
 | **[LangChain](integrations/langchain/)** | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each LLM interaction -- five signals with explicit provenance and an explicit measured / not-measured state -- without writing a measurement call per call site. |
 | **[Langfuse](integrations/langfuse/)** | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the same interaction, written onto that Langfuse trace as scores -- one per signal the server declared measured -- with the NeoMundi request_id attached so the trace links to the signed record. |
@@ -34,22 +35,21 @@ One measurement API. 8 integrations. Verifiable evidence.
 
 ## Start in three lines
 
-With **Google ADK**. Every integration follows the same shape: build the handler, pass it as a callback, read the outcome.
+With **CrewAI**. Every integration follows the same shape: build the handler, pass it as a callback, read the outcome.
+
+This package is not published on PyPI yet. Install from the repository:
 
 ```bash
-pip install adk-neomundi
+pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'
 ```
 
 ```python
 processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)
 provider.add_span_processor(processor)
-before, after, mailbox = callbacks(processor)
-agent = LlmAgent(..., before_model_callback=before, after_model_callback=after)
-# the Outcome arrives on processor.outcomes, after ADK ends its model span
-# join(spans, trace_id=o.trace_id, span_id) gives the tool result it consumed
+mailbox = listen(processor, tracer_provider=provider)
 ```
 
-[Full Google ADK guide →](integrations/adk/README.md)
+[Full CrewAI guide →](integrations/crewai/README.md)
 
 
 ## Maturity and evidence level
