@@ -11,7 +11,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+#: 🔴 Ce module eprouve des artefacts du DEPOT -- ils ne sont pas livres
+#: dans une roue. ⚠ Defaut paye le 2026-11-28 : la suite d'`adk-neomundi`,
+#: executee contre la roue telechargee, a rendu 22 passed et **1 failed** sur
+#: un `FileNotFoundError`. 🔴 La verification d'apres publication etait donc
+#: impossible a mener en entier.
+#:
+#: 🟢 Ici la desactivation est la bonne reponse : ces assertions portent sur
+#: le depot, pas sur le paquet. Les convertir n'aurait aucun sens.
+DANS_LE_DEPOT = EXAMPLES.is_dir()
+
+pytestmark = pytest.mark.skipif(
+    not DANS_LE_DEPOT,
+    reason="ce module eprouve des artefacts du DEPOT, absents d'une roue installee",
+)
 
 
 def _run(name: str) -> str:
