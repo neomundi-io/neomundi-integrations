@@ -113,12 +113,12 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 
 # NeoMundi Integrations
 
-**Connectez votre infrastructure IA existante.**{'  '}
-**Mesurez le comportement des IA en continu.**{'  '}
+**Connectez votre infrastructure IA existante.**{"  "}
+**Mesurez le comportement des IA en continu.**{"  "}
 **Générez des preuves vérifiables à la demande.**
 
-**Une couche de mesure.**{'  '}
-**De multiples cas d’usage.**{'  '}
+**Une couche de mesure.**{"  "}
+**De multiples cas d’usage.**{"  "}
 **De multiples infrastructures.**
 
 Une API de mesure. {counts["active"]} intégrations. Des preuves vérifiables.
@@ -182,12 +182,12 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 
 # NeoMundi Integrations
 
-**Connect your existing AI stack.**{'  '}
-**Measure AI behavior continuously.**{'  '}
+**Connect your existing AI stack.**{"  "}
+**Measure AI behavior continuously.**{"  "}
 **Generate verifiable evidence on demand.**
 
-**One measurement layer.**{'  '}
-**Multiple use cases.**{'  '}
+**One measurement layer.**{"  "}
+**Multiple use cases.**{"  "}
 **Multiple infrastructures.**
 
 One measurement API. {counts["active"]} integrations. Verifiable evidence.
