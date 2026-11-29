@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render README, CATALOG and the badge endpoints from the registry.
 
-Nothing here is written by hand, in either language. ``index.yml`` runs this
+Nothing here is written by hand, in either language. ``ci.yml`` runs this
 with ``--check`` on every pull request and fails if the committed files
 differ from a fresh render, so the index cannot drift from the integrations
 it describes.
@@ -19,7 +19,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from registry import EVIDENCE_LEVELS, Integration, RegistryError, as_json, load_all  # noqa: E402
+from registry import (  # noqa: E402
+    EVIDENCE_LEVELS,
+    MATURITY_ORDER,
+    Integration,
+    RegistryError,
+    as_json,
+    load_all,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BADGES = ROOT / "badges"
@@ -35,6 +42,11 @@ MATURITY_STYLE = {
     "archived": ("archived", "6b7280"),
 }
 EVIDENCE_COLOR = {"e0": "9ca3af", "e1": "a16207", "e2": "0f766e", "e3": "0f766e"}
+
+# Two orderings the showcase picker needs. `EVIDENCE_LEVELS` and `MATURITY_ORDER`
+# are the registry's own vocabularies, so neither list is retyped here.
+EVIDENCE_RANK = {level: rank for rank, level in enumerate(sorted(EVIDENCE_LEVELS))}
+MATURITY_RANK = {name: rank for rank, name in enumerate(MATURITY_ORDER)}
 
 
 def shield(label: str, message: str, colour: str) -> str:
@@ -117,10 +129,6 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 **Mesurez le comportement des IA en continu.**{"  "}
 **Générez des preuves vérifiables à la demande.**
 
-**Une couche de mesure.**{"  "}
-**De multiples cas d’usage.**{"  "}
-**De multiples infrastructures.**
-
 Une API de mesure. {counts["active"]} intégrations. Des preuves vérifiables.
 
 {badges}
@@ -186,10 +194,6 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 **Measure AI behavior continuously.**{"  "}
 **Generate verifiable evidence on demand.**
 
-**One measurement layer.**{"  "}
-**Multiple use cases.**{"  "}
-**Multiple infrastructures.**
-
 One measurement API. {counts["active"]} integrations. Verifiable evidence.
 
 {badges}
@@ -245,10 +249,31 @@ Apache-2.0. See [LICENSE](LICENSE).
 """
 
 
+def _showcase(active: list[Integration]) -> Integration:
+    """The integration the index opens with.
+
+    🔴 NOT ``active[0]``. That was alphabetical, and the day CrewAI landed it
+    put the one unpublished, E1 integration in front of every reader --
+    with a `pip install git+https://...` line as the first thing a developer
+    sees on the library's acquisition page. Rank by what a newcomer needs:
+    installable from PyPI first, then the strongest computed evidence, then
+    the most advanced lifecycle, then the name so the choice is stable.
+    """
+    return min(
+        active,
+        key=lambda i: (
+            0 if i.is_published else 1,
+            -EVIDENCE_RANK.get(i.evidence_level, 0),
+            MATURITY_RANK.get(i.maturity, len(MATURITY_ORDER)),
+            i.name.lower(),
+        ),
+    )
+
+
 def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
     if not active:
         return ""
-    first = active[0]
+    first = _showcase(active)
     snippet = (first.data.get("entrypoint") or {}).get("snippet", "").rstrip()
     title = "## Démarrer en trois lignes" if fr else "## Start in three lines"
     lead = (

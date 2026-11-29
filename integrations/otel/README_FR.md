@@ -22,7 +22,7 @@
 > de clé de vérification du compte de service NeoMundi. La suite pilote le
 > vrai client `openai`, la vraie instrumentation contrib openai-v2 et le
 > vrai SDK OpenTelemetry à travers des transports simulés. Voir
-> [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e1-not-e2).
+> [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e2--and-what-e2-does-not-say).
 
 ## Ce que c'est
 

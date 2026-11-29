@@ -9,10 +9,6 @@
 **Mesurez le comportement des IA en continu.**  
 **Générez des preuves vérifiables à la demande.**
 
-**Une couche de mesure.**  
-**De multiples cas d’usage.**  
-**De multiples infrastructures.**
-
 Une API de mesure. 9 intégrations. Des preuves vérifiables.
 
 ![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square) ![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) ![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)
@@ -41,21 +37,19 @@ Une API de mesure. 9 intégrations. Des preuves vérifiables.
 
 ## Démarrer en trois lignes
 
-Avec **CrewAI**. Chaque intégration suit la même forme : construire le gestionnaire, le passer en rappel, lire l'issue.
-
-Ce paquet n'est pas encore publié sur PyPI. Installation depuis le dépôt :
+Avec **LangChain**. Chaque intégration suit la même forme : construire le gestionnaire, le passer en rappel, lire l'issue.
 
 ```bash
-pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'
+pip install langchain-neomundi
 ```
 
 ```python
-processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)
-provider.add_span_processor(processor)
-mailbox = listen(processor, tracer_provider=provider)
+handler = NeoMundiCallbackHandler(api_key=..., base_url="https://api.neomundi.io")
+answer = chain.invoke(question, config={"callbacks": [handler]})
+print(handler.last_outcome.request_id)  # your correlation key
 ```
 
-[Guide complet de CrewAI →](integrations/crewai/README_FR.md)
+[Guide complet de LangChain →](integrations/langchain/README_FR.md)
 
 
 ## Maturité et niveau de preuve

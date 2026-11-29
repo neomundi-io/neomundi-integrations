@@ -16,7 +16,7 @@
 > depuis l'API NeoMundi comme persistées, **et les six scores relus depuis
 > le serveur Langfuse** sur les deux traces. Auparavant : aucune mesure
 > réelle n'a été prise et aucun score n'a été relu depuis un serveur
-> Langfuse. Voir [LIMITATIONS.md §6](LIMITATIONS.md#6-evidence-level-e1-not-e2).
+> Langfuse. Voir [LIMITATIONS.md §6](LIMITATIONS.md#6-evidence-level-e2--and-what-it-does-not-cover).
 
 ## Ce que c'est
 

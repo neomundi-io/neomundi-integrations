@@ -19,7 +19,7 @@
 > the qualification ran. The window that built it had no NeoMundi
 > service verification key. The suite drives the real `openai` client, the
 > real contrib openai-v2 instrumentation and the real OpenTelemetry SDK
-> through mock transports. See [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e1-not-e2).
+> through mock transports. See [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e2--and-what-e2-does-not-say).
 
 ## What this is
 
