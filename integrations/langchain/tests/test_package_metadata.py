@@ -60,11 +60,21 @@ def sdk_floor() -> str:
     donc cette assertion devient portable au lieu d'etre sautee.
     """
     for requirement in requires("langchain-neomundi") or []:
-        match = re.fullmatch(
-            r"neomundi>=([0-9.]+),<[0-9.]+", requirement.split(";")[0].replace(" ", "")
-        )
-        if match:
-            return match.group(1)
+        brut = requirement.split(";")[0].replace(" ", "")
+        # 🔴 Le NOM exactement, sinon `otel-neomundi` passerait pour `neomundi`.
+        nom = re.match(r"^([A-Za-z0-9._-]+)", brut)
+        if nom is None or nom.group(1).lower() != "neomundi":
+            continue
+        # 🔴 Et le plancher cherche PAR SPECIFICATEUR, sans supposer l'ordre.
+        #
+        # ⚠ Defaut paye le 2026-11-29 : les metadonnees NORMALISENT les
+        # exigences, donc `neomundi>=2.2.0,<3` s'y lit `neomundi<3,>=2.2.0`.
+        # Une `fullmatch` supposant `>=` en premier echouait sur les dix
+        # cellules de la CI -- alors que la meme forme inversee avait DEJA ete
+        # observee sur `adk-neomundi` (`otel-neomundi<0.3,>=0.2.0`).
+        plancher = re.search(r">=([0-9][0-9.]*)", brut)
+        if plancher:
+            return plancher.group(1)
     raise AssertionError("the distribution declares no `neomundi>=` floor")
 
 
