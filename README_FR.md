@@ -5,7 +5,13 @@
 
 # NeoMundi Integrations
 
-**Intégrez NeoMundi à votre pile d'IA existante.**
+**Connectez votre infrastructure IA existante.**  
+**Mesurez le comportement des IA en continu.**  
+**Générez des preuves vérifiables à la demande.**
+
+**Une couche de mesure.**  
+**De multiples cas d’usage.**  
+**De multiples infrastructures.**
 
 Une API de mesure. 9 intégrations. Des preuves vérifiables.
 
