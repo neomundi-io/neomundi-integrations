@@ -107,13 +107,21 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
     counts = as_json(active, archived)["counts"]
     other = "README.md" if fr else "README_FR.md"
 
+    # 🔴 Chaque badge est un LIEN. Un badge nu est une impasse : le lecteur voit
+    # un chiffre, veut savoir d'ou il vient, et n'a rien a cliquer. Les trois
+    # premiers menent a leur propre source de verite -- le catalogue genere, la
+    # section qui definit les niveaux, le fichier de licence.
+    catalogue = "CATALOG_FR.md" if fr else "CATALOG.md"
+    niveaux = "#maturité-et-niveau-de-preuve" if fr else "#maturity-and-evidence-level"
     badges = " ".join(
         [
-            f"![]({shield('integrations', str(counts['active']), '0f766e')})",
-            f"![]({shield('evidence E2+', str(counts['evidence_e2_or_better']), '0f766e')})",
+            f"[![]({shield('integrations', str(counts['active']), '0f766e')})]({catalogue})",
+            f"[![]({shield('evidence E2+', str(counts['evidence_e2_or_better']), '0f766e')})]({niveaux})",
             "[![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)]"
             "(https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)",
-            f"![]({shield('licence', 'Apache--2.0', '6b7280')})",
+            f"[![]({shield('licence', 'Apache--2.0', '6b7280')})](LICENSE)",
+            f"[![]({shield('EU AI Act', 'Evidence Pack', 'D4A545')})]"
+            "(https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)",
         ]
     )
 
@@ -136,6 +144,8 @@ Une API de mesure. {counts["active"]} intégrations. Des preuves vérifiables.
 **[Catalogue détaillé](CATALOG_FR.md)** · **[Comment la maturité est décidée](#maturité-et-niveau-de-preuve)** · **[Contribuer](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
 [SDK NeoMundi](https://github.com/neomundi-io/neomundi-python-sdk) · [Architecture produit](https://github.com/neomundi-io/.github/blob/main/docs/PRODUCT_ARCHITECTURE.fr.md) · [Cas d'usage et pilotes](https://github.com/neomundi-io/neomundi-use-cases)
+
+Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence Pack que l'on peut télécharger et contrôler](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)**.
 
 </div>
 
@@ -201,6 +211,8 @@ One measurement API. {counts["active"]} integrations. Verifiable evidence.
 **[Full catalogue](CATALOG.md)** · **[How maturity is decided](#maturity-and-evidence-level)** · **[Contribute](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
 [NeoMundi SDK](https://github.com/neomundi-io/neomundi-python-sdk) · [Product architecture](https://github.com/neomundi-io/.github/blob/main/docs/PRODUCT_ARCHITECTURE.md) · [Use cases and pilots](https://github.com/neomundi-io/neomundi-use-cases)
+
+What these integrations make possible at the end of the chain: **[an Evidence Pack you can download and check](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)**.
 
 </div>
 
