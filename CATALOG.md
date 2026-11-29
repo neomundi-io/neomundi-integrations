@@ -23,7 +23,7 @@
 | Target verified | `crewai` 1.15.45 (bounds 1.15.45 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.2.0 |
 | `measurement_version` verified | **none (E1)** |
-| Offline tests | 24 |
+| Offline tests | 32 |
 | Real observations | 0, of which 0 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-11-29 |
