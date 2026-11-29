@@ -11,11 +11,13 @@
 
 One measurement API. 9 integrations. Verifiable evidence.
 
-![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square) ![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) ![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)
+[![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square)](CATALOG.md) [![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square)](#maturity-and-evidence-level) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
 
 **[Full catalogue](CATALOG.md)** · **[How maturity is decided](#maturity-and-evidence-level)** · **[Contribute](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
 [NeoMundi SDK](https://github.com/neomundi-io/neomundi-python-sdk) · [Product architecture](https://github.com/neomundi-io/.github/blob/main/docs/PRODUCT_ARCHITECTURE.md) · [Use cases and pilots](https://github.com/neomundi-io/neomundi-use-cases)
+
+What these integrations make possible at the end of the chain: **[an Evidence Pack you can download and check](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)**.
 
 </div>
 
