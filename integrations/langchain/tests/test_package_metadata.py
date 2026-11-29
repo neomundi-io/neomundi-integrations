@@ -17,27 +17,73 @@ import ast
 import json
 import re
 import tomllib
+from importlib.metadata import requires, version
 from pathlib import Path
+
+import pytest
 
 import langchain_neomundi
 from langchain_neomundi import NeoMundiCallbackHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 BUILDER = ROOT / "notebooks" / "build_quickstart.py"
 NOTEBOOK = ROOT / "notebooks" / "quickstart.ipynb"
 
+#: 🔴 Ce module tourne DEUX fois dans des contextes differents : dans le
+#: depot, ou tout est la, et contre la ROUE INSTALLEE, ou `pyproject.toml`,
+#: `INTEGRATION.yaml` et les carnets **ne sont pas livres**.
+#:
+#: ⚠ **Defaut paye le 2026-11-28** : la suite d'`adk-neomundi`, executee
+#: contre la roue telechargee depuis PyPI, a rendu **22 passed, 1 failed** sur
+#: un `FileNotFoundError` -- un test lisait `pyproject.toml`. 🔴 La
+#: verification qui compte apres une publication etait donc **impossible a
+#: mener en entier**.
+DANS_LE_DEPOT = (ROOT / "pyproject.toml").is_file()
+PYPROJECT = (
+    tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")) if DANS_LE_DEPOT else {}
+)
+
+#: 🔴 Et le garde-fou du garde-fou : une desactivation qui s'appliquerait
+#: AUSSI en CI retirerait la couverture en silence. Un test verifie donc que
+#: `DANS_LE_DEPOT` est vrai quand `pyproject.toml` est la.
+hors_depot = pytest.mark.skipif(
+    not DANS_LE_DEPOT,
+    reason="cette assertion porte sur le DEPOT, absent d'une roue installee",
+)
+
 
 def sdk_floor() -> str:
-    for requirement in PYPROJECT["project"]["dependencies"]:
-        match = re.fullmatch(r"neomundi>=([0-9.]+),<[0-9.]+", requirement.replace(" ", ""))
+    """Le plancher du SDK, lu dans les METADONNEES DE LA DISTRIBUTION.
+
+    🟢 Volontairement **pas** dans `pyproject.toml` : les metadonnees sont
+    presentes **partout** -- dans le depot comme dans une roue installee --
+    donc cette assertion devient portable au lieu d'etre sautee.
+    """
+    for requirement in requires("langchain-neomundi") or []:
+        match = re.fullmatch(
+            r"neomundi>=([0-9.]+),<[0-9.]+", requirement.split(";")[0].replace(" ", "")
+        )
         if match:
             return match.group(1)
-    raise AssertionError("pyproject.toml declares no `neomundi>=` floor")
+    raise AssertionError("the distribution declares no `neomundi>=` floor")
 
 
 def test_dunder_version_is_the_declared_version():
-    assert langchain_neomundi.__version__ == PYPROJECT["project"]["version"]
+    """🟢 Confronte a la version de la DISTRIBUTION, donc portable."""
+    assert langchain_neomundi.__version__ == version("langchain-neomundi")
+
+
+@hors_depot
+def test_le_pyproject_et_la_distribution_declarent_la_meme_version():
+    """⚠ Dans le depot seulement : c'est la coherence SOURCE/paquet."""
+    assert PYPROJECT["project"]["version"] == version("langchain-neomundi")
+
+
+def test_le_garde_fou_ne_saute_PAS_dans_le_depot():
+    """🔴 Sans ce test, une desactivation mal posee retirerait la
+    couverture en CI sans que rien ne le dise."""
+    if (ROOT / "pyproject.toml").is_file():
+        assert DANS_LE_DEPOT, "pyproject.toml est la et le garde-fou saute"
 
 
 def test_contract_states_the_real_sdk_floor():
@@ -45,6 +91,7 @@ def test_contract_states_the_real_sdk_floor():
     assert contract["neomundi_min"] == sdk_floor()
 
 
+@hors_depot
 def test_manifest_states_the_real_sdk_floor():
     # Read as text: the suite runs with pytest alone, and PyYAML is not a
     # dependency of this package.
@@ -75,6 +122,7 @@ def builder_cells() -> list[tuple[str, str]]:
     return cells
 
 
+@hors_depot
 def test_notebook_calls_only_handler_attributes_that_exist(client):
     handler = NeoMundiCallbackHandler(client)
     missing = []
@@ -107,6 +155,7 @@ def comparable(kind: str, source: str) -> tuple[str, object]:
     return kind, statements
 
 
+@hors_depot
 def test_committed_notebook_is_the_builders_output():
     """A builder fixed without regenerating would leave the shipped notebook broken."""
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))

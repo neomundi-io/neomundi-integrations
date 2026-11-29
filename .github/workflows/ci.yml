@@ -41,6 +41,15 @@ jobs:
       - name: The release gate keeps its own promises
         run: python -m pytest tools/ -q
 
+      # 🔴 Un test qui lit le DEPOT ne peut pas tourner contre une roue
+      # installee -- et c'est la verification qui compte apres une publication.
+      # Mesure le 2026-11-29 : 4 modules portaient ce motif, tous proteges
+      # depuis. Ce controle empeche un cinquieme de passer inapercu.
+      - name: No test reads the repository without a guard
+        run: |
+          python tools/check_tests_offrepo.py --valider
+          python tools/check_tests_offrepo.py
+
       - name: Discover the integration matrix
         id: discover
         run: python tools/ci_matrix.py >> "$GITHUB_OUTPUT"

@@ -252,8 +252,18 @@ def test_prompt_never_appears_in_an_outcome(client):
     assert secret not in repr(handler.last_outcome)
 
 
+@pytest.mark.skipif(
+    not (__import__("pathlib").Path(__file__).resolve().parents[1] / "pyproject.toml").is_file(),
+    reason="R10 fouille l ARBRE SOURCE : il n existe pas dans une roue installee",
+)
 def test_no_real_key_pattern_is_committed_in_this_repo():
-    """R10: a live key prefix must never exist in the source tree."""
+    """R10: a live key prefix must never exist in the source tree.
+
+    🔴 Desactive hors du depot, et c est la bonne reponse : ce test
+    fouille l arbre source a la recherche d une cle commise. Hors du depot
+    il n a **rien a fouiller**, et le faire echouer la-bas ferait croire a
+    un defaut du paquet. ⚠ Defaut paye le 2026-11-28 sur `adk-neomundi`.
+    """
     import pathlib
     import re
 
