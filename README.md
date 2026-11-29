@@ -5,7 +5,13 @@
 
 # NeoMundi Integrations
 
-**Integrate with your existing AI stack.**
+**Connect your existing AI stack.**  
+**Measure AI behavior continuously.**  
+**Generate verifiable evidence on demand.**
+
+**One measurement layer.**  
+**Multiple use cases.**  
+**Multiple infrastructures.**
 
 One measurement API. 9 integrations. Verifiable evidence.
 
