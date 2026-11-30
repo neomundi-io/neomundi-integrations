@@ -92,5 +92,12 @@ content on the log record, **not** on the span. Reported upstream:
 
 ## Before you draw a conclusion
 
-Read [`LIMITATIONS.md`](LIMITATIONS.md). Evidence level is **E1**: offline tests
-only. 🔴 **No real provider call has been made.**
+Read [`LIMITATIONS.md`](LIMITATIONS.md). Evidence level is **E2**: twenty-three
+offline tests, plus **4 real model calls** of a real ADK agent, submitted and
+**4/4 re-read as persisted** on 2026-11-30 under `measurement_version` 3.5.0.
+Proof: [`evidence/`](evidence/).
+
+🔴 **What E2 does not mean.** Four observations are a qualification record,
+not a sample: they establish that the layer measures what it claims, and
+**nothing** about model behaviour. ⚠ **Not E3** — nobody outside the team has
+reproduced it.

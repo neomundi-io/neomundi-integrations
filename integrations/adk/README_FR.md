@@ -68,5 +68,12 @@ donc sur l'evenement et **pas** sur le span. Signale en amont :
 
 ## Avant d'en tirer une conclusion
 
-Lire [`LIMITATIONS.md`](LIMITATIONS.md). Le niveau de preuve est **E1** : des
-tests hors ligne. 🔴 **Aucun appel reel n'a eu lieu.**
+Lire [`LIMITATIONS.md`](LIMITATIONS.md). Le niveau de preuve est **E2** :
+vingt-trois tests hors ligne, plus **4 appels de modele reels** d'un vrai agent
+ADK, soumis et **4/4 relus comme persistes** le 2026-11-30 sous
+`measurement_version` 3.5.0. Preuve : [`evidence/`](evidence/).
+
+🔴 **Ce que E2 ne veut PAS dire.** Quatre observations sont un releve de
+qualification, pas un echantillon : elles etablissent que la couche mesure ce
+qu'elle annonce, et **rien** sur le comportement d'un modele. ⚠ **Pas E3** —
+personne hors de l'equipe ne l'a reproduit.
