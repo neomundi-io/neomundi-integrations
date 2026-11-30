@@ -67,9 +67,9 @@ compatibility:
   platforms: [linux, macos, windows]
   target:
     name: crewai
-    min: "1.15.45"
+    min: "1.15.46"
     max: "<2.0"
-    verified: "1.15.45"
+    verified: "1.15.46"
   neomundi_sdk:
     min: "2.1.0"
     verified: "2.2.0"

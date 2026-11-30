@@ -43,7 +43,7 @@ classifiers = [
 # parce qu'une capacite de 0.2.0 serait requise.
 dependencies = [
     "otel-neomundi>=0.2.0,<0.3",
-    "crewai>=1.15.45,<2",
+    "crewai>=1.15.46,<2",
 ]
 
 [project.optional-dependencies]
