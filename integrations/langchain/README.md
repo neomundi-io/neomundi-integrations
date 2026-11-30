@@ -62,11 +62,33 @@ print(outcome.request_id)  # the server's id -- your only correlation key
 print(outcome.latency_ms)  # measured, not declared
 ```
 
-Wire it up for free first. `submit=False` measures latency locally and opens no socket:
+Wire it up for free first. `submit=False` measures latency locally and opens no
+socket — verified by replacing `socket.socket.connect` with a raise: nothing
+connects.
+
+⚠ **It still needs an `api_key` and a `base_url`, and that surprises people.**
+The SDK never assumes a host, and it checks the key's *format* locally so an
+invalid key cannot burn a call. Both refusals are deliberate. So pass a
+placeholder with a valid prefix — it is never sent anywhere:
 
 ```python
-handler = NeoMundiCallbackHandler(client_or_credentials, submit=False)
+handler = NeoMundiCallbackHandler(
+    api_key="ct_test_0000000000000000000000000000",  # never sent: submit=False
+    base_url="https://api.neomundi.io",
+    submit=False,
+)
+# outcome.status == "not_submitted_local_only"; token_count is still read
 ```
+
+### Where a real key comes from
+
+🔴 **There is no self-service signup today.** A key is requested at
+**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
+look for a sign-up page that does not exist.
+
+🟢 **You do not need one to evaluate this package.** The block above measures
+locally, the offline test suite needs no credential, and the published evidence
+can be checked without an account.
 
 ### RAG chains
 

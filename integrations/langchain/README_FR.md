@@ -62,7 +62,33 @@ print(resultat.request_id)  # l'identifiant serveur — votre seule clé de corr
 print(resultat.latency_ms)  # mesurée, pas déclarée
 ```
 
-Branchez-le d'abord gratuitement. `submit=False` mesure la latence localement et n'ouvre aucune socket :
+Branchez-le d'abord gratuitement. `submit=False` mesure la latence localement et
+n'ouvre aucune socket — vérifié en remplaçant `socket.socket.connect` par une
+levée d'exception : rien ne se connecte.
+
+⚠ **Il faut malgré tout un `api_key` et un `base_url`, et cela surprend.** Le
+SDK ne suppose jamais d'hôte, et il vérifie le *format* de la clé localement
+pour qu'une clé invalide ne brûle pas un appel. Les deux refus sont
+délibérés. Passez donc un bouchon au préfixe valide — il n'est jamais envoyé :
+
+```python
+handler = NeoMundiCallbackHandler(
+    api_key="ct_test_0000000000000000000000000000",  # jamais envoyée : submit=False
+    base_url="https://api.neomundi.io",
+    submit=False,
+)
+# outcome.status == "not_submitted_local_only" ; token_count est tout de même lu
+```
+
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** Le bloc ci-dessus
+mesure localement, la suite de tests hors ligne ne demande aucun identifiant, et
+la preuve publiée se contrôle sans compte.
 
 ```python
 handler = NeoMundiCallbackHandler(client, submit=False)
