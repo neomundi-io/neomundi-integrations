@@ -16,7 +16,7 @@ technology:
 package:
   name: litellm-neomundi
   import_name: litellm_neomundi
-  version: 0.1.0
+  version: 0.1.1
   # This field describes the version declared just above, not the project's
   # whole history. 0.1.0 was installed from PyPI into a clean virtual
   # environment and inspected there before this flipped -- the index renders

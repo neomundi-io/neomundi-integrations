@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -42,6 +43,23 @@ from neomundi import NeoMundiClient
 from openai import AsyncOpenAI
 
 from openai_agents_neomundi import NeoMundiTraceProcessor, Outcome
+
+# 🔴 Removed at IMPORT, for the whole process, and not with ``monkeypatch``.
+#
+# The Agents SDK's default exporter flushes at interpreter shutdown, which
+# happens AFTER every fixture has torn down -- so a per-test
+# ``monkeypatch.delenv`` has already been undone by then. Measured on
+# 2026-11-30 on a machine that carries an ``OPENAI_API_KEY``: the suite
+# printed ``46 passed`` and then three times
+# ``[non-fatal] Tracing client error 401``. The run had sent trace metadata
+# to OpenAI with the developer's own key.
+#
+# ⚠ The suite was green, so nothing failed and nothing warned. The promise at
+# the top of this file -- *no network, no real key, no cost* -- held only
+# because the key happened to be invalid, and on a machine whose key is valid
+# it would not have held at all.
+os.environ.pop("OPENAI_API_KEY", None)
+os.environ.pop("OPENAI_AGENTS_TRACE_INCLUDE_SENSITIVE_DATA", None)
 
 #: Obviously fake. No real key exists in this repository.
 TEST_NEOMUNDI_KEY = "ct_test_0000000000000000000000000000"
@@ -312,8 +330,12 @@ def run_agent(
 def isolated_tracing(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Restore the global processor list after each test, exactly.
 
-    The SDK's default exporter only exports with an OpenAI key; there is
-    none here, so it never makes a request.
+    ⚠ This fixture used to claim that the SDK's default exporter "never makes
+    a request" because no key is present. That was **false on a developer's
+    machine**: the exporter flushes at interpreter shutdown, after this
+    fixture's teardown has restored whatever ``monkeypatch`` removed. The key
+    is now removed at module import instead -- see the top of this file. The
+    ``delenv`` calls below stay because a test may set one itself.
     """
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_AGENTS_TRACE_INCLUDE_SENSITIVE_DATA", raising=False)

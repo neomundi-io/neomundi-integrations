@@ -58,12 +58,24 @@ def test_reported_usage_is_submitted_with_the_providers_total():
 
 
 def test_latency_is_the_host_call_not_the_measurement():
-    """Criterion 4: the latency on the wire is LiteLLM's start..end."""
+    """Criterion 4: the latency on the wire is LiteLLM's start..end.
+
+    The wall clock here is ``perf_counter``, deliberately, and not
+    ``monotonic``: on Windows ``monotonic`` has a resolution of **15.625 ms**
+    (``time.get_clock_info`` on the machine that found this), so a call that
+    completes inside one tick measured ``wall_ms == 0.0`` while LiteLLM
+    reported ``latency_ms == 2.05`` from a finer clock, and the assertion
+    failed on a true result. It passed when the test ran alone, because the
+    first import made the call slow enough to cross a tick -- which made it
+    order-dependent, and a flaky test is worse than a missing one. Windows is
+    a declared platform in ``INTEGRATION.yaml``, so this had to be the test's
+    clock that changed, never the bound.
+    """
     recorder = Recorder()
     logger = NeoMundiLogger(make_client(recorder=recorder))
-    before = time.monotonic()
+    before = time.perf_counter()
     complete(logger)
-    wall_ms = (time.monotonic() - before) * 1000.0
+    wall_ms = (time.perf_counter() - before) * 1000.0
     wait_for(logger)
     (body,) = recorder.bodies()
     assert 0.0 <= body["raw_metrics"]["latency_ms"] <= wall_ms

@@ -169,7 +169,7 @@
 
 | | |
 | --- | --- |
-| Package | `litellm-neomundi` 0.1.0 |
+| Package | `litellm-neomundi` 0.1.1 |
 | Install | `pip install litellm-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -284,7 +284,7 @@
 
 | | |
 | --- | --- |
-| Package | `openai-agents-neomundi` 0.1.0 |
+| Package | `openai-agents-neomundi` 0.1.1 |
 | Install | `pip install openai-agents-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |

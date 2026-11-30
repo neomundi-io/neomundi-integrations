@@ -3,6 +3,36 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 — released 2026-11-30
+
+### Fixed
+
+- 🔴 **The offline suite sent trace metadata to OpenAI when the developer had
+  an `OPENAI_API_KEY`.** The Agents SDK's default exporter flushes at
+  interpreter shutdown -- *after* every fixture has torn down, so the per-test
+  `monkeypatch.delenv` had already been undone. Measured on 2026-11-30: the
+  suite printed `46 passed` and then three times
+  `[non-fatal] Tracing client error 401`. ⚠ **Nothing failed and nothing
+  warned**: the promise at the top of `tests/conftest.py` -- *no network, no
+  real key, no cost* -- held only because that key happened to be invalid. The
+  key is now removed at **module import**, for the whole process. Verified with
+  a key deliberately present in the environment, and with a counter-test
+  confirming the shell really exported it: the suite now prints
+  `OPENAI_API_KEY is not set, skipping trace export`. No production code
+  changed.
+
+- 🔴 **The published 0.1.0 page on PyPI underclaims this integration.** It
+  states evidence level **E1**, maturity **experimental** and **zero**
+  observations submitted, while the library's generated registry computes
+  **e2** from **4** real observations, all four re-read as persisted on
+  2026-11-26. The source in this repository has said `e2` and `beta` since
+  that qualification; only the index was left behind, and **PyPI metadata for
+  a released version is immutable**. This release exists so the index serves
+  what the evidence supports. No code changed, and no measurement changed.
+- ⚠ The direction matters: this was an **under**claim. The package was never
+  presented as better than it is — it was presented as **weaker**, which costs
+  catalogue eligibility rather than trust.
+
 ## 0.1.0 — released 2026-11-26
 
 First release. Measures the model calls an OpenAI Agents SDK run makes.

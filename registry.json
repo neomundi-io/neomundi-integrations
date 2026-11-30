@@ -417,7 +417,7 @@
       "package": {
         "name": "litellm-neomundi",
         "import_name": "litellm_neomundi",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/litellm-neomundi/"
       },
@@ -716,7 +716,7 @@
       "package": {
         "name": "openai-agents-neomundi",
         "import_name": "openai_agents_neomundi",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/openai-agents-neomundi/"
       },
