@@ -23,6 +23,66 @@ What these integrations make possible at the end of the chain: **[an Evidence Pa
 
 ---
 
+## Check that pack yourself — no key, no account, no cost
+
+The sentence above says *you can check it*. Here is the command that does, and
+the result it returned. **Measured 2026-11-30 against the version the index
+actually serves (`0.4.2`), in an empty virtual environment.** Every input is
+public, every command below was executed, and the same four steps are on the
+[demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
+
+```sh
+pip install "neomundi-evidence-verify[attestations]"
+
+# the four inputs, all public -- two of them deliberately NOT from the pack
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
+curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
+curl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks
+
+neomundi-evidence verify evidence-pack-248-original.zip \
+  --strict \
+  --jwks jwks.json \
+  --attestation evidence-pack-248-original.zip.jws \
+  --trust-store trust-store.json
+
+# 15 PASS, 0 FAIL, 2 NOT TESTED        exit 0
+# "all required guarantees are demonstrated"
+```
+
+Three details that are not decoration:
+
+- **`[attestations]` is an extra, not a dependency.** Without it `cryptography`
+  is absent and every signature check returns `NOT TESTED` — **never `PASS`**.
+  `neomundi-evidence doctor` names what is missing and what each absence costs.
+- **`--strict` changes no verdict, only the exit code.** Drop it and an
+  incomplete check still exits `0`. Keep it and the exit code is as honest as
+  the report — but **pass all four inputs with it**, or `--strict` exits `2`.
+- **Two inputs must not come from the pack.** The trust store and the key ring
+  answer the question the pack is asking; a key shipped inside an archive is
+  always refused.
+
+### What those 15 PASS establish, and what they do not
+
+**Established** — integrity (the bytes are the published bytes), **composition**
+(this exact set of 248 observations, no more and no fewer), and **origin**
+(248/248 item signatures verified with a key obtained outside the archive).
+
+Composition is the one worth understanding. Remove one observation, repair every
+declared count and recompute the internal checksums, and the verifier returns
+**0 FAIL, exit 0** — the removal is invisible. Supply the detached attestation
+and the same archive returns **1 FAIL, exit 1**, *while the 247 remaining item
+signatures all still pass*. An item signature attests one observation, never the
+collection; only the dossier-level anchor covers the set.
+
+**Not established, and no signature ever will** — the legal relevance of the 30
+EU AI Act mappings (**0 reviewed of 30**), any compliance or certification, the
+exhaustiveness of the observed system's interactions, the truth of the answers,
+and any independent timestamp: `attested_at` is a date the signer declares.
+Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
+
+---
+
 ## Available integrations
 
 | Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |
