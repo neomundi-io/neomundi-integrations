@@ -5,6 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 0.2.1 — released 2026-11-30
+
 ### Fixed
 
 - The quickstart notebook stopped at section 8 with an `AttributeError`: it

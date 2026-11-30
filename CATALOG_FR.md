@@ -93,7 +93,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `langchain-neomundi` 0.2.0 |
+| Paquet | `langchain-neomundi` 0.2.1 |
 | Installation | `pip install langchain-neomundi` |
 | Maturité | beta |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
