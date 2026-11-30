@@ -90,17 +90,19 @@ handler = NeoMundiCallbackHandler(
 )
 
 chain = FakeMessagesListChatModel(
-    responses=[AIMessage(
-        content="Refunds now take 14 days instead of 30.",
-        usage_metadata={"input_tokens": 12, "output_tokens": 9, "total_tokens": 21},
-    )]
+    responses=[
+        AIMessage(
+            content="Refunds now take 14 days instead of 30.",
+            usage_metadata={"input_tokens": 12, "output_tokens": 9, "total_tokens": 21},
+        )
+    ]
 )
 chain.invoke("What changed in our refund policy?", config={"callbacks": [handler]})
 
 outcome = handler.last_outcome
-print(outcome.status)       # not_submitted_local_only
+print(outcome.status)  # not_submitted_local_only
 print(outcome.token_count)  # 21
-print(outcome.reason)       # submit=False: nothing left the process
+print(outcome.reason)  # submit=False: nothing left the process
 ```
 
 🟢 **Those three values are measured, not illustrative** — the block was
