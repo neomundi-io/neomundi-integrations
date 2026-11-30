@@ -50,6 +50,17 @@ outcome = bridge.write(trace.close())  # a neomundi TraceRecord or GovernResult
 print(outcome.status, outcome.signals_written)
 ```
 
+### Where a real key comes from
+
+**Ask for one at <https://neomundi.io/contact-us/>** — verified reachable, and
+the only route this page states. ⚠ It is **not** a claim that no other route
+exists; it is the one we can point you to today.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 In context, inside a Langfuse observation:
 
 ```python

@@ -80,6 +80,17 @@ print(outcome.request_id)  # your correlation key
 print(outcome.token_count)  # the provider's number, never ours
 ```
 
+### Where a real key comes from
+
+**Ask for one at <https://neomundi.io/contact-us/>** — verified reachable, and
+the only route this page states. ⚠ It is **not** a claim that no other route
+exists; it is the one we can point you to today.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 Nothing else changes in your application. The answer reaches your code
 exactly as before, and before anything is measured.
 

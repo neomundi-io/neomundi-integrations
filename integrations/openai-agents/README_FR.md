@@ -71,6 +71,18 @@ for outcome in processor.outcomes:
     print(outcome.span_type, outcome.status, outcome.token_count, outcome.request_id)
 ```
 
+### D'où vient une vraie clé
+
+**Demandez-en une sur <https://neomundi.io/contact-us/>** — vérifié joignable,
+et c'est la seule voie que cette page affirme. ⚠ Ce n'est **pas** une
+affirmation qu'aucune autre voie n'existe : c'est celle vers laquelle nous
+pouvons vous orienter aujourd'hui.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 🔴 **N'utilisez pas `set_trace_processors([processor])`.** Cette fonction
 *remplace* la liste. Elle retire en silence l'exportateur du SDK vers le
 tableau de bord OpenAI, et tout processeur que votre application avait

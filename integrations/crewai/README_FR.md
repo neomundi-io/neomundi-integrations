@@ -17,6 +17,18 @@ provider.add_span_processor(processor)
 mailbox = listen(processor, tracer_provider=provider)
 ```
 
+### D'où vient une vraie clé
+
+**Demandez-en une sur <https://neomundi.io/contact-us/>** — vérifié joignable,
+et c'est la seule voie que cette page affirme. ⚠ Ce n'est **pas** une
+affirmation qu'aucune autre voie n'existe : c'est celle vers laquelle nous
+pouvons vous orienter aujourd'hui.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 `submit=False` ne demande **aucune clé** et **n'ouvre aucun socket**.
 
 ---

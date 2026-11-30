@@ -68,6 +68,17 @@ for outcome in processor.outcomes:
     print(outcome.span_type, outcome.status, outcome.token_count, outcome.request_id)
 ```
 
+### Where a real key comes from
+
+**Ask for one at <https://neomundi.io/contact-us/>** — verified reachable, and
+the only route this page states. ⚠ It is **not** a claim that no other route
+exists; it is the one we can point you to today.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 🔴 **Do not use `set_trace_processors([processor])`.** It *replaces* the
 list. That silently removes the SDK's own exporter to the OpenAI dashboard,
 and any processor your application registered.

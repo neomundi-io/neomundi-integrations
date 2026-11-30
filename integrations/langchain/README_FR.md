@@ -51,6 +51,10 @@ handler = NeoMundiCallbackHandler(
     base_url="https://api.neomundi.io",  # obligatoire : aucun hôte n'est supposé
 )
 
+# `chain` est VOTRE propre runnable LangChain — ce paquet mesure ce que vous
+# executez deja, et ne construit rien. ⚠ Ce bloc est donc un FRAGMENT : il
+# suppose votre chaine et votre cle. Pour un bloc qui tourne sur une
+# installation nue, sans ni l une ni l autre, voir juste en dessous.
 reponse = chain.invoke(
     {"question": "Qu'a changé notre politique de remboursement ?"},
     config={"callbacks": [handler]},
@@ -71,20 +75,55 @@ SDK ne suppose jamais d'hôte, et il vérifie le *format* de la clé localement
 pour qu'une clé invalide ne brûle pas un appel. Les deux refus sont
 délibérés. Passez donc un bouchon au préfixe valide — il n'est jamais envoyé :
 
+**Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau.**
+`langchain-core` fournit des faux modèles de conversation, donc ce bloc entier
+tourne sur une installation nue :
+
 ```python
+from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+from langchain_core.messages import AIMessage
+from langchain_neomundi import NeoMundiCallbackHandler
+
 handler = NeoMundiCallbackHandler(
     api_key="ct_test_0000000000000000000000000000",  # jamais envoyée : submit=False
     base_url="https://api.neomundi.io",
     submit=False,
 )
-# outcome.status == "not_submitted_local_only" ; token_count est tout de même lu
+
+chain = FakeMessagesListChatModel(
+    responses=[
+        AIMessage(
+            content="Les remboursements prennent 14 jours au lieu de 30.",
+            usage_metadata={"input_tokens": 12, "output_tokens": 9, "total_tokens": 21},
+        )
+    ]
+)
+chain.invoke(
+    "Qu'est-ce qui a changé dans notre politique de remboursement ?",
+    config={"callbacks": [handler]},
+)
+
+outcome = handler.last_outcome
+print(outcome.status)  # not_submitted_local_only
+print(outcome.token_count)  # 21
+print(outcome.reason)  # submit=False: nothing left the process
 ```
+
+🟢 **Ces trois valeurs sont mesurées, pas illustratives** — le bloc a été
+extrait de ce fichier puis exécuté, avec `socket.socket.connect` remplacé par
+une levée. **Rien ne s'est connecté.**
+
+⚠ **Remplacez le faux par votre vrai modèle et le décompte de jetons vient du
+fournisseur.** Un faux qui ne publie **aucun** usage rend
+`not_submitted_no_token_count` plutôt qu'une estimation — c'est le refus du
+tableau ci-dessous, et il se voit en retirant `usage_metadata`.
 
 ### D'où vient une vraie clé
 
-🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
-demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
-plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+**Demandez-en une sur <https://neomundi.io/contact-us/>** — vérifié joignable,
+et c'est la seule voie que cette page affirme. ⚠ Ce n'est **pas** une
+affirmation qu'aucune autre voie n'existe : c'est celle vers laquelle nous
+pouvons vous orienter aujourd'hui.
 
 🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** Le bloc ci-dessus
 mesure localement, la suite de tests hors ligne ne demande aucun identifiant, et
