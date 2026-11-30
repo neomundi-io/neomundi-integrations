@@ -1,9 +1,37 @@
 # Limitations — adk-neomundi
 
 🔴 **A lire avant de citer un chiffre produit par ce paquet.** Niveau de
-preuve **E1** : des tests hors ligne, et **aucun appel reel**.
+preuve **E2** depuis le 2026-11-30 : vingt-trois tests hors ligne, **plus 4
+appels de modele reels** relus comme persistes. ⚠ **Quatre observations sont
+un releve de qualification, pas un echantillon.**
 
-## 1. 🔴 Aucun appel reel n'a eu lieu
+## 1. 🟢 Quatre appels reels ont eu lieu, et voici leur portee EXACTE
+
+**Le 2026-11-30**, un vrai `LlmAgent` ADK sur un vrai `InMemoryRunner`, a
+travers `LiteLlm` vers un Ollama local : **4 observations soumises, 4/4 relues
+comme persistees**, `measurement_version` 3.5.0, 0,12 CHF sur un plafond de
+1,20. Deux tours simples, puis un tour ou le modele a **demande un outil** et
+lu son resultat -- deux appels de modele, deux observations. `mailbox.refused`
+valait **0** : aucun tour n'a tourne non mesure.
+Preuve : [`evidence/e2_qualification_20261130T113205Z.json`](evidence/e2_qualification_20261130T113205Z.json).
+
+🔴 **Ce que ces quatre n'etablissent PAS**, et la liste est la plus
+importante de ce fichier :
+
+* **rien sur Gemini.** Le modele servi etait `llama3.2:3b` via Ollama. Le
+  chemin Gemini de l'ADK reste **non mesure** ;
+* **rien sur Google Maps** ni sur aucun outil reel : l'outil de ce releve est
+  une fonction locale qui rend une valeur fixe ;
+* **rien sur le comportement d'un modele.** Quatre observations disent que la
+  couche mesure ce qu'elle annonce. Elles ne disent **rien** de la qualite
+  d'une reponse ;
+* ⚠ **pas E3** : personne hors de l'equipe ne l'a reproduit.
+
+🟡 **Et ce que le releve precedent disait reste vrai a sa date** : avant
+le 2026-11-30, ce paquet n'avait **aucun** appel reel, et son modele de sonde
+etait factice.
+
+## 1bis. Ce que les sondes hors ligne mesurent, et ce qu'elles fabriquent
 
 Le modele des sondes est **factice** et la verite terrain est **fabriquee**. La
 chaine a bien tourne de bout en bout contre `google-adk` 2.15.1 -- mesure **et**

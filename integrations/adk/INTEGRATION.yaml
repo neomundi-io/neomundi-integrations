@@ -42,7 +42,7 @@ package:
   pypi_url: https://pypi.org/project/adk-neomundi/
 
 # Package lifecycle, not evidence.
-maturity: experimental
+maturity: beta
 
 evidence:
   # E0 nothing yet, E1 offline tests, E2 + real execution against
@@ -52,22 +52,21 @@ evidence:
   # sondes est FACTICE et la verite terrain est FABRIQUEE. E2 demande un
   # identifiant Google et une execution autorisee -- elle est preparee et
   # bloquee, pas oubliee.
-  level: e1
+  level: e2
   offline_tests: 23
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
-  proof: null
+  real_observations: 4
+  observations_verified_persisted: 4
+  cost_chf: 0.12
+  proof: "evidence/e2_qualification_20261130T113205Z.json"
   reason: >-
-    Twenty-three deterministic offline tests, no credential and no socket:
-    the one-slot mailbox refuses rather than overwrites, both callbacks
-    return None and never raise, the count comes from the provider's
-    response and never from a span, and the interaction is handed to
-    otel-neomundi's deferred close rather than decided here. The chain was
-    additionally run end to end against google-adk 2.15.1 with a stub
-    model: measurement and model-to-tool join both succeeded on the
-    default telemetry schema. No real provider call has been made.
-
+    Four real model calls of a real ADK agent, measured through ADK's own
+    before/after model callbacks and submitted to https://api.neomundi.io:
+    4 observations, 4/4 re-read as persisted, measurement_version 3.5.0,
+    0.12 CHF on a ceiling of 1.20. Two plain turns, then one turn where the
+    model asked for a function tool and read its result -- two model calls,
+    two observations, and the tool span was never submitted as one.
+    mailbox.refused was 0: no turn ran unmeasured. The twenty-three offline
+    tests still hold; this adds the real execution they could not provide.
 compatibility:
   python: ["3.11", "3.12", "3.13"]
   platforms: [linux, macos, windows]
@@ -83,7 +82,7 @@ compatibility:
   requires:
     # 🟢 Plancher et exigence s'accordent desormais : 0.2.0 est sur PyPI.
     - "otel-neomundi>=0.2.0,<0.3 -- published 2026-11-28; the floor and the runtime requirement now agree"
-  measurement_version_verified: "none (E1)"
+  measurement_version_verified: "3.5.0 (served live, 4 observations re-read)"
 
 value:
   host_keeps: >-

@@ -11,7 +11,7 @@
 
 Une API de mesure. 9 intégrations. Des preuves vérifiables.
 
-[![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square)](CATALOG_FR.md) [![](https://img.shields.io/badge/evidence_E2+-7-0f766e?style=flat-square)](#maturité-et-niveau-de-preuve) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
+[![](https://img.shields.io/badge/integrations-9-0f766e?style=flat-square)](CATALOG_FR.md) [![](https://img.shields.io/badge/evidence_E2+-8-0f766e?style=flat-square)](#maturité-et-niveau-de-preuve) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
 
 **[Catalogue détaillé](CATALOG_FR.md)** · **[Comment la maturité est décidée](#maturité-et-niveau-de-preuve)** · **[Contribuer](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
@@ -28,7 +28,7 @@ Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence P
 | Intégration | Paquet | Distribué par | Maturité | Preuve | Ce que NeoMundi ajoute |
 | --- | --- | --- | --- | --- | --- |
 | **[CrewAI](integrations/crewai/)** | `crewai-neomundi` | dépôt | experimental | **E1** | The GenAI span itself, in the application's own OpenTelemetry pipeline -- which CrewAI does not provide there -- plus a signed, independently verifiable behavioural measurement of each model call, with the token count taken from the provider's usage payload rather than from any span. |
-| **[Google ADK](integrations/adk/)** | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | PyPI | experimental | **E1** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
+| **[Google ADK](integrations/adk/)** | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
 | **[LangChain](integrations/langchain/)** | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each LLM interaction -- five signals with explicit provenance and an explicit measured / not-measured state -- without writing a measurement call per call site. |
 | **[Langfuse](integrations/langfuse/)** | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the same interaction, written onto that Langfuse trace as scores -- one per signal the server declared measured -- with the NeoMundi request_id attached so the trace links to the signed record. |
 | **[LiteLLM](integrations/litellm/)** | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every chat completion the gateway routes, to any provider, from one attachment point -- with the latency LiteLLM observed, and only token counts the provider itself published. |
@@ -39,19 +39,22 @@ Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence P
 
 ## Démarrer en trois lignes
 
-Avec **LangChain**. Chaque intégration suit la même forme : construire le gestionnaire, le passer en rappel, lire l'issue.
+Avec **Google ADK**. Chaque intégration suit la même forme : construire le gestionnaire, le passer en rappel, lire l'issue.
 
 ```bash
-pip install langchain-neomundi
+pip install adk-neomundi
 ```
 
 ```python
-handler = NeoMundiCallbackHandler(api_key=..., base_url="https://api.neomundi.io")
-answer = chain.invoke(question, config={"callbacks": [handler]})
-print(handler.last_outcome.request_id)  # your correlation key
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=provider)
+provider.add_span_processor(processor)
+before, after, mailbox = callbacks(processor)
+agent = LlmAgent(..., before_model_callback=before, after_model_callback=after)
+# the Outcome arrives on processor.outcomes, after ADK ends its model span
+# join(spans, trace_id=o.trace_id, span_id) gives the tool result it consumed
 ```
 
-[Guide complet de LangChain →](integrations/langchain/README_FR.md)
+[Guide complet de Google ADK →](integrations/adk/README_FR.md)
 
 
 ## Maturité et niveau de preuve

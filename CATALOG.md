@@ -56,15 +56,15 @@
 | --- | --- |
 | Package | `adk-neomundi` 0.1.0 |
 | Install | `pip install adk-neomundi` |
-| Maturity | experimental |
-| Evidence level | **E1** — offline tests, green across platforms |
+| Maturity | beta |
+| Evidence level | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Platforms | linux, macos, windows |
 | Target verified | `google-adk` 2.15.1 (bounds 2.15.1 → <3.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.2.0 |
-| `measurement_version` verified | **none (E1)** |
+| `measurement_version` verified | **3.5.0 (served live, 4 observations re-read)** |
 | Offline tests | 23 |
-| Real observations | 0, of which 0 re-read as persisted |
+| Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-28 · last verified 2026-11-28 |
 
