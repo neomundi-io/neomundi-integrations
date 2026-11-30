@@ -21,7 +21,7 @@ technology:
 package:
   name: langchain-neomundi
   import_name: langchain_neomundi
-  version: 0.2.0
+  version: 0.2.1
   # This field describes the version declared just above, not the project's
   # whole history. 0.2.0 was installed from PyPI into a clean virtual
   # environment and inspected there before this flipped -- the index renders

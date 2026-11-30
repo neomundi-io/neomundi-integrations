@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openai-agents-neomundi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Measure every model call an OpenAI Agents SDK run makes with the NeoMundi measurement API"
 readme = "README.md"
 license = "Apache-2.0"

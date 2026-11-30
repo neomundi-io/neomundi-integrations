@@ -410,10 +410,37 @@ def test_le_paquet_declare_sa_dependance_a_otel_neomundi():
         ("gemini", {"prompt_token_count": 11, "candidates_token_count": 7}, 18),
         # 🟢 Anthropic : `input_tokens` / `output_tokens`.
         ("anthropic", {"input_tokens": 5, "output_tokens": 3}, 8),
-        # 🔴 Bedrock : les alias MANQUENT au normaliseur de l'hote (#8197), donc
-        # tout ressort a zero. ⚠ `0` se lirait comme « zero jeton mesure » :
-        # on declare `None`, et le processeur refuse honnetement.
-        ("bedrock", {"inputTokens": 5, "outputTokens": 3}, None),
+        # 🟢 Bedrock : l'hote RESOUT desormais ces alias, et le connecteur
+        # declare donc 5+3. ⚠ Ce cas attendait `None` jusqu'au 2026-11-30 :
+        # les alias manquaient au normaliseur de l'hote, tout ressortait a
+        # zero, et `0` se lisant comme « zero jeton mesure », le processeur
+        # refusait honnetement.
+        #
+        # 🔴 Ce qui a change est l'HOTE, pas nous, et c'est mesure en A/B sur
+        # le MEME poste avec le MEME code de connecteur -- seule la version de
+        # `crewai` differe :
+        #
+        #     charge      1.15.45    1.15.46
+        #     openai        40         40
+        #     gemini        18         18
+        #     anthropic      8          8
+        #     bedrock      None         8      <-- la seule cellule qui bouge
+        #     partielle    None       None
+        #     vide         None       None
+        #
+        # 1.15.46 a ete deposee le 2026-11-30T10:31:07Z, 1.15.45 le
+        # 2026-11-24 ; la CI de la bibliotheque etait VERTE le 2026-11-29 au
+        # soir et a rougi dix minutes apres ce depot, sur les cinq
+        # plateformes a la fois. Une derive amont, jamais une instabilite.
+        #
+        # 🟢 Et l'invariant du connecteur est INTACT : `partielle` rend
+        # toujours `None`. Ce test garde « declarer un total seulement si la
+        # charge le SOUTIENT » ; la charge Bedrock est desormais soutenue.
+        #
+        # ⚠ Et `crewAIInc/crewAI#8197` reste OUVERTE : elle porte aussi sur
+        # les spans OTel et `flow usage_metrics`, que ce cas ne mesure PAS.
+        # Ne pas lire cette ligne comme « #8197 est corrigee ».
+        ("bedrock", {"inputTokens": 5, "outputTokens": 3}, 8),
         # 🔴 Charge PARTIELLE : le normaliseur reconstitue un total de 17. Le
         # declarer annoncerait un total que le fournisseur n'a pas publie.
         ("partielle", {"prompt_tokens": 17}, None),

@@ -20,7 +20,7 @@
 | Evidence level | **E1** — offline tests, green across platforms |
 | Python | 3.11, 3.12, 3.13 |
 | Platforms | linux, macos, windows |
-| Target verified | `crewai` 1.15.45 (bounds 1.15.45 → <2.0) |
+| Target verified | `crewai` 1.15.46 (bounds 1.15.46 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.2.0 |
 | `measurement_version` verified | **none (E1)** |
 | Offline tests | 32 |
@@ -93,7 +93,7 @@
 
 | | |
 | --- | --- |
-| Package | `langchain-neomundi` 0.2.0 |
+| Package | `langchain-neomundi` 0.2.1 |
 | Install | `pip install langchain-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -169,7 +169,7 @@
 
 | | |
 | --- | --- |
-| Package | `litellm-neomundi` 0.1.0 |
+| Package | `litellm-neomundi` 0.1.1 |
 | Install | `pip install litellm-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -284,7 +284,7 @@
 
 | | |
 | --- | --- |
-| Package | `openai-agents-neomundi` 0.1.0 |
+| Package | `openai-agents-neomundi` 0.1.1 |
 | Install | `pip install openai-agents-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
