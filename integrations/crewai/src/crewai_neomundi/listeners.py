@@ -235,9 +235,26 @@ def _total_du_fournisseur(usage: Any) -> int | None:
     **soutient** -- une cle de total explicite, **ou** une entree ET une sortie
     toutes deux presentes. Sinon `None`, et le processeur refuse honnetement.
 
-    ⚠ **Et un zero n'est jamais substitue a une absence** : les alias Bedrock
-    manquent encore au normaliseur (`#8197`), donc un usage Bedrock ressort
-    **tout a zero**. `0` se lirait comme *« zero jeton mesure »*.
+    ⚠ **Et un zero n'est jamais substitue a une absence.** `0` se lirait comme
+    *« zero jeton mesure »*, ce qui est une affirmation, alors qu'une absence
+    n'en est pas une.
+
+    🔴 **Cette docstring a affirme jusqu'au 2026-11-30 que les alias Bedrock
+    *manquaient encore* au normaliseur de l'hote. C'est FAUX depuis
+    `crewai` 1.15.46** -- et c'etait faux **contre notre propre plancher**, que
+    le meme jour a porte a `>=1.15.46`. Le commentaire du test voisin avait
+    ete corrige ; celui-ci ne l'avait pas ete.
+
+    🟢 Mesure sur l'hote SEUL, sans aucun code de ce paquet, le 2026-11-30
+    sur `1.15.47` -- la version alors servie :
+
+        from crewai.types.usage_metrics import UsageMetrics
+        UsageMetrics.from_provider_dict({"inputTokens": 5, "outputTokens": 3})
+        # -> prompt_tokens=5 completion_tokens=3 total_tokens=8
+
+    ⚠ **Et `crewAIInc/crewAI#8197` reste OUVERTE** : elle porte aussi sur les
+    spans OTel et `flow usage_metrics`, que cette mesure **ne touche pas**. Ne
+    pas lire ce qui precede comme *« #8197 est corrigee »*.
     """
     brut = _brut(usage)
     if not brut:

@@ -62,7 +62,7 @@
           "name": "crewai",
           "min": "1.15.46",
           "max": "<2.0",
-          "verified": "1.15.46"
+          "verified": "1.15.47"
         },
         "neomundi_sdk": {
           "min": "2.1.0",
