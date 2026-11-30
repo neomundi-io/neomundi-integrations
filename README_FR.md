@@ -23,6 +23,71 @@ Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence P
 
 ---
 
+## Contrôlez ce pack vous-même — sans clé, sans compte, sans coût
+
+La phrase ci-dessus dit *qu'on peut le contrôler*. Voici la commande qui le
+fait, et le résultat qu'elle a rendu. **Mesuré le 2026-11-30 contre la version
+que l'index sert réellement (`0.4.2`), dans un environnement virtuel vierge.**
+Toutes les entrées sont publiques, chaque commande ci-dessous a été exécutée, et
+les mêmes quatre étapes figurent sur la [démonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
+
+```sh
+pip install "neomundi-evidence-verify[attestations]"
+
+# les quatre entrees, toutes publiques -- deux, a dessein, NE viennent pas du pack
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
+curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
+curl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks
+
+neomundi-evidence verify evidence-pack-248-original.zip \
+  --strict \
+  --jwks jwks.json \
+  --attestation evidence-pack-248-original.zip.jws \
+  --trust-store trust-store.json
+
+# 15 PASS, 0 FAIL, 2 NOT TESTED        code de sortie 0
+# toutes les garanties requises sont demontrees
+```
+
+Trois détails qui ne sont pas de l'ornement :
+
+- **`[attestations]` est un extra, pas une dépendance.** Sans lui `cryptography`
+  est absent et tout contrôle de signature rend `NOT TESTED` — **jamais
+  `PASS`**. `neomundi-evidence doctor` nomme ce qui manque et ce que chaque
+  absence coûte.
+- **`--strict` ne change aucun verdict, seulement le code de sortie.** Sans lui,
+  un contrôle incomplet sort quand même à `0`. Avec lui, le code est aussi
+  honnête que le rapport — mais **passez les quatre entrées en même temps**,
+  sinon `--strict` sort à `2`.
+- **Deux entrées ne doivent pas venir du pack.** Le magasin de confiance et le
+  trousseau répondent à la question que le pack pose ; une clé livrée dans
+  l'archive est toujours refusée.
+
+### Ce que ces 15 PASS établissent, et ce qu'ils n'établissent pas
+
+**Établi** — l'intégrité (les octets sont les octets publiés), la
+**composition** (cet ensemble exact de 248 observations, ni une de plus ni une
+de moins), et l'**origine** (248/248 signatures d'items vérifiées avec une clé
+obtenue hors de l'archive).
+
+La composition est celle qui mérite d'être comprise. Retirez une observation,
+réparez tous les décomptes déclarés et recalculez les sommes internes : le
+vérificateur rend **0 FAIL, sortie 0** — le retrait est invisible. Fournissez
+l'attestation détachée et la même archive rend **1 FAIL, sortie 1**, *alors que
+les 247 signatures d'items restantes passent toutes*. Une signature d'item
+atteste une observation, jamais la collection ; seul l'ancrage au niveau du
+dossier couvre l'ensemble.
+
+**Non établi, et aucune signature ne l'établira jamais** — la portée juridique
+des 30 correspondances EU AI Act (**0 relue sur 30**), toute conformité ou
+certification, l'exhaustivité des interactions du système observé, la vérité des
+réponses, et tout horodatage indépendant : `attested_at` est une date que le
+signataire déclare. Ce sont les 2 lignes `NOT TESTED`, et elles sont énoncées
+plutôt que cachées.
+
+---
+
 ## Intégrations disponibles
 
 | Intégration | Paquet | Distribué par | Maturité | Preuve | Ce que NeoMundi ajoute |
