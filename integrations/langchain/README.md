@@ -52,9 +52,9 @@ handler = NeoMundiCallbackHandler(
 )
 
 # `chain` is YOUR OWN LangChain runnable — this package measures what you
-# already run and builds nothing. ⚠ We deliberately do not paste a chain
-# here: any we wrote would need a provider you may not have. The notebook
-# `notebooks/quickstart.ipynb` builds one end to end, against a local model.
+# already run and builds nothing. ⚠ This block is therefore a FRAGMENT: it
+# assumes your chain and your key. For one that runs on a bare install, with
+# neither, see the block just below.
 answer = chain.invoke(
     {"question": "What changed in our refund policy?"},
     config={"callbacks": [handler]},
@@ -75,20 +75,48 @@ The SDK never assumes a host, and it checks the key's *format* locally so an
 invalid key cannot burn a call. Both refusals are deliberate. So pass a
 placeholder with a valid prefix — it is never sent anywhere:
 
+**Runnable as published — no key, no provider, no network.** `langchain-core`
+ships fake chat models, so this whole block runs on a bare install:
+
 ```python
+from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+from langchain_core.messages import AIMessage
+from langchain_neomundi import NeoMundiCallbackHandler
+
 handler = NeoMundiCallbackHandler(
     api_key="ct_test_0000000000000000000000000000",  # never sent: submit=False
     base_url="https://api.neomundi.io",
     submit=False,
 )
-# outcome.status == "not_submitted_local_only"; token_count is still read
+
+chain = FakeMessagesListChatModel(
+    responses=[AIMessage(
+        content="Refunds now take 14 days instead of 30.",
+        usage_metadata={"input_tokens": 12, "output_tokens": 9, "total_tokens": 21},
+    )]
+)
+chain.invoke("What changed in our refund policy?", config={"callbacks": [handler]})
+
+outcome = handler.last_outcome
+print(outcome.status)       # not_submitted_local_only
+print(outcome.token_count)  # 21
+print(outcome.reason)       # submit=False: nothing left the process
 ```
+
+🟢 **Those three values are measured, not illustrative** — the block was
+extracted from this file and executed, with `socket.socket.connect` replaced by
+a raise. **Nothing connected.**
+
+⚠ **Swap the fake for your real model and the token count comes from the
+provider instead.** A fake that publishes **no** usage gives
+`not_submitted_no_token_count` rather than a guess — that is the refusal in the
+table below, and you can see it by dropping `usage_metadata`.
 
 ### Where a real key comes from
 
-🔴 **There is no self-service signup today.** A key is requested at
-**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
-look for a sign-up page that does not exist.
+**Ask for one at <https://neomundi.io/contact-us/>** — verified reachable, and
+the only route this page states. ⚠ It is **not** a claim that no other route
+exists; it is the one we can point you to today.
 
 🟢 **You do not need one to evaluate this package.** The block above measures
 locally, the offline test suite needs no credential, and the published evidence

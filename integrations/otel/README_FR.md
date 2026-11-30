@@ -72,9 +72,10 @@ print(interaction.outcome.status, interaction.outcome.request_id)
 
 ### D'où vient une vraie clé
 
-🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
-demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
-plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+**Demandez-en une sur <https://neomundi.io/contact-us/>** — vérifié joignable,
+et c'est la seule voie que cette page affirme. ⚠ Ce n'est **pas** une
+affirmation qu'aucune autre voie n'existe : c'est celle vers laquelle nous
+pouvons vous orienter aujourd'hui.
 
 🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
 ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se

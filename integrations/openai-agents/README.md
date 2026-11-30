@@ -70,9 +70,9 @@ for outcome in processor.outcomes:
 
 ### Where a real key comes from
 
-🔴 **There is no self-service signup today.** A key is requested at
-**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
-look for a sign-up page that does not exist.
+**Ask for one at <https://neomundi.io/contact-us/>** — verified reachable, and
+the only route this page states. ⚠ It is **not** a claim that no other route
+exists; it is the one we can point you to today.
 
 🟢 **You do not need one to evaluate this package.** The offline test suite
 needs no credential, and the evidence committed in `evidence/` can be checked
