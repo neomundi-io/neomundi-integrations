@@ -51,6 +51,10 @@ handler = NeoMundiCallbackHandler(
     base_url="https://api.neomundi.io",  # mandatory: no host is ever assumed
 )
 
+# `chain` is YOUR OWN LangChain runnable — this package measures what you
+# already run and builds nothing. ⚠ We deliberately do not paste a chain
+# here: any we wrote would need a provider you may not have. The notebook
+# `notebooks/quickstart.ipynb` builds one end to end, against a local model.
 answer = chain.invoke(
     {"question": "What changed in our refund policy?"},
     config={"callbacks": [handler]},

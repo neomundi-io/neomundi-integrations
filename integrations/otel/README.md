@@ -66,6 +66,17 @@ with processor.interaction() as interaction:
 print(interaction.outcome.status, interaction.outcome.request_id)
 ```
 
+### Where a real key comes from
+
+🔴 **There is no self-service signup today.** A key is requested at
+**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
+look for a sign-up page that does not exist.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 Free first: `NeoMundiSpanProcessor(submit=False, tracer_provider=...)`
 needs no key, opens no socket, and tells you which of your calls would be
 measured. Runnable, offline: [`examples/01_offline_interaction.py`](examples/01_offline_interaction.py)

@@ -57,6 +57,17 @@ litellm.callbacks = [logger]
 answer = litellm.completion(model="ollama_chat/llama3.2", messages=messages)
 ```
 
+### Where a real key comes from
+
+🔴 **There is no self-service signup today.** A key is requested at
+**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
+look for a sign-up page that does not exist.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 Free first: `NeoMundiLogger(submit=False)` needs no key, opens no socket,
 and runs every check — so you can see how many of your completions would be
 measured before spending anything.

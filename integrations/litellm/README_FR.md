@@ -58,6 +58,17 @@ litellm.callbacks = [logger]
 answer = litellm.completion(model="ollama_chat/llama3.2", messages=messages)
 ```
 
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 Gratuit d'abord : `NeoMundiLogger(submit=False)` ne demande aucune clé,
 n'ouvre aucune socket et exécute toutes les vérifications — vous voyez
 combien de vos complétions seraient mesurées avant de dépenser quoi que ce

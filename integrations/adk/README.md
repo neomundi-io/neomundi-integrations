@@ -3,9 +3,11 @@
 Measure the model calls of a **Google ADK** agent with NeoMundi, over the
 OpenTelemetry spans ADK already emits.
 
-> 🔴 **Not published.** This package is not on PyPI, and publication is
-> blocked by a `Private :: Do Not Upload` classifier. It also depends on
-> `otel-neomundi>=0.2.0`, which is not published either.
+> 🟢 **Published on PyPI since 2026-11-28** — [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) · **evidence level
+> `E2`** since 2026-11-30: four real model calls, 4/4 re-read as persisted.
+> ⚠ **Read [`LIMITATIONS.md`](LIMITATIONS.md) §1 before quoting any of it**, and
+> in particular that those four observations are **not third-party verifiable
+> today**.
 
 ## What it is, and what it is not
 
@@ -18,22 +20,23 @@ set of refusals, the deferred close and the model-to-tool join all live in
 copy of them in a package named `adk-neomundi` would make the next host pay for
 it twice.
 
-## 🔴 Install: you cannot, yet
+## Install
 
-**This package is not on PyPI, so there is no install command to copy.** Writing
-one here would hand a reader a line that fails — which is why
-`tools/check_conformance.py` refuses a copyable `pip install` for a package
-whose manifest says `published_on: none`. ⚠ **It caught exactly that in a first
-draft of this file.**
+```sh
+pip install adk-neomundi
+```
 
-**Two things must happen first, in this order:**
+🟢 **Published on PyPI since 2026-11-28** —
+[`adk-neomundi`](https://pypi.org/project/adk-neomundi/). The two conditions this
+page used to list are met: `otel-neomundi` 0.2.0 is published, and the
+`Private :: Do Not Upload` classifier was removed in its activation commit.
 
-1. **`otel-neomundi` 0.2.0 is published.** 🔴 This package depends on it and
-   carries **no copy** of what it provides;
-2. the `Private :: Do Not Upload` classifier is removed from
-   `pyproject.toml`, in a **separate, approved activation commit**.
-
-Until then, read it from the repository.
+⚠ **This section said « Install: you cannot, yet » until 2026-11-30**, two days
+after the package reached the index — while the manifest beside it already said
+`published_on: pypi`. 🔴 **A page that tells a reader to go away is the most
+expensive kind of stale documentation**, and `check_conformance.py` could not
+catch it: it refuses a copyable `pip install` when the manifest says
+`published_on: none`, and never the reverse.
 
 ## Use
 
@@ -57,6 +60,17 @@ agent = LlmAgent(
     after_model_callback=after,
 )
 ```
+
+### Where a real key comes from
+
+🔴 **There is no self-service signup today.** A key is requested at
+**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
+look for a sign-up page that does not exist.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
 
 The `Outcome` arrives on `processor.outcomes` **after ADK ends its model span**,
 which is later than the end of any callback -- that is the whole reason

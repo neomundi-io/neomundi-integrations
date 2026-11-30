@@ -70,6 +70,17 @@ with processor.interaction() as interaction:
 print(interaction.outcome.status, interaction.outcome.request_id)
 ```
 
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 Gratuit d'abord : `NeoMundiSpanProcessor(submit=False, tracer_provider=...)`
 ne demande aucune clé, n'ouvre aucune socket, et dit lesquels de vos
 appels seraient mesurés. Exécutable hors ligne :

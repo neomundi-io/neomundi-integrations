@@ -90,6 +90,17 @@ for o in processor.outcomes:
 print(processor.installed)  # MLflow l'appelle-t-il encore ?
 ```
 
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 Gratuit d'abord : `NeoMundiMlflowProcessor(submit=False).install()` ne
 demande aucune clé, n'ouvre aucune socket, et fait toutes les
 vérifications. Il montre, sur votre propre trafic, quels appels seraient

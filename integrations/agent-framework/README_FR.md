@@ -81,6 +81,17 @@ print(issue.request_id)  # votre clé de corrélation
 print(issue.token_count)  # le nombre du fournisseur, jamais le nôtre
 ```
 
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
+
 Rien d'autre ne change dans votre application. La réponse arrive à votre
 code exactement comme avant, et avant toute mesure.
 

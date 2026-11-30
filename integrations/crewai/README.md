@@ -16,6 +16,17 @@ provider.add_span_processor(processor)
 mailbox = listen(processor, tracer_provider=provider)
 ```
 
+### Where a real key comes from
+
+🔴 **There is no self-service signup today.** A key is requested at
+**<https://neomundi.io/contact-us/>** — and we would rather say so than let you
+look for a sign-up page that does not exist.
+
+🟢 **You do not need one to evaluate this package.** The offline test suite
+needs no credential, and the evidence committed in `evidence/` can be checked
+without an account.
+
+
 `submit=False` needs **no key** and **opens no socket**. Start there.
 
 ---

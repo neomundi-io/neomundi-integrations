@@ -3,9 +3,11 @@
 Mesurer les appels de modele d'un agent **Google ADK** avec NeoMundi, par les
 spans OpenTelemetry que l'ADK emet deja.
 
-> 🔴 **Non publie.** Ce paquet n'est pas sur PyPI, et sa publication est
-> bloquee par un classifieur `Private :: Do Not Upload`. Il depend en outre de
-> `otel-neomundi>=0.2.0`, qui n'est pas publiee non plus.
+> 🟢 **Publie sur PyPI depuis le 2026-11-28** — [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) · **niveau de preuve
+> `E2`** depuis le 2026-11-30 : quatre appels de modele reels, 4/4 relus comme
+> persistes. ⚠ **Lire [`LIMITATIONS.md`](LIMITATIONS.md) §1 avant d'en citer
+> un chiffre**, et en particulier que ces quatre observations ne sont **pas
+> verifiables par un tiers aujourd'hui**.
 
 ## Ce qu'il est, et ce qu'il n'est pas
 
@@ -40,6 +42,17 @@ agent = LlmAgent(
     after_model_callback=after,
 )
 ```
+
+### D'où vient une vraie clé
+
+🔴 **Il n'existe aucune inscription en libre-service aujourd'hui.** Une clé se
+demande sur **<https://neomundi.io/contact-us/>** — et nous préférons le dire
+plutôt que de vous laisser chercher une page d'inscription qui n'existe pas.
+
+🟢 **Vous n'en avez pas besoin pour évaluer ce paquet.** La suite de tests hors
+ligne ne demande aucun identifiant, et la preuve versionnée dans `evidence/` se
+contrôle sans compte.
+
 
 L'`Outcome` arrive sur `processor.outcomes` **apres que l'ADK a termine son span
 de modele** -- plus tard que la fin de n'importe quel rappel. C'est toute la
