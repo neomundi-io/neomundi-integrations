@@ -25,7 +25,26 @@ importante de ce fichier :
 * **rien sur le comportement d'un modele.** Quatre observations disent que la
   couche mesure ce qu'elle annonce. Elles ne disent **rien** de la qualite
   d'une reponse ;
-* ⚠ **pas E3** : personne hors de l'equipe ne l'a reproduit.
+* ⚠ **pas E3** : personne hors de l'equipe ne l'a reproduit ;
+* 🔴 **et ces quatre observations ne sont PAS verifiables par un tiers
+  aujourd'hui.** Mesure le 2026-11-30 : les quatre `request_id` de
+  `evidence/e2_qualification_20261130T113205Z.json` rendent **HTTP 404** sur
+  `GET /v1/rgc/verify/{request_id}` -- *« No RGC contract on record for this
+  request_id »*. ⚠ **Les observations du 2026-11-26 des autres integrations,
+  elles, rendent `200` et `valid: true`** : la difference n'est pas
+  l'integration, c'est la **date**.
+
+  🔴 **Cause, et elle n'est pas dans ce paquet** : soumettre une
+  observation (facture) et **emettre** son contrat RGC (gratuit) sont **deux
+  actes distincts**, et l'emission est **gelee par `EVPACK-040`**. Le SDK
+  n'expose aucune methode d'emission -- `govern`, `govern_stream`, `verify`,
+  `verify_audit_certificate`, `trace`, `stream`, et rien d'autre.
+
+  ⚠ **Consequence a dire sans la coiffer** : la preuve de ce paquet est
+  **relisible par nous** (4/4 relues comme persistees a la soumission) et
+  **pas encore opposable a un tiers**. Tant que l'emission est gelee, un
+  developpeur exterieur ne peut pas verifier ses propres mesures, ni les
+  notres de ce jour.
 
 🟡 **Et ce que le releve precedent disait reste vrai a sa date** : avant
 le 2026-11-30, ce paquet n'avait **aucun** appel reel, et son modele de sonde
