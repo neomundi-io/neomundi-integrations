@@ -69,7 +69,10 @@ compatibility:
     name: crewai
     min: "1.15.46"
     max: "<2.0"
-    verified: "1.15.46"
+    # 1.15.47 a ete deposee le 2026-11-30T13:43:40Z, 3 h apres 1.15.46, et les
+    # 32 tests y sont verts : les six cellules de l epreuve A/B rendent les
+    # memes valeurs qu en 1.15.46, bedrock inclus.
+    verified: "1.15.47"
   neomundi_sdk:
     min: "2.1.0"
     verified: "2.2.0"

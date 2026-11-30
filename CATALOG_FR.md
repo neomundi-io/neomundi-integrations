@@ -20,7 +20,7 @@
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `crewai` 1.15.46 (bornes 1.15.46 → <2.0) |
+| Cible vérifiée | `crewai` 1.15.47 (bornes 1.15.46 → <2.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.2.0 |
 | `measurement_version` vérifiée | **none (E1)** |
 | Tests hors ligne | 32 |
