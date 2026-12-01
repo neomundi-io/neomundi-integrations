@@ -312,11 +312,15 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
         else f"With **{first.name}**. Every integration follows the same shape: build the "
         f"handler, pass it as a callback, read the outcome."
     )
+    # 🔴 Name the index the package would really be published to:
+    # saying "not on PyPI" about an npm package points the reader at
+    # the wrong registry.
+    index_name = "PyPI" if first.is_python else "npm"
     note = (
-        "Ce paquet n'est pas encore publié sur PyPI. Installation depuis le dépôt :"
+        f"Ce paquet n'est pas encore publié sur {index_name}. Installation depuis le dépôt :"
         if not first.is_published and fr
         else (
-            "This package is not published on PyPI yet. Install from the repository:"
+            f"This package is not published on {index_name} yet. Install from the repository:"
             if not first.is_published
             else ""
         )
@@ -331,7 +335,11 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
         if fr
         else f"\n[Full {first.name} guide →]({first.rel_dir}/README.md)\n"
     )
-    return f"{title}\n\n{lead}\n{install_block}\n```python\n{snippet}\n```\n{more}"
+    # 🔴 The fence names the language the snippet IS. A workflow
+    # snippet in a python fence reads as a defect of the integration
+    # rather than of this renderer.
+    fence = "python" if first.is_python else "javascript"
+    return f"{title}\n\n{lead}\n{install_block}\n```{fence}\n{snippet}\n```\n{more}"
 
 
 def _render_roadmap(*, fr: bool) -> str:
@@ -596,7 +604,10 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append(
             f"| Niveau de preuve | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
         )
-        lines.append(f"| Python | {', '.join(comp.get('python', []))} |")
+        if integration.is_python:
+            lines.append(f"| Python | {', '.join(comp.get('python', []))} |")
+        else:
+            lines.append(f"| Node | {', '.join(comp.get('node', []))} |")
         lines.append(f"| Plateformes | {', '.join(comp.get('platforms', []))} |")
         lines.append(
             f"| Cible vérifiée | `{target.get('name', '')}` {target.get('verified', '')} (bornes {target.get('min', '?')} → {target.get('max', '?')}) |"
@@ -654,7 +665,10 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append(
             f"| Evidence level | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
         )
-        lines.append(f"| Python | {', '.join(comp.get('python', []))} |")
+        if integration.is_python:
+            lines.append(f"| Python | {', '.join(comp.get('python', []))} |")
+        else:
+            lines.append(f"| Node | {', '.join(comp.get('node', []))} |")
         lines.append(f"| Platforms | {', '.join(comp.get('platforms', []))} |")
         lines.append(
             f"| Target verified | `{target.get('name', '')}` {target.get('verified', '')} (bounds {target.get('min', '?')} → {target.get('max', '?')}) |"

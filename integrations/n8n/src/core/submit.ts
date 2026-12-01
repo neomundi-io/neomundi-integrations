@@ -1,0 +1,191 @@
+/**
+ * The transport. `POST /v1/govern`, over Node's built-in `fetch`.
+ *
+ * 🔴 ZERO RUNTIME DEPENDENCIES, AND IT IS NOT A STYLE CHOICE
+ *
+ * n8n's community-node verification guidelines forbid run-time
+ * dependencies outright. A node that depends on an HTTP client, or on a
+ * NeoMundi JavaScript SDK, is not eligible for verification -- and only
+ * verified nodes can run on n8n Cloud. So this file speaks the documented
+ * wire contract directly, and the contract is the thing we reuse, not a
+ * package.
+ *
+ * The body shape is taken from `neomundi-python-sdk-v2`
+ * (`client._build_request_body`) and mirrors it field for field, including
+ * the rule that matters most:
+ *
+ * 🔴 **A field whose value is unknown is OMITTED, never defaulted.** The
+ * server documents its own defaults; inventing one here would make the SDK
+ * and this node disagree about what was measured.
+ */
+
+/** The documented route. The base URL is never guessed; the caller supplies it. */
+export const GOVERN_PATH = '/v1/govern';
+/** The public, keyless, unbilled verification route. */
+export const VERIFY_PATH = '/v1/rgc/verify';
+
+export interface GovernMetrics {
+  /** Required. The provider's count. */
+  tokenCount: number;
+  /** Required. Milliseconds. */
+  latencyMs: number;
+  modelName?: string;
+  /** Characters, per the server's field contract -- not tokens. */
+  promptLength?: number;
+  responseLength?: number;
+  cost?: number;
+}
+
+export interface GovernRequest {
+  metrics: GovernMetrics;
+  llmPrompt?: string;
+  llmResponse?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface GovernResponse {
+  requestId: string | null;
+  measurementVersion: string | null;
+  decision: string | null;
+  measurementStatus: string | null;
+  /** The decoded body, so a workflow can read any field we do not name. */
+  raw: unknown;
+}
+
+/**
+ * Assemble the `GovernRequest` body.
+ *
+ * Exported separately from the call so it can be asserted in tests without
+ * a socket -- the same separation `neomundi-python-sdk-v2` makes between
+ * `_build_request_body` and `_request`.
+ */
+export function buildGovernBody(req: GovernRequest): Record<string, unknown> {
+  const m = req.metrics;
+
+  if (!Number.isInteger(m.tokenCount) || m.tokenCount < 0) {
+    throw new Error('tokenCount must be an integer >= 0');
+  }
+  if (typeof m.latencyMs !== 'number' || !Number.isFinite(m.latencyMs) || m.latencyMs < 0) {
+    throw new Error('latencyMs must be a finite number >= 0');
+  }
+
+  const rawMetrics: Record<string, unknown> = {
+    token_count: m.tokenCount,
+    latency_ms: m.latencyMs,
+  };
+  // 🔴 Omitted when absent. The server applies its own documented default;
+  // this layer does not decide that a missing cost is 0.
+  if (typeof m.cost === 'number') rawMetrics.cost = m.cost;
+  if (typeof m.promptLength === 'number') rawMetrics.prompt_length = m.promptLength;
+  if (typeof m.responseLength === 'number') rawMetrics.response_length = m.responseLength;
+  if (m.modelName) rawMetrics.model_name = m.modelName;
+
+  const body: Record<string, unknown> = {
+    source_type: 'llm',
+    mode: 'OBS',
+    raw_metrics: rawMetrics,
+  };
+  if (typeof req.llmPrompt === 'string') body.llm_prompt = req.llmPrompt;
+  if (typeof req.llmResponse === 'string') body.llm_response = req.llmResponse;
+  if (req.metadata) body.metadata = req.metadata;
+
+  return body;
+}
+
+export class TransportError extends Error {
+  constructor(
+    message: string,
+    readonly httpStatus: number | null = null,
+  ) {
+    super(message);
+    this.name = 'TransportError';
+  }
+}
+
+/** A seam for tests: the same signature as global `fetch`. */
+export type FetchLike = (url: string, init: Record<string, unknown>) => Promise<{
+  ok: boolean;
+  status: number;
+  text: () => Promise<string>;
+}>;
+
+/**
+ * Submit one observation. 🔴 This is a BILLED call: it creates a
+ * measurement. There is no trace-only route on the API.
+ */
+export async function submitObservation(
+  opts: {
+    baseUrl: string;
+    apiKey: string;
+    request: GovernRequest;
+    timeoutMs?: number;
+    fetchImpl?: FetchLike;
+  },
+): Promise<GovernResponse> {
+  const base = opts.baseUrl.replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(base)) {
+    throw new TransportError('baseUrl must start with http:// or https://');
+  }
+  const doFetch = (opts.fetchImpl ?? (globalThis.fetch as unknown as FetchLike));
+  if (!doFetch) throw new TransportError('no fetch implementation available');
+
+  const body = buildGovernBody(opts.request);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30_000);
+
+  let res: Awaited<ReturnType<FetchLike>>;
+  try {
+    res = await doFetch(`${base}${GOVERN_PATH}`, {
+      method: 'POST',
+      headers: {
+        // The server's documented auth header. Never a query parameter:
+        // query strings reach logs and proxies.
+        'X-API-Key': opts.apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    throw new TransportError(
+      `the measurement API could not be reached: ${(err as Error).message}`,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const text = await res.text();
+  if (!res.ok) {
+    // 🔴 The key must never reach an error message, a log or a workflow item.
+    throw new TransportError(
+      `the measurement API answered HTTP ${res.status}: ${truncate(text, 400)}`,
+      res.status,
+    );
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new TransportError('the measurement API returned a non-JSON 2xx body');
+  }
+
+  const obj = (parsed ?? {}) as Record<string, unknown>;
+  const audit = (obj.audit ?? {}) as Record<string, unknown>;
+  const governance = (obj.governance ?? {}) as Record<string, unknown>;
+  const measurement = (obj.measurement ?? {}) as Record<string, unknown>;
+
+  return {
+    requestId: typeof obj.request_id === 'string' ? obj.request_id : null,
+    measurementVersion:
+      typeof audit.measurement_version === 'string' ? audit.measurement_version : null,
+    decision: typeof governance.decision === 'string' ? governance.decision : null,
+    measurementStatus: typeof measurement.status === 'string' ? measurement.status : null,
+    raw: parsed,
+  };
+}
+
+function truncate(s: string, n: number): string {
+  return s.length <= n ? s : `${s.slice(0, n)}…`;
+}

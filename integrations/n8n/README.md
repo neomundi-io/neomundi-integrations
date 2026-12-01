@@ -1,0 +1,170 @@
+# n8n-nodes-neomundi
+
+[Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [Value](VALUE.md)
+
+A community node that measures a model call your n8n workflow already made —
+and **refuses any count n8n estimated rather than read from the provider**.
+
+> **Evidence level: E2 — measured against production.** Four real
+> observations submitted through this connector's own transport, four
+> re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF, on
+> 2026-12-01. Verified against n8n **2.50.5**. Beyond that: a workflow run
+> end to end inside a clean n8n, and a probe that reads n8n's shipped
+> source rather than its documentation. See
+> [LIMITATIONS.md](LIMITATIONS.md) for what E2 does **not** say — in
+> particular, n8n's credential plumbing is not yet exercised.
+
+---
+
+## 1. The one thing this node is about
+
+n8n's LLM tracer writes a model call's token counts under **one of two
+different field names**, and the difference is the entire measurement
+question:
+
+| n8n writes | what the numbers are | this node |
+| --- | --- | --- |
+| `tokenUsage` | the counts the **provider returned** | 🟢 measures |
+| `tokenUsageEstimate` | n8n's **own** local estimate | 🔴 refuses, by name |
+
+That is not our interpretation. It is read from the shipped source of n8n
+2.50.5, where the discriminator is literally:
+
+```js
+const isUsageReported = tokenUsage.completionTokens > 0;
+if (isUsageReported) { response.tokenUsage = tokenUsage; }
+else                 { response.tokenUsageEstimate = tokenUsageEstimate; }
+```
+
+So the refusal is **a field name, not a judgement** — and the two fields
+are mutually exclusive. Run `node probe.mjs <dir-with-n8n>` to re-measure
+this for yourself; it costs nothing and opens no socket.
+
+🔴 **Why it matters.** An estimated token count submitted as a measurement
+is a fabricated measurement. It is worse than a missing one, because it
+looks like a result.
+
+## 2. Install
+
+```bash
+# Self-hosted n8n: Settings > Community nodes > Install
+n8n-nodes-neomundi
+```
+
+⚠ **Not yet published to npm.** Publication is an outward, irreversible
+act and has not been authorised, so the line above does not work yet. Until
+it does, install from this repository:
+
+```bash
+npm pack                     # in integrations/n8n, after `npm run build`
+# then, in your n8n custom-extensions directory:
+npm install /path/to/n8n-nodes-neomundi-0.1.0.tgz
+```
+
+The package has **zero run-time dependencies** — n8n's community-node
+verification guidelines forbid them, and only verified nodes run on n8n
+Cloud. It speaks the documented `POST /v1/govern` contract directly.
+
+## 3. Use it
+
+```
+Start Timer (Code)  ->  Call the model  ->  NeoMundi
+```
+
+| Field | Value |
+| --- | --- |
+| Token Count Source | `Automatic` — reads the provider's usage off the item |
+| Latency (Ms) | `{{ Date.now() - $('Start Timer').first().json.startedAt }}` |
+| Submit | **off** to start |
+
+🟢 **Start with Submit off.** It needs no credential, opens no socket and
+bills nothing — and it still tells you, per call, whether the interaction
+*could* be measured. That makes "how much of my workflow is measurable at
+all?" a free question.
+
+A ready workflow is in
+[`examples/01_http_request_provider_usage.json`](examples/01_http_request_provider_usage.json).
+
+## 4. What you get back
+
+Every item produces an outcome. A refusal is a normal result, named:
+
+```json
+{
+  "status": "not_submitted_local_only",
+  "submitted": false,
+  "requestId": null,
+  "reason": "submit is off: the interaction IS measurable and nothing was sent, so nothing was billed.",
+  "tokenCount": 37,
+  "tokenSource": "provider_published",
+  "latencyMs": 7506,
+  "modelName": "llama3.2:3b"
+}
+```
+
+That block is a real output, copied from the end-to-end run of 2026-12-01.
+
+### The refusals, by name
+
+| status | what happened |
+| --- | --- |
+| `not_submitted_unverified_token_count` | n8n wrote `tokenUsageEstimate`: the provider published nothing |
+| `not_submitted_no_token_count` | no usage block on the item at all |
+| `not_submitted_invalid_token_count` | a usage block that is not a usable positive integer |
+| `not_submitted_no_latency` | no latency wired; it is never estimated here |
+| `not_submitted_local_only` | measurable, and Submit was off |
+| `not_submitted_transport_error` | the measurement API could not be reached; your workflow is untouched |
+
+🔴 **A refusal omits the token count rather than reporting zero.** Zero is
+the most favourable value, and a measurement that was never taken must not
+be readable as a measurement of zero.
+
+## 5. 🔴 The coverage limit you must know before wiring this
+
+**If your model call runs inside an AI Agent node with a Chat Model
+sub-node, there is no count for this node to read.**
+
+n8n [#26302](https://github.com/n8n-io/n8n/issues/26302) — **closed as not
+planned on 2026-03-19** — establishes that the sub-node's `tokenUsage` is
+never forwarded to the Agent's output. In the maintainer's words: *"The
+tokenUsage data is already being returned by the LangChain layer... but not
+forwarded upstream."*
+
+So this is a lasting structural property of n8n, not a bug awaiting a fix,
+and not a mistake in your wiring. The node says so in its refusal rather
+than letting you hunt for a wiring error that is not there.
+
+**What does work today:** a workflow whose model call goes through an
+**HTTP Request** or **OpenAI** node, where the provider's own `usage` block
+lands on the item. That is the topology measured end to end on 2026-12-01.
+
+## 6. Cost
+
+| | |
+| --- | --- |
+| A refusal | **0.00** — no socket opens |
+| Submit off | **0.00** — no credential needed |
+| A submitted observation | **0.030 CHF** |
+
+There is no trace-only route on the API: a submitted observation *is* a
+billed measurement.
+
+## 7. Status
+
+| | |
+| --- | --- |
+| Evidence level | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-12-01) |
+| Maturity | experimental |
+| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
+| Node | ≥ 20.19 |
+| Offline tests | 41 |
+| Run-time dependencies | **zero**, by n8n's verification rules |
+| Published | 🔴 **not on npm** — not authorised |
+| RGC contracts on these 4 observations | 🔴 **0** — contract emission is frozen upstream (`EVPACK-040`) |
+
+🔴 **The last row is the one to read twice.** These four observations are
+persisted and re-readable *with a key*. None of them carries a signed RGC
+contract, so **no third party can verify them without one**. That is not a
+defect of this connector — the measurement path emits no contract today —
+but it means no claim of independent verifiability may be built on these
+four.

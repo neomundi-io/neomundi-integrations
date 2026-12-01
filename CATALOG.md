@@ -280,6 +280,47 @@
 [Guide](integrations/mlflow/README.md) · [Limitations](integrations/mlflow/LIMITATIONS.md) · [Value and ROI](integrations/mlflow/VALUE.md) · [Notebook](integrations/mlflow/notebooks/quickstart.ipynb) · [Examples](integrations/mlflow/examples/) · [Mission report](integrations/mlflow/MISSION_REPORT.md) · [Changelog](integrations/mlflow/CHANGELOG.md)
 
 
+## n8n
+
+> A workflow automation platform with first-class AI nodes built on LangChain.js. Its LLM tracer records a model call's token counts under one of two DIFFERENT field names, and the difference is the whole measurement question: `tokenUsage` when the provider published counts, `tokenUsageEstimate` when it did not. Measured by reading the shipped source of n8n 2.50.5: the discriminator is literally `isUsageReported = tokenUsage.completionTokens > 0`, and the two fields are mutually exclusive.
+
+| | |
+| --- | --- |
+| Package | `n8n-nodes-neomundi` 0.1.0 |
+| Install | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/n8n && npm install && npm run build && npm pack` |
+| Maturity | experimental |
+| Evidence level | **E2** — plus real execution against production, proof committed |
+| Node | 20, 22, 24 |
+| Platforms | linux, macos, windows |
+| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
+| NeoMundi SDK | ≥ none -- zero run-time dependencies by n8n's verification rules, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
+| `measurement_version` verified | **3.5.0 (E2, 2026-12-01)** |
+| Offline tests | 41 |
+| Real observations | 4, of which 4 re-read as persisted |
+| Metered | yes |
+| Delivered | None · last verified 2026-12-01 |
+
+**What the technology keeps.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
+
+**What NeoMundi adds.** Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement.
+
+**Complements, does not replace:** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
+
+**What it refuses to do.**
+
+- n8n's tokenUsageEstimate is NEVER submitted. The provider published no count, the number is n8n's own tiktoken estimate, and the refusal is decided by a field name rather than a judgement.
+- A zero-filled estimate is refused twice over -- by field name, and because zero is not a positive integer. N8nNonEstimatingTracing writes exactly that shape, hardcoded.
+- An AI Agent node's output carries no count to read, and the refusal says so by naming n8n#26302 (closed as not planned, 2026-03-19) rather than letting the author think they mis-wired the node.
+- A tokenUsage whose completionTokens is not a positive integer is refused even when a positive totalTokens sits beside it: that total is prompt-only and would understate the interaction (n8n#43273).
+- Nothing is reconstituted. A usage block with no total and only one of the two halves yields a refusal, never a sum of what is present.
+- The usage search is SHALLOW and its paths are closed. A totalTokens nested elsewhere in the item is never harvested, because a measurement that will find a number anywhere stops meaning anything.
+- No latency, no measurement. n8n does not publish a model call's duration on the item, so it is wired from the workflow and never estimated here.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing. Submit is OFF by default, and with it off the node needs no credential at all -- which makes "how much of my workflow is even measurable?" a free question to answer.
+
+[Guide](integrations/n8n/README.md) · [Limitations](integrations/n8n/LIMITATIONS.md) · [Value and ROI](integrations/n8n/VALUE.md) · [Examples](integrations/n8n/examples/) · [Evidence](integrations/n8n/evidence/) · [Changelog](integrations/n8n/CHANGELOG.md)
+
+
 ## OpenAI Agents SDK
 
 > OpenAI's framework for agentic applications: agents with tools, handoffs, guardrails and sessions, run in a loop by a Runner, with built-in tracing and pluggable trace processors.

@@ -1,0 +1,144 @@
+{
+  "proof": "n8n-nodes-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-01T18:35:27.064Z",
+  "finished_utc": "2026-12-01T18:35:36.431Z",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "n8n HTTP Request node shape -> ollama (provider publishes its own usage block)",
+  "authorisation": {
+    "authorised_by": null,
+    "budget_chf": null,
+    "ceiling_observations": 10
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "node": "v24.22.1",
+    "connector": "0.1.0",
+    "provider": "ollama llama3.2:3b"
+  },
+  "transport": {
+    "note": "submitted through the connector OWN compiled transport (dist/core/submit.js), not through the Python SDK. n8n credential plumbing is NOT exercised by this run."
+  },
+  "metadata_applied": {
+    "role": "devrel-verify-n8n",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "n8n-nodes-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "provider usage 1",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 356,
+      "token_count": 36,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "status": "not_submitted_local_only",
+      "reason": "dry run: measurable, nothing sent, nothing billed"
+    },
+    {
+      "phase": "provider usage 2",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2588,
+      "token_count": 70,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "status": "not_submitted_local_only",
+      "reason": "dry run: measurable, nothing sent, nothing billed"
+    },
+    {
+      "phase": "provider usage 3",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 6052,
+      "token_count": 118,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "status": "not_submitted_local_only",
+      "reason": "dry run: measurable, nothing sent, nothing billed"
+    },
+    {
+      "phase": "provider usage 4",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 364,
+      "token_count": 36,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "status": "not_submitted_local_only",
+      "reason": "dry run: measurable, nothing sent, nothing billed"
+    },
+    {
+      "phase": "n8n tokenUsageEstimate",
+      "expectation": "refused: n8n's own estimate is not a provider count",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 812,
+      "token_count": null,
+      "token_source": "n8n_estimate",
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_unverified_token_count",
+      "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement.",
+      "note": "the exact shape N8nLlmTracing writes when the provider reported nothing"
+    },
+    {
+      "phase": "n8n tokenUsageEstimate zero-filled",
+      "expectation": "refused: a zero is not a measurement",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 640,
+      "token_count": null,
+      "token_source": "n8n_estimate",
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_unverified_token_count",
+      "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement.",
+      "note": "the hardcoded zero fill of N8nNonEstimatingTracing"
+    },
+    {
+      "phase": "AI Agent output (n8n#26302)",
+      "expectation": "refused: the sub-node count is never forwarded to the Agent output",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 1503,
+      "token_count": null,
+      "token_source": null,
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_no_token_count",
+      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+      "note": "n8n#26302, closed as not planned on 2026-03-19"
+    },
+    {
+      "phase": "no latency wired",
+      "expectation": "refused: latency is never estimated",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "token_source": null,
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_no_latency",
+      "reason": "no latency was supplied. n8n does not publish a model call's duration on the item, so it must be wired from the workflow; it is never estimated here."
+    }
+  ],
+  "readback": [],
+  "note": "Observations are marked role=devrel-verify-n8n and must be excluded from any analysis. Latency is a workflow-level bracket around the provider call, not a provider-reported duration."
+}

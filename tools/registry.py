@@ -38,6 +38,17 @@ EVIDENCE_LEVELS = {
 
 PUBLISH_TARGETS = ("pypi", "npm", "none")
 
+#: What a developer actually installs and runs. Declared, never guessed.
+#:
+#: 🔴 Added with the `n8n` integration, the first in this library that
+#: cannot be Python: n8n's community nodes are npm packages and its
+#: verification guidelines forbid run-time dependencies, so no Python SDK
+#: can be involved. Everything Python-specific in the tooling is now
+#: conditional on this field, and `python` stays the default so no existing
+#: manifest changes.
+RUNTIMES = ("python", "node")
+DEFAULT_RUNTIME = "python"
+
 
 class RegistryError(Exception):
     """A registry defect that must fail CI rather than be rendered."""
@@ -56,6 +67,14 @@ class Integration:
     @property
     def name(self) -> str:
         return str(self.data.get("name") or self.slug)
+
+    @property
+    def runtime(self) -> str:
+        return str(self.data.get("runtime", DEFAULT_RUNTIME)).lower()
+
+    @property
+    def is_python(self) -> bool:
+        return self.runtime == "python"
 
     @property
     def maturity(self) -> str:
@@ -88,6 +107,14 @@ class Integration:
             return f"pip install {self.package_name}"
         if self.published_on == "npm":
             return f"npm install {self.package_name}"
+        if not self.is_python:
+            # 🔴 Never render a `pip install` for a package pip cannot
+            # install. An unpublished node is built and packed from source.
+            return (
+                f"git clone https://github.com/neomundi-io/neomundi-integrations "
+                f"&& cd neomundi-integrations/integrations/{self.slug} "
+                f"&& npm install && npm run build && npm pack"
+            )
         return f"pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/{self.slug}'"
 
     @property
@@ -122,7 +149,6 @@ REQUIRED_FIELDS = (
     "package.published_on",
     "maturity",
     "evidence.level",
-    "compatibility.python",
     "value.host_keeps",
     "value.neomundi_adds",
     "entrypoint.snippet",
@@ -158,6 +184,15 @@ def load_one(directory: Path, *, archived: bool = False) -> Integration:
     published = str((data.get("package") or {}).get("published_on", ""))
     if published not in PUBLISH_TARGETS:
         problems.append(f"package.published_on {published!r} is not one of {PUBLISH_TARGETS}")
+
+    runtime = str(data.get("runtime", DEFAULT_RUNTIME)).lower()
+    if runtime not in RUNTIMES:
+        problems.append(f"runtime {runtime!r} is not one of {RUNTIMES}")
+
+    # The interpreter matrix is per-runtime, and each runtime must declare
+    # its own. A manifest that declares neither is not portable.
+    version_field = "compatibility.python" if runtime == "python" else "compatibility.node"
+    _require(data, version_field, problems)
 
     return Integration(
         slug=directory.name, path=directory, data=data, archived=archived, problems=problems

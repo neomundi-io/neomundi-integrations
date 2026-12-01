@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.discover.outputs.matrix }}
+      node_matrix: ${{ steps.discover.outputs.node_matrix }}
       slugs: ${{ steps.discover.outputs.slugs }}
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +78,34 @@ jobs:
       - name: Tests
         working-directory: integrations/${{ matrix.slug }}
         run: pytest -q
+
+  node_tests:
+    name: ${{ matrix.slug }} · Node ${{ matrix.node }} · ${{ matrix.os }}
+    needs: conformance
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    # An empty matrix is legal and this job simply does not run, so the
+    # workflow stays correct on a library with no node integration.
+    if: ${{ fromJson(needs.conformance.outputs.node_matrix).include[0] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.conformance.outputs.node_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # No secret, no network, no cost -- the same rule as the Python
+      # suites. The host is not installed: the suite injects its shapes.
+      - name: Install the integration
+        working-directory: integrations/${{ matrix.slug }}
+        run: npm install --no-audit --no-fund
+      - name: Build
+        working-directory: integrations/${{ matrix.slug }}
+        run: npm run build
+      - name: Tests
+        working-directory: integrations/${{ matrix.slug }}
+        run: npm test
 
   build:
     name: ${{ matrix.slug }} · distributions
