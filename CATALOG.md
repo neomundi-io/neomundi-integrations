@@ -3,6 +3,8 @@
 
 [Français](CATALOG_FR.md) · [Index](README.md)
 
+> 🟢 **Before choosing, read [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the path: exact versions, executable commands, measured outputs — and 🔴 **which steps are still blocked, and why**.
+
 **Technical register.** Every row is bounded to what was actually verified, on the date given. An evidence level is not a general endorsement of the host technology, nor a production-readiness guarantee.
 
 ---

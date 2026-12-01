@@ -3,6 +3,8 @@
 
 [English](CATALOG.md) · [Index](README_FR.md)
 
+> 🟢 **Avant de choisir, lisez [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** du parcours : versions exactes, commandes exécutables, sorties mesurées — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n est pas une recommandation générale de la technologie hôte, ni une garantie de production.
 
 ---

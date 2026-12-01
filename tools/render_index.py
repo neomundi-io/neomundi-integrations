@@ -523,6 +523,23 @@ def _render_archived(archived: list[Integration], *, fr: bool) -> str:
     return f"{title}\n\n{note}\n\n{body}\n"
 
 
+#: 🔴 Le bandeau du guide canonique, pose dans le GENERATEUR.
+#: Mesure du 2026-12-01 : le lien etait present sur les 9 pages d integration
+#: et les 2 README racine, et ABSENT des 2 CATALOG -- la surface ou un
+#: developpeur arrive pour CHOISIR une integration.
+GUIDE_URL = "https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md"
+GUIDE_FR = (
+    f"> 🟢 **Avant de choisir, lisez [Getting Started — From Integration to Verifiable Evidence]({GUIDE_URL}).** "
+    "C'est la **source de vérité unique** du parcours : versions exactes, commandes exécutables, sorties mesurées "
+    "— et 🔴 **quelles étapes restent bloquées, et pourquoi**."
+)
+GUIDE_EN = (
+    f"> 🟢 **Before choosing, read [Getting Started — From Integration to Verifiable Evidence]({GUIDE_URL}).** "
+    "It is the **single source of truth** for the path: exact versions, executable commands, measured outputs "
+    "— and 🔴 **which steps are still blocked, and why**."
+)
+
+
 # -------------------------------------------------------------------- CATALOG
 
 
@@ -532,6 +549,8 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
 # {"Catalogue des intégrations NeoMundi" if fr else "NeoMundi integration catalogue"}
 
 [{"English" if fr else "Français"}]({other}) · [{"Index" if fr else "Index"}]({"README_FR.md" if fr else "README.md"})
+
+{GUIDE_FR if fr else GUIDE_EN}
 
 {"**Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n est pas une recommandation générale de la technologie hôte, ni une garantie de production." if fr else "**Technical register.** Every row is bounded to what was actually verified, on the date given. An evidence level is not a general endorsement of the host technology, nor a production-readiness guarantee."}
 
