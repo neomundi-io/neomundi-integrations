@@ -19,6 +19,7 @@ classifiers = [
     # ⚠ Le remettre est la facon de bloquer une publication future.
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
