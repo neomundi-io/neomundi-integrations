@@ -4,8 +4,13 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ## 0.1.0 — 2026-12-01
 
-First version. Publication to npm was **authorised on 2026-12-01** and is
-gated behind `release-npm.yml`: manual dispatch from `main`, a reviewed tag,
+First version. 🔴 **Publication to npm is DEFERRED** — authorised on
+2026-12-01, fully tooled, and deliberately not run: it needs an npm account,
+a trusted-publisher registration, and a GitHub `npm` environment with a
+**human** reviewer. The development work on this connector is **closed** at
+this version; publication resumes from the runbook without reopening it.
+
+Publication is gated behind `release-npm.yml`: manual dispatch from `main`, a reviewed tag,
 a typed confirmation, an approval on the `npm` environment, and a
 trusted-publisher registration on npm. 🔴 **Publication, submission for
 verification, and n8n's approval are three separate milestones** — see

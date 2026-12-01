@@ -41,6 +41,34 @@ package:
   published_on: none
   pypi_url: null
 
+# 🔴 PUBLICATION DIFFEREE, et ce n'est pas la meme chose que « pas autorisee ».
+#
+# Autorisee explicitement le 2026-12-01. Outillee, verifiee, et DELIBEREMENT
+# NON EXECUTEE : elle demande trois gestes humains que personne n'a encore
+# faits, et un quatrieme que la mesure a rendu obligatoire.
+#
+# Etat des trois jalons, qui ne se confondent pas :
+#   publication effective  (npm sert le tarball)      : DIFFEREE
+#   soumission communautaire (n8n recoit la demande)  : BLOQUEE par la precedente
+#   approbation externe    (n8n accorde « verified ») : hors de notre main
+#
+# Reprise : operations/NPM_PUBLICATION_RUNBOOK_2026-12-01.md du depot
+# neomundi-technical-architecture. Registre : DEVREL-N8N-DIST-20261201.
+publication:
+  statut: differee
+  autorisee_le: 2026-12-01
+  outillee_par: .github/workflows/release-npm.yml
+  nom_libre_sur_npm: true          # 404 le 2026-12-01, requete de controle a 200
+  bloquants_humains:
+    - "aucun compte npm : `npm whoami` rend ENEEDAUTH, et creer un compte demande une adresse verifiee et une 2FA"
+    - "aucun editeur de confiance enregistre sur npm (et une configuration neuve doit publier DANS LES 2 JOURS)"
+    - "l'environnement GitHub `npm` N'EXISTE PAS -- mesure le 2026-12-01, HTTP 404"
+    - "🔴 et il doit nommer un relecteur HUMAIN : l'environnement `pypi` n'avait pour unique relecteur que `Neomundi-Labs`, le compte de l'automate"
+  ce_qui_est_acquis:
+    - "le paquet passe le scanner officiel n8n (@n8n/scan-community-package)"
+    - "le tarball a ete installe et execute dans un n8n VIERGE, de bout en bout"
+    - "E2 : 4 observations soumises, 4 relues comme persistees, measurement_version 3.5.0"
+
 #: 🔴 MIT, and the ONLY directory of this repository that is. Everything
 #: else -- the shared tooling and the nine Python integrations -- stays
 #: Apache-2.0. n8n's community-node verification guidelines require a
