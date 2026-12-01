@@ -41,6 +41,18 @@ import json
 import pathlib
 import re
 import sys
+
+# 🔴 UN CONTROLE QUI S ECROULE SUR L ENCODAGE NE PROTEGE RIEN.
+# Mesure du 2026-12-01 : lance sous Git Bash sur le poste du proprietaire, cet
+# outil est mort en `UnicodeEncodeError: charmap can t encode 🟢` au
+# moment d IMPRIMER son verdict -- apres avoir compare toutes les versions.
+# ⚠ Et le `rc` observe etait 0, parce qu il venait du `tail` du tube.
+# C est le controle qui doit etre vert le jour d une publication : son echec ne
+# doit JAMAIS ressembler a un succes. Troisieme occurrence de cette classe de
+# defaut le meme jour, sur trois garde-fous differents.
+if hasattr(sys.stdout, "reconfigure"):  # pragma: no cover - depend du terminal
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import urllib.error
 import urllib.request
 
