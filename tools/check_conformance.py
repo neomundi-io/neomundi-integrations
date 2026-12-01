@@ -49,6 +49,7 @@ from registry import Integration, RegistryError, load_all  # noqa: E402
 
 #: Every integration carries these, in this spelling. Uniformity is what
 #: makes a hundred of them navigable.
+#: Carried by every integration, whatever it is written in.
 REQUIRED_FILES = (
     "INTEGRATION.yaml",
     "README.md",
@@ -56,10 +57,23 @@ REQUIRED_FILES = (
     "LIMITATIONS.md",
     "VALUE.md",
     "CHANGELOG.md",
-    "pyproject.toml",
 )
 
-REQUIRED_DIRS = ("tests", "examples", "notebooks")
+#: Per-runtime additions. 🔴 A `pyproject.toml` means nothing to an npm
+#: package, and a Jupyter notebook means nothing for a node a developer
+#: drops into a visual editor -- there, the runnable artefact is an
+#: importable workflow, which `examples/` carries.
+REQUIRED_FILES_BY_RUNTIME = {
+    "python": ("pyproject.toml",),
+    "node": ("package.json", "tsconfig.json"),
+}
+
+REQUIRED_DIRS = ("examples",)
+
+REQUIRED_DIRS_BY_RUNTIME = {
+    "python": ("tests", "notebooks"),
+    "node": ("test", "evidence"),
+}
 
 #: Below this, a file is a placeholder rather than a document.
 MIN_BYTES = 400
@@ -70,9 +84,17 @@ LIVE_KEY = re.compile(r"ct_live_[A-Za-z0-9]{8,}")
 SCANNED_SUFFIXES = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".ipynb", ".txt"}
 
 
+def _required_files(integration: Integration) -> tuple[str, ...]:
+    return REQUIRED_FILES + REQUIRED_FILES_BY_RUNTIME.get(integration.runtime, ())
+
+
+def _required_dirs(integration: Integration) -> tuple[str, ...]:
+    return REQUIRED_DIRS + REQUIRED_DIRS_BY_RUNTIME.get(integration.runtime, ())
+
+
 def check_skeleton(integration: Integration) -> list[str]:
     problems: list[str] = []
-    for name in REQUIRED_FILES:
+    for name in _required_files(integration):
         path = integration.path / name
         if not path.is_file():
             problems.append(f"missing {name}")
@@ -81,14 +103,25 @@ def check_skeleton(integration: Integration) -> list[str]:
                 f"{name} is {path.stat().st_size} bytes, below {MIN_BYTES}: "
                 "a placeholder is worse than an honest absence"
             )
-    for name in REQUIRED_DIRS:
+    for name in _required_dirs(integration):
         directory = integration.path / name
         if not directory.is_dir() or not any(directory.iterdir()):
             problems.append(f"missing or empty {name}/")
 
-    notebooks = list((integration.path / "notebooks").glob("*.ipynb"))
-    if (integration.path / "notebooks").is_dir() and not notebooks:
-        problems.append("notebooks/ contains no .ipynb: a reproducible notebook is required")
+    if "notebooks" in _required_dirs(integration):
+        notebooks = list((integration.path / "notebooks").glob("*.ipynb"))
+        if (integration.path / "notebooks").is_dir() and not notebooks:
+            problems.append("notebooks/ contains no .ipynb: a reproducible notebook is required")
+
+    # The runnable artefact of a visual-editor node is an importable
+    # workflow, and it must really be one rather than a prose snippet.
+    if integration.runtime == "node":
+        workflows = list((integration.path / "examples").glob("*.json"))
+        if not workflows:
+            problems.append(
+                "examples/ contains no .json workflow: a node a developer drops into an "
+                "editor is only reproducible if an importable workflow ships with it"
+            )
     return problems
 
 
@@ -101,6 +134,24 @@ def check_package_name(integration: Integration) -> list[str]:
     """
     expected = f"{integration.slug}-neomundi"
     actual = integration.package_name
+
+    # 🔴 n8n MANDATES its own prefix: a community node is discovered only if
+    # it is named `n8n-nodes-*` or `@scope/n8n-nodes-*`. `n8n-neomundi`
+    # would satisfy this library's convention and be uninstallable as a
+    # community node -- so the host's rule wins, and the accepted spelling
+    # is pinned here rather than left to a per-integration exemption.
+    if integration.runtime == "node":
+        accepted = (
+            f"{integration.slug}-nodes-neomundi",
+            f"@neomundi/{integration.slug}-nodes-neomundi",
+        )
+        if actual and actual not in accepted:
+            return [
+                f"package.name is {actual!r} but a node-runtime integration must be named "
+                f"one of {accepted}: the host's discovery rules require its own prefix"
+            ]
+        return []
+
     if actual and actual != expected:
         return [
             f"package.name is {actual!r} but the convention is {expected!r}: "

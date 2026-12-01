@@ -7,3 +7,10 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+
+# Node runtime (first needed by integrations/n8n). `dist/` is already
+# ignored above and covers the TypeScript build output.
+node_modules/
+dist-test/
+*.tgz
+package-lock.json

@@ -1,0 +1,105 @@
+{
+  "probe": "n8n-nodes-neomundi -- host mechanism, read from the installed source",
+  "measured_at_utc": "2026-12-01T18:24:34.217Z",
+  "root": "C:/Users/Danielle/AppData/Local/Temp/claude/C--Users-Danielle-Documents-NEOMUNDI-PRIVATE/d7b36c8d-a4c3-4d0d-aeef-9a2867a7bd95/scratchpad/n8n-probe",
+  "versions": {
+    "n8n": "2.50.5",
+    "@n8n/ai-utilities": "0.43.5"
+  },
+  "billed": 0,
+  "sockets_opened": 0,
+  "findings": [
+    {
+      "claim": "n8n is installed and readable",
+      "verdict": "MEASURED",
+      "detail": "n8n 2.50.5"
+    },
+    {
+      "claim": "@n8n/ai-utilities carries the LLM tracer",
+      "verdict": "MEASURED",
+      "detail": "@n8n/ai-utilities 0.43.5"
+    },
+    {
+      "claim": "the LLM tracer source is readable",
+      "verdict": "MEASURED",
+      "detail": "C:\\Users\\Danielle\\AppData\\Local\\Temp\\claude\\C--Users-Danielle-Documents-NEOMUNDI-PRIVATE\\d7b36c8d-a4c3-4d0d-aeef-9a2867a7bd95\\scratchpad\\n8n-probe\\node_modules\\@n8n\\ai-utilities\\dist\\cjs\\utils\\n8n-llm-tracing.js"
+    },
+    {
+      "claim": "n8n decides \"the provider reported usage\" by `tokenUsage.completionTokens > 0`",
+      "verdict": "CONFIRMED",
+      "detail": "isUsageReported = tokenUsage.completionTokens > 0"
+    },
+    {
+      "claim": "the real counts are written to `response.tokenUsage`",
+      "verdict": "CONFIRMED",
+      "detail": "response.tokenUsage = tokenUsage"
+    },
+    {
+      "claim": "the estimate is written to `response.tokenUsageEstimate`",
+      "verdict": "CONFIRMED",
+      "detail": "response.tokenUsageEstimate = tokenUsageEstimate"
+    },
+    {
+      "claim": "the two fields are MUTUALLY EXCLUSIVE (estimate is the else-branch)",
+      "verdict": "CONFIRMED",
+      "detail": "one interaction carries one field, never both"
+    },
+    {
+      "claim": "the estimate is computed by a local tokeniser, not read from the provider",
+      "verdict": "CONFIRMED",
+      "detail": "estimateTokensFromGeneration / token_estimator"
+    },
+    {
+      "claim": "n8n keeps its estimate OUT of its own GenAI metadata",
+      "verdict": "CONFIRMED",
+      "detail": "buildGenAiMetadata(..., isUsageReported ? tokenUsage : undefined)"
+    },
+    {
+      "claim": "a second tracer (N8nNonEstimatingTracing) writes a ZERO-FILLED estimate",
+      "verdict": "CONFIRMED",
+      "detail": "completionTokens: 0, promptTokens: 0, totalTokens: 0 -- hardcoded"
+    },
+    {
+      "claim": "that second tracer NEVER writes a real tokenUsage",
+      "verdict": "CONFIRMED",
+      "detail": "no `response.tokenUsage =` in the file: a count read from it would be a zero"
+    }
+  ],
+  "decision_against_host_shapes": [
+    {
+      "shape": "response.tokenUsage (provider reported)",
+      "decision": "measurable",
+      "tokenCount": 44,
+      "as_expected": true,
+      "expected": "measurable"
+    },
+    {
+      "shape": "tokenUsageEstimate (local tokeniser)",
+      "decision": "not_submitted_unverified_token_count",
+      "tokenCount": null,
+      "as_expected": true,
+      "expected": "not_submitted_unverified_token_count"
+    },
+    {
+      "shape": "tokenUsageEstimate zero-filled (N8nNonEstimatingTracing)",
+      "decision": "not_submitted_unverified_token_count",
+      "tokenCount": null,
+      "as_expected": true,
+      "expected": "not_submitted_unverified_token_count"
+    },
+    {
+      "shape": "AI Agent output (n8n#26302)",
+      "decision": "not_submitted_no_token_count",
+      "tokenCount": null,
+      "as_expected": true,
+      "expected": "not_submitted_no_token_count"
+    },
+    {
+      "shape": "provider usage body (HTTP Request / OpenAI node)",
+      "decision": "measurable",
+      "tokenCount": 44,
+      "as_expected": true,
+      "expected": "measurable"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+slug: n8n
+name: n8n
+
+# 🔴 THE FIRST INTEGRATION OF THIS LIBRARY THAT IS NOT PYTHON.
+#
+# n8n's community nodes are npm packages, and its verification guidelines
+# forbid run-time dependencies outright -- so there is no route by which a
+# Python SDK could be involved. This integration therefore declares its
+# runtime, and the library's tooling reads this field instead of assuming
+# Python. `registry.py` already anticipated `npm` in `PUBLISH_TARGETS`; the
+# conformance checker and the CI matrix did not, and were extended with
+# this integration.
+runtime: node
+
+technology:
+  name: n8n (Node.js / TypeScript)
+  homepage: https://docs.n8n.io/
+  what_it_is: >-
+    A workflow automation platform with first-class AI nodes built on
+    LangChain.js. Its LLM tracer records a model call's token counts under
+    one of two DIFFERENT field names, and the difference is the whole
+    measurement question: `tokenUsage` when the provider published counts,
+    `tokenUsageEstimate` when it did not. Measured by reading the shipped
+    source of n8n 2.50.5: the discriminator is literally
+    `isUsageReported = tokenUsage.completionTokens > 0`, and the two fields
+    are mutually exclusive.
+
+package:
+  name: n8n-nodes-neomundi
+  import_name: n8n-nodes-neomundi
+  version: 0.1.0
+  # 🔴 `none` UNTIL THE PACKAGE IS REALLY SERVED BY npm.
+  #
+  # The defect paid on 2026-11-28 with `adk-neomundi` was to flip these
+  # fields BEFORE publication, so `main` advertised a package that returned
+  # 404. These fields describe what IS served, never what is about to be.
+  #
+  # ⚠ npm publication of this package has NOT been authorised: publishing
+  # is an outward, irreversible act, and n8n's verification submission is an
+  # external community interaction that needs authorisation per target.
+  published_on: none
+  pypi_url: null
+
+maturity: experimental
+
+evidence:
+  # E0 nothing yet, E1 offline tests, E2 + real execution against
+  # production, E3 + independently reproduced.
+  level: e2
+  offline_tests: 41
+  real_observations: 4
+  observations_verified_persisted: 4
+  cost_chf: 0.12
+  proof: evidence/e2_qualification_20261201T183549Z.json
+  reason: >-
+    Forty-one deterministic offline tests, no credential and no socket: n8n
+    is NOT imported by the suite -- the shapes its tracer writes are
+    injected as plain objects -- so the policy is provable without the
+    host. The tests guard what matters most: n8n's `tokenUsageEstimate` is
+    refused under the name litellm-neomundi already uses for the same
+    situation, a refused estimate never leaks its number into the outcome,
+    a refusal omits the token count entirely rather than reporting zero,
+    the usage search is shallow so a `totalTokens` buried elsewhere in the
+    item is never harvested, and the key travels in a header and never
+    reaches a URL or an error message. Beyond the suite, three separate
+    measurements were taken. (1) A probe read the SHIPPED source of n8n
+    2.50.5 and confirmed eleven claims, including the discriminator
+    `isUsageReported = tokenUsage.completionTokens > 0` and the fact that a
+    second tracer, N8nNonEstimatingTracing, writes a HARDCODED zero-filled
+    estimate that any count-reader would turn into a measurement of zero.
+    (2) The node was installed into a clean n8n 2.50.5 and a real workflow
+    was executed end to end against a local Ollama model: the provider
+    published total_tokens 37, the node read it as provider_published, and
+    refused to submit because submit was off -- billing nothing. (3) Four
+    observations were submitted to production through the connector's OWN
+    compiled transport and all four were re-read as persisted at
+    measurement version 3.5.0, for 0.12 CHF. Four further phases, driven in
+    the same run on n8n's real shapes, were refused by name and billed
+    nothing. 🔴 n8n's own credential plumbing is NOT exercised by any of
+    this: the key was read from the environment in-process and never
+    written to a credential store. That path is exercised the first time a
+    human enters the credential in the n8n UI.
+
+compatibility:
+  # 🔴 No `python` key: there is no Python in this integration. The
+  # library's tooling reads `runtime` above.
+  node: ["20", "22", "24"]
+  platforms: [linux, macos, windows]
+  target:
+    name: n8n
+    min: "2.19.0"
+    max: "<3.0"
+    verified: "2.50.5"
+  neomundi_sdk:
+    # 🔴 None, and it is not an omission. n8n's verification guidelines
+    # forbid run-time dependencies, so the node speaks the documented wire
+    # contract directly. What is reused is the CONTRACT, not a package.
+    min: "none -- zero run-time dependencies by n8n's verification rules"
+    verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
+  requires: []
+  measurement_version_verified: "3.5.0 (E2, 2026-12-01)"
+
+value:
+  host_keeps: >-
+    n8n keeps the workflow, the nodes, the AI Agent, its LangChain
+    sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is
+    replaced and no model call is rewritten, blocked or read. And it keeps a
+    property worth naming: n8n already distinguishes a provider-published
+    count from its own estimate, and it deliberately keeps the estimate out
+    of its own GenAI metadata.
+  neomundi_adds: >-
+    Signed behavioural measurement of a model call an n8n workflow already
+    made -- five signals with explicit provenance and an explicit measured /
+    not-measured state -- submitted from a node the author drops into the
+    flow, with the count taken only from a provider-published usage block.
+    It never turns n8n's estimate into a measurement: the refusal is a field
+    name, not a judgement.
+  complements_not_replaces:
+    - n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default
+    - Langfuse and the community observability nodes, which trace an interaction rather than measure it
+    - your tracing backend
+  typical_use:
+    - Measure the model calls of a workflow that calls an LLM through an HTTP Request or OpenAI node, where the provider's own usage block is on the item.
+    - Find out for free, with Submit off, which of a workflow's model calls could be measured at all -- and which n8n only estimated.
+    - Get a named, auditable reason for every call that was NOT measured, instead of a silent zero.
+
+entrypoint:
+  kind: node
+  symbol: n8n-nodes-neomundi.neoMundi
+  snippet: |
+    // In the n8n editor: add the "NeoMundi" node after the node that made
+    // the model call. Nothing is sent until Submit is turned on.
+    //
+    //   Start Timer (Code)  ->  Call the model  ->  NeoMundi
+    //
+    // Latency is wired from the workflow, because n8n does not publish a
+    // node's duration on the item:
+    //   Latency (Ms): {{ Date.now() - $('Start Timer').first().json.startedAt }}
+    //
+    // Submit: false   <- needs no key, opens no socket, bills nothing
+    // Submit: true    <- 0.030 CHF per submitted observation
+
+refusals:
+  - n8n's tokenUsageEstimate is NEVER submitted. The provider published no count, the number is n8n's own tiktoken estimate, and the refusal is decided by a field name rather than a judgement.
+  - A zero-filled estimate is refused twice over -- by field name, and because zero is not a positive integer. N8nNonEstimatingTracing writes exactly that shape, hardcoded.
+  - An AI Agent node's output carries no count to read, and the refusal says so by naming n8n#26302 (closed as not planned, 2026-03-19) rather than letting the author think they mis-wired the node.
+  - "A tokenUsage whose completionTokens is not a positive integer is refused even when a positive totalTokens sits beside it: that total is prompt-only and would understate the interaction (n8n#43273)."
+  - Nothing is reconstituted. A usage block with no total and only one of the two halves yields a refusal, never a sum of what is present.
+  - The usage search is SHALLOW and its paths are closed. A totalTokens nested elsewhere in the item is never harvested, because a measurement that will find a number anywhere stops meaning anything.
+  - No latency, no measurement. n8n does not publish a model call's duration on the item, so it is wired from the workflow and never estimated here.
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no
+    trace-only route. A refusal opens no socket and costs nothing. Submit is
+    OFF by default, and with it off the node needs no credential at all --
+    which makes "how much of my workflow is even measurable?" a free
+    question to answer.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  examples: examples/
+  evidence: evidence/
+
+# 🔴 `null` until the package is really published -- see `published_on`.
+delivered: null
+last_verified: 2026-12-01

@@ -1,0 +1,71 @@
+{
+  "name": "NeoMundi -- measure a model call made by an HTTP Request node",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-220, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Bracket the model call. n8n does not publish a node's duration on the\n// item, so the workflow has to mark the start itself.\nreturn [{ json: { startedAt: Date.now() } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Start Timer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"llama3.2:3b\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Name the capital of France in one word.\"}],\n  \"stream\": false\n}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Call the model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Start Timer').first().json.startedAt }}",
+        "modelName": "={{ $json.model }}",
+        "submit": false,
+        "additional": {
+          "llmPrompt": "Name the capital of France in one word.",
+          "llmResponse": "={{ $json.choices[0].message.content }}"
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "NeoMundi",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [440, 0]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Start Timer", "type": "main", "index": 0 }]]
+    },
+    "Start Timer": {
+      "main": [[{ "node": "Call the model", "type": "main", "index": 0 }]]
+    },
+    "Call the model": {
+      "main": [[{ "node": "NeoMundi", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {}
+}

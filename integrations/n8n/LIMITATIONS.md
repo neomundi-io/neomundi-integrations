@@ -1,0 +1,157 @@
+# Known limitations
+
+Each item was measured on **2026-12-01**, not assumed. Unless stated
+otherwise: `n8n` 2.50.5, `@n8n/ai-utilities` 2.50.5, `n8n-workflow` 3.4.1,
+Node 24.22.1 on Windows, provider `ollama llama3.2:3b` on `127.0.0.1`.
+The probe that established the host-mechanism points is
+[`probe.mjs`](probe.mjs); its output is in
+[`evidence/probe_n8n_2.50.5.json`](evidence/probe_n8n_2.50.5.json).
+
+Read this before relying on any NeoMundi score produced through this node.
+
+---
+
+## 1. 🔴 An AI Agent node's model call cannot be measured by this node
+
+n8n [#26302](https://github.com/n8n-io/n8n/issues/26302), **closed as not
+planned on 2026-03-19**: the Chat Model sub-node's `tokenUsage` is not
+forwarded to the Agent node's output. The Agent returns `{output,
+intermediateSteps}` and `intermediateSteps` carries usage only for tool
+calls, not for the primary model invocation.
+
+**Consequence.** For the Agent-plus-sub-node topology there is nothing on
+the item to read, and no search would find it. The node refuses with
+`not_submitted_no_token_count` and names the issue, so the author does not
+go looking for a wiring error that does not exist.
+
+⚠ **This is the single largest coverage limit of this integration**, and it
+sits in the most popular n8n AI topology.
+
+## 2. 🔴 Latency is a workflow-level bracket, not the provider's duration
+
+n8n does not publish a node's execution duration on the item, so the
+latency is wired by the workflow — typically `Date.now()` minus a timestamp
+set by an earlier Code node.
+
+**Measured consequence.** In the end-to-end run of 2026-12-01 the bracket
+reported **7506 ms** for a completion of **3 tokens**. The provider call
+was nowhere near that long; the figure includes n8n's own node-to-node
+overhead and the model's first-load time. The number submitted is
+therefore an *upper bound on the provider call*, and the signals derived
+from latency inherit that.
+
+🔴 Do not compare a latency measured this way against one measured
+in-process by `otel-neomundi` or `litellm-neomundi`. They are not the same
+quantity.
+
+## 3. n8n's credential plumbing is NOT exercised by the E2 proof
+
+The four billed observations were submitted by the connector's own compiled
+transport (`dist/core/submit.js`) with the key read from the environment
+in-process. The key was never written to a credential import, a file, or
+n8n's database.
+
+**So what is proved:** the decision and the transport, against production.
+**What is not:** that n8n's `getCredentials` hands the key to the node
+correctly. That path runs for the first time when a human enters the
+credential in the n8n UI. It is the first thing an external pilot
+exercises, and until someone has, it is unverified.
+
+## 4. 🔴 These four observations carry no RGC contract
+
+Checked the same day on the public, keyless route
+`GET /v1/rgc/verify/{request_id}`, with `curl`: **HTTP 404, "No RGC
+contract on record"** for all four.
+
+This is the expected state. `EVPACK-040` establishes that the measurement
+path emits no contract, and act 2 of the E2 criterion is frozen by an
+upstream ordering decision. So:
+
+- these observations are verifiable **with a key**, by re-reading them;
+- they are **not** verifiable by a third party **without** one;
+- `items_signes` is **0**, and no Evidence Pack dossier built on these four
+  may say otherwise.
+
+⚠ The instrument matters: a `Python-urllib` agent is refused by Cloudflare
+with **403**, and a refusal is not a verdict. An unreadable response must
+be recorded as `ILLISIBLE`, never as `SANS CONTRAT`.
+
+## 5. The usage search is shallow, and deliberately so
+
+Only these paths are read, in this order: `usage`, `response.tokenUsage`,
+`tokenUsage`, then the estimate paths. Nothing is searched recursively.
+
+**Consequence.** A workflow that keeps its counts somewhere else — inside
+an array, under a vendor-specific wrapper — gets a refusal, and must point
+at the field with `Declared` mode. That is the intended trade: a
+measurement that will find a number *anywhere* in arbitrary JSON stops
+meaning anything.
+
+## 6. `Declared` mode is caller-declared, and says so
+
+In `Declared` mode the author points at the count. The outcome records
+`tokenSource: "caller_declared"`, because this layer did not see the
+provider's response and cannot attest to it. It is the same honesty
+`otel-neomundi` applies to a count declared by the application.
+
+⚠ A count declared in this mode is only as good as the field it came from.
+The node validates that it is a positive integer and nothing more.
+
+## 7. What a single node cannot do
+
+A community node is a node **in** a workflow. It cannot wrap, intercept or
+instrument another node's model call, and nothing here pretends to. There
+is no n8n hook by which a community node could observe the whole instance.
+
+**Consequence.** Coverage is what the author wires, call by call. A
+workflow with five model calls needs the measurement wired at five places,
+or at the one place whose count reaches the main flow.
+
+## 8. n8n's own OpenTelemetry tracing is not a route to a token count
+
+n8n exports `workflow.execute`, `node.execute` and agent spans (Preview
+from 2.19.0). Those spans carry no provider token count by default, and in
+any case a count read from a span is never submitted — the same rule
+`otel-neomundi` applies, because a span cannot establish where its number
+came from.
+
+🟢 Credit where it is due: n8n passes its **estimate** into its own GenAI
+metadata as `isEstimated: true`, and keeps it out of the measured path.
+n8n already makes the distinction this node depends on.
+
+## 9. Provider-specific defects that reach this node as refusals
+
+Read, not assumed, from n8n's issue tracker and confirmed against the
+tracer's source:
+
+| issue | effect | what this node does |
+| --- | --- | --- |
+| [#42452](https://github.com/n8n-io/n8n/issues/42452) | OpenAI "Responses API": usage sits in `usage_metadata`, the default parser reads `llmOutput.tokenUsage`, so usage is **always estimated** | refuses as `not_submitted_unverified_token_count` |
+| [#43273](https://github.com/n8n-io/n8n/issues/43273) | AWS Bedrock: real usage never read; completion recorded as 0 | the `completionTokens > 0` discriminator routes it to the estimate branch, so it is refused |
+| [#45239](https://github.com/n8n-io/n8n/issues/45239) | Custom Endpoint, Responses mode: provider `usage_metadata` ignored | refused as an estimate |
+
+⚠ In every one of these, a connector that trusted "there is a number here"
+would submit a wrong measurement that looked well-formed.
+
+🔴 **And a defensive guard whose live path is NOT demonstrated:** the node
+also refuses a `tokenUsage` whose `completionTokens` is not positive even
+when a positive `totalTokens` sits beside it. Under n8n 2.50.5's tracer
+that shape cannot arise, because `completionTokens > 0` is exactly what
+routes a call to the real branch. The guard is depth against a parser that
+writes `tokenUsage` by another path — it is **not** a defect observed in
+this version, and it is not claimed as one.
+
+## 10. Evidence level E2 — and what E2 does not say
+
+E2 means: offline tests green, plus real execution against production with
+the proof committed. Here that is 4 observations, 4 re-read as persisted,
+`measurement_version 3.5.0`.
+
+🔴 **E2 does not say** that n8n measurement is reproducible by anyone else
+(that is E3, and it needs a third party with their own keys — not a second
+run by us); that the integration works for a topology other than the one
+measured; that four observations qualify anything statistically; or that
+the signals themselves are fit for a given purpose.
+
+⚠ And the published-package claim is separate from all of it: this package
+is **not on npm**, so no reader can install it by name today.

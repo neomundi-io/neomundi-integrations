@@ -32,13 +32,33 @@ def main() -> int:
         return 1
 
     include: list[dict[str, str]] = []
+    node_include: list[dict[str, str]] = []
     slugs: list[str] = []
 
     for integration in active:
         if integration.maturity == "archived":
             continue
-        slugs.append(integration.slug)
         compat = integration.data.get("compatibility") or {}
+
+        # 🔴 A node-runtime integration has no interpreter matrix to build
+        # from `compatibility.python`, and putting it in the Python matrix
+        # would spawn jobs that pip-install a package that does not exist.
+        # It gets its own list, which the workflow consumes separately.
+        if not integration.is_python:
+            nodes = [str(v) for v in compat.get("node", [])] or [">=20.19"]
+            platforms = [str(p) for p in compat.get("platforms", [])] or ["linux"]
+            for platform in platforms:
+                runner = RUNNER.get(platform)
+                if runner:
+                    node_include.append({"slug": integration.slug, "node": nodes[-1], "os": runner})
+            continue
+
+        # 🔴 `slugs` feeds the Python distributions job, which runs
+        # `python -m build`. A node package has no wheel to build, so it
+        # must not appear here -- it would fail for a reason that has
+        # nothing to do with the integration.
+        slugs.append(integration.slug)
+
         pythons = [str(v) for v in compat.get("python", [])] or ["3.12"]
         platforms = [str(p) for p in compat.get("platforms", [])] or ["linux"]
 
@@ -56,8 +76,14 @@ def main() -> int:
     # and `include` makes GitHub spawn an extra job with half its keys
     # unset, which fails for a reason that has nothing to do with the code.
     print(f"matrix={json.dumps({'include': include}, separators=(',', ':'))}")
+    print(f"node_matrix={json.dumps({'include': node_include}, separators=(',', ':'))}")
     print(f"slugs={json.dumps(slugs, separators=(',', ':'))}")
-    print(f"discovered {len(slugs)} integration(s), {len(include)} job(s)", file=sys.stderr)
+    print(
+        f"discovered {len(slugs)} python + "
+        f"{len({j['slug'] for j in node_include})} node integration(s); "
+        f"{len(include)} python job(s), {len(node_include)} node job(s)",
+        file=sys.stderr,
+    )
     return 0
 
 
