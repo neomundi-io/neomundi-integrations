@@ -59,7 +59,7 @@ version mineure dont la surface de traçage a été vérifiée) et de
 🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/openai-agents/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/openai-agents) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
 
-⚠ **Un schéma de câblage, pas un programme exécutable.** Son `await` est au niveau du module : collé dans un fichier `.py`, il lève `SyntaxError: 'await' outside function` avant toute autre chose — placez-le dans un `async def` et appelez-le par `asyncio.run(...)`. Il suppose aussi votre propre `agent` et votre `Runner`. Le chemin exécutable hors ligne est [`examples/01_offline_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/openai-agents/examples/01_offline_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
+⚠ **Un schéma de câblage, pas un programme exécutable.** Son `await` est au niveau du module : collé dans un fichier `.py`, il lève `SyntaxError: 'await' outside function` avant toute autre chose — placez-le dans un `async def` et appelez-le par `asyncio.run(...)`. Il suppose aussi votre propre `agent` et votre `Runner`. **Le bloc qui tourne tel qu'il est publié est juste en dessous**, et l'exemple plus complet est [`examples/01_offline_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/openai-agents/examples/01_offline_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 from openai_agents_neomundi import NeoMundiTraceProcessor
@@ -73,6 +73,95 @@ result = await Runner.run(agent, "Quel temps fait-il à Paris ?")
 processor.flush()  # les soumissions tournent hors du thread de l'agent
 for outcome in processor.outcomes:
     print(outcome.span_type, outcome.status, outcome.token_count, outcome.request_id)
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🟢 **Ne demande rien d'autre que `pip install openai-agents-neomundi`.** Le modèle est le vrai `OpenAIResponsesModel` de l'hôte ; seul son transport HTTP est bouchonné, donc les spans que le processeur lit sont ceux que le SDK Agents écrit vraiment.
+
+🔴 **Les trois refus sont l'argument.** Un span de tour et un span de tâche sont des sommes d'appels déjà mesurés un par un, et un span d'agent n'est pas un appel de modèle — chacun est refusé **par son nom** plutôt que compté deux fois.
+
+⚠ **Sur la route Chat Completions le décompte est refusé**, en `not_submitted_unverified_token_count` : le span de cette route ne se relie pas à la charge du fournisseur. C'est pourquoi ce bloc emploie la route Responses, celle par défaut du SDK.
+
+```python
+import asyncio
+
+import httpx
+from agents import Agent, OpenAIResponsesModel, Runner
+from openai import AsyncOpenAI
+
+from openai_agents_neomundi import NeoMundiTraceProcessor
+
+
+def stub_provider() -> AsyncOpenAI:
+    """No provider is called: the transport answers with a canned Responses reply."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "id": "resp_quickstart",
+                "object": "response",
+                "created_at": 1764300000,
+                "model": "stub-model",
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "id": "msg_1",
+                        "role": "assistant",
+                        "status": "completed",
+                        "content": [{"type": "output_text", "text": "Paris.", "annotations": []}],
+                    }
+                ],
+                "parallel_tool_calls": True,
+                "tool_choice": "auto",
+                "tools": [],
+                # The counts a PROVIDER would have declared.
+                "usage": {
+                    "input_tokens": 11,
+                    "input_tokens_details": {"cached_tokens": 0},
+                    "output_tokens": 3,
+                    "output_tokens_details": {"reasoning_tokens": 0},
+                    "total_tokens": 14,
+                },
+            },
+        )
+
+    return AsyncOpenAI(
+        api_key="not-a-real-key",
+        base_url="https://provider.example.invalid/v1",
+        max_retries=0,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+
+
+processor = NeoMundiTraceProcessor(submit=False).install()  # no key: nothing is sent
+
+agent = Agent(
+    name="quickstart-agent",
+    instructions="Answer in one word.",
+    model=OpenAIResponsesModel(model="stub-model", openai_client=stub_provider()),
+)
+result = asyncio.run(Runner.run(agent, "Capital of France?"))
+processor.flush()  # submissions run off the agent's thread
+
+print("final_output :", result.final_output)
+for outcome in processor.outcomes:
+    line = f"{outcome.span_type:<18} {outcome.status}"
+    if outcome.token_count is not None:
+        line += f" tokens={outcome.token_count} ({outcome.token_source})"
+    print(line)
+```
+
+Il imprime exactement ceci :
+
+```
+final_output : Paris.
+ResponseSpanData   not_submitted_local_only tokens=14 (provider_response_usage_total)
+TurnSpanData       not_submitted_aggregate_span
+AgentSpanData      not_submitted_not_a_model_call
+TaskSpanData       not_submitted_aggregate_span
 ```
 
 ### D'où vient une vraie clé

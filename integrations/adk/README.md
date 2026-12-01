@@ -42,7 +42,7 @@ catch it: it refuses a copyable `pip install` when the manifest says
 🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/adk/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/adk) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Use
 
-⚠ **A wiring sketch, not a runnable program.** Measured on a bare `pip install adk-neomundi`: it raises `NameError` on `LlmAgent`, which the page does not import, and on `validate_address`, which is your own tool. The runnable, offline path is [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **in the repository, not in the wheel.**
+⚠ **A wiring sketch, not a runnable program.** Measured on a bare `pip install adk-neomundi`: it raises `NameError` on `LlmAgent`, which the page does not import, and on `validate_address`, which is your own tool. **The block that runs as published is just below**, and the fuller example is [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **in the repository, not in the wheel.**
 
 ```python
 from opentelemetry.sdk.trace import TracerProvider
@@ -63,6 +63,48 @@ agent = LlmAgent(
     before_model_callback=before,
     after_model_callback=after,
 )
+```
+
+### Runnable as published — no key, no provider, no network
+
+🟢 **Needs nothing but `pip install adk-neomundi`.** 🔴 **And it produces no observation — deliberately.** There is no key-free path that yields an `Outcome` here: that needs a real model turn behind a real ADK agent, which is a billed call and a decision. What this block establishes is the wiring, and it prints its state.
+
+⚠ **`turns refused` is the number to watch later**: non-zero means model turns ran **unmeasured**, because a previous interaction was still pending.
+
+```python
+from opentelemetry.sdk.trace import TracerProvider
+from otel_neomundi import NeoMundiSpanProcessor
+
+from adk_neomundi import callbacks
+
+tracer_provider = TracerProvider()
+# submit=False needs no key and opens no socket.
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=tracer_provider)
+tracer_provider.add_span_processor(processor)
+
+before, after, mailbox = callbacks(processor)
+
+print("callbacks ready  :", callable(before) and callable(after))
+print("mailbox empty    :", not mailbox.pending)
+print("turns refused    :", mailbox.refused)
+print("outcomes so far  :", len(processor.outcomes))
+print()
+print("Wire them onto your agent, then read processor.outcomes after the run:")
+print("    agent = LlmAgent(..., before_model_callback=before,")
+print("                          after_model_callback=after)")
+```
+
+It prints exactly this:
+
+```
+callbacks ready  : True
+mailbox empty    : True
+turns refused    : 0
+outcomes so far  : 0
+
+Wire them onto your agent, then read processor.outcomes after the run:
+    agent = LlmAgent(..., before_model_callback=before,
+                          after_model_callback=after)
 ```
 
 ### Where a real key comes from

@@ -48,12 +48,68 @@ Python ≥ 3.11. Dépend de `langfuse>=5.2.0,<6.0` et `neomundi>=2.1.0,<3.0`.
 🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/langfuse/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/langfuse) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
 
-⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install langfuse-neomundi` nu : le premier bloc lève `NameError` sur `NeoMundiLangfuseBridge`, qu'il n'importe pas, et le bloc complet plus bas refuse sans vraie clé — le SDK contrôle le *format* de la clé localement, et c'est délibéré. Le chemin exécutable hors ligne est [`examples/01_offline_bridge.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/langfuse/examples/01_offline_bridge.py) — 🔴 **dans le dépôt, pas dans la roue.**
+⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install langfuse-neomundi` nu : le premier bloc lève `NameError` sur `NeoMundiLangfuseBridge`, qu'il n'importe pas, et le bloc complet plus bas refuse sans vraie clé — le SDK contrôle le *format* de la clé localement, et c'est délibéré. **Le bloc qui tourne tel qu'il est publié est juste en dessous**, et l'exemple plus complet est [`examples/01_offline_bridge.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/langfuse/examples/01_offline_bridge.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 bridge = NeoMundiLangfuseBridge(langfuse)  # votre client Langfuse existant
 outcome = bridge.write(trace.close())  # un TraceRecord ou GovernResult neomundi
 print(outcome.status, outcome.signals_written)
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🟢 **Ne demande rien d'autre que `pip install langfuse-neomundi`.** `dry_run=True` planifie les scores et n'en écrit aucun : aucune requête n'atteint Langfuse, et aucun appel NeoMundi n'est émis.
+
+🔴 **Ce qu'il imprime est le refus, et c'est la démonstration.** Un score est planifié — le statut de la mesure elle-même — et **cinq signaux sont retenus, chacun avec sa raison**. Un pont qui inventerait un `stability_score` depuis un relevé qui n'en porte aucun serait pire qu'un pont qui n'écrit rien.
+
+```python
+from langfuse import Langfuse
+from neomundi import TraceRecord
+
+from langfuse_neomundi import NeoMundiLangfuseBridge
+
+# A real Langfuse client, pointed at nowhere: dry_run writes nothing, so no
+# request is ever made. Replace the keys and the host with yours to write.
+langfuse = Langfuse(
+    public_key="pk-lf-not-a-real-key",
+    secret_key="sk-lf-not-a-real-key",
+    host="https://example.invalid",
+)
+
+# The record a NeoMundi layer hands you after a measured call. Here it is built
+# by hand so the block needs no key and no NeoMundi call.
+record = TraceRecord(
+    client_trace_id="quickstart-0001",
+    outcome="not_submitted_local_only",
+    token_count=14,
+    model_name="stub-model",
+    latency_ms=12.5,
+    submitted=False,
+)
+
+bridge = NeoMundiLangfuseBridge(langfuse, dry_run=True)  # nothing is written
+written = bridge.write(record, trace_id="0" * 32)
+
+print("status          :", written.status)
+print("written         :", ", ".join(written.signals_written) or "(none)")
+print("planned         :", ", ".join(f"{s.name}={s.value}" for s in written.scores) or "(none)")
+print("withheld, and why:")
+for name, why in written.signals_withheld.items():
+    print(f"  {name:<28} {why}")
+```
+
+Il imprime exactement ceci :
+
+```
+status          : dry_run
+written         : (none)
+planned         : neomundi.measurement=not_submitted
+withheld, and why:
+  stability_score              not submitted: nothing was measured
+  coherence_score              not submitted: nothing was measured
+  factual_hallucination_score  not submitted: nothing was measured
+  semantic_instability_score   not submitted: nothing was measured
+  semantic_risk                not submitted: nothing was measured
 ```
 
 ### D'où vient une vraie clé

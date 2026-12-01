@@ -46,12 +46,68 @@ Python ≥ 3.11. Depends on `langfuse>=5.2.0,<6.0` and `neomundi>=2.1.0,<3.0`.
 🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/langfuse/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/langfuse) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Quickstart
 
-⚠ **A wiring sketch, not a runnable program.** Measured on a bare `pip install langfuse-neomundi`: the first block raises `NameError` on `NeoMundiLangfuseBridge`, which it does not import, and the complete block below refuses without a real key — the SDK checks the key's format locally, which is deliberate. The runnable, offline path is [`examples/01_offline_bridge.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/langfuse/examples/01_offline_bridge.py) — 🔴 **in the repository, not in the wheel.**
+⚠ **A wiring sketch, not a runnable program.** Measured on a bare `pip install langfuse-neomundi`: the first block raises `NameError` on `NeoMundiLangfuseBridge`, which it does not import, and the complete block below refuses without a real key — the SDK checks the key's format locally, which is deliberate. **The block that runs as published is just below**, and the fuller example is [`examples/01_offline_bridge.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/langfuse/examples/01_offline_bridge.py) — 🔴 **in the repository, not in the wheel.**
 
 ```python
 bridge = NeoMundiLangfuseBridge(langfuse)  # your existing Langfuse client
 outcome = bridge.write(trace.close())  # a neomundi TraceRecord or GovernResult
 print(outcome.status, outcome.signals_written)
+```
+
+### Runnable as published — no key, no provider, no network
+
+🟢 **Needs nothing but `pip install langfuse-neomundi`.** `dry_run=True` plans the scores and writes none, so no request reaches Langfuse and no NeoMundi call is made.
+
+🔴 **What it prints is the refusal, and that is the demonstration.** One score is planned — the measurement's own status — and **five signals are withheld, each with its reason**. A bridge that invented a `stability_score` from a record that carries none would be worse than one that writes nothing.
+
+```python
+from langfuse import Langfuse
+from neomundi import TraceRecord
+
+from langfuse_neomundi import NeoMundiLangfuseBridge
+
+# A real Langfuse client, pointed at nowhere: dry_run writes nothing, so no
+# request is ever made. Replace the keys and the host with yours to write.
+langfuse = Langfuse(
+    public_key="pk-lf-not-a-real-key",
+    secret_key="sk-lf-not-a-real-key",
+    host="https://example.invalid",
+)
+
+# The record a NeoMundi layer hands you after a measured call. Here it is built
+# by hand so the block needs no key and no NeoMundi call.
+record = TraceRecord(
+    client_trace_id="quickstart-0001",
+    outcome="not_submitted_local_only",
+    token_count=14,
+    model_name="stub-model",
+    latency_ms=12.5,
+    submitted=False,
+)
+
+bridge = NeoMundiLangfuseBridge(langfuse, dry_run=True)  # nothing is written
+written = bridge.write(record, trace_id="0" * 32)
+
+print("status          :", written.status)
+print("written         :", ", ".join(written.signals_written) or "(none)")
+print("planned         :", ", ".join(f"{s.name}={s.value}" for s in written.scores) or "(none)")
+print("withheld, and why:")
+for name, why in written.signals_withheld.items():
+    print(f"  {name:<28} {why}")
+```
+
+It prints exactly this:
+
+```
+status          : dry_run
+written         : (none)
+planned         : neomundi.measurement=not_submitted
+withheld, and why:
+  stability_score              not submitted: nothing was measured
+  coherence_score              not submitted: nothing was measured
+  factual_hallucination_score  not submitted: nothing was measured
+  semantic_instability_score   not submitted: nothing was measured
+  semantic_risk                not submitted: nothing was measured
 ```
 
 ### Where a real key comes from

@@ -41,7 +41,7 @@ commande quand il dit `pypi`.
 🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/adk/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/adk) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Utiliser
 
-⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install adk-neomundi` nu : il lève `NameError` sur `LlmAgent`, que la page n'importe pas, et sur `validate_address`, qui est votre propre outil. Le chemin exécutable hors ligne est [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
+⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install adk-neomundi` nu : il lève `NameError` sur `LlmAgent`, que la page n'importe pas, et sur `validate_address`, qui est votre propre outil. **Le bloc qui tourne tel qu'il est publié est juste en dessous**, et l'exemple plus complet est [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 from opentelemetry.sdk.trace import TracerProvider
@@ -62,6 +62,48 @@ agent = LlmAgent(
     before_model_callback=before,
     after_model_callback=after,
 )
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🟢 **Ne demande rien d'autre que `pip install adk-neomundi`.** 🔴 **Et il ne produit AUCUNE observation — à dessein.** Il n'existe pas ici de chemin sans clé qui rende un `Outcome` : cela demande un vrai tour de modèle derrière un vrai agent ADK, ce qui est un appel facturé et une décision. Ce que ce bloc établit, c'est le câblage, et il imprime son état.
+
+⚠ **`turns refused` est le nombre à surveiller ensuite** : non nul, il signifie que des tours de modèle ont tourné **sans être mesurés**, parce qu'une interaction précédente était encore en attente.
+
+```python
+from opentelemetry.sdk.trace import TracerProvider
+from otel_neomundi import NeoMundiSpanProcessor
+
+from adk_neomundi import callbacks
+
+tracer_provider = TracerProvider()
+# submit=False needs no key and opens no socket.
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=tracer_provider)
+tracer_provider.add_span_processor(processor)
+
+before, after, mailbox = callbacks(processor)
+
+print("callbacks ready  :", callable(before) and callable(after))
+print("mailbox empty    :", not mailbox.pending)
+print("turns refused    :", mailbox.refused)
+print("outcomes so far  :", len(processor.outcomes))
+print()
+print("Wire them onto your agent, then read processor.outcomes after the run:")
+print("    agent = LlmAgent(..., before_model_callback=before,")
+print("                          after_model_callback=after)")
+```
+
+Il imprime exactement ceci :
+
+```
+callbacks ready  : True
+mailbox empty    : True
+turns refused    : 0
+outcomes so far  : 0
+
+Wire them onto your agent, then read processor.outcomes after the run:
+    agent = LlmAgent(..., before_model_callback=before,
+                          after_model_callback=after)
 ```
 
 ### D'où vient une vraie clé

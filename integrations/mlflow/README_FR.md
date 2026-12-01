@@ -68,7 +68,7 @@ URI de suivi, il n'enregistre aucun span ([§5](LIMITATIONS.md#5-mlflow-must-be-
 🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/mlflow/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/mlflow) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
 
-⚠ **Un schéma de câblage, pas un programme exécutable, et il exige deux choses que cette page ne disait pas.** Mesuré sur un `pip install mlflow-neomundi` nu : `mlflow.openai.autolog()` lève `ModuleNotFoundError: No module named 'openai'` — **`openai` n'est pas une dépendance de ce paquet** — et l'URI de suivi qu'il pose désigne un **serveur MLflow que vous devez faire tourner**. Il suppose aussi votre propre `client`. Le chemin exécutable hors ligne est [`examples/01_offline_autolog.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/mlflow/examples/01_offline_autolog.py), 🔴 **dans le dépôt, pas dans la roue**, et il demande l'extra `examples`.
+⚠ **Un schéma de câblage, pas un programme exécutable, et il exige deux choses que cette page ne disait pas.** Mesuré sur un `pip install mlflow-neomundi` nu : `mlflow.openai.autolog()` lève `ModuleNotFoundError: No module named 'openai'` — **`openai` n'est pas une dépendance de ce paquet** — et l'URI de suivi qu'il pose désigne un **serveur MLflow que vous devez faire tourner**. Il suppose aussi votre propre `client`. **Le bloc qui tourne tel qu'il est publié est juste en dessous**, et l'exemple plus complet est [`examples/01_offline_autolog.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/mlflow/examples/01_offline_autolog.py), 🔴 **dans le dépôt, pas dans la roue**, et il demande l'extra `examples`.
 
 ```python
 import os
@@ -92,6 +92,91 @@ processor.flush()  # les soumissions se font hors du chemin de l'appel
 for o in processor.outcomes:
     print(o.span_type, o.status, o.token_count, o.latency_ms, o.request_id)
 print(processor.installed)  # MLflow l'appelle-t-il encore ?
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🔴 **Celui-ci exige une installation de plus, et la page n'en disait rien.** Mesuré sur un `pip install mlflow-neomundi` nu : `sqlalchemy` est absent, donc aucun magasin sqlite ne peut s'ouvrir, et `mlflow-tracing` seul n'enregistre **aucun span** ([§5](LIMITATIONS_FR.md#5-mlflow-doit-pouvoir-tracer)). `openai` n'est pas une dépendance non plus. L'extra de l'intégration installe exactement ce que ce bloc demande :
+
+```sh
+pip install "mlflow-neomundi[examples]"
+```
+
+🟢 **Il tourne alors sans clé et sans fournisseur** — vérifié dans un environnement virtuel NEUF, avec cette commande et rien d'autre.
+
+```python
+import os
+import tempfile
+
+# MLflow reads these when it is imported, so they come first.
+os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
+os.environ["DO_NOT_TRACK"] = "true"
+_store = tempfile.mkdtemp().replace("\\", "/")
+os.environ["MLFLOW_TRACKING_URI"] = f"sqlite:///{_store}/mlflow.db"
+
+import httpx  # noqa: E402
+import mlflow  # noqa: E402
+from openai import OpenAI  # noqa: E402
+
+from mlflow_neomundi import NeoMundiMlflowProcessor  # noqa: E402
+
+
+def stub_provider() -> OpenAI:
+    """No provider is called: the transport answers with a canned reply."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "id": "chatcmpl-quickstart",
+                "object": "chat.completion",
+                "created": 1764300000,
+                "model": "stub-model",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": "Paris."},
+                        "finish_reason": "stop",
+                    }
+                ],
+                # The counts a PROVIDER would have declared.
+                "usage": {"prompt_tokens": 11, "completion_tokens": 3, "total_tokens": 14},
+            },
+        )
+
+    return OpenAI(
+        api_key="not-a-real-key",
+        base_url="https://provider.example.invalid/v1",
+        max_retries=0,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+
+
+mlflow.set_experiment("mlflow-neomundi-quickstart")
+mlflow.openai.autolog()
+client = stub_provider()
+
+# Install AFTER the tracking URI is set: a new URI resets MLflow's hooks.
+processor = NeoMundiMlflowProcessor(submit=False).install()  # no key: nothing is sent
+
+reply = client.chat.completions.create(
+    model="stub-model", messages=[{"role": "user", "content": "Capital of France?"}]
+)
+processor.flush()  # submissions run on a worker thread, off your call's path
+
+print("answer :", reply.choices[0].message.content)
+for outcome in processor.outcomes:
+    line = f"{outcome.span_type:<11} {outcome.status}"
+    if outcome.token_count is not None:
+        line += f" tokens={outcome.token_count} writer={outcome.writer}"
+    print(line)
+```
+
+Il imprime exactement ceci :
+
+```
+answer : Paris.
+CHAT_MODEL  not_submitted_local_only tokens=14 writer=openai
 ```
 
 ### D'où vient une vraie clé
