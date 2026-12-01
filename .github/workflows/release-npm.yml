@@ -1,0 +1,176 @@
+# Publier un noeud communautaire n8n sur npm -- manuel, verrouille, avec provenance.
+#
+# 🔴 POURQUOI CE FICHIER EXISTE, ET POURQUOI IL NE PEUT PAS ETRE REMPLACE PAR
+# UNE PUBLICATION DEPUIS UN POSTE.
+#
+# La documentation n8n est explicite, et c est une porte a sens unique :
+#
+#   « From May 1st 2026, nodes submitted for verification must be published
+#     using GitHub Actions with a provenance statement. n8n won't accept
+#     verified nodes published directly from a local machine. »
+#
+# ⚠ Une version publiee depuis un poste est donc DEFINITIVEMENT inapte a la
+# verification du Creator Portal -- celle qui ouvre l acces a n8n Cloud. On ne
+# rattrape pas ce choix : on republie sous une version superieure.
+#
+# 🔴 DEUX OBJECTIFS DISTINCTS, et ce fichier sert les deux dans cet ordre :
+#   1. la PUBLICATION npm -- le paquet devient installable, et apparait dans le
+#      depot des noeuds communautaires. C est le referencement lui-meme ;
+#   2. la VERIFICATION officielle -- une soumission separee au Creator Portal,
+#      qui EXIGE que (1) ait ete faite par ce workflow, avec provenance.
+#
+# ⚠ Publier n est pas etre verifie, et etre verifie n est pas etre adopte.
+#
+# ## Le calque
+#
+# Ce fichier calque `release.yml`, deja en service pour PyPI : un declenchement
+# manuel, une chaine de confirmation tapee a la main, un environnement a
+# relecteur requis, et AUCUN jeton longue duree -- l identite vient d OIDC.
+# 🔴 Rien de nouveau n est invente ici : c est le meme patron, un autre index.
+#
+# ## 🔴 LE REGLAGE A FAIRE UNE SEULE FOIS, ET IL EST HUMAIN
+#
+# Sur npmjs.com, pour ce paquet : `Publish access` > `Trusted Publishers` >
+# `Add a publisher` > `GitHub Actions`, avec
+#   Repository owner : neomundi-io
+#   Repository name  : neomundi-integrations
+#   Workflow name    : release-npm.yml      (le NOM DE FICHIER, pas le `name:`)
+#
+# ⚠ Pour une PREMIERE publication, le paquet n existe pas encore sur npm : il
+# faut declarer un editeur de confiance EN ATTENTE, exactement comme l entree
+# `first_publication` de `release.yml` le fait pour PyPI.
+#
+# 🔴 Un `NPM_TOKEN` en secret de depot est l autre voie, et elle est MOINS BONNE :
+# c est un secret longue duree, et il ne produit pas la meme provenance.
+
+name: Release a n8n community node to npm (manual, gated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Integration slug (today: n8n)'
+        required: true
+        type: string
+      tag:
+        description: 'Exact reviewed tag, <slug>-v<version> (e.g. n8n-v0.1.0)'
+        required: true
+        type: string
+      confirmation:
+        description: 'Type exactly PUBLISH_TO_NPM'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate the release source and its package
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      inputs.confirmation == 'PUBLISH_TO_NPM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: The checked-out source must be exactly the named tag
+        env:
+          RELEASE_SLUG: ${{ inputs.slug }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "${RELEASE_TAG}" = "${RELEASE_SLUG}-v$(node -p "require('./integrations/${RELEASE_SLUG}/package.json').version")"
+          echo "tag and package.json agree"
+
+      # 🔴 Les trois exigences OBLIGATOIRES d un noeud communautaire n8n,
+      # verifiees ici et non supposees. Un paquet qui en manque une n apparait
+      # pas dans le depot des noeuds communautaires.
+      - name: The three mandatory n8n community-node standards
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const p = require("./package.json");
+            const fail = (m) => { console.error("REFUSAL: " + m); process.exit(1); };
+            if (!/^(@[^/]+\/)?n8n-nodes-/.test(p.name))
+              fail("the package name must start with n8n-nodes- (or @scope/n8n-nodes-)");
+            if (!(p.keywords || []).includes("n8n-community-node-package"))
+              fail("the keyword n8n-community-node-package is required");
+            if (!p.n8n || !(p.n8n.nodes || []).length)
+              fail("package.json must declare its nodes under the n8n attribute");
+            console.log("the three mandatory standards hold:", p.name);
+          '
+
+      # ⚠ Requis pour la VERIFICATION, pas pour la publication : les versions
+      # anterieures a 0.23.0 ne portent pas le drapeau de provenance.
+      - name: '@n8n/node-cli must be >= 0.23.0 for provenance'
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const d = (require("./package.json").devDependencies || {})["@n8n/node-cli"];
+            if (!d) { console.error("REFUSAL: @n8n/node-cli is absent from devDependencies; provenance needs >= 0.23.0"); process.exit(1); }
+            const v = d.replace(/^[^0-9]*/, "").split(".").map(Number);
+            if (v[0] === 0 && v[1] < 23) { console.error("REFUSAL: @n8n/node-cli " + d + " predates the provenance flag (>= 0.23.0)"); process.exit(1); }
+            console.log("@n8n/node-cli", d, "supports provenance");
+          '
+
+      - name: Build and pack
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+          npm ci || npm install
+          npm run lint
+          npm run build
+          npm pack --pack-destination ../../dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package-${{ inputs.slug }}
+          path: dist/*.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Upload to npm with provenance
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 🔴 Configurer `npm` avec des RELECTEURS REQUIS, pour qu un humain approuve
+    # la MONTEE elle-meme et pas seulement le declenchement.
+    #
+    # ⚠ Et un defaut mesure le 2026-12-01 sur l environnement `pypi` de ce
+    # depot : son unique relecteur requis etait `Neomundi-Labs`, le compte de
+    # l automate. Une porte dont le gardien est l automate n est pas une porte.
+    # 🔴 L environnement `npm` doit nommer un relecteur HUMAIN.
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/n8n-nodes-${{ inputs.slug == 'n8n' && 'neomundi' || inputs.slug }}
+    permissions:
+      # 🔴 C est CE droit qui produit la provenance : l atelier signe la
+      # declaration avec l infrastructure OIDC de GitHub. Sans lui, pas de
+      # provenance -- donc pas de verification possible chez n8n.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package-${{ inputs.slug }}
+          path: dist/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Publish with provenance
+        run: |
+          set -euo pipefail
+          npm publish dist/*.tgz --provenance --access public
