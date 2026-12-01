@@ -122,6 +122,13 @@ jobs:
       - name: The wheel carries what it promises
         run: python tools/check_wheel.py integrations/${{ inputs.slug }}
 
+      # 🔴 AVANT que quiconque ait a approuver l'environnement. Une version
+      # publiee est definitive : une roue affirmant « not on PyPI » fige ce
+      # mensonge sur la page du projet, et seule une PATCH peut le corriger.
+      # C'est arrive CINQ fois entre le 26 et le 28 novembre 2026.
+      - name: The distribution must not deny the index it is about to reach
+        run: python tools/check_pypi_consistency.py --dist integrations/${{ inputs.slug }}
+
       - name: Install the wheel in a clean environment and import it
         working-directory: integrations/${{ inputs.slug }}
         run: |

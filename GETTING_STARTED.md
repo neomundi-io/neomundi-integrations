@@ -257,6 +257,39 @@ and no client at all — as in §2.
 They are not shipped in the wheels — measured on all eight. They live in the
 repository: <https://github.com/neomundi-io/neomundi-integrations>.
 
+### 8.8 The PyPI page says the package is *not* on PyPI — which one is right?
+
+🟢 **The index is right. `pip install` works.** If you are reading a NeoMundi
+project page whose install section says *"Not on PyPI yet"* or *"Not
+published"*, you are reading a **frozen page**, not a live status.
+
+**Why it happens.** A version's metadata on PyPI is **immutable**. Five of the
+ten public NeoMundi packages were uploaded while their README still carried the
+pre-release wording; each README was repaired in the repository within a day,
+but the page already published kept the old sentence. Audited on 2026-12-01 and
+corrected by a PATCH release per package — the versions below are the ones
+whose page is current.
+
+| package | page to trust |
+|---|---|
+| `adk-neomundi` | **0.1.1** and later — 0.1.0's page denies its own publication |
+| `agent-framework-neomundi` | **0.1.1** and later |
+| `langfuse-neomundi` | **0.1.1** and later |
+| `mlflow-neomundi` | **0.1.1** and later |
+| `openai-agents-neomundi` | **0.1.1** and later |
+
+**What to do, in one command** — ask the index rather than the page:
+
+```sh
+pip index versions adk-neomundi
+```
+
+🔴 **And a page is never the authority on availability.** The index is. The
+library now refuses, in CI and before any upload, a distribution whose long
+description denies the index it is about to reach
+(`tools/check_pypi_consistency.py --dist`), and a scheduled job re-reads what
+pypi.org actually serves.
+
 ## 9. Verify independently — the part that works completely
 
 🔴 **Install all three packages.** Measured both ways: with

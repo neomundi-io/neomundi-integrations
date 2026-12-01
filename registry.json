@@ -136,7 +136,7 @@
       "package": {
         "name": "adk-neomundi",
         "import_name": "adk_neomundi",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/adk-neomundi/"
       },
@@ -325,7 +325,7 @@
       "package": {
         "name": "langfuse-neomundi",
         "import_name": "langfuse_neomundi",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/langfuse-neomundi/"
       },
@@ -510,8 +510,9 @@
       "package": {
         "name": "agent-framework-neomundi",
         "import_name": "agent_framework_neomundi",
-        "version": "0.1.0",
-        "published_on": "pypi"
+        "version": "0.1.1",
+        "published_on": "pypi",
+        "pypi_url": "https://pypi.org/project/agent-framework-neomundi/"
       },
       "maturity": "beta",
       "evidence": {
@@ -614,7 +615,7 @@
       "package": {
         "name": "mlflow-neomundi",
         "import_name": "mlflow_neomundi",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/mlflow-neomundi/"
       },

@@ -1,0 +1,66 @@
+name: What PyPI actually serves
+
+# 🔴 POURQUOI CE FLUX EXISTE, ET CE QU'IL A COUTE.
+#
+# Le 2026-12-01, CINQ des dix paquets publics NeoMundi servaient sur pypi.org
+# une page affirmant qu'ils n'etaient pas sur pypi.org :
+#
+#   langfuse-neomundi 0.1.0        publie le 26/11 -- « Not on PyPI yet »
+#   mlflow-neomundi 0.1.0          publie le 26/11 -- « Not on PyPI yet »
+#   openai-agents-neomundi 0.1.0   publie le 26/11 -- « Not on PyPI yet »
+#   agent-framework-neomundi 0.1.0 publie le 27/11 -- « Not published on PyPI yet »
+#   adk-neomundi 0.1.0             publie le 28/11 -- « Not published. » / « Install: you cannot, yet »
+#
+# ⚠ Le depot etait DEJA correct dans les cinq cas : chaque README avait ete
+# repare dans les heures suivant la publication. Aucun test n'etait rouge,
+# parce qu'aucun test ne lisait l'index. Le defaut vivait dans l'artefact
+# televerse, et les metadonnees d'une version publiee sont IMMUABLES.
+#
+# ---------------------------------------------------------------------------
+# 🔴 CE FLUX NE BLOQUE AUCUNE POUSSEE, ET C'EST VOULU.
+#
+# La prevention est ailleurs, dans `ci.yml` et `release.yml` :
+# `check_pypi_consistency.py --dist` refuse une distribution qui nie son
+# propre index, AVANT le televersement et avant toute approbation humaine.
+#
+# Ce flux-ci regarde ce qui est DEJA fige. Son echec ne se corrige pas par un
+# commit mais par une PUBLICATION PATCH -- donc il ne doit pas tenir une PR
+# en otage, et il doit rester visible tant que la correction n'est pas
+# publiee. D'ou un flux planifie, lisible dans l'onglet Actions.
+# ---------------------------------------------------------------------------
+
+on:
+  schedule:
+    # 06:40 UTC. Un horaire decale d'une heure ronde : les minutes 0 de
+    # chaque heure sont les plus encombrees chez GitHub, et un cron encombre
+    # glisse de plusieurs dizaines de minutes.
+    - cron: '40 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  served:
+    name: The index agrees with the manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip && python -m pip install -r tools/requirements.txt
+
+      # ⚠ Reseau requis, et une panne reseau n'est PAS une reponse : le
+      # controle imprime `skipped` et sort 0 plutot que de rendre un verdict
+      # qu'il n'a pas mesure. Seule une CONTRADICTION echoue.
+      - name: What pypi.org serves must not contradict what the manifest declares
+        run: python tools/check_pypi_consistency.py --served
+
+      # Meme domaine, meme raison d'etre ici plutot que dans `ci.yml` : ce
+      # controle interroge l'index. 🔴 Il existait depuis le 2026-12-01 et
+      # n'etait cable dans AUCUN flux -- donc il ne tournait que si
+      # quelqu'un y pensait, ce qui n'est pas un controle.
+      - name: The canonical guide must still cite the versions the index serves
+        run: python tools/check_getting_started.py

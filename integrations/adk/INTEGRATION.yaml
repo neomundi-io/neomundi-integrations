@@ -16,7 +16,7 @@ technology:
 package:
   name: adk-neomundi
   import_name: adk_neomundi
-  version: 0.1.0
+  version: 0.1.1
   # 🔴 `none` TANT QUE LE PAQUET N'EST PAS REELLEMENT SUR PyPI, et ce n'est
   # pas une precaution de forme : ces deux champs pilotent un `pip install`
   # COPIABLE dans l'index genere et un lien vers la page du projet.

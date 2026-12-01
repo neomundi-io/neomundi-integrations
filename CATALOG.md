@@ -56,7 +56,7 @@
 
 | | |
 | --- | --- |
-| Package | `adk-neomundi` 0.1.0 |
+| Package | `adk-neomundi` 0.1.1 |
 | Install | `pip install adk-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -133,7 +133,7 @@
 
 | | |
 | --- | --- |
-| Package | `langfuse-neomundi` 0.1.0 |
+| Package | `langfuse-neomundi` 0.1.1 |
 | Install | `pip install langfuse-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -209,7 +209,7 @@
 
 | | |
 | --- | --- |
-| Package | `agent-framework-neomundi` 0.1.0 |
+| Package | `agent-framework-neomundi` 0.1.1 |
 | Install | `pip install agent-framework-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -248,7 +248,7 @@
 
 | | |
 | --- | --- |
-| Package | `mlflow-neomundi` 0.1.0 |
+| Package | `mlflow-neomundi` 0.1.1 |
 | Install | `pip install mlflow-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
