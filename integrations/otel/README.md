@@ -4,6 +4,8 @@
 
 # OpenTelemetry × NeoMundi
 
+> 🟢 **New here? Start with [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the whole path: exact versions, executable commands, measured outputs, the common errors — and 🔴 **which steps are still blocked, and why**.
+
 **Measure the model calls your application already traces — one span processor next to your exporters, the latency your trace already observed, and the NeoMundi `request_id` written back into the same trace.**
 
 **[Quickstart](#quickstart)** · **[What it refuses to do](#refusals)** · **[Notebook](notebooks/quickstart.ipynb)** · **[Limitations](LIMITATIONS.md)** · **[Cost](#what-it-costs)**

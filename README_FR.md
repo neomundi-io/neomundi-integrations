@@ -5,6 +5,8 @@
 
 # NeoMundi Integrations
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **Connectez votre infrastructure IA existante.**  
 **Mesurez le comportement des IA en continu.**  
 **Générez des preuves vérifiables à la demande.**

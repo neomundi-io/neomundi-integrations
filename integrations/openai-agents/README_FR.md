@@ -4,6 +4,8 @@
 
 # OpenAI Agents SDK × NeoMundi
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **Mesurer chaque appel de modèle que fait la boucle de votre agent, y compris celui qui décide d'un outil et celui qui lit son résultat. Un processeur de traces à côté de ceux que vous avez déjà, la latence que le SDK a enregistrée, et uniquement des comptes de jetons publiés par le fournisseur.**
 
 **[Démarrage](#démarrage)** · **[Ce qu'il refuse de faire](#refus)** · **[Notebook](notebooks/quickstart.ipynb)** · **[Limites](LIMITATIONS.md)** · **[Coût](#ce-que-ça-coûte)**

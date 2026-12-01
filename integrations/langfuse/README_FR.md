@@ -4,6 +4,8 @@
 
 # Langfuse × NeoMundi
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **La mesure comportementale signée de NeoMundi, en scores sur la trace Langfuse que vous avez déjà ouverte.**
 
 **[Démarrage](#démarrage)** · **[Ce qu'elle refuse](#refus)** · **[Notebook](notebooks/quickstart.ipynb)** · **[Limites](LIMITATIONS.md)** · **[Coût](#ce-que-cela-coûte)**

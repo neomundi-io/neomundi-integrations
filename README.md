@@ -5,6 +5,8 @@
 
 # NeoMundi Integrations
 
+> 🟢 **New here? Start with [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the whole path: exact versions, executable commands, measured outputs, the common errors — and 🔴 **which steps are still blocked, and why**.
+
 **Connect your existing AI stack.**  
 **Measure AI behavior continuously.**  
 **Generate verifiable evidence on demand.**

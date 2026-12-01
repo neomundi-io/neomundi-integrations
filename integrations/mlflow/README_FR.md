@@ -4,6 +4,8 @@
 
 # MLflow × NeoMundi
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **Mesurer les appels de modèle que MLflow trace déjà, et retrouver chaque mesure sur la trace MLflow. Une fonction à côté de vos propres processeurs de spans, la latence que MLflow a enregistrée, et uniquement des comptes de jetons publiés par le fournisseur.**
 
 **[Démarrage](#démarrage)** · **[Ce qu'il refuse de faire](#refus)** · **[Notebook](notebooks/quickstart.ipynb)** · **[Limites](LIMITATIONS.md)** · **[Coût](#ce-que-ça-coûte)**
