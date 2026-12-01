@@ -1,0 +1,210 @@
+{
+  "proof": "n8n-nodes-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-01T20:31:38.024Z",
+  "finished_utc": "2026-12-01T20:32:39.504Z",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "n8n HTTP Request node shape -> ollama (provider publishes its own usage block)",
+  "authorisation": {
+    "authorised_by": "Sebastien FAVRE, autorisation explicite du 2026-12-01 pour la distribution publique ; DevRel standing budget AGENTS.md section 3",
+    "budget_chf": 0.2,
+    "ceiling_observations": 4
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "node": "v24.22.1",
+    "connector": "0.1.0",
+    "provider": "ollama llama3.2:3b"
+  },
+  "transport": {
+    "note": "submitted through the connector OWN compiled transport (dist/core/submit.js), not through the Python SDK. n8n credential plumbing is NOT exercised by this run."
+  },
+  "metadata_applied": {
+    "role": "devrel-verify-n8n",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "n8n-nodes-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 4,
+  "estimated_cost_chf": 0.12,
+  "measurement_versions_served": [
+    "3.5.0"
+  ],
+  "records": [
+    {
+      "phase": "provider usage 1",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": true,
+      "request_id": "90ab75ea-ce67-4710-9a81-d2abea692491",
+      "latency_ms": 7814,
+      "token_count": 37,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.5.0",
+      "status": "submitted",
+      "reason": null
+    },
+    {
+      "phase": "provider usage 2",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": true,
+      "request_id": "0482b619-f2b3-44ab-819c-0a4837c1592e",
+      "latency_ms": 2438,
+      "token_count": 74,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.5.0",
+      "status": "submitted",
+      "reason": null
+    },
+    {
+      "phase": "provider usage 3",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": true,
+      "request_id": "ac3103bc-0ddd-4299-af4f-1e1a066fbf8c",
+      "latency_ms": 7237,
+      "token_count": 131,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.5.0",
+      "status": "submitted",
+      "reason": null
+    },
+    {
+      "phase": "provider usage 4",
+      "expectation": "submitted, count taken from the provider usage block",
+      "submitted": true,
+      "request_id": "c4d3ae90-f289-43c5-94a9-d7938dcdf1c8",
+      "latency_ms": 443,
+      "token_count": 36,
+      "token_source": "provider_published",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.5.0",
+      "status": "submitted",
+      "reason": null
+    },
+    {
+      "phase": "n8n tokenUsageEstimate",
+      "expectation": "refused: n8n's own estimate is not a provider count",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 812,
+      "token_count": null,
+      "token_source": "n8n_estimate",
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_unverified_token_count",
+      "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement.",
+      "note": "the exact shape N8nLlmTracing writes when the provider reported nothing"
+    },
+    {
+      "phase": "n8n tokenUsageEstimate zero-filled",
+      "expectation": "refused: a zero is not a measurement",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 640,
+      "token_count": null,
+      "token_source": "n8n_estimate",
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_unverified_token_count",
+      "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement.",
+      "note": "the hardcoded zero fill of N8nNonEstimatingTracing"
+    },
+    {
+      "phase": "AI Agent output (n8n#26302)",
+      "expectation": "refused: the sub-node count is never forwarded to the Agent output",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 1503,
+      "token_count": null,
+      "token_source": null,
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_no_token_count",
+      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+      "note": "n8n#26302, closed as not planned on 2026-03-19"
+    },
+    {
+      "phase": "no latency wired",
+      "expectation": "refused: latency is never estimated",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "token_source": null,
+      "model_name": null,
+      "measurement_version": null,
+      "status": "not_submitted_no_latency",
+      "reason": "no latency was supplied. n8n does not publish a model call's duration on the item, so it must be wired from the workflow; it is never estimated here."
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "90ab75ea-ce67-4710-9a81-d2abea692491",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.5.0"
+    },
+    {
+      "request_id": "0482b619-f2b3-44ab-819c-0a4837c1592e",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.5.0"
+    },
+    {
+      "request_id": "ac3103bc-0ddd-4299-af4f-1e1a066fbf8c",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.5.0"
+    },
+    {
+      "request_id": "c4d3ae90-f289-43c5-94a9-d7938dcdf1c8",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.5.0"
+    }
+  ],
+  "note": "Observations are marked role=devrel-verify-n8n and must be excluded from any analysis. Latency is a workflow-level bracket around the provider call, not a provider-reported duration.",
+  "rgc_contract_check": {
+    "route": "GET /v1/rgc/verify/{request_id}",
+    "keyless": true,
+    "billed_chf": 0.0,
+    "instrument": "curl (NOT urllib: a Python-urllib agent is refused by Cloudflare with 403, and a refusal is not a verdict)",
+    "results": [
+      {
+        "request_id": "90ab75ea-ce67-4710-9a81-d2abea692491",
+        "http_status": 404,
+        "verdict": "SANS CONTRAT",
+        "detail": "No RGC contract on record for this request_id."
+      },
+      {
+        "request_id": "0482b619-f2b3-44ab-819c-0a4837c1592e",
+        "http_status": 404,
+        "verdict": "SANS CONTRAT",
+        "detail": "No RGC contract on record for this request_id."
+      },
+      {
+        "request_id": "ac3103bc-0ddd-4299-af4f-1e1a066fbf8c",
+        "http_status": 404,
+        "verdict": "SANS CONTRAT",
+        "detail": "No RGC contract on record for this request_id."
+      },
+      {
+        "request_id": "c4d3ae90-f289-43c5-94a9-d7938dcdf1c8",
+        "http_status": 404,
+        "verdict": "SANS CONTRAT",
+        "detail": "No RGC contract on record for this request_id."
+      }
+    ],
+    "interpretation": "All four observations are PERSISTED and re-readable, and NONE carries an RGC contract. Expected state, not a defect of this integration: EVPACK-040 establishes that the measurement path emits no contract, and act 2 of the E2 criterion is FROZEN upstream. The 404 is a verdict; it is not the Cloudflare 403 a Python-urllib agent receives, which would be ILLISIBLE and must never be recorded as SANS CONTRAT.",
+    "consequence": "items_signes = 0. No Evidence Pack dossier built on these four may claim a third party can verify them without a key."
+  },
+  "supersedes": {
+    "file": "evidence/e2_qualification_20261201T183549Z.json",
+    "why": "That proof was taken through a transport that NO LONGER SHIPS. To pass n8n's community-node scanner, `submit.ts` stopped using `globalThis` and the setTimeout/clearTimeout pair and moved to `AbortSignal.timeout`. A proof must attest the code that is actually distributed, so the run was repeated in full through the corrected transport rather than carried over.",
+    "kept": "The superseded file is NOT deleted: evidence outlives the code it attests, and the two runs together are the record of why the transport changed."
+  }
+}

@@ -41,19 +41,26 @@ package:
   published_on: none
   pypi_url: null
 
+#: 🔴 MIT, and the ONLY directory of this repository that is. Everything
+#: else -- the shared tooling and the nine Python integrations -- stays
+#: Apache-2.0. n8n's community-node verification guidelines require a
+#: package licence of MIT, and verified status is the only route onto n8n
+#: Cloud. Decided by the copyright holder on 2026-12-01. See ./NOTICE.
+licence_note: MIT for this directory only; the repository is Apache-2.0
+
 maturity: experimental
 
 evidence:
   # E0 nothing yet, E1 offline tests, E2 + real execution against
   # production, E3 + independently reproduced.
   level: e2
-  offline_tests: 41
+  offline_tests: 42
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
-  proof: evidence/e2_qualification_20261201T183549Z.json
+  proof: evidence/e2_qualification_20261201T203138Z.json
   reason: >-
-    Forty-one deterministic offline tests, no credential and no socket: n8n
+    Forty-two deterministic offline tests, no credential and no socket: n8n
     is NOT imported by the suite -- the shapes its tracer writes are
     injected as plain objects -- so the policy is provable without the
     host. The tests guard what matters most: n8n's `tokenUsageEstimate` is
@@ -79,7 +86,13 @@ evidence:
     nothing. 🔴 n8n's own credential plumbing is NOT exercised by any of
     this: the key was read from the environment in-process and never
     written to a credential store. That path is exercised the first time a
-    human enters the credential in the n8n UI.
+    human enters the credential in the n8n UI. 🔴 This proof was RE-TAKEN in
+    full on the corrected transport: to pass n8n's own community-node
+    scanner, `submit.ts` stopped using `globalThis` and the
+    setTimeout/clearTimeout pair and moved to `AbortSignal.timeout`. The
+    earlier run attested a transport that no longer ships, so it was
+    repeated rather than carried over; it is kept under `evidence/` because
+    evidence outlives the code it attests.
 
 compatibility:
   # 🔴 No `python` key: there is no Python in this integration. The

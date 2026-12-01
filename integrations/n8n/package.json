@@ -2,6 +2,10 @@
   "name": "n8n-nodes-neomundi",
   "version": "0.1.0",
   "description": "Signed, independently verifiable behavioural measurement of the model calls in an n8n workflow -- refusing any count n8n estimated rather than read from the provider.",
+  "author": {
+    "name": "Sebastien FAVRE",
+    "email": "contact@neomundi.org"
+  },
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -10,7 +14,7 @@
     "observability",
     "ai-governance"
   ],
-  "license": "Apache-2.0",
+  "license": "MIT",
   "homepage": "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/n8n",
   "repository": {
     "type": "git",
@@ -27,7 +31,8 @@
     "lint": "tsc --noEmit"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,

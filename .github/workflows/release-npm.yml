@@ -1,0 +1,330 @@
+name: Release to npm (manual, gated)
+
+# NEVER triggered by a push, a pull request, a tag or a release.
+#
+# Publication requires, all at once: a manual dispatch from `main`, an
+# existing tag whose name matches the integration and its declared version,
+# a typed confirmation string, and an approval on the `npm` environment.
+#
+# Authentication is npm Trusted Publishing (OIDC), mirroring the PyPI
+# workflow next to this one. No token is stored here, so none can leak and
+# none needs rotating.
+#
+# ---------------------------------------------------------------------------
+# npm side, to register ONCE per package, BEFORE the first publication
+# (npmjs.com > package or user settings > Trusted Publishers):
+#
+#   Organization or user   neomundi-io
+#   Repository             neomundi-integrations
+#   Workflow filename      release-npm.yml
+#   Environment name       npm
+#
+# 🟢 Provenance is AUTOMATIC with trusted publishing. There is deliberately
+# no `--provenance` flag below: npm generates and publishes the attestation
+# itself, and adding the flag is not how it is switched on.
+#
+# 🔴 THE PyPI TRAP, WHICH APPLIES HERE TOO. On 2026-11-28 `adk-neomundi`
+# 0.1.0 failed AT UPLOAD, AFTER a human approval, because the trusted
+# publisher had never been registered. The name was free and the metadata
+# exact; the registration was missing. npm has the same shape of failure, so
+# `first_publication` below is false by default and the preflight prints the
+# four values to register.
+#
+# 🔴 AND ONE TRAP THAT IS npm's OWN, WITH NO PyPI EQUIVALENT: a newly
+# created trusted-publisher configuration must complete its first
+# successful publish WITHIN 2 DAYS, or it stops being valid. So register and
+# publish in the same session -- do not register "to be ready for later".
+#
+# 🔴 THE SECOND PyPI TRAP, ALSO APPLICABLE: the preflight job checks out the
+# repository AT THE TAG, so it runs the preflight OF THE TAG. A fix present
+# on `main` but absent from the tag does not apply. A tag cut before a
+# preflight change must be recreated on a commit that carries it.
+# ⚠ This workflow file itself comes from `main`, since the dispatch requires
+# `main` -- which is the asymmetry that makes the trap easy to miss.
+# ---------------------------------------------------------------------------
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Integration slug (must be a node-runtime integration, e.g. n8n)'
+        required: true
+        type: string
+      tag:
+        description: 'Exact reviewed tag, <slug>-v<version> (e.g. n8n-v0.1.0)'
+        required: true
+        type: string
+      confirmation:
+        description: 'Type exactly PUBLISH_TO_NPM'
+        required: true
+        type: string
+      first_publication:
+        description: >-
+          FIRST publication of this package? Tick ONLY if a trusted publisher
+          is already registered on npm for this exact package name, and you
+          are publishing within 2 days of registering it. Leave unticked
+          otherwise: the preflight will tell you what to register.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Preflight (refuses before anyone has to click)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.declared.outputs.version }}
+      package: ${{ steps.declared.outputs.package }}
+    steps:
+      - name: The dispatch must come from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "REFUSED: dispatch from ${{ github.ref }}; only main may publish." >&2
+          exit 1
+
+      - name: The confirmation must be typed exactly
+        if: inputs.confirmation != 'PUBLISH_TO_NPM'
+        run: |
+          echo "REFUSED: confirmation did not match PUBLISH_TO_NPM." >&2
+          exit 1
+
+      # 🔴 AT THE TAG, deliberately: what gets published is the tag, so what
+      # gets checked must be the tag.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --upgrade pip && python -m pip install -r tools/requirements.txt
+
+      - name: The integration must exist, be node-runtime, and agree with itself
+        id: declared
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "tools")
+          from registry import load_one
+          from pathlib import Path
+
+          slug = "${{ inputs.slug }}"
+          d = Path("integrations") / slug
+          if not d.is_dir():
+              sys.exit(f"REFUSED: integrations/{slug} does not exist.")
+
+          integration = load_one(d)
+          if integration.problems:
+              sys.exit("REFUSED: manifest problems: " + "; ".join(integration.problems))
+
+          # 🔴 This workflow publishes to npm. A Python integration reaching it
+          # would publish nothing and look like it had.
+          if integration.is_python:
+              sys.exit(
+                  f"REFUSED: {slug} declares runtime 'python'. "
+                  "Use release.yml (PyPI) for a Python integration."
+              )
+
+          declared = str((integration.data.get("package") or {}).get("version", ""))
+          name = integration.package_name
+          pkg = json.loads((d / "package.json").read_text(encoding="utf-8"))
+
+          # Three statements of the same version must agree: the manifest, the
+          # package.json npm will read, and the tag a human reviewed.
+          if pkg.get("version") != declared:
+              sys.exit(
+                  f"REFUSED: package.json says {pkg.get('version')!r}, "
+                  f"INTEGRATION.yaml says {declared!r}."
+              )
+          if pkg.get("name") != name:
+              sys.exit(
+                  f"REFUSED: package.json name {pkg.get('name')!r} != manifest {name!r}."
+              )
+          expected_tag = f"{slug}-v{declared}"
+          if "${{ inputs.tag }}" != expected_tag:
+              sys.exit(f"REFUSED: tag must be {expected_tag!r}.")
+
+          # 🔴 n8n's verification guidelines require MIT, and a package that
+          # ships another licence cannot be verified. Checked here because
+          # npm metadata is immutable once published.
+          if pkg.get("license") != "MIT":
+              sys.exit(
+                  f"REFUSED: license is {pkg.get('license')!r}. n8n community-node "
+                  "verification requires MIT, and published metadata cannot be rewritten."
+              )
+          author = pkg.get("author") or {}
+          if not (isinstance(author, dict) and author.get("name") and author.get("email")):
+              sys.exit("REFUSED: package.json needs an author with a name and an email.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={declared}\n")
+              fh.write(f"package={name}\n")
+          print(f"ok: {name} {declared}, runtime {integration.runtime}, licence MIT")
+          PY
+
+      - name: Does the package already exist on npm?
+        run: |
+          NAME='${{ steps.declared.outputs.package }}'
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${NAME}")
+          echo "registry.npmjs.org/${NAME} -> HTTP ${CODE}"
+
+          # A control request, so a blanket 404 cannot be read as "name free".
+          CONTROL=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/n8n-workflow")
+          if [ "$CONTROL" != "200" ]; then
+            echo "REFUSED: the registry probe is unreliable (control returned ${CONTROL})." >&2
+            exit 1
+          fi
+
+          if [ "$CODE" = "404" ]; then
+            if [ "${{ inputs.first_publication }}" != "true" ]; then
+              cat >&2 <<EOF
+          REFUSED: ${NAME} does not exist on npm, and first_publication is not ticked.
+
+          A trusted publisher must be registered BEFORE the first publish, and
+          the first publish must happen WITHIN 2 DAYS of registering it.
+
+          Register on npmjs.com, then dispatch again with first_publication ticked:
+
+            Organization or user   ${{ github.repository_owner }}
+            Repository             $(echo '${{ github.repository }}' | cut -d/ -f2)
+            Workflow filename      release-npm.yml
+            Environment name       npm
+          EOF
+              exit 1
+            fi
+            echo "first publication, and the publisher is declared registered."
+          elif [ "$CODE" = "200" ]; then
+            if [ "${{ inputs.first_publication }}" = "true" ]; then
+              echo "REFUSED: first_publication is ticked but ${NAME} already exists on npm." >&2
+              exit 1
+            fi
+            # Republishing the same version is refused by npm anyway; say so early.
+            SERVED=$(curl -s "https://registry.npmjs.org/${NAME}" \
+              | python -c "import json,sys;print(json.load(sys.stdin).get('dist-tags',{}).get('latest',''))")
+            echo "npm currently serves ${NAME}@${SERVED}"
+            if [ "$SERVED" = "${{ steps.declared.outputs.version }}" ]; then
+              echo "REFUSED: ${SERVED} is already served; npm does not allow republishing a version." >&2
+              exit 1
+            fi
+          else
+            echo "REFUSED: unexpected HTTP ${CODE} from the registry." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Build, test, and pass n8n's own scanner
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
+          cp src/nodes/*/*.svg dist/nodes/*/ 2>/dev/null || true
+          # 🔴 n8n's own gate, run BEFORE publication rather than discovered
+          # after it. It is the gate that decides whether verification -- and
+          # therefore n8n Cloud -- is even possible.
+          npx --yes @n8n/scan-community-package .
+
+      - name: The tarball must carry the built node
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          npm pack --silent
+          TARBALL=$(ls *.tgz)
+          echo "inspecting ${TARBALL}"
+          tar -tzf "${TARBALL}" | sort | sed 's/^/  /'
+          # A package whose dist/ never made it in installs and loads nothing.
+          tar -tzf "${TARBALL}" | grep -q 'package/dist/nodes/' \
+            || { echo "REFUSED: the tarball carries no dist/nodes/." >&2; exit 1; }
+          tar -tzf "${TARBALL}" | grep -q 'package/LICENSE' \
+            || { echo "REFUSED: the tarball carries no LICENSE." >&2; exit 1; }
+          # 🔴 npm auto-includes LICENSE but NOT NOTICE, and NOTICE is what
+          # explains why this one directory is MIT while the repository is
+          # Apache-2.0. Caught by hand on 2026-12-01, on a stale tarball that
+          # carried neither.
+          tar -tzf "${TARBALL}" | grep -q 'package/NOTICE' \
+            || { echo "REFUSED: the tarball carries no NOTICE." >&2; exit 1; }
+
+  publish:
+    name: Publish to npm
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 🔴 The human gate. Registered on npm as the trusted publisher's
+    # environment, so a dispatch that skipped it is refused by npm too.
+    environment: npm
+    permissions:
+      contents: read
+      # 🔴 Without this, OIDC cannot mint a token and trusted publishing
+      # cannot work. It is the one permission that matters here.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: npm must be new enough for trusted publishing
+        run: |
+          # Trusted publishing needs npm >= 11.5.1 and Node >= 22.14.0.
+          # setup-node ships whatever npm came with the Node build, which is
+          # not guaranteed to be new enough, so it is pinned forward here.
+          npm install -g npm@latest
+          node --version
+          npm --version
+          node -e "
+            const [maj,min,pat] = process.versions.node.split('.').map(Number);
+            if (maj < 22 || (maj === 22 && min < 14)) {
+              console.error('REFUSED: Node ' + process.versions.node + ' < 22.14.0');
+              process.exit(1);
+            }
+          "
+          npm --version | node -e "
+            const v = require('fs').readFileSync(0,'utf8').trim().split('.').map(Number);
+            const ok = v[0] > 11 || (v[0] === 11 && (v[1] > 5 || (v[1] === 5 && v[2] >= 1)));
+            if (!ok) { console.error('REFUSED: npm too old for trusted publishing'); process.exit(1); }
+          "
+
+      - name: Build
+        working-directory: integrations/${{ inputs.slug }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          cp src/nodes/*/*.svg dist/nodes/*/ 2>/dev/null || true
+
+      # 🟢 No `--provenance`, and no NODE_AUTH_TOKEN. Trusted publishing
+      # authenticates over OIDC and attaches provenance by itself. A token
+      # here would defeat the point of registering a publisher.
+      - name: Publish
+        working-directory: integrations/${{ inputs.slug }}
+        run: npm publish --access public
+
+      - name: What npm actually serves now
+        run: |
+          NAME='${{ needs.preflight.outputs.package }}'
+          WANT='${{ needs.preflight.outputs.version }}'
+          # 🔴 Read the registry, not the exit code of the publish. The
+          # library's own rule: what is served is read from what serves it.
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            SERVED=$(curl -s "https://registry.npmjs.org/${NAME}" \
+              | python3 -c "import json,sys;print(json.load(sys.stdin).get('dist-tags',{}).get('latest',''))" \
+              2>/dev/null || echo '')
+            echo "attempt ${i}: npm serves '${SERVED}'"
+            if [ "$SERVED" = "$WANT" ]; then
+              echo "CONFIRMED: ${NAME}@${WANT} is served by npm."
+              exit 0
+            fi
+          done
+          echo "The publish step succeeded but the registry does not serve ${WANT} yet." >&2
+          echo "This is NOT a confirmed publication. Check npmjs.com before claiming one." >&2
+          exit 1

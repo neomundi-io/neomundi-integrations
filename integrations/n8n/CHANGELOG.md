@@ -4,8 +4,37 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ## 0.1.0 — 2026-12-01
 
-First version. **Not published to npm**: publication is an outward,
-irreversible act and has not been authorised.
+First version. Publication to npm was **authorised on 2026-12-01** and is
+gated behind `release-npm.yml`: manual dispatch from `main`, a reviewed tag,
+a typed confirmation, an approval on the `npm` environment, and a
+trusted-publisher registration on npm. 🔴 **Publication, submission for
+verification, and n8n's approval are three separate milestones** — see
+`LIMITATIONS.md §10`.
+
+### Changed by n8n's own scanner, before publishing
+
+`npx @n8n/scan-community-package .` refused three things, and all three were
+fixed rather than argued with:
+
+- **`globalThis` is forbidden.** The transport references `fetch` directly.
+- **`setTimeout`/`clearTimeout` are forbidden**, with a pointer to `sleep` /
+  `sleepWithAbort` from `n8n-workflow` — which this layer cannot import,
+  because it must stay dependency-free and testable without the host. The
+  timeout is now `AbortSignal.timeout`, which needs neither and leaks no
+  timer handle. A 42nd test pins that an `AbortSignal` reaches `fetch`, so a
+  refactor back to a timer pair fails in CI rather than at publication.
+- **the licence must be MIT.** This directory is now MIT, and it is the only
+  one in the repository that is; see `NOTICE`. An `author` with a name and
+  an email was added, which the scanner also requires.
+
+🟢 The scanner now reports *passed the security checks that run before
+publishing*. ⚠ It says itself that provenance and attested-source checks run
+**after** publication.
+
+🔴 **The E2 proof was re-taken in full** on the corrected transport: the
+first run attested code that no longer ships. 4 observations, 4 re-read as
+persisted, another 0.12 CHF. The superseded proof is kept under
+`evidence/` — evidence outlives the code it attests.
 
 ### Added
 
@@ -36,7 +65,7 @@ estimate case is `not_submitted_unverified_token_count`, which
 
 - n8n **2.50.5**, `@n8n/ai-utilities` 2.50.5, `n8n-workflow` 3.4.1, Node
   24.22.1.
-- 41 offline tests; n8n is not imported by the suite.
+- 42 offline tests; n8n is not imported by the suite.
 - A probe reading n8n's **shipped source** confirmed 11 claims, including
   the discriminator `isUsageReported = tokenUsage.completionTokens > 0`
   and a second tracer that writes a hardcoded zero-filled estimate.

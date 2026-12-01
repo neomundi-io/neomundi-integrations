@@ -295,7 +295,7 @@
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | SDK NeoMundi | ≥ none -- zero run-time dependencies by n8n's verification rules, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` vérifiée | **3.5.0 (E2, 2026-12-01)** |
-| Tests hors ligne | 41 |
+| Tests hors ligne | 42 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-12-01 |

@@ -47,9 +47,11 @@ ressemble à un résultat.
 
 ## 2. Installation
 
-⚠ **Pas encore publié sur npm.** La publication est un acte extérieur et
-irréversible, et elle n'a pas été autorisée. En attendant, installer depuis
-ce dépôt :
+⚠ **Vérifier que le paquet est servi avant de s'y fier.** La publication a
+été autorisée le 2026-12-01 et passe par `release-npm.yml` (dispatch manuel,
+tag relu, confirmation tapée, approbation sur l'environnement `npm`) plus un
+éditeur de confiance enregistré sur npm. Tant que le registre ne le sert
+pas, installer depuis ce dépôt :
 
 ```bash
 npm run build && npm pack      # dans integrations/n8n
@@ -133,9 +135,12 @@ une mesure facturée.
 | Maturité | experimental |
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |
-| Tests hors ligne | 41 |
+| Tests hors ligne | 42 |
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
-| Publié | 🔴 **pas sur npm** — non autorisé |
+| Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
+| Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |
+| Publié | voir §2 — passe par `release-npm.yml` et un éditeur de confiance |
+| Statut « vérifié » n8n | 🔴 **non accordé** — soumission et approbation sont distinctes de la publication |
 | Contrats RGC sur ces 4 observations | 🔴 **0** — l'émission est gelée en amont (`EVPACK-040`) |
 
 🔴 **La dernière ligne est celle à relire.** Ces quatre observations sont
