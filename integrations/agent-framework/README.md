@@ -63,7 +63,7 @@ sandbox. This middleware needs none of them, so it depends on
 🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/agent-framework/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/agent-framework) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Quickstart
 
-⚠ **A wiring sketch, not a runnable program.** Its `await` is at module level, so pasted into a `.py` file it raises `SyntaxError: 'await' outside function` before anything else — put it in an `async def` and call it with `asyncio.run(...)`. It also needs a real key and a provider. The runnable, offline path is [`examples/01_measured_call.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/agent-framework/examples/01_measured_call.py), 🔴 **in the repository, not in the wheel**, and it needs the `examples` extra (`agent-framework-openai`, `httpx`).
+⚠ **A wiring sketch, not a runnable program.** Its `await` is at module level, so pasted into a `.py` file it raises `SyntaxError: 'await' outside function` before anything else — put it in an `async def` and call it with `asyncio.run(...)`. It also needs a real key and a provider. **The block that runs as published is just below**, and the fuller example is [`examples/01_measured_call.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/agent-framework/examples/01_measured_call.py), 🔴 **in the repository, not in the wheel**, and it needs the `examples` extra (`agent-framework-openai`, `httpx`).
 
 ```python
 from agent_framework.openai import OpenAIChatCompletionClient
@@ -82,6 +82,62 @@ outcome = measure.last_outcome
 print(outcome.status)  # submitted, or the named refusal
 print(outcome.request_id)  # your correlation key
 print(outcome.token_count)  # the provider's number, never ours
+```
+
+### Runnable as published — no key, no provider, no network
+
+🟢 **Needs nothing but `pip install agent-framework-neomundi`.** The chat client is a `BaseChatClient` of the host's own public API, so no provider package and no credential are involved.
+
+⚠ **Read `token_source`.** It says `framework_sum`, not a provider total: Agent Framework reports input and output counts, and the sum is the framework's, not something a provider declared as a total.
+
+```python
+import asyncio
+
+from agent_framework import (
+    BaseChatClient,
+    ChatMiddlewareLayer,
+    ChatResponse,
+    Message,
+    UsageDetails,
+)
+
+from agent_framework_neomundi import NeoMundiChatMiddleware
+
+
+class StubChatClient(ChatMiddlewareLayer, BaseChatClient):
+    """A chat client that answers from memory. No provider, no key, no network."""
+
+    async def _inner_get_response(self, *, messages, stream, options, **kwargs):
+        return ChatResponse(
+            messages=Message("assistant", ["Paris."]),
+            model="stub-model",
+            finish_reason="stop",
+            # The counts a PROVIDER would have declared.
+            usage_details=UsageDetails(input_token_count=11, output_token_count=3),
+        )
+
+
+async def main() -> None:
+    measure = NeoMundiChatMiddleware(submit=False)  # no key: nothing is sent
+    chat = StubChatClient(middleware=[measure])
+
+    await chat.get_response("What is the capital of France?")
+
+    outcome = measure.last_outcome
+    print("status      :", outcome.status)
+    print("token_count :", outcome.token_count, outcome.token_source)
+    print("reason      :", outcome.reason)
+
+
+asyncio.run(main())
+```
+
+It prints exactly this:
+
+```
+status      : not_submitted_local_only
+token_count : 14 framework_sum
+reason      : submit=False or no client: nothing left the process
 ```
 
 ### Where a real key comes from
