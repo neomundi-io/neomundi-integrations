@@ -4,6 +4,8 @@
 
 # LangChain × NeoMundi
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 **Mesurer ce que votre application LangChain fait réellement à l'exécution.**
 
 Un seul gestionnaire de rappels. Cinq signaux mesurés par interaction. Des preuves vérifiables.

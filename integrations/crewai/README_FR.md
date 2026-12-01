@@ -1,5 +1,7 @@
 # `crewai-neomundi`
 
+> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+
 > **Niveau de preuve E1 · maturité experimental**
 > Vingt-quatre tests hors ligne. 🔴 **Aucun appel réel à un fournisseur.**
 
