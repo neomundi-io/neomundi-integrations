@@ -49,12 +49,58 @@ pip install litellm-neomundi
 
 Python ≥ 3.11. Depends on `litellm>=1.111.0,<2.0` and `neomundi>=2.1.0,<3.0`.
 
+
+🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/litellm/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/litellm) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Quickstart
+
+⚠ **A wiring sketch, not a runnable program.** It assumes a real key and a provider LiteLLM can reach. **The block that runs on a bare install is just below.**
 
 ```python
 logger = NeoMundiLogger(api_key=..., base_url="https://api.neomundi.io")
 litellm.callbacks = [logger]
 answer = litellm.completion(model="ollama_chat/llama3.2", messages=messages)
+```
+
+### Runnable as published — no key, no provider, no network
+
+🟢 **Needs nothing but `pip install litellm-neomundi`.** `mock_response` is
+LiteLLM's own feature: it builds the reply itself, so no provider is called and
+nothing leaves the process.
+
+```python
+import time
+
+import litellm
+
+from litellm_neomundi import NeoMundiLogger
+
+logger = NeoMundiLogger(submit=False)  # no key: nothing ever leaves the process
+litellm.callbacks = [logger]
+
+reply = litellm.completion(
+    model="gpt-4o-mini",
+    messages=[{"role": "user", "content": "hi"}],
+    mock_response="Hello.",
+)
+
+# LiteLLM runs success callbacks on a worker thread; the logger has no flush().
+for _ in range(500):
+    if logger.last_outcome is not None:
+        break
+    time.sleep(0.01)
+
+print("LiteLLM reports      :", reply.usage.total_tokens, "tokens")
+print("traced to a provider :", logger.last_outcome.status)
+print("why                  :", logger.last_outcome.reason)
+```
+
+It prints exactly this — 🔴 **and the refusal is the point**: LiteLLM shows you
+a number that no provider ever declared.
+
+```
+LiteLLM reports      : 30 tokens
+traced to a provider : not_submitted_unverified_token_count
+why                  : the provider's raw payload is not JSON
 ```
 
 ### Where a real key comes from

@@ -55,7 +55,11 @@ Python ≥ 3.11. Dépend de `openai-agents>=0.26.0,<0.27` (épinglé à la
 version mineure dont la surface de traçage a été vérifiée) et de
 `neomundi>=2.1.0,<3.0`.
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/openai-agents/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/openai-agents) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Son `await` est au niveau du module : collé dans un fichier `.py`, il lève `SyntaxError: 'await' outside function` avant toute autre chose — placez-le dans un `async def` et appelez-le par `asyncio.run(...)`. Il suppose aussi votre propre `agent` et votre `Runner`. Le chemin exécutable hors ligne est [`examples/01_offline_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/openai-agents/examples/01_offline_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 from openai_agents_neomundi import NeoMundiTraceProcessor

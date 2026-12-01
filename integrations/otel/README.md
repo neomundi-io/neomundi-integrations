@@ -50,7 +50,11 @@ Python ≥ 3.11. Depends on `opentelemetry-sdk>=1.45.2,<2.0` and
 pin `opentelemetry-util-genai>=1.1b0,<1.2` — the latest release breaks its
 import ([LIMITATIONS §6](LIMITATIONS.md#6-the-latest-contrib-instrumentation-does-not-import-as-pip-installs-it)).
 
+
+🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/otel/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/otel) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Quickstart
+
+⚠ **A wiring sketch, not a runnable program.** It assumes your own `tracer_provider` and your own provider `client`, and a real key. **The block that runs on a bare install is just below.**
 
 ```python
 processor = NeoMundiSpanProcessor(
@@ -64,6 +68,45 @@ with processor.interaction() as interaction:
     interaction.declare(token_count=reply.usage.total_tokens if reply.usage else None)
 
 print(interaction.outcome.status, interaction.outcome.request_id)
+```
+
+### Runnable as published — no key, no provider, no network
+
+🟢 **Needs nothing but `pip install otel-neomundi`.** The GenAI span is written
+by hand here, so the block does not need an instrumentation either; any
+instrumentation's GenAI span works the same way.
+
+```python
+from opentelemetry.sdk.trace import TracerProvider
+
+from otel_neomundi import NeoMundiSpanProcessor
+
+tracer_provider = TracerProvider()
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=tracer_provider)
+tracer_provider.add_span_processor(processor)
+
+with processor.interaction() as interaction:
+    # Where your model call goes. This hand-written GenAI span stands in for it.
+    with tracer_provider.get_tracer("quickstart").start_as_current_span(
+        "chat",
+        attributes={"gen_ai.operation.name": "chat", "gen_ai.provider.name": "example"},
+    ):
+        pass
+    # The count the PROVIDER returned -- or None if it returned none.
+    interaction.declare(token_count=14)
+
+outcome = interaction.outcome
+print(outcome.status)
+print(outcome.token_count, outcome.token_source)
+print(outcome.reason)
+```
+
+It prints exactly this:
+
+```
+not_submitted_local_only
+14 caller_declared
+submit=False: nothing left the process
 ```
 
 ### Where a real key comes from

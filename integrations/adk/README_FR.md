@@ -20,7 +20,28 @@ tous dans [`otel-neomundi`](../otel/README_FR.md) et sont **importes**.
 dans un paquet nomme `adk-neomundi` ferait payer le prochain hote une seconde
 fois.
 
+## Installation
+
+```sh
+pip install adk-neomundi
+```
+
+🟢 **Publié sur PyPI depuis le 2026-11-28** —
+[`adk-neomundi`](https://pypi.org/project/adk-neomundi/).
+
+⚠ **Cette page n'a jamais porté de commande d'installation**, dans aucune de ses
+versions — mesuré le 2026-12-01 : `grep -n "pip install"` ne rendait **rien** sur
+ce fichier, alors que la page anglaise la porte depuis le 2026-11-30. 🔴 **Un
+lecteur francophone ne pouvait donc pas installer ce paquet depuis sa page**, et
+aucun contrôle ne le voyait : `check_conformance.py` refuse un `pip install`
+copiable quand le manifeste dit `published_on: none`, jamais l'absence de
+commande quand il dit `pypi`.
+
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/adk/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/adk) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Utiliser
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install adk-neomundi` nu : il lève `NameError` sur `LlmAgent`, que la page n'importe pas, et sur `validate_address`, qui est votre propre outil. Le chemin exécutable hors ligne est [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 from opentelemetry.sdk.trace import TracerProvider

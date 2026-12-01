@@ -38,7 +38,11 @@ expensive kind of stale documentation**, and `check_conformance.py` could not
 catch it: it refuses a copyable `pip install` when the manifest says
 `published_on: none`, and never the reverse.
 
+
+🔴 **`pip install` does not ship `examples/`, `notebooks/` or `evidence/`.** Measured on 2026-12-01 against the eight published wheels: each ships its package and its metadata, and **none** carries those directories. They live in the repository — [`integrations/adk/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/adk) — so every path this page states relative to them is a repository path, not a file your install contains.
 ## Use
+
+⚠ **A wiring sketch, not a runnable program.** Measured on a bare `pip install adk-neomundi`: it raises `NameError` on `LlmAgent`, which the page does not import, and on `validate_address`, which is your own tool. The runnable, offline path is [`examples/measure_an_agent.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/adk/examples/measure_an_agent.py) — 🔴 **in the repository, not in the wheel.**
 
 ```python
 from opentelemetry.sdk.trace import TracerProvider

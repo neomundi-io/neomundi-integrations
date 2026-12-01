@@ -60,7 +60,11 @@ trentaine — Copilot Studio, Foundry, Bedrock, Redis, un bac à sable WASM.
 Ce middleware n'en a besoin d'aucun : il dépend de `agent-framework-core`
 seul.
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/agent-framework/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/agent-framework) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Son `await` est au niveau du module : collé dans un fichier `.py`, il lève `SyntaxError: 'await' outside function` avant toute autre chose — placez-le dans un `async def` et appelez-le par `asyncio.run(...)`. Il exige aussi une vraie clé et un fournisseur. Le chemin exécutable hors ligne est [`examples/01_measured_call.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/agent-framework/examples/01_measured_call.py), 🔴 **dans le dépôt, pas dans la roue**, et il demande l'extra `examples` (`agent-framework-openai`, `httpx`).
 
 ```python
 from agent_framework.openai import OpenAIChatCompletionClient
