@@ -54,7 +54,11 @@ Python ≥ 3.11. Dépend de `opentelemetry-sdk>=1.45.2,<2.0` et
 `opentelemetry-util-genai>=1.1b0,<1.2` — la dernière version casse son
 import ([LIMITATIONS §6](LIMITATIONS.md#6-the-latest-contrib-instrumentation-does-not-import-as-pip-installs-it)).
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/otel/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/otel) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Il suppose votre propre `tracer_provider`, votre propre `client` de fournisseur, et une vraie clé. **Le bloc qui tourne sur une installation nue est juste en dessous.**
 
 ```python
 processor = NeoMundiSpanProcessor(
@@ -68,6 +72,45 @@ with processor.interaction() as interaction:
     interaction.declare(token_count=reply.usage.total_tokens if reply.usage else None)
 
 print(interaction.outcome.status, interaction.outcome.request_id)
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🟢 **Ne demande rien d'autre que `pip install otel-neomundi`.** Le span GenAI
+est écrit à la main ici, donc le bloc n'a pas besoin d'une instrumentation non
+plus ; le span GenAI de n'importe quelle instrumentation fonctionne pareil.
+
+```python
+from opentelemetry.sdk.trace import TracerProvider
+
+from otel_neomundi import NeoMundiSpanProcessor
+
+tracer_provider = TracerProvider()
+processor = NeoMundiSpanProcessor(submit=False, tracer_provider=tracer_provider)
+tracer_provider.add_span_processor(processor)
+
+with processor.interaction() as interaction:
+    # Votre appel de modele vient ici. Ce span GenAI ecrit a la main en tient lieu.
+    with tracer_provider.get_tracer("quickstart").start_as_current_span(
+        "chat",
+        attributes={"gen_ai.operation.name": "chat", "gen_ai.provider.name": "example"},
+    ):
+        pass
+    # Le decompte renvoye par le FOURNISSEUR -- ou None s il n en a renvoye aucun.
+    interaction.declare(token_count=14)
+
+outcome = interaction.outcome
+print(outcome.status)
+print(outcome.token_count, outcome.token_source)
+print(outcome.reason)
+```
+
+Il imprime exactement ceci :
+
+```
+not_submitted_local_only
+14 caller_declared
+submit=False: nothing left the process
 ```
 
 ### D'où vient une vraie clé

@@ -64,7 +64,11 @@ qu'un `mlflow` complet inclut déjà, et de `neomundi>=2.1.0,<3.0`. MLflow
 a besoin d'un stockage pour tracer : avec `mlflow-tracing` seul et sans
 URI de suivi, il n'enregistre aucun span ([§5](LIMITATIONS.md#5-mlflow-must-be-able-to-trace)).
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/mlflow/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/mlflow) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable, et il exige deux choses que cette page ne disait pas.** Mesuré sur un `pip install mlflow-neomundi` nu : `mlflow.openai.autolog()` lève `ModuleNotFoundError: No module named 'openai'` — **`openai` n'est pas une dépendance de ce paquet** — et l'URI de suivi qu'il pose désigne un **serveur MLflow que vous devez faire tourner**. Il suppose aussi votre propre `client`. Le chemin exécutable hors ligne est [`examples/01_offline_autolog.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/mlflow/examples/01_offline_autolog.py), 🔴 **dans le dépôt, pas dans la roue**, et il demande l'extra `examples`.
 
 ```python
 import os

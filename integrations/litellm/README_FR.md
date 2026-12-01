@@ -50,12 +50,58 @@ pip install litellm-neomundi
 
 Python ≥ 3.11. Dépend de `litellm>=1.111.0,<2.0` et `neomundi>=2.1.0,<3.0`.
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/litellm/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/litellm) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Il suppose une vraie clé et un fournisseur joignable par LiteLLM. **Le bloc qui tourne sur une installation nue est juste en dessous.**
 
 ```python
 logger = NeoMundiLogger(api_key=..., base_url="https://api.neomundi.io")
 litellm.callbacks = [logger]
 answer = litellm.completion(model="ollama_chat/llama3.2", messages=messages)
+```
+
+### Exécutable tel qu'il est publié — sans clé, sans fournisseur, sans réseau
+
+🟢 **Ne demande rien d'autre que `pip install litellm-neomundi`.**
+`mock_response` est une fonctionnalité de LiteLLM lui-même : il construit la
+réponse, donc aucun fournisseur n'est appelé et rien ne quitte le processus.
+
+```python
+import time
+
+import litellm
+
+from litellm_neomundi import NeoMundiLogger
+
+logger = NeoMundiLogger(submit=False)  # sans cle : rien ne quitte le processus
+litellm.callbacks = [logger]
+
+reply = litellm.completion(
+    model="gpt-4o-mini",
+    messages=[{"role": "user", "content": "hi"}],
+    mock_response="Hello.",
+)
+
+# LiteLLM rend ses rappels sur un fil de travail ; le logger n a pas de flush().
+for _ in range(500):
+    if logger.last_outcome is not None:
+        break
+    time.sleep(0.01)
+
+print("LiteLLM annonce  :", reply.usage.total_tokens, "jetons")
+print("statut NeoMundi  :", logger.last_outcome.status)
+print("pourquoi         :", logger.last_outcome.reason)
+```
+
+Il imprime exactement ceci — 🔴 **et le refus est l'argument** : LiteLLM vous
+montre un nombre qu'aucun fournisseur n'a déclaré.
+
+```
+LiteLLM annonce  : 30 jetons
+statut NeoMundi  : not_submitted_unverified_token_count
+pourquoi         : the provider's raw payload is not JSON
 ```
 
 ### D'où vient une vraie clé

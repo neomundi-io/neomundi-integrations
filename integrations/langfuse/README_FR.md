@@ -44,7 +44,11 @@ pip install langfuse-neomundi
 
 Python ≥ 3.11. Dépend de `langfuse>=5.2.0,<6.0` et `neomundi>=2.1.0,<3.0`.
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/langfuse/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/langfuse) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
+
+⚠ **Un schéma de câblage, pas un programme exécutable.** Mesuré sur un `pip install langfuse-neomundi` nu : le premier bloc lève `NameError` sur `NeoMundiLangfuseBridge`, qu'il n'importe pas, et le bloc complet plus bas refuse sans vraie clé — le SDK contrôle le *format* de la clé localement, et c'est délibéré. Le chemin exécutable hors ligne est [`examples/01_offline_bridge.py`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/langfuse/examples/01_offline_bridge.py) — 🔴 **dans le dépôt, pas dans la roue.**
 
 ```python
 bridge = NeoMundiLangfuseBridge(langfuse)  # votre client Langfuse existant

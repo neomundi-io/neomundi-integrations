@@ -41,6 +41,8 @@ pip install langchain-neomundi
 
 Python 3.11 ou plus récent — ce plancher vient de LangChain 1.x, pas de NeoMundi. Deux dépendances : `langchain-core` et `neomundi`.
 
+
+🔴 **`pip install` ne livre ni `examples/`, ni `notebooks/`, ni `evidence/`.** Mesuré le 2026-12-01 sur les huit roues publiées : chacune livre son paquet et ses métadonnées, et **aucune** ne porte ces répertoires. Ils vivent dans le dépôt — [`integrations/langchain/`](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/langchain) — donc tout chemin que cette page énonce par rapport à eux est un chemin du dépôt, pas un fichier que votre installation contient.
 ## Démarrage
 
 ```python
