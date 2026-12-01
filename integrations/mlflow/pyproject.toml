@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlflow-neomundi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Measure the model calls MLflow already traces with the NeoMundi measurement API"
 readme = "README.md"
 license = "Apache-2.0"

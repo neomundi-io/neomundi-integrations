@@ -18,11 +18,16 @@ Read ``LIMITATIONS.md`` before drawing a conclusion from any score.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
-#: What this package was built and verified against. Evidence level E1:
-#: offline only. No real Langfuse instance and no real measurement were
-#: used -- see LIMITATIONS.md.
+#: What this package was built and verified against. Evidence level E2
+#: since 2026-11-26: two real measurements, both re-read from the NeoMundi
+#: API as persisted, and all six scores re-read from the Langfuse server --
+#: see LIMITATIONS.md and evidence/.
+#:
+#: 🔴 This comment said "Evidence level E1: offline only. No real Langfuse
+#: instance and no real measurement were used" until 0.1.1 -- and 0.1.0
+#: shipped that sentence to PyPI, where a version's metadata is immutable.
 INTEGRATION_CONTRACT = {
     "neomundi_min": "2.1.0",
     "langfuse_min": "5.2.0",

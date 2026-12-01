@@ -5,6 +5,36 @@ All notable changes to `agent-framework-neomundi`.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] — released 2026-12-01
+
+🔴 **Documentation and metadata only.** No production code changed:
+`git diff agent-framework-v0.1.0..agent-framework-v0.1.1 -- src/` carries
+nothing but the version constant. 0.1.0 stays installable.
+
+### Fixed
+
+- 🔴 **The page PyPI served for 0.1.0 told the reader this package was not on
+  PyPI.** Verbatim, on pypi.org from 2026-11-27 to 2026-12-01: *"Not published
+  on PyPI yet. `pip install agent-framework-neomundi` does not work today.
+  Install from this repository:"*, followed by a `git+https://` command. ⚠ The
+  upload had succeeded **the same day**, and the README was repaired on `main`
+  hours later — but **a version's metadata on PyPI is immutable**, so the
+  index kept serving a page that sent every reader away from the index.
+- The install section now carries the copyable `pip install
+  agent-framework-neomundi`, in English and in French, plus the
+  `[examples]` extra the quickstart needs for the OpenAI connector.
+- ⚠ **`package.pypi_url` was absent from `INTEGRATION.yaml`** — the only one
+  of the library's eight published manifests without it. Added, and now
+  required by `tools/check_pypi_consistency.py --source`.
+
+### Guarded
+
+- `tools/check_pypi_consistency.py --dist` now refuses, in `ci.yml` and in
+  `release.yml`, any distribution whose long description denies the index it
+  is about to reach. 🟢 **Measured against the artefact really uploaded**: the
+  wheel built at `agent-framework-v0.1.0` is refused by it, and the wheel
+  built here passes.
+
 ## [0.1.0] — released 2026-11-27
 
 First version. Built in mission 007.

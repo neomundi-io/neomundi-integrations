@@ -3,6 +3,42 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 — released 2026-12-01
+
+🔴 **Documentation only.** `git diff adk-v0.1.0..adk-v0.1.1 -- src/` carries
+nothing but the version constant. No behaviour changed, nothing was removed,
+and 0.1.0 stays installable.
+
+### Fixed
+
+- 🔴 **The page PyPI served for 0.1.0 told the reader this package was not on
+  PyPI.** Verbatim, on pypi.org from 2026-11-28 to 2026-12-01: *"Not
+  published. This package is not on PyPI, and publication is blocked by a
+  `Private :: Do Not Upload` classifier. It also depends on
+  `otel-neomundi>=0.2.0`, which is not published either."* — under a heading
+  reading *"Install: you cannot, yet"*. ⚠ **All three statements were false
+  at the instant of the upload**: the classifier had been removed in the
+  activation commit, and `otel-neomundi` 0.2.0 had been published hours
+  earlier. The README was repaired on `main` on 2026-11-30, but **a version's
+  metadata on PyPI is immutable** — only this release replaces the page.
+- 🔴 **The same page declared evidence level E1 and "no real provider call has
+  been made".** This integration has been **E2 since 2026-11-30**: four real
+  model calls of a real ADK agent, 4/4 re-read from the NeoMundi API as
+  persisted, `measurement_version` 3.5.0, 0.12 CHF
+  (`evidence/e2_qualification_20261130T113205Z.json`). A published page that
+  **underclaims** is a defect too.
+- Both READMEs now carry the copyable `pip install adk-neomundi`, and the
+  French page carries one at all — ⚠ it had none in any version until
+  2026-11-30.
+
+### Guarded
+
+- `tools/check_pypi_consistency.py --dist` now refuses, in `ci.yml` and in
+  `release.yml`, any distribution whose long description denies the index it
+  is about to reach. 🟢 **Measured against the artefact really uploaded**: the
+  wheel built at `adk-v0.1.0` is refused by it, and the wheel built here
+  passes.
+
 ## 0.1.0 — released 2026-11-28
 
 First shape. 🔴 **Evidence level E1**: offline tests only, **no real provider

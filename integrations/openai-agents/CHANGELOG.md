@@ -32,6 +32,26 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - ⚠ The direction matters: this was an **under**claim. The package was never
   presented as better than it is — it was presented as **weaker**, which costs
   catalogue eligibility rather than trust.
+- 🔴 **And one claim on that page was not an underclaim but a falsehood**: the
+  install section read *"Not on PyPI yet, so `pip install
+  openai-agents-neomundi` does not work. Install from this repository:"*,
+  followed by a `git+https://` command. ⚠ It was false from the instant the
+  upload succeeded on 2026-11-26, and the README was repaired on `main` the
+  next day — but **a version's metadata on PyPI is immutable**. Found on
+  2026-12-01 by reading pypi.org: **five of the library's ten published
+  packages** served the same class of sentence.
+- Both READMEs now state what the wheel does **not** ship: `examples/`,
+  `notebooks/` and `evidence/` live in the repository, so every path stated
+  relative to them is a repository path, not a file an install contains.
+  Measured on 2026-12-01 against the eight published wheels.
+
+### Guarded
+
+- `tools/check_pypi_consistency.py --dist` now refuses, in `ci.yml` and in
+  `release.yml`, any distribution whose long description denies the index it
+  is about to reach. 🟢 **Measured against the artefact really uploaded**: the
+  wheel built at `openai-agents-v0.1.0` is refused by it, and the wheel built
+  here passes.
 
 ## 0.1.0 — released 2026-11-26
 

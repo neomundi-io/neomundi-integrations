@@ -33,6 +33,13 @@ jobs:
       - name: Every integration keeps its promises
         run: python tools/check_conformance.py
 
+      # 🔴 L'INVERSE de `check_install_honesty`, et c'est l'inverse qui a
+      # coute : le 2026-12-01, CINQ des dix paquets publies servaient sur
+      # pypi.org une page affirmant qu'ils n'y etaient pas. Le depot, lui,
+      # etait deja correct -- donc aucun test n'etait rouge.
+      - name: A published package does not deny being published
+        run: python tools/check_pypi_consistency.py --source
+
       # The index is generated, so a stale index is a defect, not a chore.
       - name: The generated index is current
         run: python tools/render_index.py --check
@@ -129,6 +136,13 @@ jobs:
           python -m twine check --strict dist/*
       - name: The wheel carries what it promises
         run: python tools/check_wheel.py integrations/${{ matrix.slug }}
+      # 🔴 Le controle qui EMPECHE le defaut, et le seul qui pouvait : la
+      # page servie par PyPI est IMMUABLE. Une roue qui nie son propre
+      # index rend cette phrase fausse pour toujours a l'instant du
+      # televersement. Mesure sur les cinq etiquettes concernees : les cinq
+      # artefacts reellement publies sont refuses par ce controle.
+      - name: No distribution denies the index it is about to reach
+        run: python tools/check_pypi_consistency.py --dist integrations/${{ matrix.slug }}
 
   lint:
     name: Lint
