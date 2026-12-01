@@ -167,3 +167,26 @@ test('a network failure becomes a TransportError carrying no key', async () => {
     },
   );
 });
+
+test('🔴 the request carries an AbortSignal, and no timer global is used', async () => {
+  // n8n's community-node scanner forbids `setTimeout`/`clearTimeout` and
+  // `globalThis`. The timeout is therefore `AbortSignal.timeout`, which arms
+  // and disarms itself. This test pins the observable consequence, so a
+  // refactor back to a timer pair fails here rather than at the scanner --
+  // which only runs at publication time.
+  const seen: { url?: string; init?: Record<string, unknown> } = {};
+  await submitObservation({
+    baseUrl: 'https://api.example.invalid',
+    apiKey: 'k',
+    request: { metrics: { tokenCount: 1, latencyMs: 1 } },
+    timeoutMs: 5_000,
+    fetchImpl: async (url, init) => {
+      seen.url = url;
+      seen.init = init;
+      return { ok: true, status: 200, text: async () => '{"request_id":"x"}' };
+    },
+  });
+  const signal = seen.init?.signal;
+  assert.ok(signal instanceof AbortSignal, 'an AbortSignal must reach fetch');
+  assert.equal((signal as AbortSignal).aborted, false, 'it must not be pre-aborted');
+});

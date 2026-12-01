@@ -1,6 +1,6 @@
 {
   "probe": "n8n-nodes-neomundi -- host mechanism, read from the installed source",
-  "measured_at_utc": "2026-12-01T18:24:34.217Z",
+  "measured_at_utc": "2026-12-01T20:31:37.760Z",
   "root": "C:/Users/Danielle/AppData/Local/Temp/claude/C--Users-Danielle-Documents-NEOMUNDI-PRIVATE/d7b36c8d-a4c3-4d0d-aeef-9a2867a7bd95/scratchpad/n8n-probe",
   "versions": {
     "n8n": "2.50.5",

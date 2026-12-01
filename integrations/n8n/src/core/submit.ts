@@ -126,12 +126,24 @@ export async function submitObservation(
   if (!/^https?:\/\//.test(base)) {
     throw new TransportError('baseUrl must start with http:// or https://');
   }
-  const doFetch = (opts.fetchImpl ?? (globalThis.fetch as unknown as FetchLike));
+  // 🔴 `fetch` is referenced directly, NOT through `globalThis`.
+  //
+  // n8n's community-node scanner forbids `globalThis` outright
+  // (`@n8n/community-nodes/no-restricted-globals`), and a node that trips the
+  // scanner cannot be verified -- which is the only route onto n8n Cloud.
+  const doFetch = (opts.fetchImpl ?? (fetch as unknown as FetchLike));
   if (!doFetch) throw new TransportError('no fetch implementation available');
 
   const body = buildGovernBody(opts.request);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30_000);
+
+  // 🔴 `AbortSignal.timeout` rather than a `setTimeout`/`clearTimeout` pair.
+  //
+  // The same scanner forbids both timer globals and points at `sleep` /
+  // `sleepWithAbort` from `n8n-workflow` -- which this module cannot import,
+  // because it must stay dependency-free and testable without the host.
+  // `AbortSignal.timeout` is the standard primitive that needs neither: it
+  // arms and disarms itself, so there is no timer handle to leak either.
+  const signal = AbortSignal.timeout(opts.timeoutMs ?? 30_000);
 
   let res: Awaited<ReturnType<FetchLike>>;
   try {
@@ -145,14 +157,14 @@ export async function submitObservation(
         Accept: 'application/json',
       },
       body: JSON.stringify(body),
-      signal: controller.signal,
+      signal,
     });
   } catch (err) {
+    // A timeout surfaces here as an abort; it is a transport failure like
+    // any other, and the key must not reach the message.
     throw new TransportError(
       `the measurement API could not be reached: ${(err as Error).message}`,
     );
-  } finally {
-    clearTimeout(timer);
   }
 
   const text = await res.text();

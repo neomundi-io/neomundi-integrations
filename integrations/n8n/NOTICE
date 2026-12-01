@@ -1,0 +1,25 @@
+n8n-nodes-neomundi
+
+Copyright 2026 Sebastien FAVRE
+
+🔴 THIS DIRECTORY IS LICENSED UNDER MIT, AND THE REST OF THIS REPOSITORY IS
+   NOT.
+
+The repository `neomundi-io/neomundi-integrations` is licensed under the
+Apache License 2.0 (see ../../LICENSE), and so are its nine Python
+integrations. This one directory -- and only this one -- is licensed under
+the MIT License (see ./LICENSE).
+
+Why: n8n's community-node verification guidelines require a package licence
+of MIT, and verified status is the only route onto n8n Cloud. The choice was
+made deliberately on 2026-12-01, by the copyright holder, rather than by
+leaving an Apache-2.0 package to be refused by a scanner.
+
+What this means for a reader:
+
+  * the code in `integrations/n8n/` and the published npm package
+    `n8n-nodes-neomundi` are MIT;
+  * every other integration, and the repository's shared tooling, remain
+    Apache-2.0;
+  * the two are not mixed: this package has zero run-time dependencies, so
+    it redistributes none of the Apache-2.0 code around it.

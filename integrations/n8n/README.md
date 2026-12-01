@@ -51,9 +51,11 @@ looks like a result.
 n8n-nodes-neomundi
 ```
 
-⚠ **Not yet published to npm.** Publication is an outward, irreversible
-act and has not been authorised, so the line above does not work yet. Until
-it does, install from this repository:
+⚠ **Check whether that line works before relying on it.** Publication was
+authorised on 2026-12-01 and is gated behind `release-npm.yml` (manual
+dispatch, reviewed tag, typed confirmation, approval on the `npm`
+environment) plus a trusted-publisher registration on npm. Until the
+registry serves the package, install from this repository:
 
 ```bash
 npm pack                     # in integrations/n8n, after `npm run build`
@@ -64,6 +66,11 @@ npm install /path/to/n8n-nodes-neomundi-0.1.0.tgz
 The package has **zero run-time dependencies** — n8n's community-node
 verification guidelines forbid them, and only verified nodes run on n8n
 Cloud. It speaks the documented `POST /v1/govern` contract directly.
+
+🟢 **It passes n8n's own gate.** `npx @n8n/scan-community-package .` reports
+*passed the security checks that run before publishing*. ⚠ That scanner says
+so itself: the **provenance and attested-source checks run only after
+publication**, so a local pass is not verified status.
 
 ## 3. Use it
 
@@ -157,9 +164,12 @@ billed measurement.
 | Maturity | experimental |
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |
-| Offline tests | 41 |
+| Offline tests | 42 |
 | Run-time dependencies | **zero**, by n8n's verification rules |
-| Published | 🔴 **not on npm** — not authorised |
+| Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
+| n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
+| Published | see §2 — gated behind `release-npm.yml` and a trusted-publisher registration |
+| n8n verified status | 🔴 **not granted** — submission and approval are separate from publication |
 | RGC contracts on these 4 observations | 🔴 **0** — contract emission is frozen upstream (`EVPACK-040`) |
 
 🔴 **The last row is the one to read twice.** These four observations are

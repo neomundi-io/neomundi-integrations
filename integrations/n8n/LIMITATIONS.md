@@ -153,5 +153,43 @@ run by us); that the integration works for a topology other than the one
 measured; that four observations qualify anything statistically; or that
 the signals themselves are fit for a given purpose.
 
-⚠ And the published-package claim is separate from all of it: this package
-is **not on npm**, so no reader can install it by name today.
+⚠ And three claims are separate from all of it, and from each other:
+
+| milestone | what it means | state |
+| --- | --- | --- |
+| **publication** | npm serves the tarball under this name and version | gated behind `release-npm.yml` + a trusted-publisher registration |
+| **submission** | n8n has received a verification request | distinct act; see §12 |
+| **approval** | n8n has granted *verified* status | 🔴 **not ours to grant, and not granted** |
+
+🔴 Passing `@n8n/scan-community-package` locally is **none of the three**.
+The scanner says so itself: *"the npm provenance and attested source checks
+run after you publish."*
+
+## 11. The licence of this directory is not the licence of the repository
+
+This directory is **MIT** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+The repository, its shared tooling and its nine Python integrations are
+**Apache-2.0**.
+
+Why: n8n's verification guidelines require a package licence of MIT, and
+`@n8n/scan-community-package` refuses anything else —
+*"Update the `license` key to MIT in package.json"*. The choice was made by
+the copyright holder on 2026-12-01 rather than submitting an Apache-2.0
+package to be refused.
+
+🟢 **The two do not mix**: this package has **zero run-time dependencies**,
+so it redistributes none of the Apache-2.0 code around it.
+
+## 12. The transport was changed by n8n's scanner, and the E2 proof re-taken
+
+`@n8n/scan-community-package` refuses `globalThis` and the
+`setTimeout`/`clearTimeout` pair, pointing at `sleep` / `sleepWithAbort`
+from `n8n-workflow` — which this layer cannot import, because it must stay
+dependency-free and testable without the host. The transport therefore uses
+`AbortSignal.timeout`, which needs neither.
+
+🔴 **The first E2 proof attested a transport that no longer ships**, so it
+was **re-taken in full** rather than carried over: 4 observations, 4 re-read
+as persisted, `measurement_version 3.5.0`, another 0.12 CHF. The superseded
+file is kept under `evidence/`, because evidence outlives the code it
+attests.

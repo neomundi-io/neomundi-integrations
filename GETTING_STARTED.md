@@ -50,8 +50,15 @@ client exposes `govern`, `govern_stream`, `stream` and **nothing else** — no
 `verify`, no `RGC_VERIFY_PATH`, no `verify_evidence_archive`. ⚠ **You would not
 be able to verify anything, and nothing would tell you why.** See §8.2.
 
-Nine integrations exist; **eight are published**. Pick the one that matches your
+Ten integrations exist; **eight are published**. Pick the one that matches your
 stack — [`CATALOG.md`](CATALOG.md) lists them with their evidence level.
+
+🔴 **And one of the ten is not on this path at all.** Everything below is a
+`pip install` into a Python virtual environment. `n8n` is an **npm community
+node** for the n8n editor: no pip, no venv, no Python. Its own guide is
+[`integrations/n8n/README.md`](integrations/n8n/README.md), and nothing in this
+document applies to it except §6 (what a measurement means) and §7
+(verification).
 
 | integration | package | first observation with no key |
 |---|---|---|
@@ -64,6 +71,7 @@ stack — [`CATALOG.md`](CATALOG.md) lists them with their evidence level.
 | MLflow | `mlflow-neomundi` | 🟡 needs `[examples]` — §8.4 |
 | Google ADK | `adk-neomundi` | ⚠ wiring only — §8.5 |
 | CrewAI | — | 🔴 **not published** |
+| n8n | `n8n-nodes-neomundi` | ⚠ **not a pip package** — npm node, see its own guide |
 
 ## 2. Your first observation — no key, no provider, nothing leaves the process
 

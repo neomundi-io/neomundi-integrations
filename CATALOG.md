@@ -295,7 +295,7 @@
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
 | NeoMundi SDK | ≥ none -- zero run-time dependencies by n8n's verification rules, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` verified | **3.5.0 (E2, 2026-12-01)** |
-| Offline tests | 41 |
+| Offline tests | 42 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-12-01 |
