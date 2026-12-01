@@ -51,11 +51,14 @@ looks like a result.
 n8n-nodes-neomundi
 ```
 
-⚠ **Check whether that line works before relying on it.** Publication was
-authorised on 2026-12-01 and is gated behind `release-npm.yml` (manual
-dispatch, reviewed tag, typed confirmation, approval on the `npm`
-environment) plus a trusted-publisher registration on npm. Until the
-registry serves the package, install from this repository:
+🔴 **That line does not work yet: publication is DEFERRED.** It was
+authorised on 2026-12-01, it is fully tooled (`release-npm.yml`), and it has
+deliberately **not been run** — it needs an npm account, a trusted-publisher
+registration, and a GitHub `npm` environment **with a human reviewer**, none
+of which exist yet. *Deferred* is not *unauthorised*, and neither is
+*published*.
+
+Until the registry serves the package, install from this repository:
 
 ```bash
 npm pack                     # in integrations/n8n, after `npm run build`
@@ -168,7 +171,7 @@ billed measurement.
 | Run-time dependencies | **zero**, by n8n's verification rules |
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
-| Published | see §2 — gated behind `release-npm.yml` and a trusted-publisher registration |
+| Published | 🔴 **DEFERRED** — authorised, tooled, not run (see §2) |
 | n8n verified status | 🔴 **not granted** — submission and approval are separate from publication |
 | RGC contracts on these 4 observations | 🔴 **0** — contract emission is frozen upstream (`EVPACK-040`) |
 

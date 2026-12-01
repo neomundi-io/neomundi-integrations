@@ -722,6 +722,23 @@
         "published_on": "none",
         "pypi_url": null
       },
+      "publication": {
+        "statut": "differee",
+        "autorisee_le": "2026-12-01",
+        "outillee_par": ".github/workflows/release-npm.yml",
+        "nom_libre_sur_npm": true,
+        "bloquants_humains": [
+          "aucun compte npm : `npm whoami` rend ENEEDAUTH, et creer un compte demande une adresse verifiee et une 2FA",
+          "aucun editeur de confiance enregistre sur npm (et une configuration neuve doit publier DANS LES 2 JOURS)",
+          "l'environnement GitHub `npm` N'EXISTE PAS -- mesure le 2026-12-01, HTTP 404",
+          "🔴 et il doit nommer un relecteur HUMAIN : l'environnement `pypi` n'avait pour unique relecteur que `Neomundi-Labs`, le compte de l'automate"
+        ],
+        "ce_qui_est_acquis": [
+          "le paquet passe le scanner officiel n8n (@n8n/scan-community-package)",
+          "le tarball a ete installe et execute dans un n8n VIERGE, de bout en bout",
+          "E2 : 4 observations soumises, 4 relues comme persistees, measurement_version 3.5.0"
+        ]
+      },
       "licence_note": "MIT for this directory only; the repository is Apache-2.0",
       "maturity": "experimental",
       "evidence": {

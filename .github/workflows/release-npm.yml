@@ -160,6 +160,37 @@ jobs:
           if not (isinstance(author, dict) and author.get("name") and author.get("email")):
               sys.exit("REFUSED: package.json needs an author with a name and an email.")
 
+          # 🔴 THE THREE MARKERS n8n REQUIRES OF A COMMUNITY NODE, carried over
+          # from PR #75 (advocate/004). Without any one of them the package is
+          # not DISCOVERED as a community node at all -- it installs and does
+          # nothing, which is worse than failing.
+          if not str(pkg.get("name", "")).startswith(("n8n-nodes-", "@")):
+              sys.exit(
+                  f"REFUSED: package name {pkg.get('name')!r} must start with "
+                  "'n8n-nodes-' or be scoped '@scope/n8n-nodes-'."
+              )
+          if "n8n-community-node-package" not in (pkg.get("keywords") or []):
+              sys.exit(
+                  "REFUSED: the keyword 'n8n-community-node-package' is required; "
+                  "n8n discovers community nodes by it."
+              )
+          n8n_attr = pkg.get("n8n") or {}
+          if not (isinstance(n8n_attr, dict) and n8n_attr.get("nodes")):
+              sys.exit("REFUSED: package.json has no n8n.nodes declaring the node files.")
+
+          # 🔴 `@n8n/node-cli` BELOW 0.23.0 DOES NOT CARRY THE PROVENANCE FLAG,
+          # and provenance is what n8n requires for verification. Also from
+          # PR #75, which found the dependency missing altogether.
+          cli = (pkg.get("devDependencies") or {}).get("@n8n/node-cli")
+          if not cli:
+              sys.exit(
+                  "REFUSED: @n8n/node-cli is absent from devDependencies; "
+                  "provenance needs >= 0.23.0."
+              )
+          _digits = [int(x) for x in cli.lstrip("^~>=< ").split(".")[:2] if x.isdigit()]
+          if _digits and _digits[0] == 0 and len(_digits) > 1 and _digits[1] < 23:
+              sys.exit(f"REFUSED: @n8n/node-cli {cli} predates the provenance flag (>= 0.23.0).")
+
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"version={declared}\n")
               fh.write(f"package={name}\n")
@@ -250,13 +281,87 @@ jobs:
           tar -tzf "${TARBALL}" | grep -q 'package/NOTICE' \
             || { echo "REFUSED: the tarball carries no NOTICE." >&2; exit 1; }
 
+      - name: The human gate must really exist, with a human in it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 🔴 This step exists because a gate that does not exist is
+          # indistinguishable, from inside the workflow, from a gate that
+          # passed. It reads the environment's protection rules and refuses
+          # on anything it cannot establish.
+          set +e
+          BODY=$(gh api "repos/${{ github.repository }}/environments/npm" 2>&1)
+          RC=$?
+          set -e
+
+          if [ "$RC" != "0" ]; then
+            if echo "$BODY" | grep -q "Not Found"; then
+              echo "REFUSED: the 'npm' environment does not exist." >&2
+              echo "" >&2
+              echo "GitHub would auto-create it WITHOUT protection rules, so the" >&2
+              echo "approval step would pass without anyone approving anything." >&2
+              echo "" >&2
+              echo "Create it: Settings > Environments > New environment > 'npm'," >&2
+              echo "then tick 'Required reviewers' and name a HUMAN." >&2
+              exit 1
+            fi
+            # 🔴 Could not read is NOT the same as compliant. The default
+            # token may lack the scope; say so and refuse rather than assume.
+            echo "REFUSED: the 'npm' environment could not be read, so its gate is" >&2
+            echo "UNVERIFIED. A refusal to read is not a verdict of compliance." >&2
+            echo "${BODY}" >&2
+            exit 1
+          fi
+
+          REVIEWERS=$(echo "$BODY" | python3 -c "
+          import json, sys
+          body = json.load(sys.stdin)
+          names = []
+          for rule in body.get('protection_rules', []):
+              if rule.get('type') == 'required_reviewers':
+                  for r in rule.get('reviewers', []):
+                      rv = r.get('reviewer') or {}
+                      names.append(rv.get('login') or rv.get('name') or '?')
+          print(','.join(names))
+          ")
+          echo "required reviewers on 'npm': ${REVIEWERS:-<none>}"
+
+          if [ -z "$REVIEWERS" ]; then
+            echo "REFUSED: the 'npm' environment names no required reviewer." >&2
+            exit 1
+          fi
+          # The automation account approving its own publication is the defect
+          # measured on the `pypi` environment. It must not be repeated here.
+          if [ "$REVIEWERS" = "${{ github.repository_owner }}" ] \
+             || [ "$REVIEWERS" = "Neomundi-Labs" ]; then
+            echo "REFUSED: the only required reviewer is the automation account" >&2
+            echo "(${REVIEWERS}). A gate whose keeper is the automation is not a gate." >&2
+            echo "Name a HUMAN reviewer on the 'npm' environment." >&2
+            exit 1
+          fi
+          echo "the gate exists and names someone other than the automation."
+
   publish:
     name: Publish to npm
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # 🔴 The human gate. Registered on npm as the trusted publisher's
-    # environment, so a dispatch that skipped it is refused by npm too.
+    # 🔴 THE HUMAN GATE -- AND IT IS NOT A GATE UNTIL A HUMAN MAKES IT ONE.
+    #
+    # Measured on 2026-12-01 (found by PR #75, re-measured here against the
+    # GitHub API):
+    #
+    #   * the `pypi` environment of this repository had ONE required
+    #     reviewer, `Neomundi-Labs` -- the automation account itself, with
+    #     `can_admins_bypass: true`. 🔴 A gate whose keeper is the automation
+    #     is not a gate.
+    #   * the `npm` environment DID NOT EXIST at all (HTTP 404).
+    #
+    # ⚠ And that second point is the trap: GitHub AUTO-CREATES an environment
+    # named here on first use, with NO protection rules. So this line alone
+    # buys nothing -- the job would sail straight through a gate that only
+    # looks like one. The preflight below therefore refuses to proceed until
+    # the environment exists with a HUMAN reviewer.
     environment: npm
     permissions:
       contents: read

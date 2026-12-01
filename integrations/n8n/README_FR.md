@@ -47,11 +47,14 @@ ressemble à un résultat.
 
 ## 2. Installation
 
-⚠ **Vérifier que le paquet est servi avant de s'y fier.** La publication a
-été autorisée le 2026-12-01 et passe par `release-npm.yml` (dispatch manuel,
-tag relu, confirmation tapée, approbation sur l'environnement `npm`) plus un
-éditeur de confiance enregistré sur npm. Tant que le registre ne le sert
-pas, installer depuis ce dépôt :
+🔴 **Cette ligne ne marche pas encore : la publication est DIFFÉRÉE.** Elle a
+été autorisée le 2026-12-01, elle est entièrement outillée
+(`release-npm.yml`), et elle n'a **délibérément pas été lancée** — il manque
+un compte npm, un éditeur de confiance, et un environnement GitHub `npm`
+**avec un relecteur humain**. ⚠ *Différée* n'est pas *non autorisée*, et ce
+n'est pas non plus *publiée*.
+
+Tant que le registre ne le sert pas, installer depuis ce dépôt :
 
 ```bash
 npm run build && npm pack      # dans integrations/n8n
@@ -139,7 +142,7 @@ une mesure facturée.
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
 | Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
 | Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |
-| Publié | voir §2 — passe par `release-npm.yml` et un éditeur de confiance |
+| Publié | 🔴 **DIFFÉRÉ** — autorisé, outillé, non lancé (voir §2) |
 | Statut « vérifié » n8n | 🔴 **non accordé** — soumission et approbation sont distinctes de la publication |
 | Contrats RGC sur ces 4 observations | 🔴 **0** — l'émission est gelée en amont (`EVPACK-040`) |
 
