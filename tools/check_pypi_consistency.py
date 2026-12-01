@@ -94,14 +94,26 @@ import json
 import re
 import sys
 import tarfile
+import tomllib
 import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from registry import Integration, RegistryError, load_all  # noqa: E402
+if TYPE_CHECKING:  # pragma: no cover - annotations only, `from __future__` defers them
+    from registry import Integration
+
+# 🔴 `registry` is imported LAZILY, in the two functions that need it, and
+# never at module level. ⚠ Paid on the first CI run of this file: the `build`
+# job of `ci.yml` installs `build` and `twine` and NOT
+# `-r tools/requirements.txt`, so `import yaml` -- a transitive dependency of
+# `registry` -- raised `ModuleNotFoundError` in all nine distribution jobs.
+# 🟢 `--dist` must run on the standard library alone: it reads an artefact,
+# and the artefact already carries everything it needs to be judged. That is
+# why `check_wheel.py`, its neighbour in the same job, uses `tomllib` too.
 
 #: The two pages a reader lands on. Both are shipped as the long description
 #: of some package in the library, so both must hold.
@@ -421,25 +433,36 @@ def _dist_descriptions(directory: Path) -> list[tuple[str, str]]:
     return found
 
 
+def _package_name(directory: Path) -> str | None:
+    """The package name, read from ``pyproject.toml`` rather than the manifest.
+
+    🟢 Deliberately not from ``INTEGRATION.yaml``: that would pull in
+    ``registry`` and therefore ``pyyaml``, which the distribution job does not
+    install. The name that matters here is the one the **builder** used, and
+    ``pyproject.toml`` is where it lives.
+    """
+    config = directory / "pyproject.toml"
+    if not config.is_file():
+        return None
+    try:
+        data = tomllib.loads(config.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    name = (data.get("project") or {}).get("name")
+    return str(name) if name else None
+
+
 def check_dist(directory: Path) -> list[str]:
     """A distribution on its way to the index may not deny being on it.
 
     🔴 The check that **prevents** the defect: it runs on the artefact, after
-    the build and before any human is asked to approve an upload.
+    the build and before any human is asked to approve an upload. It reads
+    ``published_on`` not at all, so no ordering of manifest updates can
+    disarm it.
     """
     problems: list[str] = []
-    try:
-        slug = directory.name
-        active, archived = load_all()
-    except RegistryError as exc:
-        return [str(exc)]
-    matches = [i for i in active + archived if i.slug == slug]
-    package = matches[0].package_name if matches else None
-    install = (
-        INDEXES.get(matches[0].published_on, {}).get("install", "pip install")
-        if matches
-        else "pip install"
-    )
+    package = _package_name(directory)
+    install = "pip install"
 
     descriptions = _dist_descriptions(directory)
     if not descriptions:
@@ -497,6 +520,8 @@ def main() -> int:
         return 0
 
     source = args.source or not args.served
+
+    from registry import RegistryError, load_all  # noqa: PLC0415 - see the note above
 
     try:
         active, archived = load_all()

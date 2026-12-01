@@ -249,6 +249,52 @@ def test_dist_reads_both_distributions(tmp_path: Path) -> None:
     ]
 
 
+PYPROJECT = '[project]\nname = "demo-neomundi"\nversion = "1.0.0"\n'
+
+
+def test_the_package_name_comes_from_pyproject_not_the_manifest(tmp_path: Path) -> None:
+    """🔴 Paid on the first CI run of this guard: the build job installs no `pyyaml`.
+
+    `--dist` must judge an artefact on the standard library alone, so the name
+    is read from `pyproject.toml` -- never from `INTEGRATION.yaml`, which
+    would pull in `registry` and therefore `yaml`. All nine distribution jobs
+    died on `ModuleNotFoundError: No module named 'yaml'` before this.
+    """
+    directory = tmp_path / "demo"
+    directory.mkdir()
+    (directory / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+    assert cpc._package_name(directory) == "demo-neomundi"
+
+
+def test_a_missing_or_broken_pyproject_is_not_an_exception(tmp_path: Path) -> None:
+    assert cpc._package_name(tmp_path / "absent") is None
+    directory = tmp_path / "broken"
+    directory.mkdir()
+    (directory / "pyproject.toml").write_text("this is not toml = = =", encoding="utf-8")
+    assert cpc._package_name(directory) is None
+
+
+def test_check_dist_holds_when_the_registry_cannot_be_imported(monkeypatch, tmp_path) -> None:
+    """The guard must survive exactly the environment that broke it."""
+    import builtins
+
+    real_import = builtins.__import__
+
+    def refuse_registry(name, *args, **kwargs):
+        if name in {"registry", "yaml"}:
+            raise ModuleNotFoundError(f"No module named {name!r}")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", refuse_registry)
+    directory = tmp_path / "demo"
+    directory.mkdir()
+    (directory / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+    _build_fake_dist(directory, "# Demo\n\nNot published on PyPI yet.\n")
+    problems = cpc.check_dist(directory)
+    assert problems, "the denial must still be refused"
+    assert all("asserting the package is not on the index" in p for p in problems)
+
+
 def test_dist_refuses_a_distribution_that_denies_the_index(tmp_path: Path) -> None:
     _build_fake_dist(tmp_path / "demo", "# Demo\n\nNot published on PyPI yet.\n")
     read = cpc._dist_descriptions(tmp_path / "demo")
