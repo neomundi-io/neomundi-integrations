@@ -453,15 +453,15 @@ def main() -> int:
     print("\nsignal rendu a l'hote -- releve, non bloquant")
     if porteuses:
         for integration in porteuses:
-            print(f"    rend    {integration.slug:18s} "
-                  f"{', '.join(integration.signals_surfaced)}")
+            print(f"    rend    {integration.slug:18s} {', '.join(integration.signals_surfaced)}")
     else:
         print("    rend    (aucune)")
     if muettes:
-        print(f"    muettes {len(muettes)}/{len(active)} : "
-              f"{', '.join(i.slug for i in muettes)}")
-        print("            -- declare, pas reproche : une integration peut "
-              "n'avoir aucun endroit ou rendre un verdict.")
+        print(f"    muettes {len(muettes)}/{len(active)} : {', '.join(i.slug for i in muettes)}")
+        print(
+            "            -- declare, pas reproche : une integration peut "
+            "n'avoir aucun endroit ou rendre un verdict."
+        )
 
     if failed:
         print(
