@@ -89,3 +89,59 @@ estimate case is `not_submitted_unverified_token_count`, which
 - The four observations carry **no RGC contract** (`EVPACK-040`).
 
 See [LIMITATIONS.md](LIMITATIONS.md).
+
+## Unreleased — L3, 2026-12-02
+
+### The signal the node received and threw away is now returned
+
+🔴 Measured on 2026-12-02 across all ten integrations of this library: **not
+one of them handed the server's governance signal back to its host.** This
+connector went furthest — `submitObservation` already PARSED
+`governance.decision` and `measurement.status`, and `measureOne` dropped
+both. A workflow therefore learned THAT something was measured and never WHAT
+was measured, so it could not branch on anything.
+
+⚠ A name collision probably fed the defect: the local `decision` variable is
+the result of `decide()` — the *token-count* eligibility. The governance
+decision is `res.signal.governance.decision`. Sixteen occurrences of
+`decision` in the node file, and none of them was the right one.
+
+**Added**
+
+- `Outcome.signal` — additive, and absent on every refusal. Four levels under
+  four names: `measurement`, `governance`, `advisory` (always `null` on this
+  route, stated rather than omitted), `enforcement` (`applied` typed as the
+  literal `false`, so a future change that tried to set it true would not
+  compile), plus `measurementContext`.
+- `Measurement Context ID` under *Additional Fields* — written into
+  `metadata.measurement_context_id`, which the API already honours. 🔴 No new
+  route, no new server field, and the author's other metadata keys survive
+  untouched.
+- `examples/02_two_arms_signal_feedback.json` — arm A observes, arm B routes
+  on the signal. The `IF` node **is** the policy, and it lives on the client
+  side.
+- `signals_surfaced` in `INTEGRATION.yaml` — a library-wide declaration with
+  a closed domain taken from `govern-rest-1.0`. n8n is the first of the ten to
+  carry a non-empty value; the conformance checker now names who surfaces
+  nothing, and blocks nobody for it.
+
+**Changed**
+
+- `FetchLike` gained an **optional** `headers`. The measurement context is
+  not in the body: the API echoes it in `X-Measurement-Context`, and it
+  **normalises** what it receives. Echoing the caller's own input back as the
+  lane would be a name and its quantity divorcing, so the header is the only
+  authority and an absence is reported as `source: 'unavailable'` — never
+  substituted. Optional, so a test double written before this field keeps
+  compiling and keeps meaning what it meant.
+
+**Not changed**
+
+🟢 No policy is imposed: no `shouldStop`, no threshold, no severity ranking.
+A test pins the five slots and refuses any field named after an action.
+🟢 Every pre-existing field keeps its name, type and meaning. 42 of 42
+existing cases pass unchanged; the suite is now **56 of 56**.
+
+**Residual limits** — `LIMITATIONS.md §13` and `§14`: the single
+pass-through line inside `measureOne` is not driven by any test, and
+comparing the two arms is work for the consuming system, not for NeoMundi.

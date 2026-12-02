@@ -193,3 +193,46 @@ was **re-taken in full** rather than carried over: 4 observations, 4 re-read
 as persisted, `measurement_version 3.5.0`, another 0.12 CHF. The superseded
 file is kept under `evidence/`, because evidence outlives the code it
 attests.
+
+## 13. 🔴 The one line that hands the signal over is NOT covered by the suite
+
+`L3`, 2026-12-02. The node now returns the measurement result to the
+workflow, and the layer that assembles it — `submitObservation` — is covered
+by fourteen cases, including one that **fails** if the measurement context is
+ever taken from the caller's own metadata instead of the server's response
+header.
+
+⚠ **But the pass-through itself is a single line inside `measureOne`**, and
+this suite deliberately never imports the host: `decide()` is separated from
+`submit()` precisely so the policy can be proven without n8n, a key or a
+provider. There is therefore **no test that drives the node object**, here or
+in any sibling integration.
+
+**So what is proved:** the signal is assembled correctly, interpreted
+correctly, and refuses to invent a lane.
+**What is not:** that n8n hands `measureOne`'s return value to the workflow
+item unaltered. That path runs for the first time when a human adds the node
+in the n8n editor — the same unverified boundary as the credential plumbing
+in §3, and the same first thing an external pilot exercises.
+
+🔴 Read it with §3: of the two boundaries a pilot touches on day one,
+**neither is covered by an automated test.** That is a property of this
+integration's test design, not an oversight to be discovered later.
+
+## 14. The arms are isolated, and comparing them is NOT NeoMundi's job
+
+`Measurement Context ID` keeps two arms from sharing a baseline — the API
+isolates the lane and echoes which one it used. That is the whole of what the
+platform provides.
+
+🔴 **The comparison itself happens outside NeoMundi.** Reading back both
+arms, pairing turns, and deciding whether an intervention helped is work for
+the consuming system or an analyst. And `delta_g` is **not** the field for
+it: it compares with the previous request of the same account *whatever the
+question*, which `TECHNICAL_ARCHITECTURE.md` states explicitly is **not a
+drift measure**.
+
+⚠ And the honest bound on any such comparison: the false-event rate measured
+on a `stable` control was **25 %**, and the obvious remedies were **tested
+and do not work**. An arm whose intervention fires once in four for nothing
+will show an effect that is not the one being looked for.

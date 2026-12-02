@@ -793,6 +793,16 @@
         "symbol": "n8n-nodes-neomundi.neoMundi",
         "snippet": "// In the n8n editor: add the \"NeoMundi\" node after the node that made\n// the model call. Nothing is sent until Submit is turned on.\n//\n//   Start Timer (Code)  ->  Call the model  ->  NeoMundi\n//\n// Latency is wired from the workflow, because n8n does not publish a\n// node's duration on the item:\n//   Latency (Ms): {{ Date.now() - $('Start Timer').first().json.startedAt }}\n//\n// Submit: false   <- needs no key, opens no socket, bills nothing\n// Submit: true    <- 0.030 CHF per submitted observation\n"
       },
+      "signals_surfaced": [
+        "decision",
+        "decision_basis",
+        "reasons",
+        "measurement_status",
+        "measured_signals",
+        "unmeasured_signals",
+        "stability_score",
+        "measurement_context_id"
+      ],
       "refusals": [
         "n8n's tokenUsageEstimate is NEVER submitted. The provider published no count, the number is n8n's own tiktoken estimate, and the refusal is decided by a field name rather than a judgement.",
         "A zero-filled estimate is refused twice over -- by field name, and because zero is not a positive integer. N8nNonEstimatingTracing writes exactly that shape, hardcoded.",

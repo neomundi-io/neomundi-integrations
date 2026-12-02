@@ -49,6 +49,57 @@ PUBLISH_TARGETS = ("pypi", "npm", "none")
 RUNTIMES = ("python", "node")
 DEFAULT_RUNTIME = "python"
 
+#: What an integration RESTITUTES to its host, out of what the API answered.
+#:
+#: 🔴 WHY THIS FIELD EXISTS, AND WHY IT IS LIBRARY-WIDE
+#:
+#: Measured on 2026-12-02 across all ten integrations: not one of them hands
+#: the server's governance signal back to its host. The word `decision`
+#: appears in several of them and means, every time, the LOCAL decision to
+#: submit or refuse -- never `governance.decision`. The n8n connector goes
+#: furthest: its transport PARSES `decision` and `measurement.status`, then
+#: the node drops both. A host therefore learns THAT something was measured
+#: and never WHAT was measured, so it cannot act on anything.
+#:
+#: That gap is a property of the library, not of one integration. It is
+#: declared here, once, in the vocabulary of the served contract.
+#:
+#: 🔴 THE NAMES ARE NOT INVENTED HERE. Every one is a field of
+#: `govern-rest-1.0` as the API serves it -- `governance.decision`,
+#: `measurement.status`, the two signal lists, `quality.stability_score`.
+#: `measurement_context_id` is the exception and it is named for what it is:
+#: the API echoes it in the `X-Measurement-Context` RESPONSE HEADER, not in
+#: the body. A third vocabulary, after the server's and the library's, would
+#: be the worst option -- the rule `outcome.ts` already states.
+SIGNALS_SURFACED = {
+    "decision": "governance.decision -- ALLOW or FLAG, the engine's verdict",
+    "decision_basis": "governance.decision_basis -- measured thresholds, or an incomplete measurement",
+    "reasons": "governance.reasons -- why, in the engine's own words",
+    "measurement_status": "measurement.status -- how much of the expected measurement happened",
+    "measured_signals": "the signals that came back usable",
+    "unmeasured_signals": "the signals that did not, and the cause of each",
+    "stability_score": "quality.stability_score -- null when the aggregate is withheld",
+    "measurement_context_id": "the lane the observation landed in, read from the X-Measurement-Context response header",
+}
+
+#: 🔴 AN ABSENT DECLARATION IS A DECLARATION, NOT A DEFECT.
+#:
+#: `signals_surfaced` is deliberately NOT in `REQUIRED_FIELDS`. Nine of the
+#: ten integrations surface nothing today, and that is the truth about them,
+#: not a hole in their manifest. A field that refused them would make this
+#: addition a migration of ten manifests instead of a capability one
+#: integration can carry first.
+#:
+#: The pattern is taken from `launch.py`'s `PLAFOND_DE_LONGUEUR`, audited on
+#: 2026-12-02: a provider absent from the table is NOT refused -- it passes,
+#: and the summary DECLARES it. « Une table de commodité ne doit jamais
+#: devenir un verrou. » So the conformance checker names who surfaces
+#: nothing, and blocks nobody for it.
+#:
+#: ⚠ What IS refused is a name outside the closed domain above. A typo there
+#: would publish a capability the API never serves, which is the opposite of
+#: a convenience.
+
 
 class RegistryError(Exception):
     """A registry defect that must fail CI rather than be rendered."""
@@ -116,6 +167,25 @@ class Integration:
                 f"&& npm install && npm run build && npm pack"
             )
         return f"pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/{self.slug}'"
+
+    @property
+    def signals_surfaced(self) -> tuple[str, ...]:
+        """What this integration hands back to its host, in declared order.
+
+        Empty when the manifest declares nothing -- which is the truth about
+        nine of the ten integrations today, and not a defect. The order is
+        the manifest's, not sorted: an author who lists `decision` first is
+        saying which one a reader should look at first.
+        """
+        raw = self.data.get("signals_surfaced") or []
+        if not isinstance(raw, (list, tuple)):
+            return ()
+        return tuple(str(item) for item in raw)
+
+    @property
+    def surfaces_signal(self) -> bool:
+        """True when a host can read a measurement result from this integration."""
+        return bool(self.signals_surfaced)
 
     @property
     def rel_dir(self) -> str:
@@ -188,6 +258,31 @@ def load_one(directory: Path, *, archived: bool = False) -> Integration:
     runtime = str(data.get("runtime", DEFAULT_RUNTIME)).lower()
     if runtime not in RUNTIMES:
         problems.append(f"runtime {runtime!r} is not one of {RUNTIMES}")
+
+    # 🔴 `signals_surfaced` : absente, c'est une declaration ; mal orthographiee,
+    # c'est un refus.
+    #
+    # Une absence dit « cette integration ne restitue rien », ce qui est vrai de
+    # neuf des dix aujourd'hui. Un NOM hors du domaine ferme, lui, publierait une
+    # capacite que l'API ne sert pas -- et c'est exactement le refus
+    # `engine_not_declared` du routeur d'evaluateurs : une faute de frappe dans
+    # une declaration arrete la declaration, elle ne selectionne pas un voisin.
+    declared_signals = data.get("signals_surfaced")
+    if declared_signals is not None:
+        if not isinstance(declared_signals, list):
+            problems.append("signals_surfaced must be a list of signal names")
+        else:
+            unknown = [s for s in declared_signals if s not in SIGNALS_SURFACED]
+            if unknown:
+                problems.append(
+                    f"signals_surfaced names {unknown!r}, which the served contract "
+                    f"does not carry. Known: {', '.join(sorted(SIGNALS_SURFACED))}"
+                )
+            seen: set[str] = set()
+            for s in declared_signals:
+                if s in seen:
+                    problems.append(f"signals_surfaced lists {s!r} twice")
+                seen.add(s)
 
     # The interpreter matrix is per-runtime, and each runtime must declare
     # its own. A manifest that declares neither is not portable.
