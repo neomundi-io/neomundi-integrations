@@ -174,6 +174,25 @@ handler's `on_outcome`. Only the summary is written that way — see
 scores on an API error without raising. See
 [LIMITATIONS.md §1](LIMITATIONS.md#1-queued-is-not-a-delivery-receipt).
 
+### Did it land? `confirm()` (unreleased)
+
+`bridge.confirm(outcome)` reads the scores back from Langfuse **by the ids the
+bridge chose** and turns `queued` into one of five answers. It is blocking — it
+flushes the client and polls, because Langfuse ingests asynchronously — so call
+it off the hot path. Read-only, never contacts NeoMundi, never raises.
+
+| `confirm().status` | means |
+|---|---|
+| `persisted` | every score id read back, with the planned name and value |
+| `not_persisted` | the read worked; at the deadline these ids were absent (`missing`) — dropped, or not yet ingested |
+| `divergent` | an id came back with another value: something wrote over it (Langfuse upserts on the id) |
+| `not_confirmed_read_failed` | every read failed; the server's state is unknown (`error_type` only) |
+| `not_confirmable` | the outcome was never handed to Langfuse (`dry_run`, a refusal); no socket opened |
+
+Proven offline (19 tests) and against a **self-hosted Langfuse 4.91.0 run
+locally with no account** — `qualify_local.py`,
+`evidence/local_confirm_20261202T042433Z.json`. Not yet against Langfuse Cloud.
+
 ## What it costs
 
 The bridge **bills nothing**: it never contacts NeoMundi. The measurement
@@ -188,7 +207,7 @@ can wire the bridge up and read what it would write before enabling it.
 
 | | |
 |---|---|
-| Offline test suite | 33 tests, plus 2 composition tests run when `langchain-neomundi` is installed |
+| Offline test suite | 56 tests, plus 2 composition tests run when `langchain-neomundi` is installed |
 | Real execution | **E2** — 2 observations, 2 re-read as persisted, 6/6 scores read back from Langfuse, 0.06 CHF (2026-11-26) |
 | Maturity | beta |
 

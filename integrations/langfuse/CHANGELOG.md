@@ -3,6 +3,33 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **`NeoMundiLangfuseBridge.confirm(outcome)` — `queued` becomes `persisted`,
+  or a named reason.** Reads the scores back with `GET /api/public/v3/scores`
+  **by the bridge's own deterministic ids** (a same-named score written by
+  anything else does not count), polling because Langfuse ingests
+  asynchronously. Five outcomes, exported as `CONFIRM_OUTCOMES`: `persisted`,
+  `not_persisted` (names the `missing` scores), `divergent` (an id came back
+  with another value), `not_confirmed_read_failed` (exception class only),
+  `not_confirmable` (never handed to Langfuse; opens no socket). Read-only,
+  never raises, never contacts NeoMundi. `write()` is unchanged.
+- `qualify_local.py`: the proof against a **self-hosted Langfuse run locally,
+  with no account and no cost** — persisted, idempotent rewrite, overwrite
+  caught as `divergent`, dropped write never `persisted`.
+  `evidence/local_confirm_20261202T042433Z.json`.
+
+### Changed
+
+- LIMITATIONS §2: **Langfuse upserts on the score id** (one score per id, last
+  value wins), observed on a self-hosted 4.91.0. Was *« not verified »*.
+
+⚠ A new public API: the next release should be a MINOR (0.2.0). Evidence
+level and maturity are unchanged — the local server proves `confirm()`, not a
+new E2.
+
 ## 0.1.1 — released 2026-12-01
 
 ⚠ **Not documentation only**, unlike the three sibling 0.1.1 releases of the

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -41,6 +42,13 @@ __all__ = [
     "NOT_WRITTEN_INTERNAL_ERROR",
     "SUMMARY_SCORE",
     "SCORE_PREFIX",
+    "ConfirmOutcome",
+    "CONFIRM_OUTCOMES",
+    "PERSISTED",
+    "NOT_PERSISTED",
+    "DIVERGENT",
+    "NOT_CONFIRMED_READ_FAILED",
+    "NOT_CONFIRMABLE",
 ]
 
 #: Scores were handed to the Langfuse client. **Not** a delivery receipt:
@@ -65,6 +73,39 @@ WRITE_OUTCOMES = (
     NOT_WRITTEN_UNSUPPORTED_INPUT,
     NOT_WRITTEN_INTERNAL_ERROR,
 )
+
+#: ``confirm()`` outcomes. ``queued`` says the scores were handed over;
+#: these say what the Langfuse server holds, read back by the bridge's own
+#: deterministic score ids.
+#:
+#: Every planned score id came back with the planned name and value.
+PERSISTED = "persisted"
+#: The read worked, and at the deadline at least one planned id was still
+#: absent. Langfuse dropped it, or has not ingested it yet: from outside,
+#: the two are indistinguishable, and this does not pretend otherwise.
+NOT_PERSISTED = "not_persisted"
+#: A planned id came back with another name or value. Langfuse upserts on
+#: the id (last writer wins, observed on a local server on 2026-12-02), so
+#: something wrote over this measurement's score.
+DIVERGENT = "divergent"
+#: Every read attempt failed. Nothing is known about the server's state.
+NOT_CONFIRMED_READ_FAILED = "not_confirmed_read_failed"
+#: The outcome was never handed to Langfuse (``dry_run`` or a refusal), so
+#: there is nothing to read back. No socket is opened.
+NOT_CONFIRMABLE = "not_confirmable"
+
+CONFIRM_OUTCOMES = (
+    PERSISTED,
+    NOT_PERSISTED,
+    DIVERGENT,
+    NOT_CONFIRMED_READ_FAILED,
+    NOT_CONFIRMABLE,
+)
+
+#: The read-back route, ``langfuse.api.scores.get_many`` in langfuse 5.2.0.
+_READ_ROUTE = "GET /api/public/v3/scores"
+#: Numeric values are compared after a JSON round trip.
+_NUMERIC_TOLERANCE = 1e-9
 
 #: Every score name starts with this. Score names are a public contract:
 #: changing one breaks every Langfuse dashboard built on it.
@@ -132,8 +173,8 @@ class WriteOutcome:
     """What the bridge did with one measurement, and why.
 
     ``queued`` means handed to the Langfuse client, which is the strongest
-    statement this side can make. Whether Langfuse persisted it can only be
-    established by reading the trace back.
+    statement ``write()`` can make. Whether Langfuse persisted it is
+    established by reading it back: :meth:`NeoMundiLangfuseBridge.confirm`.
     """
 
     status: str
@@ -154,6 +195,35 @@ class WriteOutcome:
     @property
     def written(self) -> bool:
         return self.status == QUEUED
+
+
+@dataclass(frozen=True)
+class ConfirmOutcome:
+    """What the Langfuse server holds for one :class:`WriteOutcome`.
+
+    Produced by :meth:`NeoMundiLangfuseBridge.confirm`, which reads the
+    scores back **by the ids the bridge itself chose**: a score of the same
+    name written by anything else on the same trace is not counted.
+    """
+
+    status: str
+    trace_id: str | None = None
+    request_id: str | None = None
+    #: Score names read back with the planned value.
+    persisted: tuple[str, ...] = ()
+    #: Score names whose id was not read back by the deadline.
+    missing: tuple[str, ...] = ()
+    #: Score names whose id came back with another name or value.
+    divergent: tuple[str, ...] = ()
+    #: Read attempts made against Langfuse (0 when nothing was read).
+    reads: int = 0
+    reason: str | None = None
+    #: Exception class name of the last failed read. Never the message.
+    error_type: str | None = None
+
+    @property
+    def confirmed(self) -> bool:
+        return self.status == PERSISTED
 
 
 @dataclass(frozen=True)
@@ -210,12 +280,23 @@ def _normalise(measurement: Any) -> _Normalised | None:
     return None
 
 
+def _same(planned: PlannedScore, row: Any) -> bool:
+    """Whether a score read back is the one this bridge planned."""
+    if getattr(row, "name", None) != planned.name:
+        return False
+    value = getattr(row, "value", None)
+    if planned.data_type == "NUMERIC":
+        return _is_number(value) and abs(float(value) - float(planned.value)) <= _NUMERIC_TOLERANCE
+    return value == planned.value
+
+
 def _score_id(trace_id: str, request_id: str | None, name: str) -> str:
     """Deterministic in (trace, request, name).
 
     Writing the same measurement twice produces the same ids rather than
-    two sets of scores. Whether Langfuse upserts on the id is its own
-    behaviour; see LIMITATIONS.md §2.
+    two sets of scores, and Langfuse upserts on the id: one score, last
+    value (observed on a local server, LIMITATIONS.md §2). The same ids are
+    what :meth:`NeoMundiLangfuseBridge.confirm` reads back.
     """
     seed = f"{trace_id}\x1f{request_id or '-'}\x1f{name}".encode()
     return hashlib.sha256(seed).hexdigest()[:32]
@@ -313,7 +394,134 @@ class NeoMundiLangfuseBridge:
 
         return _callback
 
+    def confirm(
+        self,
+        outcome: WriteOutcome,
+        *,
+        timeout_s: float = 30.0,
+        interval_s: float = 2.0,
+        flush: bool = True,
+    ) -> ConfirmOutcome:
+        """Read a ``queued`` write back from Langfuse: did it land?
+
+        Turns ``queued`` into ``persisted``, ``not_persisted``,
+        ``divergent`` or ``not_confirmed_read_failed``. **Blocking**: it
+        flushes the Langfuse client (unless ``flush=False``) and polls
+        ``GET /api/public/v3/scores`` by the bridge's own score ids until
+        every one is back or ``timeout_s`` has elapsed, because Langfuse
+        ingests asynchronously. Call it off the hot path.
+
+        Read-only towards Langfuse, never contacts NeoMundi, never raises
+        (unless ``raise_errors=True``).
+        """
+        try:
+            return self._confirm(outcome, timeout_s, interval_s, flush)
+        except Exception as exc:  # noqa: BLE001 - rule 2
+            if self._raise_errors:
+                raise
+            return ConfirmOutcome(
+                status=NOT_CONFIRMED_READ_FAILED,
+                trace_id=getattr(outcome, "trace_id", None),
+                request_id=getattr(outcome, "request_id", None),
+                reason="the confirmation failed; the host application was not affected",
+                error_type=type(exc).__name__,
+            )
+
     # ------------------------------------------------------------ internals
+
+    def _confirm(
+        self, outcome: WriteOutcome, timeout_s: float, interval_s: float, flush: bool
+    ) -> ConfirmOutcome:
+        if (
+            not isinstance(outcome, WriteOutcome)
+            or outcome.status != QUEUED
+            or not outcome.trace_id
+            or not outcome.scores
+            or self._dry_run
+            or self._langfuse is None
+        ):
+            status = getattr(outcome, "status", type(outcome).__name__)
+            return ConfirmOutcome(
+                status=NOT_CONFIRMABLE,
+                trace_id=getattr(outcome, "trace_id", None),
+                request_id=getattr(outcome, "request_id", None),
+                reason=f"outcome {status!r} was never handed to Langfuse: nothing to read back",
+            )
+
+        planned = {score.score_id: score for score in outcome.scores}
+        if flush:
+            self._langfuse.flush()
+
+        deadline = time.monotonic() + max(0.0, float(timeout_s))
+        reads = 0
+        last_error: str | None = None
+        seen: dict[str, Any] = {}
+        any_read_ok = False
+        while True:
+            reads += 1
+            try:
+                page = self._langfuse.api.scores.get_many(
+                    id=",".join(planned),
+                    trace_id=outcome.trace_id,
+                    limit=100,
+                    request_options={"max_retries": 0},
+                )
+                any_read_ok = True
+                seen = {row.id: row for row in page.data if row.id in planned}
+                if len(seen) == len(planned):
+                    break
+            except Exception as exc:  # noqa: BLE001 - a failed read is an outcome
+                if self._raise_errors:
+                    raise
+                last_error = type(exc).__name__
+            if time.monotonic() + max(0.0, float(interval_s)) > deadline:
+                break
+            time.sleep(max(0.0, float(interval_s)))
+
+        common = {"trace_id": outcome.trace_id, "request_id": outcome.request_id, "reads": reads}
+        if not any_read_ok:
+            return ConfirmOutcome(
+                status=NOT_CONFIRMED_READ_FAILED,
+                reason=f"every read of {_READ_ROUTE} failed: the server's state is unknown",
+                error_type=last_error,
+                **common,
+            )
+
+        persisted: list[str] = []
+        missing: list[str] = []
+        divergent: list[str] = []
+        for score_id, score in planned.items():
+            row = seen.get(score_id)
+            if row is None:
+                missing.append(score.name)
+            elif _same(score, row):
+                persisted.append(score.name)
+            else:
+                divergent.append(score.name)
+
+        if divergent:
+            status = DIVERGENT
+            reason = (
+                "a score id of this measurement came back with another name or value; "
+                "Langfuse upserts on the id, so something wrote over it"
+            )
+        elif missing:
+            status = NOT_PERSISTED
+            reason = (
+                f"{len(missing)} of {len(planned)} scores not read back after "
+                f"{timeout_s:g}s: dropped by Langfuse, or not yet ingested"
+            )
+        else:
+            status, reason = PERSISTED, None
+        return ConfirmOutcome(
+            status=status,
+            persisted=tuple(persisted),
+            missing=tuple(missing),
+            divergent=tuple(divergent),
+            reason=reason,
+            error_type=last_error,
+            **common,
+        )
 
     def _record(self, outcome: WriteOutcome) -> None:
         with self._lock:

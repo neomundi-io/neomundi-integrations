@@ -177,6 +177,26 @@ et la provenance de l'évaluateur. Le résumé liste ce qui a été retenu, et p
 les scores sur une erreur d'API sans lever d'exception. Voir
 [LIMITATIONS.md §1](LIMITATIONS.md#1-queued-is-not-a-delivery-receipt).
 
+### Est-ce arrivé ? `confirm()` (non publié)
+
+`bridge.confirm(outcome)` relit les scores depuis Langfuse **par les
+identifiants que le pont a choisis** et change `queued` en l'une de cinq
+réponses. L'appel est bloquant — il vide le client puis interroge à intervalles,
+car Langfuse ingère de façon asynchrone — donc hors du chemin critique. Lecture
+seule, ne contacte jamais NeoMundi, ne lève jamais d'exception.
+
+| `confirm().status` | signifie |
+|---|---|
+| `persisted` | chaque identifiant relu, avec le nom et la valeur prévus |
+| `not_persisted` | la lecture a fonctionné ; à l'échéance ces identifiants manquaient (`missing`) — abandonnés, ou pas encore ingérés |
+| `divergent` | un identifiant est revenu avec une autre valeur : quelque chose l'a écrasé (Langfuse fait un upsert sur l'identifiant) |
+| `not_confirmed_read_failed` | toutes les lectures ont échoué ; l'état du serveur est inconnu (`error_type` seul) |
+| `not_confirmable` | l'issue n'a jamais été remise à Langfuse (`dry_run`, un refus) ; aucune connexion ouverte |
+
+Prouvé hors ligne (19 tests) et sur un **Langfuse 4.91.0 auto-hébergé, lancé
+localement sans aucun compte** — `qualify_local.py`,
+`evidence/local_confirm_20261202T042433Z.json`. Pas encore sur Langfuse Cloud.
+
 ## Ce que cela coûte
 
 Le pont **ne facture rien** : il ne contacte jamais NeoMundi. La mesure
@@ -192,7 +212,7 @@ brancher le pont et lire ce qu'il écrirait avant de l'activer.
 
 | | |
 |---|---|
-| Suite hors ligne | 33 tests, plus 2 tests de composition exécutés quand `langchain-neomundi` est installé |
+| Suite hors ligne | 56 tests, plus 2 tests de composition exécutés quand `langchain-neomundi` est installé |
 | Exécution réelle | **E2** — 2 observations, 2 relues comme persistées, 6/6 scores relus depuis Langfuse, 0,06 CHF (2026-11-26) |
 | Maturité | beta |
 

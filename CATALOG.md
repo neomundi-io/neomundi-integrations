@@ -142,7 +142,7 @@
 | Target verified | `langfuse` 5.2.0 (bounds 5.2.0 → <6.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.1.0 |
 | `measurement_version` verified | **3.5.0 (E2, 2026-11-26)** |
-| Offline tests | 33 |
+| Offline tests | 56 |
 | Real observations | 2, of which 2 re-read as persisted |
 | Metered | no |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |

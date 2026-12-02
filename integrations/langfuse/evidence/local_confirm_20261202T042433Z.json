@@ -1,0 +1,124 @@
+{
+  "proof": "langfuse-neomundi confirm(): queued -> persisted, read back by score id from a LOCAL self-hosted Langfuse",
+  "run_at_utc": "2026-12-02T04:24:33.456181+00:00",
+  "server": {
+    "host": "http://localhost:3000",
+    "version": "4.91.0",
+    "self_hosted": true,
+    "account": "none (LANGFUSE_INIT_* throwaway keys)"
+  },
+  "versions": {
+    "langfuse": "5.2.0",
+    "neomundi": "2.2.0",
+    "python": "3.12.16"
+  },
+  "measurement_source": "tests/fixtures/rest_complete_allow.json (recorded response, no NeoMundi call)",
+  "billed_observations": 0,
+  "cost_chf": 0.0,
+  "trace_id": "b60d4caa3716f3d66f21cffdfc8cfcb7",
+  "steps": [
+    {
+      "step": "1_write_then_confirm",
+      "expectation": "persisted",
+      "write_status": "queued",
+      "confirm_status": "persisted",
+      "persisted": [
+        "neomundi.stability_score",
+        "neomundi.coherence_score",
+        "neomundi.factual_hallucination_score",
+        "neomundi.semantic_instability_score",
+        "neomundi.semantic_risk",
+        "neomundi.measurement"
+      ],
+      "missing": [],
+      "divergent": [],
+      "reads": 2,
+      "reason": null,
+      "error_type": null,
+      "scores_planned": 6
+    },
+    {
+      "step": "2_same_measurement_rewritten",
+      "expectation": "persisted, one row per id",
+      "write_status": "queued",
+      "confirm_status": "persisted",
+      "persisted": [
+        "neomundi.stability_score",
+        "neomundi.coherence_score",
+        "neomundi.factual_hallucination_score",
+        "neomundi.semantic_instability_score",
+        "neomundi.semantic_risk",
+        "neomundi.measurement"
+      ],
+      "missing": [],
+      "divergent": [],
+      "reads": 1,
+      "reason": null,
+      "error_type": null,
+      "ids_identical": true,
+      "max_rows_per_id": 1,
+      "min_rows_per_id": 1
+    },
+    {
+      "step": "3_one_id_overwritten",
+      "expectation": "divergent",
+      "write_status": "queued",
+      "confirm_status": "divergent",
+      "persisted": [
+        "neomundi.coherence_score",
+        "neomundi.factual_hallucination_score",
+        "neomundi.semantic_instability_score",
+        "neomundi.semantic_risk",
+        "neomundi.measurement"
+      ],
+      "missing": [],
+      "divergent": [
+        "neomundi.stability_score"
+      ],
+      "reads": 1,
+      "reason": "a score id of this measurement came back with another name or value; Langfuse upserts on the id, so something wrote over it",
+      "error_type": null,
+      "overwritten": "neomundi.stability_score"
+    },
+    {
+      "step": "4_ingestion_refused_wrong_key",
+      "expectation": "queued, never persisted",
+      "write_status": "queued",
+      "confirm_status": "not_confirmed_read_failed",
+      "persisted": [],
+      "missing": [],
+      "divergent": [],
+      "reads": 3,
+      "reason": "every read of GET /api/public/v3/scores failed: the server's state is unknown",
+      "error_type": "UnauthorizedError",
+      "rows_landed_read_with_valid_key": 0
+    },
+    {
+      "step": "4b_dropped_write_confirmed_with_valid_keys",
+      "expectation": "not_persisted",
+      "write_status": "queued",
+      "confirm_status": "not_persisted",
+      "persisted": [],
+      "missing": [
+        "neomundi.stability_score",
+        "neomundi.coherence_score",
+        "neomundi.factual_hallucination_score",
+        "neomundi.semantic_instability_score",
+        "neomundi.semantic_risk",
+        "neomundi.measurement"
+      ],
+      "divergent": [],
+      "reads": 3,
+      "reason": "6 of 6 scores not read back after 6s: dropped by Langfuse, or not yet ingested",
+      "error_type": null
+    }
+  ],
+  "checks": {
+    "1_persisted": true,
+    "2_idempotent": true,
+    "3_divergent": true,
+    "4_never_persisted": true,
+    "4b_not_persisted": true
+  },
+  "passed": true
+}
