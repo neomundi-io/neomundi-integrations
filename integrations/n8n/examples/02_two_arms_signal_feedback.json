@@ -1,0 +1,169 @@
+{
+  "name": "NeoMundi — two arms, and the signal decides nothing by itself",
+  "meta": {
+    "description": "Arm A observes without intervening. Arm B reads the signal the node now returns and routes on it. The signal carries no policy: this workflow's IF node IS the policy, and it lives here, on the client side.",
+    "readTheseFirst": [
+      "Submit is OFF on both arms. With it off the node needs no credential, opens no socket and bills nothing -- so 'how much of my workflow is even measurable?' is a free question. Turn it on, per arm, when you want billed observations.",
+      "Measurement Context ID is what keeps the two arms from sharing a baseline. The API normalises it, so the lane it actually used comes back in signal.measurementContext -- read that, not what you typed.",
+      "The IF node branches on signal.governance.decision AND on signal.governance.decisionBasis. Both arms can return FLAG, and only the basis separates a measured degradation from an evaluator outage. Escalating an outage as a content problem is the mistake this second test exists to prevent.",
+      "An AI Agent node with a Chat Model sub-node publishes no token count to read (n8n#26302, closed as not planned). Measure the model call directly, as below, or use Declared mode."
+    ]
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-220, 160]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { startedAt: Date.now() } }];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Start Timer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-40, 160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Name the capital of France in one word.\"}]\n}",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Call the model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [160, 160]
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Start Timer').first().json.startedAt }}",
+        "modelName": "={{ $json.model }}",
+        "submit": false,
+        "additional": {
+          "llmPrompt": "Name the capital of France in one word.",
+          "llmResponse": "={{ $json.choices[0].message.content }}",
+          "measurementContextId": "arm-a-observe-only"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Arm A — observe, never intervene",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [400, 20],
+      "notes": "The baseline. It reads the signal and does nothing with it. Without this arm, arm B has nothing to be compared against -- and 'the intervention helped' would be a claim rather than a measurement."
+    },
+    {
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ Date.now() - $('Start Timer').first().json.startedAt }}",
+        "modelName": "={{ $json.model }}",
+        "submit": false,
+        "additional": {
+          "llmPrompt": "Name the capital of France in one word.",
+          "llmResponse": "={{ $json.choices[0].message.content }}",
+          "measurementContextId": "arm-b-signal-feedback"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Arm B — observe, then route",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [400, 300],
+      "notes": "Same measurement, different lane. Everything that differs between the two arms must differ AFTER this node, not inside it."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-flag",
+              "operator": { "type": "string", "operation": "equals" },
+              "leftValue": "={{ $json.signal.governance.decision }}",
+              "rightValue": "FLAG"
+            },
+            {
+              "id": "cond-measured",
+              "operator": { "type": "string", "operation": "equals" },
+              "leftValue": "={{ $json.signal.governance.decisionBasis }}",
+              "rightValue": "measured_thresholds"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "IF — flagged on a MEASURED basis",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [640, 300],
+      "notes": "🔴 THIS NODE IS THE POLICY, and it lives here on purpose. The node returns a measurement and a verdict; it returns no threshold, no severity and no 'shouldIntervene'. What a FLAG is worth is the workflow author's call, and nobody else's. Both conditions matter: a FLAG whose basis is incomplete_measurement is an evaluator outage, not a content problem, and it belongs on the other branch."
+    },
+    {
+      "parameters": {
+        "jsCode": "// The intervention. Whatever your system does when quality is doubted:\n// retry with a stronger model, hand the turn to a human, soften the\n// answer, open a ticket. The only rule is that it happens HERE, in the\n// consuming system, and never inside the NeoMundi node.\n//\n// 🔴 And measure it afterwards. Submitting the post-intervention turn into\n// the SAME measurement context is what turns 'we intervened' into 'the\n// intervention changed the measurement'. Without that second observation\n// there is no efficacy to report, only an action taken.\nreturn [{ json: { ...$json, intervention: 'declared_by_workflow' } }];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Intervene — and then measure again",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The other branch. Reached when the decision is ALLOW, or when it is\n// FLAG on an incomplete measurement -- and those two are NOT the same\n// thing. Read signal.measurement.unmeasuredSignals to see which\n// instrument went quiet and why.\n//\n// ⚠ signal.measurement.stabilityScore is null when the aggregate was\n// withheld. null is a meaning, not a zero: treating it as 0 would read an\n// evaluator outage as the worst quality on the scale.\nreturn [{ json: { ...$json, intervention: 'none' } }];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000008",
+      "name": "No intervention — and say which case it was",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 400]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Start Timer", "type": "main", "index": 0 }]]
+    },
+    "Start Timer": {
+      "main": [[{ "node": "Call the model", "type": "main", "index": 0 }]]
+    },
+    "Call the model": {
+      "main": [
+        [
+          { "node": "Arm A — observe, never intervene", "type": "main", "index": 0 },
+          { "node": "Arm B — observe, then route", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Arm B — observe, then route": {
+      "main": [[{ "node": "IF — flagged on a MEASURED basis", "type": "main", "index": 0 }]]
+    },
+    "IF — flagged on a MEASURED basis": {
+      "main": [
+        [{ "node": "Intervene — and then measure again", "type": "main", "index": 0 }],
+        [{ "node": "No intervention — and say which case it was", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false,
+  "pinData": {}
+}

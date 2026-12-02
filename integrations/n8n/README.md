@@ -129,6 +129,62 @@ That block is a real output, copied from the end-to-end run of 2026-12-01.
 the most favourable value, and a measurement that was never taken must not
 be readable as a measurement of zero.
 
+### The signal — what the API said, handed to your workflow
+
+On a submitted observation the outcome carries a `signal` block. **Four
+levels, each under its own name, including the two that are empty** — an
+empty named slot is a statement, an omission is not.
+
+```json
+{
+  "status": "submitted",
+  "submitted": true,
+  "requestId": "req-…",
+  "signal": {
+    "measurement": {
+      "status": "partial",
+      "measuredSignals": ["semantic_risk", "factual_hallucination_score"],
+      "unmeasuredSignals": { "coherence_score": "coherence_service_unavailable" },
+      "stabilityScore": null
+    },
+    "governance": {
+      "decision": "FLAG",
+      "decisionBasis": "incomplete_measurement",
+      "reasons": ["Measurement incomplete: required signal(s) not measured (coherence_score)."]
+    },
+    "advisory": null,
+    "enforcement": { "applied": false, "by": null },
+    "measurementContext": { "id": "arm-b-signal-feedback", "source": "server_echo" }
+  }
+}
+```
+
+🔴 **No policy is imposed, and that is deliberate.** There is no
+`shouldStop`, no `intervene`, no threshold and no severity ranking anywhere
+in that block. NeoMundi measures and says so; **your workflow decides what a
+`FLAG` is worth.** An `IF` node reading
+`{{ $json.signal.governance.decision }}` is the whole mechanism — see
+[`examples/02_two_arms_signal_feedback.json`](examples/02_two_arms_signal_feedback.json).
+
+**Three things to read correctly, each of which bites otherwise:**
+
+| | |
+| --- | --- |
+| `stabilityScore: null` | 🔴 a **meaning**, not a missing value. The API withholds the aggregate when a required input was not measured. Treating `null` as `0` reads an evaluator outage as the worst quality on the scale |
+| `decisionBasis` | 🔴 **both** a measured degradation and an incomplete measurement come back as `FLAG`. Only this field separates them, and escalating an outage as a content problem is the mistake it exists to prevent |
+| `measurementContext.source` | `server_echo` means the API confirmed the lane. ⚠ `unavailable` means it did not — and the `id` is then `null`, **never** the value you typed. The API normalises what it receives, so your input is a request, not a fact |
+
+**Isolating an experimental arm** needs one field: `Measurement Context ID`
+under *Additional Fields*. It is written into
+`metadata.measurement_context_id`, which the API already honours — no new
+route, no new field on the server. Two arms with two different ids do not
+share a baseline.
+
+🟡 `advisory` is always `null` today: `POST /v1/govern` serves no
+recommendation block. It is published as `null` rather than omitted so you
+can tell *"no recommendation was made"* from *"a recommendation exists
+somewhere I did not look"*.
+
 ## 5. 🔴 The coverage limit you must know before wiring this
 
 **If your model call runs inside an AI Agent node with a Chat Model

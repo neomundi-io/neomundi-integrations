@@ -19,6 +19,11 @@
  * and this node disagree about what was measured.
  */
 
+// 🔴 Un import de TYPE, et rien d autre. `import type` est EFFACE a la
+// compilation : aucune dependance d execution n est ajoutee, et la regle
+// que l en-tete de ce fichier declare reste tenue a la lettre.
+import type { SurfacedSignal } from './outcome';
+
 /** The documented route. The base URL is never guessed; the caller supplies it. */
 export const GOVERN_PATH = '/v1/govern';
 /** The public, keyless, unbilled verification route. */
@@ -43,6 +48,9 @@ export interface GovernRequest {
   metadata?: Record<string, unknown>;
 }
 
+/** The response header the API echoes the measurement context in. */
+export const CONTEXT_HEADER = 'X-Measurement-Context';
+
 export interface GovernResponse {
   requestId: string | null;
   measurementVersion: string | null;
@@ -50,6 +58,14 @@ export interface GovernResponse {
   measurementStatus: string | null;
   /** The decoded body, so a workflow can read any field we do not name. */
   raw: unknown;
+  /**
+   * What the API said, assembled for the workflow.
+   *
+   * 🔴 Added because the two fields above were parsed and then DROPPED by the
+   * node. They stay, unchanged, so nothing that read them breaks; this is the
+   * shape a consumer is meant to hand over.
+   */
+  signal: SurfacedSignal;
 }
 
 /**
@@ -102,11 +118,27 @@ export class TransportError extends Error {
   }
 }
 
-/** A seam for tests: the same signature as global `fetch`. */
+/**
+ * A seam for tests: the same signature as global `fetch`.
+ *
+ * 🔴 `headers` IS OPTIONAL, AND THAT IS NOT A CONVENIENCE.
+ *
+ * The measurement context -- the lane an observation landed in, and therefore
+ * the experimental arm -- is NOT in the response body. The API echoes it in
+ * the `X-Measurement-Context` response header. So reading it requires this
+ * seam to carry headers.
+ *
+ * Optional, because a test double written before this field exists must keep
+ * compiling and must keep meaning what it meant: no headers available is
+ * reported as `source: 'unavailable'`, never as a guessed value. Widening a
+ * seam and making the widening mandatory are two different acts, and only the
+ * first is backward compatible.
+ */
 export type FetchLike = (url: string, init: Record<string, unknown>) => Promise<{
   ok: boolean;
   status: number;
   text: () => Promise<string>;
+  headers?: { get(name: string): string | null };
 }>;
 
 /**
@@ -187,15 +219,77 @@ export async function submitObservation(
   const audit = (obj.audit ?? {}) as Record<string, unknown>;
   const governance = (obj.governance ?? {}) as Record<string, unknown>;
   const measurement = (obj.measurement ?? {}) as Record<string, unknown>;
+  const quality = (obj.quality ?? {}) as Record<string, unknown>;
+
+  // 🔴 The context is read from the HEADER, and from nowhere else.
+  //
+  // The API normalises what the caller declared -- closed charset, hashed
+  // form beyond a length cap -- so the typed value and the lane an
+  // observation landed in can differ. Falling back to the caller's own
+  // metadata would hand the workflow a lane identifier the server may never
+  // have used. No headers available is reported as such.
+  const echoed = res.headers?.get(CONTEXT_HEADER) ?? null;
+  const contextId = typeof echoed === 'string' && echoed !== '' ? echoed : null;
+
+  const surfaced: SurfacedSignal = {
+    measurement: {
+      status: typeof measurement.status === 'string' ? measurement.status : null,
+      measuredSignals: asStringArray(obj.measured_signals),
+      // Left as the API shaped it: a map of signal name to cause. Flattening
+      // it would drop the causes, which are the half an operator acts on.
+      unmeasuredSignals: asRecord(obj.unmeasured_signals),
+      // 🔴 `asNumberOrNull`, not `Number(...)`: the API publishes `null` when
+      // the aggregate is withheld, and `Number(null)` is `0` -- the most
+      // favourable value on the scale. An outage must not read as a measured
+      // worst case.
+      stabilityScore: asNumberOrNull(quality.stability_score),
+    },
+    governance: {
+      decision: typeof governance.decision === 'string' ? governance.decision : null,
+      decisionBasis:
+        typeof governance.decision_basis === 'string' ? governance.decision_basis : null,
+      reasons: asStringArray(governance.reasons),
+    },
+    // No advisory block on this route. Stated, not omitted.
+    advisory: null,
+    enforcement: { applied: false, by: null },
+    measurementContext: {
+      id: contextId,
+      source: contextId === null ? 'unavailable' : 'server_echo',
+    },
+  };
 
   return {
     requestId: typeof obj.request_id === 'string' ? obj.request_id : null,
     measurementVersion:
       typeof audit.measurement_version === 'string' ? audit.measurement_version : null,
-    decision: typeof governance.decision === 'string' ? governance.decision : null,
-    measurementStatus: typeof measurement.status === 'string' ? measurement.status : null,
+    decision: surfaced.governance.decision,
+    measurementStatus: surfaced.measurement.status,
     raw: parsed,
+    signal: surfaced,
   };
+}
+
+/** A list of strings, or `null`. Never a partially coerced list. */
+function asStringArray(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.every((v) => typeof v === 'string') ? (value as string[]) : null;
+}
+
+/** A plain object, or `null`. */
+function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+/**
+ * A finite number, or `null`.
+ *
+ * 🔴 The guard that earns its keep: the API publishes `null` for a withheld
+ * aggregate, and every loose coercion in JavaScript turns that into `0`.
+ */
+function asNumberOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function truncate(s: string, n: number): string {

@@ -149,6 +149,14 @@ export class NeoMundi implements INodeType {
 						default: '',
 						description: 'Opaque object forwarded for tracing',
 					},
+					{
+						displayName: 'Measurement Context ID',
+						name: 'measurementContextId',
+						type: 'string',
+						default: '',
+						description:
+							'Isolates this lane from the account default, so an A/B arm does not share a baseline with the rest. Written into metadata.measurement_context_id, which the API already honours; the API normalises it, and the lane it actually used comes back in signal.measurementContext.',
+					},
 				],
 			},
 		],
@@ -228,7 +236,10 @@ async function measureOne(
 
 	const llmPrompt = asNonEmptyString(additional.llmPrompt);
 	const llmResponse = asNonEmptyString(additional.llmResponse);
-	const metadata = parseMetadata(additional.metadata);
+	const metadata = withMeasurementContext(
+		parseMetadata(additional.metadata),
+		asNonEmptyString(additional.measurementContextId),
+	);
 
 	try {
 		const res = await submitObservation({
@@ -272,6 +283,19 @@ async function measureOne(
 			latencyMs: decision.latencyMs as number,
 			...(modelName === undefined ? {} : { modelName }),
 			measurementVersion: res.measurementVersion,
+			// 🔴 LA LIGNE QUI MANQUAIT.
+			//
+			// `submitObservation` analysait deja `governance.decision` et
+			// `measurement.status` -- et cet appel les JETAIT. Un workflow
+			// apprenait donc QU on avait mesure, jamais CE QU on avait
+			// mesure, et ne pouvait brancher sur rien.
+			//
+			// ⚠ Et noter la collision de noms, qui a probablement nourri le
+			// defaut : `decision` ci-dessus est la variable LOCALE de
+			// `decide()`, l eligibilite du COMPTAGE DE JETONS. La decision de
+			// GOUVERNANCE est `res.signal.governance.decision`. Les deux mots
+			// sont les memes et les deux choses ne le sont pas.
+			signal: res.signal,
 		});
 	} catch (err) {
 		if (err instanceof TransportError) {
@@ -287,6 +311,39 @@ async function measureOne(
 
 function asNonEmptyString(v: unknown): string | undefined {
 	return typeof v === 'string' && v !== '' ? v : undefined;
+}
+
+/**
+ * Write the declared lane into the metadata the API already honours.
+ *
+ * 🔴 NO NEW TRANSPORT, AND NO NEW SERVER FIELD.
+ *
+ * `POST /v1/govern` resolves its measurement context from, in order, its own
+ * dedicated field then `metadata.measurement_context_id` then
+ * `metadata.campaign` -- the last two existing precisely "for integrations
+ * that already tag their campaigns". This node already forwards `metadata`.
+ * So an experimental arm needs one key written into an object that is already
+ * on the wire, and nothing else.
+ *
+ * 🔴 THE AUTHOR'S METADATA IS NEVER DROPPED, AND NEVER SILENTLY OVERRIDDEN.
+ *
+ * A dedicated field is more explicit than a hand-rolled JSON key, so it wins
+ * when both are set -- but only over that ONE key, and every other key the
+ * author wrote survives untouched. Spreading the author's object FIRST is
+ * what makes that true, and reversing the two lines would silently discard
+ * the field the UI pushed the author to fill in.
+ *
+ * ⚠ The API NORMALISES what it receives (closed charset, hashed beyond a
+ * length cap), so what goes out here is a request, not a fact. The lane
+ * actually used comes back in `signal.measurementContext`, read from the
+ * response header.
+ */
+function withMeasurementContext(
+	metadata: Record<string, unknown> | undefined,
+	contextId: string | undefined,
+): Record<string, unknown> | undefined {
+	if (contextId === undefined) return metadata;
+	return { ...(metadata ?? {}), measurement_context_id: contextId };
 }
 
 function parseMetadata(v: unknown): Record<string, unknown> | undefined {

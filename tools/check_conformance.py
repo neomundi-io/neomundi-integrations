@@ -427,6 +427,42 @@ def main() -> int:
             "commit, at the same time as whatever moved the manifest."
         )
 
+    # ------------------------------------------------------------------
+    # 5. Who hands a measurement result back to its host -- REPORTED, never blocking
+    # ------------------------------------------------------------------
+    #
+    # 🔴 Pourquoi ce releve est imprime, et pourquoi il ne bloque PERSONNE.
+    #
+    # Mesure du 2026-12-02 : AUCUNE des dix integrations ne restituait le
+    # signal du serveur a son hote. Le mot `decision` apparait dans plusieurs
+    # d'entre elles et designe chaque fois la decision LOCALE de soumettre --
+    # jamais `governance.decision`. Un hote apprenait donc QU'on avait mesure,
+    # jamais CE QU'on avait mesure.
+    #
+    # Ne rien restituer est une situation LEGITIME : une integration qui pose
+    # un span ou une metrique n'a pas forcement un endroit ou rendre un
+    # verdict. Le refuser transformerait une capacite en migration de dix
+    # manifestes. Le motif est celui de `PLAFOND_DE_LONGUEUR` dans `launch.py`,
+    # audite le meme jour : l'absent n'est pas refuse, il est DECLARE.
+    #
+    # 🟢 Ce que ce bloc achete : la question « quelle integration peut
+    # alimenter une politique cote hote ? » se lit en une ligne, au lieu de se
+    # deviner en ouvrant dix paquets.
+    porteuses = [i for i in active if i.surfaces_signal]
+    muettes = [i for i in active if not i.surfaces_signal]
+    print("\nsignal rendu a l'hote -- releve, non bloquant")
+    if porteuses:
+        for integration in porteuses:
+            print(f"    rend    {integration.slug:18s} "
+                  f"{', '.join(integration.signals_surfaced)}")
+    else:
+        print("    rend    (aucune)")
+    if muettes:
+        print(f"    muettes {len(muettes)}/{len(active)} : "
+              f"{', '.join(i.slug for i in muettes)}")
+        print("            -- declare, pas reproche : une integration peut "
+              "n'avoir aucun endroit ou rendre un verdict.")
+
     if failed:
         print(
             "\nREFUSED: at least one integration does not keep its own promises.",
