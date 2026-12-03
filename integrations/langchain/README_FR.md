@@ -217,9 +217,11 @@ Comment cela a été construit, ce qui a cassé en route et ce que cela a coût�
 
 ### `Outcome`
 
-`run_id`, `status`, `submitted`, `request_id`, `latency_ms`, `token_count`, `model_name`, `measurement_version`, `reason`, `error_type`.
+`run_id`, `status`, `submitted`, `request_id`, `latency_ms`, `token_count`, `model_name`, `model_source`, `measurement_version`, `reason`, `error_type`.
 
 `request_id` est la **seule** clé de corrélation fiable contre l'API. `run_id` est celui de LangChain ; le serveur ne le conserve pas comme identité. `error_type` porte le nom de classe de l'exception et jamais son message, qui pourrait contenir un prompt.
+
+`model_name` est le modèle que le fournisseur dit avoir **servi** l'appel quand le résultat de LangChain le porte (`model_source == "served"`), et celui que vous avez **demandé** sinon (`"asked"`). Voir [LIMITATIONS.md](LIMITATIONS.md) §4.
 
 ## Exécuter les tests
 
