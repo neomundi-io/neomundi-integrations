@@ -1,5 +1,5 @@
 /**
- * `RUNTIME-EXT-43` — l'opération « Record Consumer Action » du nœud.
+ * `RUNTIME-EXT-51` — l'opération « Record Consumer Action » du nœud.
  *
  * ⚠ **VÉRIFIÉE PAR LA CI, PAS SUR CE POSTE.** Le nœud importe
  * `NodeConnectionTypes` depuis `n8n-workflow` — un import de **valeur**, donc

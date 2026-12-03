@@ -352,8 +352,8 @@ await cas('la separation des trois axes est portee par la CHARGE, sur un vrai fl
       'consommateur decide, efficacite NON affirmee');
 });
 
-// ---------- 8. RUNTIME-EXT-43 : la REORIENTATION, sur un vrai flux
-dit('\n--- la reorientation attestee (RUNTIME-EXT-43) ---');
+// ---------- 8. RUNTIME-EXT-51 : la REORIENTATION, sur un vrai flux
+dit('\n--- la reorientation attestee (RUNTIME-EXT-51) ---');
 
 await cas('un signal satisfait DECLENCHE une seconde generation, qui ATTESTE l action', async () => {
   // (1) un vrai flux, interrompu par la politique de l auteur

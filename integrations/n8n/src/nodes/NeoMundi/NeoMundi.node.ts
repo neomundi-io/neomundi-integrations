@@ -965,7 +965,7 @@ function requestIdOf(done: Record<string, unknown> | null): string | null {
 }
 
 /**
- * `RUNTIME-EXT-43` — consigner ce que le workflow a FAIT, et le faire contrôler.
+ * `RUNTIME-EXT-51` — consigner ce que le workflow a FAIT, et le faire contrôler.
  *
  * 🟢 AUCUNE SOCKET, AUCUNE FACTURE. Cette opération ne mesure rien et n'appelle
  * rien : elle confronte une déclaration à la décision qui la précède. Un nœud
