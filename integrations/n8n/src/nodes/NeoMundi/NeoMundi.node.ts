@@ -88,7 +88,21 @@ export class NeoMundi implements INodeType {
 				name: 'neoMundiApi',
 				required: true,
 				displayOptions: {
-					show: { operation: ['measure', 'observeStream'] },
+					// 🔴 `recordAction` EST DECLAREE ICI, et elle ne lit AUCUNE
+					// credential.
+					//
+					// C'est contre-intuitif, et c'est pourtant obligatoire : n8n fait
+					// `.find()` sur la PREMIERE entree portant ce nom, puis leve
+					// `Credentials not found` si `displayParameter` est faux pour
+					// l'operation courante. Une operation absente de cette liste serait
+					// donc INUTILISABLE -- exactement le defaut livre une fois avec
+					// `show: { submit: [true] }`, et mesure dans une instance reelle.
+					//
+					// ⚠ Le cout, dit plutot que tu : le champ de credential s'affiche
+					// sur une operation qui ne l'ouvre jamais. C'est l'interface qui
+					// demande un peu trop, pas le comportement qui change --
+					// `recordAction` n'ouvre aucun socket et ne facture rien.
+					show: { operation: ['measure', 'observeStream', 'recordAction'] },
 				},
 			},
 		],
