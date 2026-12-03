@@ -23,6 +23,45 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - `Outcome.model_source`: `"served"`, `"asked"`, or `None` when no name
   exists. Says where `model_name` came from.
 
+- 🟢 **A real key-free path.** `NeoMundiCallbackHandler(submit=False)` now
+  builds with **no client, no `api_key` and no `base_url`**. It captures each
+  model call, prepares the payload that *would* be submitted, and opens no
+  socket. The mechanism is the one `litellm-neomundi` already proved; nothing
+  new was invented.
+- **`Outcome.prepared`** — a read-only mapping of what *would* be submitted:
+  token count, observed latency, model, mode, source type, RAG context
+  **count**, metadata **keys**, and the **lengths** of the prompt and
+  response. 🔴 Never their text, which is the SDK's own rule applied here for
+  the same reason.
+- **`handler.summary()`** — one readable block answering, in order: what did I
+  see, what is ready to measure, and what cannot be and why. ⚠ It says *ready
+  to measure*, never *measured*: a local capture is not a NeoMundi
+  measurement, and the two must never read alike.
+- **`examples/00_cinq_minutes_sans_cle.py`** — runs on a bare install, no key,
+  no provider, no network. Executed as published.
+- 24 acceptance tests (`tests/test_sans_cle.py`), written before the code.
+
+### Fixed
+
+- 🔴 **The published 0.2.1 page promised what the package refused.** It said
+  *"Wire it up for free first. `submit=False` measures latency locally and
+  opens no socket"* with a `client_or_credentials` placeholder, while all
+  three key-free forms raised `ValueError`. Measured in a clean environment
+  from PyPI on 2026-12-03. ⚠ The README **on `main`** did disclose it and
+  prescribed a placeholder key; that workaround is no longer needed.
+- The error raised when a key really is required now **names the way out**,
+  as five sibling connectors already did: *"…or submit=False to capture and
+  prepare locally, without a key."*
+
+### Unchanged
+
+- 🟢 **Backward compatible.** `client=`, `api_key=`+`base_url=`, and either
+  with `submit=True`/`False` behave exactly as before. The only difference is
+  that `client=None, submit=False` builds instead of raising.
+- 🔴 No measurement engine, no score, no threshold, no local judgement — and
+  no new dependency.
+
+
 ## 0.2.1 — released 2026-11-30
 
 ### Fixed

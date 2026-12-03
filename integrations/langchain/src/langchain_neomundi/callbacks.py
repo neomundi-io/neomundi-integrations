@@ -28,6 +28,8 @@ from uuid import UUID
 from langchain_core.callbacks import BaseCallbackHandler
 from neomundi import NeoMundiClient
 
+from .local import LocalTrace
+
 __all__ = [
     "NeoMundiCallbackHandler",
     "Outcome",
@@ -96,6 +98,12 @@ class Outcome:
     #: Exception class name when one was caught. Never the message, which
     #: could carry a prompt or a key fragment.
     error_type: str | None = None
+    #: 🔴 **What would be submitted, never what was measured.** Set on the
+    #: key-free path so a developer can read the payload he is about to hand
+    #: over -- token count, observed latency, model, and the LENGTHS of the
+    #: prompt and response, never their text. ⚠ `None` on a submitted
+    #: outcome, where the server's own answer is the record that matters.
+    prepared: Mapping[str, Any] | None = None
 
     def __bool__(self) -> bool:  # pragma: no cover - convenience only
         return self.submitted
@@ -340,15 +348,23 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
         if not 0.0 <= float(sample_rate) <= 1.0:
             raise ValueError("sample_rate must be between 0.0 and 1.0")
 
-        if client is None:
-            if not api_key or not base_url:
-                raise ValueError(
-                    "Pass either an existing client, or both api_key and "
-                    "base_url. The SDK never assumes a host."
-                )
-            client = NeoMundiClient(api_key=api_key, base_url=base_url)
-        elif api_key or base_url:
+        # 🔴 Le mecanisme repris de `litellm-neomundi`, qui l'avait deja
+        # eprouve : sans client ET sans identifiants, `submit=False` suffit.
+        # ⚠ Avant le 2026-12-03 cette branche levait meme avec `submit=False`,
+        # alors que le README publie promettait *« wire it up for free
+        # first »*. Mesure dans un environnement vierge depuis PyPI : on
+        # promettait gratuit et on exigeait une cle.
+        if client is not None and (api_key or base_url):
             raise ValueError("Pass either a client or api_key/base_url, not both.")
+        if client is None and (api_key or base_url):
+            if not api_key or not base_url:
+                raise ValueError("Pass both api_key and base_url. The SDK never assumes a host.")
+            client = NeoMundiClient(api_key=api_key, base_url=base_url)
+        if client is None and submit:
+            raise ValueError(
+                "Pass either an existing client, or both api_key and base_url -- "
+                "or submit=False to capture and prepare locally, without a key."
+            )
 
         self._client = client
         self._sample_rate = float(sample_rate)
@@ -381,6 +397,60 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
     def last_outcome(self) -> Outcome | None:
         with self._lock:
             return self._outcomes[-1] if self._outcomes else None
+
+    def summary(self) -> str:
+        """Ce que vos appels ont produit, en clair, en une seconde de lecture.
+
+        🔴 **Ecrit pour etre imprime par un developpeur qui ne connait pas
+        NeoMundi.** Il repond a trois questions dans cet ordre : qu'est-ce que
+        j'ai vu, qu'est-ce qui est pret a etre mesure, et qu'est-ce qui ne
+        peut pas l'etre et pourquoi.
+
+        ⚠ **Les mots sont choisis.** Un enregistrement local est dit *ready to
+        measure*, jamais *measured* : la mesure est ce que le moteur NeoMundi
+        produit, et aucune n'a eu lieu ici. 🔴 Confondre les deux serait
+        presenter une capture comme une mesure.
+        """
+        resultats = self.outcomes
+        if not resultats:
+            return (
+                "NeoMundi: no LLM call seen yet.\n"
+                "Attach the handler to a call, then print this again."
+            )
+        prets = [o for o in resultats if o.status == NOT_SUBMITTED_LOCAL_ONLY]
+        soumis = [o for o in resultats if o.submitted]
+        refuses = [o for o in resultats if o.status == NOT_SUBMITTED_NO_TOKEN_COUNT]
+        autres = [o for o in resultats if o not in prets and o not in soumis and o not in refuses]
+
+        lignes = []
+        if soumis:
+            lignes.append(f"NeoMundi: {len(resultats)} LLM call(s) seen, {len(soumis)} measured.")
+        else:
+            lignes.append(
+                f"NeoMundi: {len(resultats)} LLM call(s) seen. "
+                "Local only -- nothing left this process."
+            )
+        for o in prets:
+            jetons = f"{o.token_count} tokens" if o.token_count is not None else "no token count"
+            duree = f"{o.latency_ms:.0f} ms" if o.latency_ms is not None else "no latency"
+            lignes.append(
+                f"  ready to measure   {o.model_name or 'model unknown'}, {jetons}, {duree}"
+            )
+        for o in soumis:
+            lignes.append(
+                f"  measured           {o.model_name or 'model unknown'}, request_id {o.request_id}"
+            )
+        for _ in refuses:
+            lignes.append("  cannot be measured no token count was declared, and none is invented")
+        for o in autres:
+            lignes.append(f"  {o.status}")
+        if not soumis:
+            lignes.append(
+                "What activation adds: the measurement itself -- NeoMundi's signals on "
+                "this interaction, their signed audit, and a request_id that makes the "
+                "result re-readable. Not a delivery service."
+            )
+        return "\n".join(lignes)
 
     @property
     def submitted_count(self) -> int:
@@ -507,15 +577,27 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
 
         rag_context = self._context_for(run_id, parent_run_id)
         metadata = dict(self._metadata)
-        trace = self._client.trace(
-            client_trace_id=key,
-            submit=self._submit,
-            model_name=model_name,
-            mode=self._mode,
-            source_type=self._source_type,
-            rag_context=rag_context or None,
-            metadata=metadata or None,
-        )
+        if self._client is None:
+            # 🔴 Capture et PREPARE. Ne mesure pas, n'ouvre aucun socket, ne
+            # calcule aucun score -- voir `local.py`.
+            trace = LocalTrace(
+                client_trace_id=key,
+                model_name=model_name,
+                mode=self._mode,
+                source_type=self._source_type,
+                rag_context=rag_context or None,
+                metadata=metadata or None,
+            )
+        else:
+            trace = self._client.trace(
+                client_trace_id=key,
+                submit=self._submit,
+                model_name=model_name,
+                mode=self._mode,
+                source_type=self._source_type,
+                rag_context=rag_context or None,
+                metadata=metadata or None,
+            )
         trace.__enter__()
         with self._lock:
             self._pending[key] = _Pending(
@@ -623,7 +705,17 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
                 model_name=getattr(record, "model_name", None) or model_name,
                 model_source=model_source,
                 measurement_version=measurement_version,
-                reason=None if submitted else "submit=False: nothing left the process",
+                # 🔴 Ce qui AURAIT ete soumis, et seulement sur le chemin local.
+                # Sur une mesure soumise, la reponse du serveur est le releve qui
+                # compte, et republier l entree a cote d elle inviterait a les
+                # confondre.
+                prepared=None if submitted else getattr(record, "prepared", None),
+                reason=(
+                    None
+                    if submitted
+                    else "submit=False: captured and prepared locally, nothing left "
+                    "the process. Read `prepared` to see the payload, and `summary()` for a sentence."
+                ),
             )
         )
 
