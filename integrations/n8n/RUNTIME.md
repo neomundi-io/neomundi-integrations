@@ -112,6 +112,25 @@ Il existe pour une raison précise : **sans lui, « aucun signal » est ambigu.*
 }
 ```
 
+### 🔴 Et si `done.runtime` est **absent** ?
+
+Alors l'instance que vous appelez est **antérieure à cette fonctionnalité**.
+
+C'est **mesuré** : le modèle de requête du serveur **ignore** les champs qu'il
+ne connaît pas (`extra` non déclaré → défaut Pydantic « ignore »). Une instance
+ancienne qui reçoit `runtime: true` ne renvoie donc **pas** d'erreur `422` —
+elle **ne fait rien**, en silence.
+
+| ce que vous observez | ce que cela veut dire |
+|---|---|
+| `done.runtime` **présent**, `enabled: true` | le canal tourne |
+| `done.runtime` **présent**, `enabled: false` | lisez `resolved_from` : vous l'avez coupé, ou le plafond a refusé |
+| `done.runtime` **absent** | 🔴 l'instance ne connaît pas l'option — **mettez le serveur à jour**, le réglage du nœud n'y changera rien |
+
+🟢 **Conséquence rassurante** : activer le réglage ne peut **pas** casser un
+workflow pointé sur une instance ancienne. Il sera inerte, et l'absence du bloc
+vous le dira.
+
 ---
 
 ## 5. Un scénario de gouvernance en exécution
