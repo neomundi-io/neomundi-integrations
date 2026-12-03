@@ -236,3 +236,77 @@ drift measure**.
 on a `stable` control was **25 %**, and the obvious remedies were **tested
 and do not work**. An arm whose intervention fires once in four for nothing
 will show an effect that is not the one being looked for.
+
+## 15. 🔴 A branch in the n8n graph before the generation ends is impossible
+
+Not a gap in this node, and no version of it will change this. An ordinary n8n
+node returns its items at the **end** of its execution; there is no mechanism
+for a node to emit halfway through.
+
+Measured on n8n 3.4.1's shipped source (`n8n-nodes-base` 3.4.1,
+`@n8n/task-runner` 3.4.1) on 2026-12-03 — three native paths, three
+independent blockers:
+
+| path | measured blocker |
+| --- | --- |
+| `SseTrigger` | `inputs: []` — a trigger, nothing connects into it. Its only parameter is `url`, so it issues a **GET** and cannot carry the body of `POST /v1/govern/stream`. It wires `eventSource.onmessage` only, so a **named** event such as `governance_signal` is never delivered. And `this.emit([...])` starts one **execution** per event, not a branch in a running one. |
+| `HttpRequest` V3 | response formats are `autodetect` / `file` / `json` / `text`. None streams: it buffers. |
+| `Code` | JavaScript always runs in `JsTaskRunnerSandbox`, out of process. `getNativeVariables()` is the **exhaustive** globals list — `Buffer`, the seven timers, `btoa`/`atob`, the four `Text*Coder*`, `FormData`. No `fetch`, no `EventSource`, no `http`, no `ReadableStream`; `allowedBuiltInModules` / `allowedExternalModules` default to empty. Its only network access is `helpers.httpRequest*`, which buffers. |
+
+🔴 **An earlier claim in this chantier's DIAG — "n8n has no SSE trigger" — was
+wrong**, and is corrected here: `SseTrigger` exists in the 432-node catalogue.
+Measuring its shipped source is what established that it still cannot do the
+job, for the three reasons above rather than for the reason first asserted.
+
+**What this node does instead:** a community node runs in n8n's own process,
+where `fetch` is available (the scanner forbids `globalThis` and the timer
+globals, not `fetch`). So the node reads the stream itself and offers a branch
+in the **consumer's execution path** — it stops reading when a condition the
+author declared occurs. The difference between the two matters, and
+conflating them would promise something n8n cannot do.
+
+## 16. 🔴 An early stop produces a turn with NO closing measurement
+
+Measured on 2026-12-03, 15 isolated turns against the real server over a real
+socket:
+
+| arm | ending | fragments read | `done` | observation persisted |
+| --- | --- | --- | --- | --- |
+| `never` | `stream_completed` | 241 / 241 | 5/5 | **5/5** |
+| `freshness` (degraded scenario) | `stream_stopped_by_workflow` | **140 / 241** | 0/5 | **0/5** |
+| `any_signal` | `stream_stopped_by_workflow` | **20 / 241** | 0/5 | **0/5** |
+
+Stopping **abandons the generation**. Your provider still bills what it
+generated; NeoMundi persists **nothing**, so there is nothing to re-read and
+no `requestId` to join on. An arm that stops this way therefore produces turns
+**without a closing aggregate**, and comparing its averages to a complete
+arm's compares two different populations.
+
+## 17. ⚠ A `freshness` stop condition does nothing until an evaluator degrades
+
+Measured the same day, same bench. In the **nominal** scenario the condition
+fired **0/5**: with healthy evaluators nothing goes stale, so an arm declaring
+`freshness` is byte-for-byte an arm declaring `never` — 3 signals, 241
+fragments, a complete observation. In the **degraded** scenario (coherence
+evaluator dead across evaluator calls 3→11) it fired **5/5**, on sequence 4.
+
+So the condition is real but **conditional on a defect occurring**. A workflow
+that declares it and sees no effect is not mis-wired; it is running on a
+healthy instrument.
+
+## 18. ⚠ What the real-socket qualification does NOT establish
+
+The server in that bench is the real `govern-v3` router served by uvicorn, and
+the consumer is the node's real compiled code. Three things are substituted,
+and each bounds what the numbers mean:
+
+- **The model provider** is a deterministic double — a real call would bill a
+  third party, with no spending authorisation. Its fragment cadence is
+  **regular** where a real provider's is irregular, so the reception latencies
+  (first signal at 16–21 ms, 62–77 ms of stream still to come) are a **bound
+  in regular conditions**, not a production prediction.
+- **The evaluators** are the same doubles as the L1/L4 benches, so the
+  scenarios stay reproducible.
+- **n8n itself is absent.** The consumer is `consumeStream`, not the node
+  loaded by a running n8n instance. Nothing here measures n8n's own execution
+  overhead around the node.

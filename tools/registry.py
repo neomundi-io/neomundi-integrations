@@ -71,6 +71,12 @@ DEFAULT_RUNTIME = "python"
 #: the API echoes it in the `X-Measurement-Context` RESPONSE HEADER, not in
 #: the body. A third vocabulary, after the server's and the library's, would
 #: be the worst option -- the rule `outcome.ts` already states.
+#: 🔴 DEUX SURFACES, ET CHAQUE ENTREE DIT LAQUELLE LA SERT.
+#:
+#: Les huit premieres viennent de `POST /v1/govern` -- l agregat de CLOTURE.
+#: Les cinq suivantes viennent de l evenement `governance_signal` du flux --
+#: l etat PROVISOIRE a mi-generation. Les melanger sans le dire laisserait
+#: lire un nombre provisoire comme un nombre publie, et ce sont deux echelles.
 SIGNALS_SURFACED = {
     "decision": "governance.decision -- ALLOW or FLAG, the engine's verdict",
     "decision_basis": "governance.decision_basis -- measured thresholds, or an incomplete measurement",
@@ -80,6 +86,29 @@ SIGNALS_SURFACED = {
     "unmeasured_signals": "the signals that did not, and the cause of each",
     "stability_score": "quality.stability_score -- null when the aggregate is withheld",
     "measurement_context_id": "the lane the observation landed in, read from the X-Measurement-Context response header",
+    # --- `governance_signal`, le flux : etat PROVISOIRE a mi-generation ---
+    "signal_freshness": (
+        "governance_signal.measurement.signals_fresh / signals_stale -- which "
+        "measured inputs are still within their freshness bound and which aged "
+        "past it. A property of the INSTRUMENT, never of the content."
+    ),
+    "provisional_stability": (
+        "governance_signal.measurement.stability_score, labelled by value_kind "
+        "-- computed on a window, NOT comparable to the closing aggregate"
+    ),
+    "signal_temporality": (
+        "governance_signal.sequence / emitted_at / at_token -- where in the "
+        "generation the signal was emitted, so a consumer detects loss or "
+        "disorder without a clock"
+    ),
+    "change_causes": (
+        "governance_signal.changed -- what moved since the previous emission. "
+        "The only basis on which a consumer branch usefully fires."
+    ),
+    "signal_request_id": (
+        "governance_signal.request_id -- the same id the closing observation is "
+        "persisted under, so an intra-generation signal names verifiable proof"
+    ),
 }
 
 #: 🔴 AN ABSENT DECLARATION IS A DECLARATION, NOT A DEFECT.

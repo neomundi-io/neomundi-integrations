@@ -10,6 +10,13 @@ import { NodeConnectionTypes } from 'n8n-workflow';
 import { decide } from '../../core/decide';
 import { REFUSALS, refused, submitted, type Outcome } from '../../core/outcome';
 import { submitObservation, TransportError } from '../../core/submit';
+import {
+	consumeStream,
+	STOP_NEVER,
+	STOP_WHEN_VALUES,
+	type StopWhen,
+	type StreamRequestBody,
+} from '../../core/stream';
 
 /**
  * The NeoMundi node.
@@ -60,12 +67,24 @@ export class NeoMundi implements INodeType {
 							'Submit one observation for a model call the workflow already made',
 						action: 'Measure a model interaction',
 					},
+					{
+						name: 'Observe Governed Generation',
+						value: 'observeStream',
+						description:
+							'Run a generation THROUGH NeoMundi and read its intra-generation signals as they arrive. Experimental.',
+						action: 'Observe a governed generation',
+					},
 				],
+				// 🔴 `measure` RESTE le defaut, et c est la garantie de
+				// compatibilite : un workflow existant ne porte aucun champ
+				// `operation`, `getNodeParameter` rend donc le defaut, et son
+				// chemin est celui d avant -- a l octet.
 				default: 'measure',
 			},
 			{
 				displayName: 'Token Count Source',
 				name: 'mode',
+				displayOptions: { show: { operation: ['measure'] } },
 				type: 'options',
 				default: 'auto',
 				description:
@@ -90,13 +109,14 @@ export class NeoMundi implements INodeType {
 				name: 'declaredTokenCount',
 				type: 'number',
 				default: 0,
-				displayOptions: { show: { mode: ['declared'] } },
+				displayOptions: { show: { operation: ['measure'], mode: ['declared'] } },
 				description:
 					'The provider own token count for this interaction. Nothing is substituted if it is not a positive integer.',
 			},
 			{
 				displayName: 'Latency (Ms)',
 				name: 'latencyMs',
+				displayOptions: { show: { operation: ['measure'] } },
 				type: 'number',
 				default: 0,
 				required: true,
@@ -106,6 +126,7 @@ export class NeoMundi implements INodeType {
 			{
 				displayName: 'Model Name',
 				name: 'modelName',
+				displayOptions: { show: { operation: ['measure'] } },
 				type: 'string',
 				default: '',
 				description:
@@ -114,6 +135,7 @@ export class NeoMundi implements INodeType {
 			{
 				displayName: 'Submit',
 				name: 'submit',
+				displayOptions: { show: { operation: ['measure'] } },
 				type: 'boolean',
 				default: false,
 				description:
@@ -122,6 +144,7 @@ export class NeoMundi implements INodeType {
 			{
 				displayName: 'Additional Fields',
 				name: 'additional',
+				displayOptions: { show: { operation: ['measure'] } },
 				type: 'collection',
 				placeholder: 'Add Field',
 				default: {},
@@ -159,12 +182,212 @@ export class NeoMundi implements INodeType {
 					},
 				],
 			},
+			// ==========================================================
+			// Operation « Observe Governed Generation » -- EXPERIMENTAL
+			//
+			// 🔴 CE QUE CETTE OPERATION FAIT DE DIFFERENT, ET QU IL FAUT DIRE
+			//
+			// `measure` observe un appel que le workflow a DEJA fait. Celle-ci
+			// FAIT l appel, a travers NeoMundi, pour pouvoir en lire les
+			// signaux pendant qu il se deroule. Elle engage donc DEUX
+			// facturations -- celle du fournisseur de modele et celle de
+			// NeoMundi -- et c est pourquoi son interrupteur est a l arret par
+			// defaut et le dit en clair.
+			//
+			// 🔴 ET LA LIMITE STRUCTURELLE, DITE ICI PLUTOT QUE DECOUVERTE
+			//
+			// Un nœud n8n rend ses elements A LA FIN de son execution. Une
+			// bifurcation DANS LE GRAPHE avant la fin de la generation est
+			// donc impossible, et aucune version de ce nœud ne la rendra
+			// possible. Ce qui est possible : le nœud cesse de lire quand une
+			// condition DECLAREE PAR L AUTEUR se produit -- une bifurcation
+			// dans le chemin d execution du consommateur.
+			// ==========================================================
+			{
+				displayName: 'Prompt',
+				name: 'streamPrompt',
+				type: 'string',
+				typeOptions: { rows: 4 },
+				default: '',
+				required: true,
+				displayOptions: { show: { operation: ['observeStream'] } },
+				description: 'The prompt to send through the governed generation',
+			},
+			{
+				displayName: 'Run Generation',
+				name: 'runStream',
+				type: 'boolean',
+				default: false,
+				displayOptions: { show: { operation: ['observeStream'] } },
+				description:
+					'Whether to actually run the generation. OFF by default: when off, nothing is sent, no socket is opened, and NOTHING IS BILLED -- the node reports what it would have requested. Turning it on bills BOTH your model provider and NeoMundi.',
+			},
+			{
+				displayName: 'Stop Reading When',
+				name: 'stopWhen',
+				type: 'options',
+				default: 'never',
+				displayOptions: { show: { operation: ['observeStream'] } },
+				description:
+					'Your own condition for abandoning the generation early. NeoMundi recommends none of these and applies none of them: the choice is yours, and the result says which one fired.',
+				options: [
+					{
+						name: 'Never (Read to the End)',
+						value: 'never',
+						description:
+							'Read every signal and the closing measurement. The only value that produces a complete observation.',
+					},
+					{
+						name: 'A Signal Went Stale',
+						value: 'freshness',
+						description:
+							'Stop when the signal reports that a measured input aged past its freshness bound',
+					},
+					{
+						name: 'Stability Moved',
+						value: 'stability',
+						description:
+							'Stop when the provisional stability value moved beyond the signal resolution',
+					},
+					{
+						name: 'Coverage Changed',
+						value: 'coverage',
+						description:
+							'Stop when the set of measurable signals changed',
+					},
+					{
+						name: 'Any Signal at All',
+						value: 'any_signal',
+						description:
+							'Stop on the first signal received. Useful to measure reception latency; it abandons almost every generation.',
+					},
+				],
+			},
+			{
+				displayName: 'Signal Output',
+				name: 'signalOutput',
+				type: 'options',
+				default: 'summary',
+				displayOptions: { show: { operation: ['observeStream'] } },
+				description: 'How the received signals are handed back to the workflow',
+				options: [
+					{
+						name: 'One Item for the Whole Stream',
+						value: 'summary',
+						description:
+							'A single item carrying the signals, the ending, and the closing measurement',
+					},
+					{
+						name: 'One Item per Signal',
+						value: 'perSignal',
+						description:
+							'One item per signal plus a final item for the stream itself, so a Switch node can route on each signal',
+					},
+				],
+			},
+			{
+				displayName: 'Generation Options',
+				name: 'streamOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: { show: { operation: ['observeStream'] } },
+				options: [
+					{
+						displayName: 'Max Tokens',
+						name: 'maxTokens',
+						type: 'number',
+						default: 0,
+						description:
+							'Left out when zero, so the server default applies rather than one invented here',
+					},
+					{
+						displayName: 'Measurement Context ID',
+						name: 'measurementContextId',
+						type: 'string',
+						default: '',
+						description:
+							'Isolates this lane, so an A/B arm does not share a baseline with the rest. Written into metadata.measurement_context_id, which the API already honours.',
+					},
+					{
+						displayName: 'Metadata (JSON)',
+						name: 'metadata',
+						type: 'json',
+						default: '',
+						description: 'Opaque object forwarded for tracing',
+					},
+					{
+						displayName: 'Model',
+						name: 'model',
+						type: 'string',
+						default: '',
+						description: 'Model identifier. Left out when empty.',
+					},
+					{
+						displayName: 'Provider',
+						name: 'provider',
+						type: 'string',
+						default: '',
+						description: 'Provider identifier. Left out when empty.',
+					},
+					{
+						displayName: 'System Prompt',
+						name: 'systemPrompt',
+						type: 'string',
+						default: '',
+					},
+					{
+						displayName: 'Temperature',
+						name: 'temperature',
+						type: 'number',
+						default: 0,
+						typeOptions: { minValue: 0, maxValue: 2, numberPrecision: 2 },
+						description:
+							'Left out when zero, so the server default applies. Set it explicitly to pin a value.',
+					},
+					{
+						displayName: 'Timeout (Ms)',
+						name: 'timeoutMs',
+						type: 'number',
+						default: 300000,
+						description:
+							'How long the node waits on the stream before giving up',
+					},
+				],
+			},
 		],
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
 		const out: INodeExecutionData[] = [];
+
+		// 🔴 Lu UNE fois, hors de la boucle : l operation est `noDataExpression`,
+		// donc elle ne peut pas varier d un element a l autre, et la lire par
+		// element suggererait le contraire.
+		const operation = this.getNodeParameter('operation', 0, 'measure') as string;
+
+		if (operation === 'observeStream') {
+			for (let i = 0; i < items.length; i++) {
+				try {
+					out.push(...(await observeOne(this, i)));
+				} catch (err) {
+					if (!this.continueOnFail()) throw err;
+					out.push({
+						json: {
+							status: 'refused',
+							refusal: REFUSALS.TRANSPORT_ERROR,
+							// ⚠ Le message de `StreamError` ne recopie jamais le corps
+							// de la requete : la cle du fournisseur n atteint donc pas
+							// cet element de workflow.
+							detail: (err as Error).message,
+						} as unknown as IDataObject,
+						pairedItem: { item: i },
+					});
+				}
+			}
+			return [out];
+		}
 
 		for (let i = 0; i < items.length; i++) {
 			let outcome: Outcome;
@@ -360,4 +583,216 @@ function parseMetadata(v: unknown): Record<string, unknown> | undefined {
 		}
 	}
 	return undefined;
+}
+
+/**
+ * Observer une generation gouvernee, et rendre ses signaux au workflow.
+ *
+ * 🔴 CE QUE CETTE FONCTION NE FAIT PAS, ET NE FERA PAS
+ *
+ * Elle n agit sur rien. Elle ouvre le flux, lit ce qui arrive, et le rend.
+ * Quand l auteur a declare une condition d arret et qu elle se produit, elle
+ * cesse de lire -- c est le WORKFLOW qui a agi, et le resultat le nomme par
+ * `stoppedEarly` / `stoppedOn`. Le signal du serveur, lui, continue de porter
+ * `enforcement.applied: false`, qui reste vrai : NeoMundi n a rien applique.
+ *
+ * 🔴 ET L INTERRUPTEUR EST A L ARRET PAR DEFAUT
+ *
+ * `runStream` vaut `false` tant que l auteur ne l a pas arme. Dans cet etat la
+ * fonction n ouvre AUCUN socket et ne facture rien : elle rend ce qu elle
+ * AURAIT demande, pour que l auteur puisse verifier son cablage avant de
+ * payer. C est la meme discipline que `submit` sur l autre operation.
+ */
+async function observeOne(
+	ctx: IExecuteFunctions,
+	i: number,
+): Promise<INodeExecutionData[]> {
+	const prompt = (ctx.getNodeParameter('streamPrompt', i, '') as string).trim();
+	const run = ctx.getNodeParameter('runStream', i, false) as boolean;
+	const stopWhenRaw = ctx.getNodeParameter('stopWhen', i, STOP_NEVER) as string;
+	const output = ctx.getNodeParameter('signalOutput', i, 'summary') as string;
+	const opts = ctx.getNodeParameter('streamOptions', i, {}) as Record<string, unknown>;
+
+	// 🔴 Une valeur hors domaine est REFUSEE, jamais rabattue sur `never`.
+	//
+	// La rabattre ferait lire le flux jusqu au bout alors que l auteur a
+	// demande un arret : il croirait sa condition active et elle serait morte.
+	// Exactement la derive que `STOP_WHEN_VALUES` existe pour attraper.
+	if (!STOP_WHEN_VALUES.includes(stopWhenRaw as StopWhen)) {
+		return [
+			{
+				json: {
+					status: 'refused',
+					refusal: REFUSALS.INTERNAL_ERROR,
+					detail:
+						`"${stopWhenRaw}" is not a stop condition this node can honour. ` +
+						`Known: ${STOP_WHEN_VALUES.join(', ')}.`,
+				} as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+	const stopWhen = stopWhenRaw as StopWhen;
+
+	if (prompt === '') {
+		return [
+			{
+				json: {
+					status: 'refused',
+					refusal: REFUSALS.INTERNAL_ERROR,
+					detail: 'the prompt is empty, so there is nothing to generate or observe',
+				} as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+
+	const metadata = withMeasurementContext(
+		parseMetadata(opts.metadata),
+		asNonEmptyString(opts.measurementContextId),
+	);
+
+	// 🔴 Un champ laisse a zero ou vide est OMIS, jamais defaulte ici : le
+	// serveur documente ses propres valeurs par defaut, et en inventer une dans
+	// le connecteur ferait divorcer ce nœud et le SDK sur ce qui a ete demande.
+	const generation = {
+		...(asNonEmptyString(opts.model) === undefined ? {} : { model: opts.model as string }),
+		...(asNonEmptyString(opts.provider) === undefined
+			? {}
+			: { provider: opts.provider as string }),
+		...(asNonEmptyString(opts.systemPrompt) === undefined
+			? {}
+			: { systemPrompt: opts.systemPrompt as string }),
+		...(positive(opts.maxTokens) === undefined ? {} : { maxTokens: positive(opts.maxTokens) }),
+		...(positive(opts.temperature) === undefined
+			? {}
+			: { temperature: positive(opts.temperature) }),
+		...(metadata === undefined ? {} : { metadata }),
+	};
+
+	if (!run) {
+		// 🟢 L ESSAI A BLANC. Rien n est envoye, rien n est facture, et le
+		// cablage est verifiable -- y compris le bras experimental.
+		return [
+			{
+				json: {
+					status: 'refused',
+					refusal: REFUSALS.LOCAL_ONLY,
+					detail:
+						'Run Generation is off: no socket was opened and NOTHING WAS BILLED. ' +
+						'This is what would have been requested.',
+					wouldRequest: {
+						promptLength: prompt.length,
+						stopWhen,
+						signalOutput: output,
+						...generation,
+					},
+				} as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+
+	const creds = (await ctx.getCredentials('neoMundiApi')) as {
+		apiKey: string;
+		baseUrl: string;
+		providerApiKey?: string;
+	};
+
+	// 🔴 La cle du fournisseur vient de la CREDENTIAL, jamais d un parametre de
+	// nœud : un parametre est visible dans le workflow, exporte avec lui et
+	// journalise avec ses executions. Une cle de fournisseur n a rien a faire
+	// la.
+	const providerApiKey = (creds.providerApiKey ?? '').trim();
+	if (providerApiKey.length < 10) {
+		return [
+			{
+				json: {
+					status: 'refused',
+					refusal: REFUSALS.INTERNAL_ERROR,
+					detail:
+						'this operation needs the Provider API Key on the NeoMundi credential: ' +
+						'the generation runs through NeoMundi and NeoMundi calls your provider with it',
+				} as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+
+	const request: StreamRequestBody = {
+		prompt,
+		providerApiKey,
+		...generation,
+	};
+
+	const result = await consumeStream({
+		baseUrl: creds.baseUrl,
+		apiKey: creds.apiKey,
+		request,
+		stopWhen,
+		timeoutMs: positive(opts.timeoutMs) ?? 300_000,
+	});
+
+	// Ce qui est vrai du FLUX, quel que soit le mode de restitution.
+	const streamItem = {
+		status: 'observed',
+		ending: result.ending,
+		signalCount: result.signals.length,
+		chunksSeen: result.chunksSeen,
+		totalMs: result.totalMs,
+		// 🔴 Ce que LE WORKFLOW a fait -- et non ce que NeoMundi a fait.
+		stoppedEarly: result.stoppedEarly,
+		stoppedOn: result.stoppedOn,
+		// 🔴 `null` quand le flux n est pas alle au bout, et c est un FAIT a
+		// porter : un arret precoce signifie qu AUCUNE observation n a ete
+		// persistee pour ce tour. Comparer les moyennes d un bras qui s arrete
+		// a celles d un bras complet comparerait deux populations differentes.
+		done: result.done,
+		requestId: requestIdOf(result.done),
+	};
+
+	if (output !== 'perSignal') {
+		return [
+			{
+				json: { ...streamItem, signals: result.signals } as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+
+	// Un element par signal, PUIS le flux -- dans l ordre de reception, pour
+	// qu un Switch puisse router sur chacun sans perdre la chronologie.
+	return [
+		...result.signals.map((r) => ({
+			json: {
+				status: 'signal',
+				receivedAfterMs: r.receivedAfterMs,
+				signal: r.signal,
+			} as unknown as IDataObject,
+			pairedItem: { item: i },
+		})),
+		{
+			json: streamItem as unknown as IDataObject,
+			pairedItem: { item: i },
+		},
+	];
+}
+
+/** Un nombre strictement positif, ou `undefined` -- donc OMIS, jamais zero. */
+function positive(v: unknown): number | undefined {
+	return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+/**
+ * Le `request_id` de la cloture, s'il y en a une.
+ *
+ * 🔴 C'est la jointure avec la preuve : c'est sous cet identifiant que
+ * l'observation est persistee, et c'est le meme que portent les signaux
+ * intra-generation. Absent quand le flux ne s'est pas clos -- et son absence
+ * doit se lire, pas se deviner.
+ */
+function requestIdOf(done: Record<string, unknown> | null): string | null {
+	if (done === null) return null;
+	const v = done.request_id;
+	return typeof v === 'string' && v !== '' ? v : null;
 }

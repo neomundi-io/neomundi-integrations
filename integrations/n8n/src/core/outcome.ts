@@ -225,3 +225,107 @@ export function refused(
   if (measured.modelName !== undefined) out.modelName = measured.modelName;
   return out as unknown as Outcome;
 }
+
+/**
+ * Un signal INTRA-GENERATION, tel que l'evenement `governance_signal` le porte.
+ *
+ * 🔴 POURQUOI UN TYPE DISTINCT DE `SurfacedSignal`, ET NON UNE EXTENSION
+ *
+ * Le compilateur a refuse la premiere version, qui reutilisait
+ * `SurfacedSignal` pour les deux surfaces -- et il avait raison. Les deux
+ * signaux partagent la MEME DISCIPLINE a quatre niveaux nommes (mesure,
+ * decision, recommandation, action) mais pas la meme disposition :
+ *
+ *   `POST /v1/govern`      agregat de CLOTURE. `quality.stability_score` est
+ *                          publiable, `measured_signals` est au premier niveau.
+ *   `governance_signal`    etat PROVISOIRE a mi-generation.
+ *                          `measurement.stability_score` est etiquete
+ *                          `value_kind`, il n est PAS comparable a l agregat
+ *                          du `done`, et la fraicheur par signal n existe que
+ *                          la.
+ *
+ * Les confondre dans un seul type laisserait un workflow comparer un nombre
+ * provisoire a un nombre publie comme s ils etaient de la meme echelle. Deux
+ * types, et le nom de chacun dit a quelle surface il appartient.
+ *
+ * ⚠ La convention de nommage, elle, est UNE SEULE : camelCase, comme partout
+ * dans ce paquet. Le serveur sert du snake_case ; `normaliseRuntimeSignal` fait
+ * la traduction, au meme endroit et avec les memes gardes que `submit.ts`.
+ */
+export interface RuntimeSignal {
+  /** L'identifiant du contrat de signal, tel que le serveur le declare. */
+  readonly signalContract: string | null;
+  /**
+   * 🔴 LA JOINTURE avec la preuve.
+   *
+   * C'est exactement le `request_id` sous lequel l'observation de ce tour sera
+   * persistee et que l'evenement `done` publiera. Un signal intra-generation
+   * nomme donc la meme observation que sa cloture -- sans lui, il ne nommerait
+   * rien de verifiable.
+   */
+  readonly requestId: string | null;
+  /** Monotone a partir de 1 : une perte ou un desordre se detecte sans horloge. */
+  readonly sequence: number | null;
+  /** Horodatage d'EMISSION, cote serveur. */
+  readonly emittedAt: string | null;
+  /** Ou l'on en etait dans la generation quand le signal a ete emis. */
+  readonly atToken: number | null;
+  readonly atTokenUnit: string | null;
+  readonly measurementVersion: string | null;
+
+  /** MESURE — l'etat observe, et ce qui n'a pas pu l'etre. */
+  readonly measurement: {
+    readonly status: string | null;
+    /**
+     * 🔴 PROVISOIRE, et il le dit lui-meme par `valueKind`. Ce nombre n'est
+     * PAS comparable a `quality.stability_score` du `done` : il est calcule
+     * sur une fenetre, pas sur la generation entiere.
+     */
+    readonly stabilityScore: number | null;
+    readonly valueKind: string | null;
+    readonly aggregatePublishable: boolean | null;
+    readonly missingRequiredSignals: readonly string[] | null;
+    readonly signalsAvailable: readonly string[] | null;
+    /** 🟢 Ce que L2 a rendu lisible : quels signaux sont frais, lesquels perimes. */
+    readonly signalsFresh: readonly string[] | null;
+    readonly signalsStale: readonly string[] | null;
+    readonly signalAge: Readonly<Record<string, unknown>> | null;
+    readonly signalAgeLimit: Readonly<Record<string, unknown>> | null;
+    readonly signalAgeUnit: string | null;
+    readonly confidence: number | null;
+  };
+
+  /** DECISION — ce que le moteur conclut a cet instant, et qu'il est provisoire. */
+  readonly governance: {
+    /**
+     * ⚠ Mesure du 2026-12-02 : vaut `ALLOW` sur TOUTES les fenetres des quatre
+     * scenarios, derive reelle comprise. Une condition de workflow posee sur
+     * lui ne se produirait jamais -- c'est pourquoi `satisfiesStop` lit
+     * `changed` et jamais celui-ci.
+     */
+    readonly decision: string | null;
+    readonly decisionIsProvisional: boolean | null;
+  };
+
+  /** RECOMMANDATION — aucune, et dit plutot qu'omis. */
+  readonly advisory: null;
+
+  /**
+   * ACTION — jamais, et le type l'interdit.
+   *
+   * `applied` est le litteral `false` : un changement futur qui tenterait de le
+   * mettre a vrai ne compilerait pas. NeoMundi fournit des signaux ; le systeme
+   * consommateur garde l'autorite sur les actions correctives.
+   */
+  readonly enforcement: {
+    readonly applied: false;
+    readonly by: null;
+  };
+
+  /**
+   * Ce qui a CHANGE depuis la derniere emission. Le vocabulaire du serveur,
+   * repris tel quel -- c'est la seule base sur laquelle une bifurcation se
+   * declenche utilement.
+   */
+  readonly changed: readonly string[];
+}

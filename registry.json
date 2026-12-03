@@ -801,7 +801,12 @@
         "measured_signals",
         "unmeasured_signals",
         "stability_score",
-        "measurement_context_id"
+        "measurement_context_id",
+        "signal_freshness",
+        "provisional_stability",
+        "signal_temporality",
+        "change_causes",
+        "signal_request_id"
       ],
       "refusals": [
         "n8n's tokenUsageEstimate is NEVER submitted. The provider published no count, the number is n8n's own tiktoken estimate, and the refusal is decided by a field name rather than a judgement.",

@@ -23,6 +23,7 @@
 // compilation : aucune dependance d execution n est ajoutee, et la regle
 // que l en-tete de ce fichier declare reste tenue a la lettre.
 import type { SurfacedSignal } from './outcome';
+import { asNumberOrNull, asRecord, asStringArray } from './shape';
 
 /** The documented route. The base URL is never guessed; the caller supplies it. */
 export const GOVERN_PATH = '/v1/govern';
@@ -268,28 +269,6 @@ export async function submitObservation(
     raw: parsed,
     signal: surfaced,
   };
-}
-
-/** A list of strings, or `null`. Never a partially coerced list. */
-function asStringArray(value: unknown): readonly string[] | null {
-  if (!Array.isArray(value)) return null;
-  return value.every((v) => typeof v === 'string') ? (value as string[]) : null;
-}
-
-/** A plain object, or `null`. */
-function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-/**
- * A finite number, or `null`.
- *
- * 🔴 The guard that earns its keep: the API publishes `null` for a withheld
- * aggregate, and every loose coercion in JavaScript turns that into `0`.
- */
-function asNumberOrNull(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function truncate(s: string, n: number): string {

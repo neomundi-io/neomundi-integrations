@@ -2,6 +2,74 @@
 
 All notable changes to `n8n-nodes-neomundi`.
 
+## Unreleased
+
+### Added — `Observe Governed Generation`, experimental
+
+A second operation that **runs** a generation through NeoMundi and reads its
+intra-generation signals as they arrive, instead of measuring a call the
+workflow already made. 🔴 It bills **twice** — your model provider for the
+generation, NeoMundi for the measurement — so **Run Generation** is **off by
+default**, and in that state no socket opens and nothing is billed.
+
+- `src/core/stream.ts` — the stream consumer. Closed `stopWhen` domain
+  (`never` · `coverage` · `freshness` · `stability` · `decision` ·
+  `any_signal`), named endings, per-signal reception latency, injectable
+  transport and clock seams.
+- `src/core/shape.ts` — the reading guards, now **shared** with `submit.ts`
+  so the same content defect is refused the same way on both routes. The field
+  **maps** stay separate, on purpose: the server publishes two different
+  layouts and a single mapper would have to guess which one it is reading.
+- `RuntimeSignal` in `src/core/outcome.ts` — a type distinct from
+  `SurfacedSignal`. The compiler refused the first version, which reused one
+  type for both surfaces, and it was right: the closing aggregate and the
+  provisional window value are **not the same scale**, and one type would have
+  let a workflow compare them.
+- An optional **Provider API Key** on the existing credential rather than a
+  second credential type: an existing credential sees it empty, the `measure`
+  operation never reads it, and a workflow from before is untouched.
+- `examples/03_intra_generation_two_arms.json` — two reproducible arms,
+  isolated by `measurementContextId`, with `run: false` so the whole wiring is
+  verifiable before anything is paid.
+
+### Added — guards
+
+- `tools/check_conformance.py` now verifies each shipped workflow is actually
+  **importable**: structure keys, **unique** node names, and every connection
+  **resolved**. The previous check only verified a `.json` existed, so a
+  workflow naming an absent node passed here and failed at import — the worst
+  place to find a packaging defect, because it reads as a product defect.
+- A node-level test file. The repo's convention is to test the pure core and
+  keep the node thin, and it is a good convention — but this operation put
+  decisions **in** the node (the switch, the out-of-domain refusal, the missing
+  key, the output shape). `fetch` is replaced in that file so "no socket opens"
+  is a counted fact rather than a sentence.
+
+### Measured
+
+Against the real `govern-v3` router served by uvicorn on a real socket, with
+the node's real compiled consumer (2026-12-03):
+
+| | |
+| --- | --- |
+| First signal | **16–21 ms** into the stream, with **62–77 ms** still to come |
+| `any_signal` arm | closes at **20 of 241** fragments — 8 % of the generation |
+| Buffering | **none** — a buffered host could not deliver before the end |
+| `requestId` join | signal ≡ `done` on **every** complete turn |
+| Signalling **off** | 0 signals, **same 241 fragments**, `done` 5/5, observation persisted 5/5 |
+| `enforcement.applied` | `false` on every signal of every turn; `advisory` always `null` |
+
+Full relevé: `evidence/l5_releve_20261203_reception_reelle.json`. Its bounds
+are stated in LIMITATIONS §18 — the model provider and the evaluators are
+deterministic doubles, and n8n itself is not in the loop.
+
+### Fixed
+
+- An `enforcement.applied: true` arriving **from the network** no longer
+  reaches the workflow: the node rebuilds that block rather than copying it.
+  Same for `advisory`. A future, altered or impersonated server cannot take
+  the authority over action away from the consumer.
+
 ## 0.1.0 — 2026-12-01
 
 First version. 🔴 **Publication to npm is DEFERRED** — authorised on
