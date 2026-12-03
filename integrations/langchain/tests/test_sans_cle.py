@@ -103,11 +103,13 @@ def test_un_appel_rend_un_enregistrement_complet_sans_rien_envoyer():
     assert o.request_id is None, "aucun serveur n a emis d identifiant"
     assert o.measurement_version is None, "aucune mesure n a eu lieu"
     assert o.token_count == 14
-    # ⚠ Le modele DEMANDE, et c est correct sur `main` : la lecture du modele
-    # SERVI vit dans integrations#81, non fusionnee. Quand elle le sera, cette
-    # assertion devra lire "gpt-4o-mini-2024-07-18" -- et c est le seul endroit
-    # de ce fichier a changer.
-    assert o.model_name == "gpt-4o-mini"
+    # 🟢 Le modele SERVI, depuis integrations#81 fusionnee : `llm_output`
+    # nomme `gpt-4o-mini-2024-07-18` alors que l appel demandait
+    # `gpt-4o-mini`. ⚠ Le chemin sans cle doit enregistrer le MEME modele que
+    # le chemin soumis -- sinon la charge preparee ne decrit pas ce qui serait
+    # mesure.
+    assert o.model_name == "gpt-4o-mini-2024-07-18"
+    assert o.model_source == "served"
     assert o.latency_ms is not None and o.latency_ms >= 0
     assert "prepared" in o.reason and "nothing left" in o.reason
 
@@ -118,7 +120,7 @@ def test_prepared_dit_ce_qui_AURAIT_ete_soumis():
     (o,) = h.outcomes
     assert isinstance(o.prepared, Mapping)
     assert o.prepared["token_count"] == 14
-    assert o.prepared["model_name"] == "gpt-4o-mini"  # cf. #81, ci-dessus
+    assert o.prepared["model_name"] == "gpt-4o-mini-2024-07-18"  # servi, cf. #81
     assert o.prepared["latency_ms"] is not None
 
 
@@ -169,7 +171,7 @@ def test_summary_dit_READY_TO_MEASURE_et_jamais_MEASURED():
     assert "ready to measure" in s
     assert "measured" not in s.replace("ready to measure", "")
     assert "Local only" in s and "nothing left this process" in s
-    assert "gpt-4o-mini" in s and "14 tokens" in s
+    assert "gpt-4o-mini-2024-07-18" in s and "14 tokens" in s
 
 
 def test_summary_nomme_ce_que_l_activation_AJOUTE_et_pas_un_envoi():

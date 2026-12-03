@@ -104,7 +104,7 @@
 | Target verified | `langchain-core` 1.8.5 (bounds 1.0 → <2.0) |
 | NeoMundi SDK | ≥ 2.2.0, verified 2.2.0 |
 | `measurement_version` verified | **3.5.0** |
-| Offline tests | 86 |
+| Offline tests | 97 |
 | Real observations | 6, of which 6 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |
