@@ -49,18 +49,35 @@ continu sans rien mesurer.
 
 ## 3. Le contrat des signaux
 
-Chaque `governance_signal` porte :
+### 🔴 Deux conventions de nommage, dans le MÊME élément de workflow
 
-| champ | ce qu'il sert |
-|---|---|
-| `signal_contract` | **`neomundi.govern.signal/1.0`** — la forme de l'événement. Versionné à part de `measurement_version`, qui décrit la **sémantique des nombres**. Un consommateur lit les deux. |
-| `request_id` | le **même** identifiant que le `done`, donc que l'observation persistée |
-| `sequence` | monotone à partir de 1 — détectez une **perte** d'événement sans horloge |
-| `emitted_at` | l'instant de l'émission |
-| `at_token` / `at_token_unit` | où dans la génération, en `fragments` |
-| `measurement_version` | la sémantique des nombres transportés |
-| `measurement` | statut, `stability_score`, `value_kind`, signaux requis manquants |
-| `change_causes` | **pourquoi** ce signal a été émis — domaine fermé |
+C'est le piège qui coûte le plus de temps, alors il vient en premier :
+
+| ce que vous lisez | convention | exemple |
+|---|---|---|
+| `$json.signals[…].signal.*` et `$json.stoppedOn.signal.*` | **camelCase** — le nœud les **normalise** | `signalContract`, `requestId`, `emittedAt`, `measurement.stabilityScore` |
+| `$json.done.*` | **snake_case** — le `done` est passé **tel quel**, non filtré | `request_id`, `signal_contract`, `measurement.status` |
+
+Ce n'est pas une incohérence : le `done` n'est pas filtré **à dessein**, pour
+qu'un champ ajouté côté serveur vous parvienne sans attendre une version du
+connecteur. Les signaux, eux, sont normalisés pour être typés.
+
+⚠ Un appel **direct** à l'API ne voit que la forme du fil, donc **snake_case
+partout**. La colonne « sur le fil » ci-dessous est celle-là.
+
+### Les champs
+
+| sur le fil | dans le nœud | ce qu'il sert |
+|---|---|---|
+| `signal_contract` | `signalContract` | **`neomundi.govern.signal/1.0`** — la forme de l'événement. Versionné à part de `measurement_version`, qui décrit la **sémantique des nombres**. Un consommateur lit les deux. |
+| `request_id` | `requestId` | le **même** identifiant que le `done`, donc que l'observation persistée |
+| `sequence` | `sequence` | monotone à partir de 1 — détectez une **perte** d'événement sans horloge |
+| `emitted_at` | `emittedAt` | l'instant de l'émission |
+| `at_token` / `at_token_unit` | `atToken` / `atTokenUnit` | où dans la génération, en `fragments` |
+| `measurement_version` | `measurementVersion` | la sémantique des nombres transportés |
+| `measurement` | `measurement` | statut, stabilité, `valueKind`, signaux requis manquants |
+| `change_causes` | `changeCauses` | **pourquoi** ce signal a été émis — domaine fermé |
+| — | `receivedAfterMs` | ⚠ ajouté par le **consommateur** : quand *vous* avez vu le signal. Ce n'est **pas** la latence d'émission du serveur ; l'écart avec `emittedAt` est le transport. |
 
 🔴 **Un signal est un CHANGEMENT, pas une cadence.** Il n'est pas émis à
 intervalle fixe : il est émis quand quelque chose a changé depuis la fenêtre
@@ -152,6 +169,39 @@ manquante.
 ⚠ **Les mesures indisponibles se lisent, elles ne se devinent pas** :
 `measured_signals`, `unmeasured_signals`, `measurement.missing_required` et
 `evaluators.*.reason` nomment chaque absence et sa cause.
+
+---
+
+## 7. Ce qui est mesuré, et comment le rejouer
+
+La chaîne a été éprouvée **de bout en bout par une vraie socket** —
+`test/e2e/runtime_chain.mjs`, 7 cas, tous verts :
+
+| ce qui est établi | la mesure |
+|---|---|
+| un signal arrive **avant la fin** | 3 signaux, le premier à **7 ms** sur **102 ms** de lecture, **264 fragments** vus |
+| le contrat est versionné et joignable | `neomundi.govern.signal/1.0`, `sequence` **1..3**, `requestId` = `done.request_id` |
+| `runtime=false` rend le canal inerte **sans masquer le plafond** | 0 signal, `platform_and_account_allow` reste `true` |
+| **rétrocompatibilité** : ne rien envoyer = comportement d'avant | `resolved_from: "plafond"`, 0 signal, et le **vocabulaire du flux est identique** — 8 événements, aucun en trop, aucun manquant |
+| un refus n'est jamais silencieux | `resolved_from: "requete_refusee_par_plafond"`, `requested: true`, `enabled: false` |
+| un consommateur **décide avant la fin** | arrêt à **15 ms** après 20 fragments, `ending: "stream_stopped_by_workflow"`, `done: null` |
+
+```sh
+# dans govern-v3 — un vrai serveur, doubles aux bords reseau uniquement
+python scripts/l10_serveur_de_chaine_reelle.py --port 8099 --plafond ouvert
+python scripts/l10_serveur_de_chaine_reelle.py --port 8100 --plafond ferme
+# ici
+npm run build && node test/e2e/runtime_chain.mjs
+```
+
+⚠ **Le fournisseur de génération et les trois évaluateurs sont des doubles** —
+sinon l'épreuve serait payante. Tout le reste est réel : la route, la
+résolution du tri-état, l'assemblage du `done`, le cadrage SSE, la socket, et
+`consumeStream` tel qu'il est **publié**.
+
+🔴 **Ce que cela n'établit pas** : une **propagation** n'est ni une capacité
+prédictive, ni une efficacité d'intervention, ni une qualification d'endurance.
+Voir §6.
 
 ---
 
