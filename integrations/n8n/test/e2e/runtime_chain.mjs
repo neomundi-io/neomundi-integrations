@@ -272,6 +272,85 @@ await cas('un consommateur externe DECIDE avant la fin et cesse de lire', async 
       `${r.chunksSeen} fragments vus, done=null, ending=${r.ending}`);
 });
 
+// ------------- 7. RUNTIME-EXT-41 : la trace de la decision, sur un vrai flux
+dit('\n--- la trace de la decision (RUNTIME-EXT-41) ---');
+
+// 🔴 On DECOUVRE ce que les vrais signaux portent dans `changed` avant de
+// choisir une politique « jamais satisfaite ». Choisir au hasard aurait pu
+// tomber sur une cause reellement emise, et le cas n aurait rien eprouve.
+const vues = new Set();
+{
+  const r = await lire(OUVERT, true);
+  for (const s of r.signals) for (const c of s.signal.changed) vues.add(c);
+  dit(`        causes reellement emises : ${[...vues].sort().join(', ') || '(aucune)'}`);
+}
+const DOMAINE = ['coverage', 'freshness', 'stability', 'decision'];
+const jamaisEmise = DOMAINE.find((c) => !vues.has(c));
+
+await cas('aucune politique : outcome = no_policy, distinct d un echec', async () => {
+  const r = await lire(OUVERT, true, 'never');
+  const d = r.decision;
+  assert.ok(d, '`decision` absent du resultat : la trace n est pas produite');
+  assert.equal(d.decisionContract, 'neomundi.consumer.decision/1.0');
+  assert.equal(d.outcome, 'no_policy');
+  assert.equal(d.action, 'kept_reading');
+  assert.equal(d.satisfiedBy, null);
+  assert.equal(d.signalsConsidered, r.signals.length);
+  assert.equal(r.stoppedEarly, false);
+  dit(`        outcome=${d.outcome}  signalsConsidered=${d.signalsConsidered}`);
+});
+
+await cas('politique satisfaite : outcome = satisfied, et la JOINTURE tient', async () => {
+  const r = await lire(OUVERT, true, 'any_signal');
+  const d = r.decision;
+  assert.equal(d.outcome, 'satisfied');
+  assert.equal(d.action, 'stopped_reading');
+  assert.ok(d.satisfiedBy, '`satisfiedBy` absent alors que la politique a ete satisfaite');
+  // 🔴 La jointure se VERIFIE contre le signal reellement recu, pas contre
+  // elle-meme : c est elle qui rendra une qualification d efficacite possible.
+  assert.equal(d.satisfiedBy.sequence, r.stoppedOn.signal.sequence);
+  assert.equal(d.satisfiedBy.requestId, r.stoppedOn.signal.requestId);
+  assert.equal(d.satisfiedBy.receivedAfterMs, r.stoppedOn.receivedAfterMs);
+  assert.ok(Array.isArray(d.satisfiedBy.changed) && d.satisfiedBy.changed.length > 0,
+    'la trace ne dit pas CE QUI a change');
+  dit(`        outcome=${d.outcome}  sequence=${d.satisfiedBy.sequence}  ` +
+      `changed=[${d.satisfiedBy.changed.join(',')}]  a ${d.satisfiedBy.receivedAfterMs} ms`);
+});
+
+await cas('politique declaree JAMAIS satisfaite : un troisieme etat, pas un faux negatif', async () => {
+  if (jamaisEmise === undefined) {
+    throw new Error(
+      'toutes les causes du domaine sont emises par ce flux : le cas ne peut ' +
+      'pas etre eprouve honnetement ici',
+    );
+  }
+  const r = await lire(OUVERT, true, jamaisEmise);
+  const d = r.decision;
+  assert.equal(r.ending, 'stream_completed', 'le flux aurait du aller au bout');
+  assert.equal(r.stoppedEarly, false);
+  assert.equal(d.outcome, 'declared_not_satisfied');
+  assert.notEqual(d.outcome, 'no_policy',
+    'une politique declaree et jamais satisfaite se lit comme « aucune politique »');
+  assert.equal(d.policy, jamaisEmise, 'la politique n est pas relevee verbatim');
+  assert.ok(d.signalsConsidered > 0,
+    'aucun signal confronte : le cas ne distingue rien');
+  dit(`        politique=${jamaisEmise}  outcome=${d.outcome}  ` +
+      `${d.signalsConsidered} signal(aux) confronte(s), aucun satisfaisant`);
+});
+
+await cas('la separation des trois axes est portee par la CHARGE, sur un vrai flux', async () => {
+  const r = await lire(OUVERT, true, 'any_signal');
+  assert.equal(r.decision.neomundiApplied, false);
+  assert.equal(r.decision.effectMeasured, null);
+  assert.ok(String(r.decision.effectMeasuredMeans).length > 40,
+    'la phrase qui refuse l efficacite est vide ou trop courte pour etre lue');
+  // et le signal du serveur le dit aussi, de son cote
+  const enf = r.stoppedOn.signal.enforcement;
+  if (enf !== undefined && enf !== null) assert.notEqual(enf.applied, true);
+  dit('        neomundiApplied=false  effectMeasured=null  — signal produit, ' +
+      'consommateur decide, efficacite NON affirmee');
+});
+
 dit('');
 if (echecs) {
   dit(`[!] ${echecs} cas en ECHEC`);

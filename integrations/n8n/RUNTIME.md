@@ -5,6 +5,35 @@
 
 ---
 
+## 0. Quick Start — et le prérequis qui décide de tout
+
+🔴 **Vérifiez d'abord que l'instance que vous appelez sert la fonctionnalité.**
+Sans ça, tout le reste est inerte — sans erreur, ce qui est pire qu'une erreur.
+
+```
+1. Nœud NeoMundi · Observe Stream
+2. Continuous Measurement (Runtime) = On
+3. Run Generation = Off          ← aucun appel, aucune facture
+4. Exécutez, puis regardez la sortie :
+
+   done.runtime PRÉSENT  → l'instance sert la mesure continue. Continuez.
+   done.runtime ABSENT   → l'instance est ANTÉRIEURE à la fonctionnalité.
+                            Aucun réglage du nœud n'y changera rien :
+                            le serveur doit être mis à jour.
+```
+
+| prérequis de disponibilité réelle | comment le vérifier |
+|---|---|
+| l'instance connaît l'option | `done.runtime` est **présent** dans la sortie |
+| le plafond vous l'autorise | `done.runtime.resolved_from` ≠ `requete_refusee_par_plafond` |
+| le canal a tourné | `done.runtime.enabled` vaut `true` |
+| des signaux sont arrivés | `signalCount` > 0 — et s'il vaut `0`, lisez `done.runtime.silence_means` |
+
+⚠ **Étape 3 à `Off` volontairement.** Une exécution réelle facture **deux
+fois** : votre fournisseur de modèle **et** NeoMundi. Câblez à blanc, puis armez.
+
+---
+
 ## 1. En une minute
 
 Dans le nœud **NeoMundi**, opération **Observe Stream** :
@@ -157,6 +186,66 @@ bras complet — ce sont deux populations différentes.
 impossible** : un nœud n8n rend ses éléments à la fin. Ce qui est possible est
 une bifurcation dans le **chemin d'exécution du consommateur**, et les deux ne
 se confondent pas.
+
+---
+
+## 5 bis. La trace de votre décision — et le `Switch` à trois branches
+
+Le nœud rend un bloc **`decision`**, toujours présent. Il dit ce que **votre
+workflow** a fait, jamais ce que NeoMundi aurait fait.
+
+| champ | |
+|---|---|
+| `decisionContract` | **`neomundi.consumer.decision/1.0`** — versionné à part du contrat du signal : les deux axes évoluent séparément |
+| `policy` | la condition que vous avez déclarée, verbatim |
+| `outcome` | **`no_policy`** · **`declared_not_satisfied`** · **`satisfied`** |
+| `action` | `kept_reading` ou `stopped_reading` |
+| `satisfiedBy` | `sequence`, `requestId`, `receivedAfterMs`, `atToken`, `changed` — ou `null` |
+| `signalsConsidered` | combien de signaux ont été confrontés à votre politique |
+| `neomundiApplied` | **toujours `false`** |
+| `effectMeasured` | **toujours `null`** |
+
+### 🔴 Pourquoi trois issues et pas un booléen
+
+`stoppedEarly` est un booléen, et son `false` recouvrait **deux situations
+opposées** :
+
+- vous n'avez déclaré **aucune** politique — le `false` ne dit rien du flux ;
+- vous avez déclaré une politique et **rien** ne l'a satisfaite — le `false` dit
+  alors quelque chose de fort : rien dans cette génération n'a atteint votre
+  seuil.
+
+`outcome` les sépare. C'est la même correction que `silence_means` côté serveur,
+appliquée côté consommateur. Et c'est **le** champ sur lequel brancher un
+`Switch` :
+
+```
+NeoMundi (Runtime=On, Stop=Stability)
+  → Switch  {{ $json.decision.outcome }}
+       "satisfied"               → votre action de gouvernance
+       "declared_not_satisfied"  → la suite normale, seuil jamais atteint
+       "no_policy"               → observation pure, rien n'était armé
+```
+
+### 🔴 Et ce que la trace refuse de dire
+
+`neomundiApplied: false` et `effectMeasured: null` ne sont pas des valeurs par
+défaut : ils rendent **structurelle** une séparation qui, sinon, ne serait que
+documentée.
+
+| axe | qui le porte | état |
+|---|---|---|
+| **production du signal** | le serveur | 🟢 démontré |
+| **décision du consommateur** | votre workflow, tracée ici | 🟢 démontré |
+| **efficacité de l'intervention** | personne | 🔴 **non mesurée** |
+
+Recevoir correctement un signal et agir dessus **ne dit rien** de l'effet de
+cette action. Mesurer un effet demande un bras de comparaison et un plancher de
+bruit déclaré — voir §6.
+
+🟢 **`satisfiedBy.sequence` et `satisfiedBy.requestId` existent pour ça** : ils
+rejoignent la décision à l'observation persistée, ce qui rendra une future
+qualification d'efficacité possible. Sans eux, il n'y aurait rien à joindre.
 
 ---
 

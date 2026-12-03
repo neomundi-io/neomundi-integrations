@@ -109,7 +109,42 @@ SIGNALS_SURFACED = {
         "governance_signal.request_id -- the same id the closing observation is "
         "persisted under, so an intra-generation signal names verifiable proof"
     ),
+    # --- `done.runtime`, le flux : l'ETAT RESOLU de la mesure continue -------
+    # 🔴 TROISIEME SURFACE, et elle ne mesure rien.
+    #
+    # Les huit premieres entrees portent l'agregat de CLOTURE, les cinq
+    # suivantes l'etat PROVISOIRE d'une fenetre. Celles-ci ne portent ni l'un
+    # ni l'autre : elles disent ce que le serveur a REELLEMENT applique a la
+    # demande de mesure continue. Les ranger avec des mesures laisserait lire
+    # un etat de canal comme un nombre mesure.
+    #
+    # ⚠ Les noms restent derives des champs SERVIS, comme `measurement_status`
+    # l'est de `measurement.status`. Rien n'est invente ici.
+    "runtime_state": (
+        "done.runtime.enabled / resolved_from / requested / "
+        "platform_and_account_allow -- what the server ACTUALLY applied to the "
+        "continuous-measurement request, a refusal included and named. Not a "
+        "measurement: the state of a channel."
+    ),
+    "runtime_silence_means": (
+        "done.runtime.silence_means / windows_considered / signals_emitted / "
+        "windows_suppressed -- why no signal was emitted. A signal is a CHANGE, "
+        "so 'none' covered three incompatible cases; this says which one."
+    ),
 }
+
+#: 🔴 CE QUE CE DOMAINE N'A PAS, ET C'EST UN ANGLE MORT ASSUME.
+#:
+#: Toutes les entrees ci-dessus sont des champs que le SERVEUR sert. Il n'y a
+#: donc aucun emplacement pour declarer une capacite produite par le
+#: CONSOMMATEUR -- typiquement la trace de sa propre decision
+#: (`neomundi.consumer.decision/1.0`, `RUNTIME-EXT-41`), qui dit ce que le
+#: connecteur a FAIT et non ce que l'API a servi.
+#:
+#: Elargir ce domaine pour l'y admettre melangerait deux provenances et
+#: affaiblirait exactement la garantie qu'il existe pour tenir : « les noms ne
+#: sont pas inventes ici ». Un champ DISTINCT est necessaire, et c'est une
+#: decision de referentiel -- pas un effet de bord d'un lot produit.
 
 #: 🔴 AN ABSENT DECLARATION IS A DECLARATION, NOT A DEFECT.
 #:

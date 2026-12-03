@@ -155,7 +155,14 @@ value:
     not-measured state -- submitted from a node the author drops into the
     flow, with the count taken only from a provider-published usage block.
     It never turns n8n's estimate into a measurement: the refusal is a field
-    name, not a judgement.
+    name, not a judgement. And, with Runtime switched on, continuous
+    measurement DURING the generation: governance signals arrive before the
+    end, carry a versioned contract and a monotonic sequence, and the workflow
+    can stop reading on a condition it declared itself. What was actually
+    applied always comes back -- refusals included -- so an absence of signals
+    is never ambiguous, and the record of the workflow's own decision states
+    plainly that NeoMundi applied nothing and that no intervention efficacy
+    was measured.
   complements_not_replaces:
     - n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default
     - Langfuse and the community observability nodes, which trace an interaction rather than measure it
@@ -164,6 +171,7 @@ value:
     - Measure the model calls of a workflow that calls an LLM through an HTTP Request or OpenAI node, where the provider's own usage block is on the item.
     - Find out for free, with Submit off, which of a workflow's model calls could be measured at all -- and which n8n only estimated.
     - Get a named, auditable reason for every call that was NOT measured, instead of a silent zero.
+    - Govern a generation while it runs: switch Runtime on, declare a stop condition, and route the workflow on the recorded decision outcome -- no policy, declared and never satisfied, or satisfied.
 
 entrypoint:
   kind: node
@@ -217,6 +225,13 @@ signals_surfaced:
   - signal_temporality
   - change_causes
   - signal_request_id
+  # --- la mesure continue, activable par requete (RUNTIME-EXT-37) -----------
+  # 🔴 Surface d'ACTIVATION et d'ETAT RESOLU, pas de mesure. `runtime_state`
+  # est le bloc `done.runtime` : il dit ce qui a REELLEMENT ete applique,
+  # refus compris, et pourquoi un silence est un silence. Sans lui, « aucun
+  # signal » recouvrait trois situations incompatibles.
+  - runtime_state
+  - runtime_silence_means
 
 refusals:
   - n8n's tokenUsageEstimate is NEVER submitted. The provider published no count, the number is n8n's own tiktoken estimate, and the refusal is decided by a field name rather than a judgement.
