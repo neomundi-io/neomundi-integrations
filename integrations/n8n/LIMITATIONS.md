@@ -310,3 +310,66 @@ and each bounds what the numbers mean:
 - **n8n itself is absent.** The consumer is `consumeStream`, not the node
   loaded by a running n8n instance. Nothing here measures n8n's own execution
   overhead around the node.
+
+## 19. 🔴 `Observe Governed Generation` could not obtain its credential — fixed
+
+**The capability shipped in 0.1.0-unreleased was unusable in a real n8n
+instance.** Measured on 2026-12-03 against n8n running in Docker with the
+package installed as a custom extension: the three tests that open a stream all
+failed with `NodeOperationError: Credentials not found`.
+
+**Cause.** The credential was declared once, gated by
+`displayOptions: { show: { submit: [true] } }`. `submit` belongs to the
+`measure` operation; `observeStream` does not carry it. So the credential was
+never *displayed* for the new operation, and n8n refuses to hand over a
+credential whose description does not display — read in its own source,
+`n8n-core/dist/execution-engine/node-execution-context.js:226`.
+
+**And why two entries do not fix it.** The same source resolves the
+description with
+
+```js
+nodeCredentialDescription =
+  nodeType.description.credentials.find((c) => c.name === type);
+```
+
+`.find()` returns the **first** entry with that name. A second entry is never
+evaluated — the first attempted fix declared two and failed identically, and
+the real instance said so a second time. Since `displayOptions.show` ANDs
+across different parameters, **no single declaration can express "required for
+`submit` OR for `runStream`"**.
+
+**Fix.** One entry, gated on the operation only:
+`show: { operation: ['measure', 'observeStream'] }`. The cost is named: the
+credential field now shows on the dry-run paths too, which never read it.
+Those paths still open no socket and bill nothing — the UI asks earlier, the
+behaviour is unchanged.
+
+🔴 **Why the offline suite could not catch this.** Every node test doubles
+`getCredentials`, so none of them ever reaches the declaration that makes a
+credential available. **A test seam that replaces the host's mechanism cannot
+exercise what the host requires.** A test now interrogates the *declaration* —
+the only level at which the defect existed — and it reddens both on the
+original gate and on the two-entry fix.
+
+## 20. Qualified in a real n8n instance — five tests
+
+Measured 2026-12-03, `docker.n8n.io/n8nio/n8n:latest`, package installed via
+`N8N_CUSTOM_EXTENSIONS`, node type `CUSTOM.neoMundi` present in the instance's
+970-type catalogue, govern-v3 reached at `host.docker.internal`.
+
+| test | result |
+| --- | --- |
+| Run Generation **off** | 🟢 `not_submitted_local_only`, nothing billed, full `wouldRequest` returned |
+| real generation read to the end | 🟢 `observed`, `stream_completed`, 185 chunks, a `requestId` |
+| author-declared stop condition | 🟢 executes; the condition did not fire on this run (one signal only) |
+| **one item per signal + a real `IF`** | 🟢 **2 items; the `IF` routed 1 to its TRUE branch and 1 to its FALSE branch** — the branch is exploitable in n8n's own graph |
+| out-of-domain condition | 🟢 refused by name, no socket opened |
+
+⚠ **One honest caveat on these numbers.** Each n8n run took ~51 s and produced
+**one** signal, where the same server and provider produced ~2.9 signals in
+~12 s under the measurement campaign. The campaign was running concurrently and
+contending for the same local Ollama, so these two figures mix n8n's own
+overhead with evaluator contention. The pass/fail verdicts above do not depend
+on that; the latency and signal-count figures do, and are not a clean
+measurement of the node inside n8n.

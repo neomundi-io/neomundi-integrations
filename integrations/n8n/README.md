@@ -338,10 +338,11 @@ billed measurement.
 | Maturity | experimental |
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
 | Node | ≥ 20.19 |
-| Offline tests | 94 |
+| Offline tests | 95 |
 | Run-time dependencies | **zero**, by n8n's verification rules |
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
+| Real-instance qualification | 🟢 **5/5** in a running n8n (see [LIMITATIONS](LIMITATIONS.md) §20) |
 | Published | 🔴 **DEFERRED** — authorised, tooled, not run (see §2) |
 | n8n verified status | 🔴 **not granted** — submission and approval are separate from publication |
 | RGC contracts on these 4 observations | 🔴 **0** — contract emission is frozen upstream (`EVPACK-040`) |

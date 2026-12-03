@@ -267,3 +267,86 @@ test('🔴 la cle du fournisseur est sur la CREDENTIAL, pas sur un parametre', a
     );
   }
 });
+
+// ======================================================================
+// La declaration de credential — le defaut que n8n reel a trouve
+// ======================================================================
+
+test("🔴 la PREMIERE entree de credential est applicable a CHAQUE operation", async () => {
+  // 🔴 LE DEFAUT QUE CE TEST EXISTE POUR ATTRAPER, ET QUI A ETE LIVRE.
+  //
+  // La credential etait declaree avec `show: { submit: [true] }`. `submit`
+  // appartient a l operation `measure` ; `observeStream` ne le porte pas. La
+  // credential n etait donc jamais « affichee » pour elle, et n8n levait
+  // `NodeOperationError: Credentials not found`. Les trois epreuves qui
+  // ouvrent un flux ont echoue dans une instance REELLE le 2026-12-03 : la
+  // capacite etait inutilisable telle que livree.
+  //
+  // 🔴 ET POURQUOI CE TEST PARLE DE LA **PREMIERE** ENTREE.
+  //
+  // La premiere version de ce test modelisait une semantique FAUSSE : elle
+  // acceptait plusieurs entrees, une par condition. Lu dans la source de n8n
+  // (`node-execution-context.js:222`, instance 1.x du conteneur de
+  // qualification) :
+  //
+  //     nodeCredentialDescription =
+  //       nodeType.description.credentials.find(c => c.name === type);
+  //     if (!NodeHelpers.displayParameter(...)) throw 'Credentials not found';
+  //
+  // `.find()` rend la PREMIERE entree portant ce nom. Une seconde n est jamais
+  // evaluee -- et le correctif a deux entrees a donc echoue exactement comme
+  // l original. Un test qui valide une semantique inventee valide le mauvais
+  // correctif, et c est ce qui s est passe.
+  //
+  // ⚠ Ce test interroge la DECLARATION, pas le comportement : les autres
+  // tests doublent `getCredentials`, donc ils n atteignent jamais le
+  // mecanisme que l hote exige.
+  const neuf = new NeoMundi();
+  const creds = neuf.description.credentials ?? [];
+  assert.ok(creds.length > 0, 'le nœud declare au moins une credential');
+
+  const op = neuf.description.properties.find((p) => p.name === 'operation');
+  const operations = (op?.options ?? [])
+    .map((o) => (o as { value: string }).value)
+    .filter((v) => !v.startsWith('__'));
+  assert.ok(operations.length >= 2, 'au moins deux operations sont offertes');
+
+  // Les noms de credential declares, dans l ordre.
+  const noms = [...new Set(creds.map((c) => c.name))];
+  for (const nom of noms) {
+    const premiere = creds.find((c) => c.name === nom);
+    assert.ok(premiere, `une premiere entree existe pour ${nom}`);
+    const show = premiere.displayOptions?.show as
+      | Record<string, unknown[]>
+      | undefined;
+    // Aucune condition : applicable partout, rien a verifier.
+    if (show === undefined) continue;
+
+    for (const operation of operations) {
+      // 🔴 `displayOptions.show` ET-e les parametres differents. Une entree
+      // n est donc applicable a une operation que si CHAQUE parametre qu elle
+      // nomme peut etre satisfait pour cette operation.
+      for (const [param, valeurs] of Object.entries(show)) {
+        if (param === 'operation') {
+          assert.ok(
+            valeurs.includes(operation),
+            `la premiere entree de "${nom}" nomme operation=${JSON.stringify(valeurs)} ` +
+              `et exclut donc "${operation}" : getCredentials echouerait avec ` +
+              '« Credentials not found »',
+          );
+          continue;
+        }
+        // Tout AUTRE parametre est un piege : il appartient a une operation
+        // particuliere, et l entree devient inapplicable aux autres. C est
+        // exactement le defaut d origine (`submit`).
+        assert.fail(
+          `la premiere entree de "${nom}" est conditionnee par "${param}", ` +
+            'qui n existe pas sur toutes les operations. n8n n evalue que la ' +
+            'PREMIERE entree, et `show` ET-e les parametres : cette ' +
+            'declaration rend la credential introuvable pour au moins une ' +
+            'operation.',
+        );
+      }
+    }
+  }
+});

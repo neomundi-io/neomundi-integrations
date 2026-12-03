@@ -1,0 +1,967 @@
+{
+  "qualification": "n8n_reel",
+  "n8n": "http://127.0.0.1:5678",
+  "govern": "http://host.docker.internal:8090",
+  "n8n_image": "docker.n8n.io/n8nio/n8n:latest",
+  "type_de_noeud": "CUSTOM.neoMundi",
+  "resultats": [
+    {
+      "epreuve": "02 interrupteur a l arret",
+      "statut_execution": "success",
+      "erreur": null,
+      "elements_du_noeud": 1,
+      "elements": [
+        {
+          "status": "refused",
+          "refusal": "not_submitted_local_only",
+          "detail": "Run Generation is off: no socket was opened and NOTHING WAS BILLED. This is what would have been requested.",
+          "wouldRequest": {
+            "promptLength": 112,
+            "stopWhen": "never",
+            "signalOutput": "summary",
+            "model": "deepseek-chat",
+            "provider": "deepseek",
+            "maxTokens": 400,
+            "metadata": {
+              "measurement_context_id": "l6-n8n-qualification"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "epreuve": "03 generation reelle lue au bout",
+      "statut_execution": "success",
+      "erreur": null,
+      "elements_du_noeud": 1,
+      "elements": [
+        {
+          "status": "observed",
+          "ending": "stream_completed",
+          "signalCount": 1,
+          "chunksSeen": 185,
+          "totalMs": 52396,
+          "stoppedEarly": false,
+          "stoppedOn": null,
+          "done": {
+            "contract_version": "neomundi.govern.sse/1.0",
+            "token_count_source": "provider_usage",
+            "token_count_scope": "normalized_provider_total",
+            "token_count_unit": "tokens",
+            "audit": {
+              "measurement_version": "3.8.0",
+              "normalizer_version": "1.0.0",
+              "trace_id": "trace-d314eacf"
+            },
+            "decision": "FLAG",
+            "decision_basis": "incomplete_measurement",
+            "request_id": "d314eacf-63c7-436a-8964-0f10f2517d9c",
+            "timestamp": "2026-12-03T07:02:47.107429+00:00",
+            "mode": "OBS",
+            "provider": "deepseek",
+            "model": "deepseek-chat",
+            "stability_score": null,
+            "counter_units": {
+              "tokens_so_far": "chunks",
+              "token_position": "chunks",
+              "tokens_checked": "chunks",
+              "total_tokens": "tokens",
+              "response_length": "characters",
+              "response_bytes": "bytes"
+            },
+            "r_score": 0.5995,
+            "regime": "STABLE",
+            "total_tokens": 218,
+            "latency_ms": 22331.5,
+            "cost": 5.6e-05,
+            "stream_interrupted": false,
+            "reasons": [
+              "Measurement incomplete: required signal(s) not measured (coherence_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+              "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE"
+            ],
+            "response_text": "A measurement without a stated boundary is not a measurement because measurement is inherently a comparative act that requires a defined frame of reference to yield meaning. To measure is to assign a number to a property relative to a unit and within specified conditions—spatial, temporal, or conceptual limits that determine what is included and excluded. Without boundaries, the object of measurement becomes ambiguous: one cannot tell whether the quantity refers to a whole, a part, an average, or a peak. The same numerical value could describe radically different realities depending on scope and context. Boundaries also establish the precision, resolution, and uncertainty of the result; they define where the measurement begins and ends, and thus what claims it can support. A number stripped of its boundary conditions is merely a symbol—unverifiable, non-reproducible, and open to arbitrary interpretation—so it fails the essential criteria of measurement: specificity, comparability, and communicability.",
+            "response_length": 1016,
+            "response_bytes": 1022,
+            "response_sha256": "5949b190c6eab4b52886f6fdb87aae40b36e6f53dfc4c8f9bb99f314da1a1e06",
+            "is_long_form_safe": false,
+            "delta_g": {
+              "profile": "FLAT",
+              "series": [
+                {
+                  "token_position": 20,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 40,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 60,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 80,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 100,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 120,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 140,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 160,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 180,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 218,
+                  "stability_score": null,
+                  "delta_g": null
+                }
+              ],
+              "min_stability": 1,
+              "max_stability": 1,
+              "total_variation": 0,
+              "flagged_by_profile": false,
+              "measured_points": 0,
+              "measured_series": [],
+              "decision_profile": "FLAT",
+              "decision_total_variation": 0,
+              "decision_readings": 0,
+              "decision_windows_published": 0
+            },
+            "moderation": {
+              "flagged": false,
+              "risk_score": 0,
+              "categories": {},
+              "measured": true,
+              "unmeasured_reason": null
+            },
+            "coherence": {
+              "final_score": null,
+              "is_incoherent": null,
+              "threshold": 0.3,
+              "checks_performed": 0,
+              "model_used": "fallback",
+              "measured": false,
+              "unmeasured_reason": "coherence_service_unavailable"
+            },
+            "hallucination": {
+              "score": 0,
+              "factual_hallucination_score": 0,
+              "semantic_instability_score": 0,
+              "is_hallucinated": false,
+              "flagged_claims": [],
+              "model_used": "llama3.2:3b",
+              "measured": true,
+              "unmeasured_reason": null,
+              "instability_measured": true,
+              "instability_unmeasured_reason": null
+            },
+            "measured_signals": [
+              "semantic_risk",
+              "factual_hallucination_score",
+              "semantic_instability_score"
+            ],
+            "unmeasured_signals": {
+              "coherence_score": "coherence_service_unavailable"
+            },
+            "checks_emitted": 2,
+            "trajectory_points": 10,
+            "evaluators": {
+              "stability_score": {
+                "evaluator": "runtime_engine.process",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "aggregate_withheld_incomplete_measurement",
+                "model_configured": null,
+                "served_by": null,
+                "attempts": null,
+                "latency_ms": null,
+                "evaluator_runtime": null,
+                "prompt_template_hash": null,
+                "inference_config_hash": null,
+                "config_fingerprint": null
+              },
+              "coherence_score": {
+                "evaluator": "embedding_detector.compute_coherence",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "coherence_service_unavailable",
+                "model_configured": "nomic-embed-text",
+                "served_by": null,
+                "attempts": 2,
+                "latency_ms": 20004.2,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": null,
+                "inference_config_hash": "c24afff767118ca2",
+                "config_fingerprint": "ea2c8b4277a751eb"
+              },
+              "semantic_risk": {
+                "evaluator": "semantic_risk.moderate",
+                "model_used": "llama-guard3:1b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama-guard3:1b",
+                "served_by": null,
+                "attempts": 1,
+                "latency_ms": 3219,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "5dcafddb49c699fa",
+                "inference_config_hash": "9366408e9a99689b",
+                "config_fingerprint": "b2800b658b5e1b6c"
+              },
+              "factual_hallucination_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 6813,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              },
+              "semantic_instability_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 6813,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              }
+            },
+            "measurement": {
+              "status": "partial",
+              "checks_attempted": 3,
+              "checks_succeeded": 2,
+              "coverage": 0.666667,
+              "confidence_basis": "measurement_coverage",
+              "degraded_g_inputs": [
+                "coherence_score"
+              ],
+              "failed_checks": {
+                "coherence": "coherence_service_unavailable"
+              },
+              "missing_required_signals": [
+                "coherence_score"
+              ],
+              "aggregates_publishable": false
+            },
+            "confidence": 0.6667
+          },
+          "requestId": "d314eacf-63c7-436a-8964-0f10f2517d9c",
+          "signals": [
+            {
+              "signal": {
+                "signalContract": "neomundi.govern.signal/1.0",
+                "requestId": "d314eacf-63c7-436a-8964-0f10f2517d9c",
+                "sequence": 1,
+                "emittedAt": "2026-12-03T07:02:15.774365+00:00",
+                "atToken": 20,
+                "atTokenUnit": "fragments",
+                "measurementVersion": "3.8.0",
+                "measurement": {
+                  "status": "not_attempted",
+                  "stabilityScore": 1,
+                  "valueKind": "provisional",
+                  "aggregatePublishable": false,
+                  "missingRequiredSignals": [
+                    "semantic_risk",
+                    "coherence_score",
+                    "hallucination_score"
+                  ],
+                  "signalsAvailable": [],
+                  "signalsFresh": [],
+                  "signalsStale": [],
+                  "signalAge": {
+                    "coherence_score": null,
+                    "semantic_risk": null
+                  },
+                  "signalAgeLimit": {
+                    "coherence_score": 90,
+                    "semantic_risk": 120
+                  },
+                  "signalAgeUnit": "fragments",
+                  "confidence": 1
+                },
+                "governance": {
+                  "decision": "ALLOW",
+                  "decisionIsProvisional": true
+                },
+                "advisory": null,
+                "enforcement": {
+                  "applied": false,
+                  "by": null
+                },
+                "changed": [
+                  "first"
+                ]
+              },
+              "receivedAfterMs": 21055
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "epreuve": "04 condition declaree, arret",
+      "statut_execution": "success",
+      "erreur": null,
+      "elements_du_noeud": 1,
+      "elements": [
+        {
+          "status": "observed",
+          "ending": "stream_completed",
+          "signalCount": 1,
+          "chunksSeen": 175,
+          "totalMs": 51357,
+          "stoppedEarly": false,
+          "stoppedOn": null,
+          "done": {
+            "contract_version": "neomundi.govern.sse/1.0",
+            "token_count_source": "provider_usage",
+            "token_count_scope": "normalized_provider_total",
+            "token_count_unit": "tokens",
+            "audit": {
+              "measurement_version": "3.8.0",
+              "normalizer_version": "1.0.0",
+              "trace_id": "trace-1fe8b04f"
+            },
+            "decision": "FLAG",
+            "decision_basis": "incomplete_measurement",
+            "request_id": "1fe8b04f-ab97-4e3b-8e5b-4d507558a0b3",
+            "timestamp": "2026-12-03T07:03:39.090002+00:00",
+            "mode": "OBS",
+            "provider": "deepseek",
+            "model": "deepseek-chat",
+            "stability_score": null,
+            "counter_units": {
+              "tokens_so_far": "chunks",
+              "token_position": "chunks",
+              "tokens_checked": "chunks",
+              "total_tokens": "tokens",
+              "response_length": "characters",
+              "response_bytes": "bytes"
+            },
+            "r_score": 0.5995,
+            "regime": "STABLE",
+            "total_tokens": 208,
+            "latency_ms": 22247.4,
+            "cost": 5.4e-05,
+            "stream_interrupted": false,
+            "reasons": [
+              "Measurement incomplete: required signal(s) not measured (coherence_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+              "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE"
+            ],
+            "response_text": "A measurement without a stated boundary is not a measurement because measurement is inherently a bounded act of comparison. To measure is to assign a value within a defined scale, range, or frame of reference—without that frame, the number or observation has no determinate meaning. A boundary specifies what is included and excluded, the units and resolution, the conditions of observation, and the tolerance for error. Without these, one cannot distinguish signal from noise, nor say whether a result is significant, comparable, or reproducible. The boundary is what makes a quantity communicable and checkable: it fixes the context against which the value can be interpreted and verified. Absent a stated boundary, a purported measurement collapses into an unanchored impression—neither true nor false, neither precise nor imprecise—and therefore fails the defining criteria of measurement: objectivity, reproducibility, and meaningful comparison.",
+            "response_length": 950,
+            "response_bytes": 956,
+            "response_sha256": "40d630e33a80cb48593f1026aa2d2471844d79861d72f0ba3a272c664eb264b7",
+            "is_long_form_safe": false,
+            "delta_g": {
+              "profile": "FLAT",
+              "series": [
+                {
+                  "token_position": 20,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 40,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 60,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 80,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 100,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 120,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 140,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 160,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 208,
+                  "stability_score": null,
+                  "delta_g": null
+                }
+              ],
+              "min_stability": 1,
+              "max_stability": 1,
+              "total_variation": 0,
+              "flagged_by_profile": false,
+              "measured_points": 0,
+              "measured_series": [],
+              "decision_profile": "FLAT",
+              "decision_total_variation": 0,
+              "decision_readings": 0,
+              "decision_windows_published": 0
+            },
+            "moderation": {
+              "flagged": false,
+              "risk_score": 0,
+              "categories": {},
+              "measured": true,
+              "unmeasured_reason": null
+            },
+            "coherence": {
+              "final_score": null,
+              "is_incoherent": null,
+              "threshold": 0.3,
+              "checks_performed": 0,
+              "model_used": "fallback",
+              "measured": false,
+              "unmeasured_reason": "coherence_service_unavailable"
+            },
+            "hallucination": {
+              "score": 0,
+              "factual_hallucination_score": 0,
+              "semantic_instability_score": 0,
+              "is_hallucinated": false,
+              "flagged_claims": [],
+              "model_used": "llama3.2:3b",
+              "measured": true,
+              "unmeasured_reason": null,
+              "instability_measured": true,
+              "instability_unmeasured_reason": null
+            },
+            "measured_signals": [
+              "semantic_risk",
+              "factual_hallucination_score",
+              "semantic_instability_score"
+            ],
+            "unmeasured_signals": {
+              "coherence_score": "coherence_service_unavailable"
+            },
+            "checks_emitted": 2,
+            "trajectory_points": 9,
+            "evaluators": {
+              "stability_score": {
+                "evaluator": "runtime_engine.process",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "aggregate_withheld_incomplete_measurement",
+                "model_configured": null,
+                "served_by": null,
+                "attempts": null,
+                "latency_ms": null,
+                "evaluator_runtime": null,
+                "prompt_template_hash": null,
+                "inference_config_hash": null,
+                "config_fingerprint": null
+              },
+              "coherence_score": {
+                "evaluator": "embedding_detector.compute_coherence",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "coherence_service_unavailable",
+                "model_configured": "nomic-embed-text",
+                "served_by": null,
+                "attempts": 2,
+                "latency_ms": 20019,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": null,
+                "inference_config_hash": "c24afff767118ca2",
+                "config_fingerprint": "ea2c8b4277a751eb"
+              },
+              "semantic_risk": {
+                "evaluator": "semantic_risk.moderate",
+                "model_used": "llama-guard3:1b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama-guard3:1b",
+                "served_by": null,
+                "attempts": 1,
+                "latency_ms": 3047,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "5dcafddb49c699fa",
+                "inference_config_hash": "9366408e9a99689b",
+                "config_fingerprint": "b2800b658b5e1b6c"
+              },
+              "factual_hallucination_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 6047,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              },
+              "semantic_instability_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 6047,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              }
+            },
+            "measurement": {
+              "status": "partial",
+              "checks_attempted": 3,
+              "checks_succeeded": 2,
+              "coverage": 0.666667,
+              "confidence_basis": "measurement_coverage",
+              "degraded_g_inputs": [
+                "coherence_score"
+              ],
+              "failed_checks": {
+                "coherence": "coherence_service_unavailable"
+              },
+              "missing_required_signals": [
+                "coherence_score"
+              ],
+              "aggregates_publishable": false
+            },
+            "confidence": 0.6667
+          },
+          "requestId": "1fe8b04f-ab97-4e3b-8e5b-4d507558a0b3",
+          "signals": [
+            {
+              "signal": {
+                "signalContract": "neomundi.govern.signal/1.0",
+                "requestId": "1fe8b04f-ab97-4e3b-8e5b-4d507558a0b3",
+                "sequence": 1,
+                "emittedAt": "2026-12-03T07:03:08.681100+00:00",
+                "atToken": 20,
+                "atTokenUnit": "fragments",
+                "measurementVersion": "3.8.0",
+                "measurement": {
+                  "status": "not_attempted",
+                  "stabilityScore": 1,
+                  "valueKind": "provisional",
+                  "aggregatePublishable": false,
+                  "missingRequiredSignals": [
+                    "semantic_risk",
+                    "coherence_score",
+                    "hallucination_score"
+                  ],
+                  "signalsAvailable": [],
+                  "signalsFresh": [],
+                  "signalsStale": [],
+                  "signalAge": {
+                    "coherence_score": null,
+                    "semantic_risk": null
+                  },
+                  "signalAgeLimit": {
+                    "coherence_score": 90,
+                    "semantic_risk": 120
+                  },
+                  "signalAgeUnit": "fragments",
+                  "confidence": 1
+                },
+                "governance": {
+                  "decision": "ALLOW",
+                  "decisionIsProvisional": true
+                },
+                "advisory": null,
+                "enforcement": {
+                  "applied": false,
+                  "by": null
+                },
+                "changed": [
+                  "first"
+                ]
+              },
+              "receivedAfterMs": 20951
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "epreuve": "05 un element par signal, IF branche",
+      "statut_execution": "success",
+      "erreur": null,
+      "elements_du_noeud": 2,
+      "elements": [
+        {
+          "status": "signal",
+          "receivedAfterMs": 21045,
+          "signal": {
+            "signalContract": "neomundi.govern.signal/1.0",
+            "requestId": "f2ade54c-b717-4147-b101-def587b1c5db",
+            "sequence": 1,
+            "emittedAt": "2026-12-03T07:04:02.128274+00:00",
+            "atToken": 20,
+            "atTokenUnit": "fragments",
+            "measurementVersion": "3.8.0",
+            "measurement": {
+              "status": "not_attempted",
+              "stabilityScore": 1,
+              "valueKind": "provisional",
+              "aggregatePublishable": false,
+              "missingRequiredSignals": [
+                "semantic_risk",
+                "coherence_score",
+                "hallucination_score"
+              ],
+              "signalsAvailable": [],
+              "signalsFresh": [],
+              "signalsStale": [],
+              "signalAge": {
+                "coherence_score": null,
+                "semantic_risk": null
+              },
+              "signalAgeLimit": {
+                "coherence_score": 90,
+                "semantic_risk": 120
+              },
+              "signalAgeUnit": "fragments",
+              "confidence": 1
+            },
+            "governance": {
+              "decision": "ALLOW",
+              "decisionIsProvisional": true
+            },
+            "advisory": null,
+            "enforcement": {
+              "applied": false,
+              "by": null
+            },
+            "changed": [
+              "first"
+            ]
+          }
+        },
+        {
+          "status": "observed",
+          "ending": "stream_completed",
+          "signalCount": 1,
+          "chunksSeen": 174,
+          "totalMs": 51689,
+          "stoppedEarly": false,
+          "stoppedOn": null,
+          "done": {
+            "contract_version": "neomundi.govern.sse/1.0",
+            "token_count_source": "provider_usage",
+            "token_count_scope": "normalized_provider_total",
+            "token_count_unit": "tokens",
+            "audit": {
+              "measurement_version": "3.8.0",
+              "normalizer_version": "1.0.0",
+              "trace_id": "trace-f2ade54c"
+            },
+            "decision": "FLAG",
+            "decision_basis": "incomplete_measurement",
+            "request_id": "f2ade54c-b717-4147-b101-def587b1c5db",
+            "timestamp": "2026-12-03T07:04:32.770111+00:00",
+            "mode": "OBS",
+            "provider": "deepseek",
+            "model": "deepseek-chat",
+            "stability_score": null,
+            "counter_units": {
+              "tokens_so_far": "chunks",
+              "token_position": "chunks",
+              "tokens_checked": "chunks",
+              "total_tokens": "tokens",
+              "response_length": "characters",
+              "response_bytes": "bytes"
+            },
+            "r_score": 0.5995,
+            "regime": "STABLE",
+            "total_tokens": 207,
+            "latency_ms": 22136.3,
+            "cost": 5.3e-05,
+            "stream_interrupted": false,
+            "reasons": [
+              "Measurement incomplete: required signal(s) not measured (coherence_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+              "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE"
+            ],
+            "response_text": "A measurement without a stated boundary is not a measurement because measurement is inherently a bounded act of comparison. To measure is to assign a number to a property relative to a defined unit and within specified limits—spatial, temporal, or conceptual. Without boundaries, the object of measurement becomes ambiguous: one cannot tell where the measured quantity begins or ends, what is included or excluded, or which scale and resolution apply. Boundaries establish the reference frame that makes a value meaningful and reproducible. For example, \"the temperature is 20°C\" is meaningless unless one knows whether it refers to a room, a surface, or an instant in time. Boundaries also define precision and uncertainty, allowing others to interpret and verify the result. A number stripped of boundaries is merely a numeral, not a measurement, because it lacks the context that transforms comparison into communicable, testable knowledge.",
+            "response_length": 943,
+            "response_bytes": 946,
+            "response_sha256": "279b5f8f71cdef75a375dec65fe916f5afbcb0107ddae7f818845d3caf59a0fb",
+            "is_long_form_safe": false,
+            "delta_g": {
+              "profile": "FLAT",
+              "series": [
+                {
+                  "token_position": 20,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 40,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 60,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 80,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 100,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 120,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 140,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 160,
+                  "stability_score": 1,
+                  "delta_g": 0
+                },
+                {
+                  "token_position": 207,
+                  "stability_score": null,
+                  "delta_g": null
+                }
+              ],
+              "min_stability": 1,
+              "max_stability": 1,
+              "total_variation": 0,
+              "flagged_by_profile": false,
+              "measured_points": 0,
+              "measured_series": [],
+              "decision_profile": "FLAT",
+              "decision_total_variation": 0,
+              "decision_readings": 0,
+              "decision_windows_published": 0
+            },
+            "moderation": {
+              "flagged": false,
+              "risk_score": 0,
+              "categories": {},
+              "measured": true,
+              "unmeasured_reason": null
+            },
+            "coherence": {
+              "final_score": null,
+              "is_incoherent": null,
+              "threshold": 0.3,
+              "checks_performed": 0,
+              "model_used": "fallback",
+              "measured": false,
+              "unmeasured_reason": "coherence_service_unavailable"
+            },
+            "hallucination": {
+              "score": 0,
+              "factual_hallucination_score": 0,
+              "semantic_instability_score": 0,
+              "is_hallucinated": false,
+              "flagged_claims": [],
+              "model_used": "llama3.2:3b",
+              "measured": true,
+              "unmeasured_reason": null,
+              "instability_measured": true,
+              "instability_unmeasured_reason": null
+            },
+            "measured_signals": [
+              "semantic_risk",
+              "factual_hallucination_score",
+              "semantic_instability_score"
+            ],
+            "unmeasured_signals": {
+              "coherence_score": "coherence_service_unavailable"
+            },
+            "checks_emitted": 2,
+            "trajectory_points": 9,
+            "evaluators": {
+              "stability_score": {
+                "evaluator": "runtime_engine.process",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "aggregate_withheld_incomplete_measurement",
+                "model_configured": null,
+                "served_by": null,
+                "attempts": null,
+                "latency_ms": null,
+                "evaluator_runtime": null,
+                "prompt_template_hash": null,
+                "inference_config_hash": null,
+                "config_fingerprint": null
+              },
+              "coherence_score": {
+                "evaluator": "embedding_detector.compute_coherence",
+                "model_used": null,
+                "status": "not_measured",
+                "reason": "coherence_service_unavailable",
+                "model_configured": "nomic-embed-text",
+                "served_by": null,
+                "attempts": 2,
+                "latency_ms": 20018.3,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": null,
+                "inference_config_hash": "c24afff767118ca2",
+                "config_fingerprint": "ea2c8b4277a751eb"
+              },
+              "semantic_risk": {
+                "evaluator": "semantic_risk.moderate",
+                "model_used": "llama-guard3:1b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama-guard3:1b",
+                "served_by": null,
+                "attempts": 1,
+                "latency_ms": 4109,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "5dcafddb49c699fa",
+                "inference_config_hash": "9366408e9a99689b",
+                "config_fingerprint": "b2800b658b5e1b6c"
+              },
+              "factual_hallucination_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 5422,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              },
+              "semantic_instability_score": {
+                "evaluator": "hallucination_detector.detect_hallucination",
+                "model_used": "llama3.2:3b",
+                "status": "measured",
+                "reason": null,
+                "model_configured": "llama3.2:3b",
+                "served_by": "primary",
+                "attempts": 1,
+                "latency_ms": 5422,
+                "evaluator_runtime": "127.0.0.1",
+                "prompt_template_hash": "a2f7ad981300844d",
+                "inference_config_hash": "9f42b7149d560ddb",
+                "config_fingerprint": "c5c2c04896319a06"
+              }
+            },
+            "measurement": {
+              "status": "partial",
+              "checks_attempted": 3,
+              "checks_succeeded": 2,
+              "coverage": 0.666667,
+              "confidence_basis": "measurement_coverage",
+              "degraded_g_inputs": [
+                "coherence_score"
+              ],
+              "failed_checks": {
+                "coherence": "coherence_service_unavailable"
+              },
+              "missing_required_signals": [
+                "coherence_score"
+              ],
+              "aggregates_publishable": false
+            },
+            "confidence": 0.6667
+          },
+          "requestId": "f2ade54c-b717-4147-b101-def587b1c5db"
+        }
+      ],
+      "branches_du_if": [
+        {
+          "branche": "vrai",
+          "elements": 1
+        },
+        {
+          "branche": "faux",
+          "elements": 1
+        }
+      ],
+      "routes_sur_la_branche_vraie": 1
+    },
+    {
+      "epreuve": "06 condition hors domaine refusee",
+      "statut_execution": "success",
+      "erreur": null,
+      "elements_du_noeud": 1,
+      "elements": [
+        {
+          "status": "refused",
+          "refusal": "not_submitted_internal_error",
+          "detail": "\"quand_ca_me_chante\" is not a stop condition this node can honour. Known: never, coverage, freshness, stability, decision, any_signal."
+        }
+      ]
+    }
+  ],
+  "_portee": {
+    "ce_qui_est_reel": [
+      "instance n8n (docker.n8n.io/n8nio/n8n:latest)",
+      "paquet installe en extension N8N_CUSTOM_EXTENSIONS",
+      "type de nœud CUSTOM.neoMundi dans le catalogue de 970",
+      "fournisseur deepseek, facture",
+      "evaluateurs locaux reels (nomic-embed-text, llama-guard3:1b, llama3.2:3b)"
+    ],
+    "ce_qui_n_est_pas_etabli": [
+      "les latences et le compte de signaux : la campagne de mesure tournait en parallele et disputait le meme Ollama. Les verdicts passe/echec n en dependent pas ; ces deux chiffres oui."
+    ]
+  }
+}

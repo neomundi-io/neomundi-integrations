@@ -45,14 +45,53 @@ export class NeoMundi implements INodeType {
 		defaults: { name: 'NeoMundi' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
+		// 🔴 UNE SEULE ENTREE, ET SANS GARDE SUR L INTERRUPTEUR. C EST UN CORRECTIF.
+		//
+		// La version livree declarait
+		// `displayOptions: { show: { submit: [true] } }`. `submit` appartient a
+		// l operation `measure` ; `observeStream` ne le porte pas. La
+		// credential n etait donc jamais « affichee » pour elle, et n8n levait
+		// `NodeOperationError: Credentials not found`.
+		//
+		// 🔴 Mesure du 2026-12-03 dans une VRAIE instance n8n : les trois
+		// epreuves qui ouvrent un flux echouaient toutes les trois. La capacite
+		// etait INUTILISABLE telle que livree.
+		//
+		// 🔴 ET POURQUOI DEUX ENTREES NE CORRIGENT PAS -- lu dans la source de
+		// n8n, `node-execution-context.js:222` :
+		//
+		//     nodeCredentialDescription =
+		//       nodeType.description.credentials.find(c => c.name === type);
+		//     if (!NodeHelpers.displayParameter(...)) throw 'Credentials not found';
+		//
+		// `.find()` rend la PREMIERE entree portant ce nom. Une seconde entree
+		// n est donc JAMAIS evaluee -- la premiere tentative de correctif, qui
+		// en declarait deux, a echoue pour cette raison exacte, et l instance
+		// reelle l a dit une seconde fois.
+		//
+		// Et `displayOptions.show` ET-e les parametres differents : aucune
+		// declaration unique ne peut exprimer « requise si `submit` OU si
+		// `runStream` ». Le garde sur l interrupteur est donc RETIRE.
+		//
+		// ⚠ CE QUE CELA COUTE, DIT PLUTOT QUE TU : le champ de credential
+		// s affiche aussi sur les chemins qui ne le lisent jamais -- l essai a
+		// blanc des deux operations. Ces chemins n ouvrent toujours aucun
+		// socket et ne facturent rien ; c est l interface qui demande un peu
+		// plus tot, pas le comportement qui change.
+		//
+		// 🟢 La condition retenue nomme les operations plutot que rien : une
+		// operation future non declaree ici serait refusee, pas servie par
+		// defaut.
 		credentials: [
 			{
 				name: 'neoMundiApi',
 				required: true,
-				// Not required while only deciding: that path opens no socket.
-				displayOptions: { show: { submit: [true] } },
+				displayOptions: {
+					show: { operation: ['measure', 'observeStream'] },
+				},
 			},
 		],
+
 		properties: [
 			{
 				displayName: 'Operation',
