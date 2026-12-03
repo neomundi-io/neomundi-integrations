@@ -832,6 +832,17 @@ async function observeOne(
 		// a celles d un bras complet comparerait deux populations differentes.
 		done: result.done,
 		requestId: requestIdOf(result.done),
+		// 🔴 `RUNTIME-EXT-41` -- la TRACE de la decision, TOUJOURS presente.
+		//
+		// `decision.outcome` porte trois valeurs la ou `stoppedEarly` n en
+		// distinguait que deux : un `false` recouvrait « aucune politique
+		// declaree » ET « politique declaree, jamais satisfaite ». C est le
+		// champ sur lequel un `Switch` route -- une valeur, trois branches.
+		//
+		// Et `neomundiApplied: false` / `effectMeasured: null` rendent la
+		// separation STRUCTURELLE : le signal est produit, le consommateur
+		// decide, et aucune efficacite n est affirmee.
+		decision: result.decision,
 	};
 
 	if (output !== 'perSignal') {

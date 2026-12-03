@@ -129,6 +129,108 @@ export type StreamEnding =
   | typeof ENDED_STOPPED_BY_WORKFLOW
   | typeof ENDED_WITHOUT_DONE;
 
+/**
+ * `RUNTIME-EXT-41` -- le contrat de l'ENREGISTREMENT DE DECISION, versionne a
+ * part du contrat du signal.
+ *
+ * 🔴 Deux axes, deux versions. `neomundi.govern.signal/1.0` decrit ce que le
+ * SERVEUR emet ; celui-ci decrit ce que le CONSOMMATEUR a fait. Les confondre
+ * rendrait impossible de faire evoluer l'un sans casser les lecteurs de
+ * l'autre.
+ */
+export const DECISION_CONTRACT = 'neomundi.consumer.decision/1.0' as const;
+
+/**
+ * L'issue de la politique declaree par l'auteur du workflow.
+ *
+ * 🔴 TROIS VALEURS, PARCE QU'IL Y A TROIS CAS -- et `stoppedEarly` n'en
+ * distinguait que deux.
+ *
+ * Un `stoppedEarly: false` recouvrait « aucune politique n a ete declaree » ET
+ * « une politique a ete declaree et ne s est jamais produite ». Ce sont deux
+ * situations opposees : la premiere ne dit rien du flux, la seconde dit que
+ * rien dans le flux n a atteint le seuil de l auteur. C est la meme famille
+ * d ambiguite que « zero signal » cote serveur, fermee par
+ * `done.runtime.silence_means`.
+ *
+ * C est aussi le champ sur lequel un `Switch` n8n peut router : une valeur,
+ * trois branches.
+ */
+export const DECIDED_NO_POLICY = 'no_policy' as const;
+export const DECIDED_NOT_SATISFIED = 'declared_not_satisfied' as const;
+export const DECIDED_SATISFIED = 'satisfied' as const;
+
+export type DecisionOutcome =
+  | typeof DECIDED_NO_POLICY
+  | typeof DECIDED_NOT_SATISFIED
+  | typeof DECIDED_SATISFIED;
+
+export const DECISION_OUTCOMES: readonly DecisionOutcome[] = [
+  DECIDED_NO_POLICY,
+  DECIDED_NOT_SATISFIED,
+  DECIDED_SATISFIED,
+];
+
+/** Ce que le consommateur a REELLEMENT fait de sa lecture. */
+export type ConsumerAction = 'kept_reading' | 'stopped_reading';
+
+/**
+ * La trace de la decision, joignable a l'observation persistee.
+ *
+ * ⚠ Elle n affirme RIEN sur l effet de cette decision. Les deux champs
+ * `neomundiApplied` et `effectMeasured` existent pour que cette separation
+ * soit STRUCTURELLE et non seulement documentee : un lecteur qui ne lit que la
+ * charge ne doit pas pouvoir croire a une efficacite qui n a pas ete mesuree.
+ */
+export interface ConsumerDecision {
+  /** La version de CET enregistrement. Voir `DECISION_CONTRACT`. */
+  readonly decisionContract: typeof DECISION_CONTRACT;
+  /** La condition declaree par l auteur, verbatim. */
+  readonly policy: StopWhen;
+  /** Laquelle des trois situations s est produite. Routable. */
+  readonly outcome: DecisionOutcome;
+  /** Ce que le consommateur a fait de sa lecture. */
+  readonly action: ConsumerAction;
+  /**
+   * Les clefs de JOINTURE du signal qui a satisfait la politique, ou `null`.
+   *
+   * 🟢 `sequence` et `requestId` suffisent a rejoindre l observation
+   * persistee : c est ce qui rendra une qualification d efficacite possible
+   * plus tard, et c est pour cela qu elles sont conservees ici.
+   */
+  readonly satisfiedBy: {
+    readonly sequence: number | null;
+    readonly requestId: string | null;
+    readonly receivedAfterMs: number;
+    readonly atToken: number | null;
+    /**
+     * ⚠ `changed`, et non un nom neuf : c est le champ que le signal porte et
+     * que `satisfiesStop` lit. Un troisieme vocabulaire, apres celui du
+     * serveur et celui de la librairie, serait la pire option.
+     */
+    readonly changed: readonly string[];
+  } | null;
+  /** Combien de signaux ont ete confrontes a la politique. */
+  readonly signalsConsidered: number;
+  /**
+   * 🔴 TOUJOURS `false`, et ce n est pas une valeur par defaut.
+   *
+   * NeoMundi n applique rien : il mesure et il emet. L arret vient du
+   * workflow. Le signal du serveur porte `enforcement.applied: false`, et ce
+   * champ le redit du cote du consommateur pour qu aucune lecture partielle ne
+   * puisse l attribuer a NeoMundi.
+   */
+  readonly neomundiApplied: false;
+  readonly neomundiAppliedMeans: string;
+  /**
+   * 🔴 TOUJOURS `null`. Cet enregistrement dit ce qui a ete DECIDE, jamais ce
+   * que la decision a PRODUIT. Mesurer un effet demande un bras de comparaison
+   * et un plancher de bruit declare -- rien de cela n est ici.
+   */
+  readonly effectMeasured: null;
+  readonly effectMeasuredMeans: string;
+}
+
 /** Un signal recu, plus quand il est arrive du point de vue du consommateur. */
 export interface ReceivedSignal {
   readonly signal: RuntimeSignal;
@@ -164,6 +266,15 @@ export interface StreamResult {
   readonly chunksSeen: number;
   /** Millisecondes entre l'ouverture et la fin de la lecture. */
   readonly totalMs: number;
+  /**
+   * `RUNTIME-EXT-41` -- la TRACE de la decision, toujours presente.
+   *
+   * 🔴 Presente meme quand aucune politique n a ete declaree : c est ce qui
+   * permet de distinguer « pas de politique » de « politique jamais
+   * satisfaite ». Un enregistrement absent se lirait comme « rien ne s est
+   * passe », ce qui est precisement l ambiguite a fermer.
+   */
+  readonly decision: ConsumerDecision;
 }
 
 /** Une couture de test : la meme signature que `fetch`, en lecture de flux. */
@@ -501,5 +612,60 @@ export async function consumeStream(opts: {
     stoppedOn,
     chunksSeen,
     totalMs: clock() - t0,
+    decision: recordDecision(stopWhen, signals, stoppedOn),
+  };
+}
+
+/**
+ * `RUNTIME-EXT-41` -- construire la trace de la decision deja prise.
+ *
+ * 🟢 CE QUE CETTE FONCTION NE FAIT PAS, ET C EST L ESSENTIEL
+ *
+ * Elle ne DECIDE rien. La decision appartient a `satisfiesStop`, qui existait
+ * deja et n a pas bouge. Elle ne fait que RELEVER ce qui a ete decide, pour
+ * qu un consommateur puisse router dessus et qu une qualification ulterieure
+ * puisse s y joindre. Construire un second moteur de decision aurait cree deux
+ * verites sur le meme fait.
+ */
+export function recordDecision(
+  policy: StopWhen,
+  signals: readonly ReceivedSignal[],
+  stoppedOn: ReceivedSignal | null,
+): ConsumerDecision {
+  // 🔴 `never` EST l absence de politique, pas une politique qui echoue.
+  // L auteur n a declare aucune condition : confondre les deux ferait lire
+  // « rien n a atteint le seuil » la ou aucun seuil n existe.
+  const declared = policy !== STOP_NEVER;
+  const outcome: DecisionOutcome = !declared
+    ? DECIDED_NO_POLICY
+    : stoppedOn !== null
+      ? DECIDED_SATISFIED
+      : DECIDED_NOT_SATISFIED;
+
+  return {
+    decisionContract: DECISION_CONTRACT,
+    policy,
+    outcome,
+    action: stoppedOn !== null ? 'stopped_reading' : 'kept_reading',
+    satisfiedBy:
+      stoppedOn === null
+        ? null
+        : {
+            sequence: stoppedOn.signal.sequence,
+            requestId: stoppedOn.signal.requestId,
+            receivedAfterMs: stoppedOn.receivedAfterMs,
+            atToken: stoppedOn.signal.atToken,
+            changed: stoppedOn.signal.changed,
+          },
+    signalsConsidered: signals.length,
+    neomundiApplied: false,
+    neomundiAppliedMeans:
+      'NeoMundi ne applique rien : il mesure et il emet. Tout arret vient du ' +
+      'workflow, et le signal du serveur garde `enforcement.applied: false`.',
+    effectMeasured: null,
+    effectMeasuredMeans:
+      'aucune efficacite ne est mesuree par cet enregistrement : il dit ce ' +
+      'qui a ete DECIDE, jamais ce que la decision a PRODUIT. Mesurer un ' +
+      'effet demande un bras de comparaison et un plancher de bruit declare.',
   };
 }
