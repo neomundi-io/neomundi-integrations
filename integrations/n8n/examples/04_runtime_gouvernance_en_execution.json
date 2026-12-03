@@ -1,0 +1,174 @@
+{
+  "name": "NeoMundi — gouvernance en exécution (runtime=True)",
+  "meta": {
+    "instanceId": "neomundi-exemple-runtime",
+    "description": "Un consommateur externe recoit un signal AVANT la fin de la generation et decide. Le reglage « Continuous Measurement (Runtime) » est sur « On » ; l etat REELLEMENT applique revient dans `done.runtime`, refus compris."
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔴 `run` est a FALSE par defaut, et c est volontaire.\n//\n// Mettre `true` lance une generation reelle et facture DEUX fois :\n// votre fournisseur de modele, et NeoMundi. Un exemple qui facture\n// a l import serait un piege.\nreturn [{ json: {\n  prompt: 'Explique en trois phrases ce qu est un signal de gouvernance.',\n  run: false,\n  contexte: 'exemple-runtime-' + $workflow.id,\n} }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Declare the run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "observeStream",
+        "streamPrompt": "={{ $json.prompt }}",
+        "runStream": "={{ $json.run }}",
+        "runtimeMeasurement": "on",
+        "stopWhen": "decision",
+        "signalOutput": "summary",
+        "streamOptions": {
+          "model": "gpt-4o-mini",
+          "measurementContextId": "={{ $json.contexte }}",
+          "timeoutMs": 300000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Observe with runtime measurement",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.stoppedEarly }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Did the workflow stop early?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// L ACTION de gouvernance -- la votre, pas celle de NeoMundi.\n//\n// 🔴 `done` vaut `null` ici : un arret precoce signifie qu AUCUNE\n// observation n a ete persistee pour ce tour. Ne comparez pas ses\n// moyennes a celles d un bras complet.\nconst d = $json.done || {};\nreturn [{ json: {\n  action: 'generation abandonnee par le workflow',\n  stoppedOn: $json.stoppedOn,\n  signalCount: $json.signalCount,\n  chunksSeen: $json.chunksSeen,\n  totalMs: $json.totalMs,\n  runtime: d.runtime || null,\n  observationPersistee: $json.done !== null,\n} }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Govern: stop and report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// La suite normale -- et ce que dit l etat RESOLU.\n//\n// 🔴 `runtime.silence_means` est la seule facon de distinguer\n// « actif, aucune fenetre n a change » de « desactive ». Sans lui,\n// `signalCount: 0` serait ambigu.\nconst d = $json.done || {};\nconst r = d.runtime || {};\nreturn [{ json: {\n  suite: 'generation menee a son terme',\n  signalCount: $json.signalCount,\n  runtimeEnabled: r.enabled ?? null,\n  runtimeResolvedFrom: r.resolved_from ?? null,\n  signalContract: r.signal_contract ?? null,\n  silenceMeans: r.silence_means ?? null,\n  decision: d.decision ?? null,\n  measurementStatus: (d.measurement || {}).status ?? null,\n} }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Continue: read the resolved state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Declare the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Declare the run": {
+      "main": [
+        [
+          {
+            "node": "Observe with runtime measurement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Observe with runtime measurement": {
+      "main": [
+        [
+          {
+            "node": "Did the workflow stop early?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did the workflow stop early?": {
+      "main": [
+        [
+          {
+            "node": "Govern: stop and report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Continue: read the resolved state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
