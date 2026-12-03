@@ -372,8 +372,8 @@
           "qualification": "proven"
         },
         "without_key": {
-          "text": "`NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 86 tests green of which 24 are new.",
-          "text_fr": "`NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. Absent de l'artefact publié 0.2.1, où les trois formes sans clé levaient : apporté par la PR #86, 86 épreuves vertes dont 24 neuves.",
+          "text": "`NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 97 tests green of which 24 are new.",
+          "text_fr": "`NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. Absent de l'artefact publié 0.2.1, où les trois formes sans clé levaient : apporté par la PR #86, 97 épreuves vertes dont 24 neuves.",
           "qualification": "declared"
         },
         "you_will_see": {
@@ -498,8 +498,8 @@
           "qualification": "proven"
         },
         "without_key": {
-          "text": "`dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read, which is why its 37 green tests against the 0.1.1 artefact hold zero local-record assertion.",
-          "text_fr": "`dry_run=True` construit le pont sans client Langfuse et n'écrit rien. Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun enregistrement local à lire, et c'est pourquoi ses 37 épreuves vertes contre l'artefact 0.1.1 ne portent aucune assertion d'enregistrement local.",
+          "text": "`dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read. Two numbers that do not measure the same thing: 37 tests green against the PUBLISHED 0.1.1 artefact, and 56 on the current source, which `confirm()` enriched after that release. Zero local-record assertion in both, and that is coherent.",
+          "text_fr": "`dry_run=True` construit le pont sans client Langfuse et n'écrit rien. Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun enregistrement local à lire. Deux nombres, qui ne mesurent pas la même chose : 37 épreuves vertes contre l'ARTEFACT publié 0.1.1, et 56 sur la source courante, que `confirm()` a enrichie après cette publication. Zéro assertion d'enregistrement local dans les deux cas, et c'est cohérent.",
           "qualification": "proven"
         },
         "you_will_see": {

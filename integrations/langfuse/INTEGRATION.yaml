@@ -138,15 +138,19 @@ developer_journey:
       `dry_run=True` builds the bridge with no Langfuse client and writes
       nothing. It is NOT the same gesture as `submit=False` elsewhere: it
       suspends the write TOWARDS Langfuse, not the measurement. There is
-      therefore no local record to read, which is why its 37 green tests
-      against the 0.1.1 artefact hold zero local-record assertion.
+      therefore no local record to read. Two numbers that do not measure the
+      same thing: 37 tests green against the PUBLISHED 0.1.1 artefact, and 56
+      on the current source, which `confirm()` enriched after that release.
+      Zero local-record assertion in both, and that is coherent.
     text_fr: >-
       `dry_run=True` construit le pont sans client Langfuse et n'écrit rien.
       Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend
       l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun
-      enregistrement local à lire, et c'est pourquoi ses 37 épreuves vertes
-      contre l'artefact 0.1.1 ne portent aucune assertion d'enregistrement
-      local.
+      enregistrement local à lire. Deux nombres, qui ne mesurent pas la même
+      chose : 37 épreuves vertes contre l'ARTEFACT publié 0.1.1, et 56 sur la
+      source courante, que `confirm()` a enrichie après cette publication.
+      Zéro assertion d'enregistrement local dans les deux cas, et c'est
+      cohérent.
     qualification: proven
   # What you will see / Ce que vous allez voir
   you_will_see:

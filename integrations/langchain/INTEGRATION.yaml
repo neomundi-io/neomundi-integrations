@@ -148,13 +148,13 @@ developer_journey:
       `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no
       key and no socket, and `summary()` prints the record as one readable
       sentence. Absent from the published 0.2.1 artefact, where all three
-      key-free forms raised: brought by PR #86, 86 tests green of which 24
+      key-free forms raised: brought by PR #86, 97 tests green of which 24
       are new.
     text_fr: >-
       `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé
       et sans socket, et `summary()` rend le relevé en une phrase lisible.
       Absent de l'artefact publié 0.2.1, où les trois formes sans clé
-      levaient : apporté par la PR #86, 86 épreuves vertes dont 24 neuves.
+      levaient : apporté par la PR #86, 97 épreuves vertes dont 24 neuves.
     qualification: declared
   # What you will see / Ce que vous allez voir
   you_will_see:

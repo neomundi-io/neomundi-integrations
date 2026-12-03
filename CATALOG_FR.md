@@ -149,7 +149,7 @@
 | | |
 | --- | --- |
 | Ce que vous pouvez connecter | 🟢 Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={"callbacks": [...]}`. |
-| Ce que vous pouvez faire sans clé API | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. Absent de l'artefact publié 0.2.1, où les trois formes sans clé levaient : apporté par la PR #86, 86 épreuves vertes dont 24 neuves. |
+| Ce que vous pouvez faire sans clé API | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. Absent de l'artefact publié 0.2.1, où les trois formes sans clé levaient : apporté par la PR #86, 97 épreuves vertes dont 24 neuves. |
 | Ce que vous allez voir | ⚠ Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes. |
 | Ce que vous allez obtenir | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. Rien n'est estimé. |
 | Ce que l'API NeoMundi débloque | 🟢 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. |
@@ -200,7 +200,7 @@
 | | |
 | --- | --- |
 | Ce que vous pouvez connecter | 🟢 Votre projet Langfuse : le pont écrit les signaux NeoMundi comme des scores Langfuse, sur vos traces existantes. |
-| Ce que vous pouvez faire sans clé API | 🟢 `dry_run=True` construit le pont sans client Langfuse et n'écrit rien. Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun enregistrement local à lire, et c'est pourquoi ses 37 épreuves vertes contre l'artefact 0.1.1 ne portent aucune assertion d'enregistrement local. |
+| Ce que vous pouvez faire sans clé API | 🟢 `dry_run=True` construit le pont sans client Langfuse et n'écrit rien. Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun enregistrement local à lire. Deux nombres, qui ne mesurent pas la même chose : 37 épreuves vertes contre l'ARTEFACT publié 0.1.1, et 56 sur la source courante, que `confirm()` a enrichie après cette publication. Zéro assertion d'enregistrement local dans les deux cas, et c'est cohérent. |
 | Ce que vous allez voir | 🟢 La forme exacte des scores qui seraient écrits sur vos traces, sans qu'aucun ne soit écrit. |
 | Ce que vous allez obtenir | 🟢 La certitude de ce que le pont ajouterait à votre projet Langfuse, avant de l'y ajouter. |
 | Ce que l'API NeoMundi débloque | 🟢 Les scores eux-mêmes. Sans mesure NeoMundi le pont n'a rien à écrire : c'est un pont, pas un calculateur. |

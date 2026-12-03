@@ -149,7 +149,7 @@
 | | |
 | --- | --- |
 | What you can connect | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. |
-| What you can do with no API key | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 86 tests green of which 24 are new. |
+| What you can do with no API key | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 97 tests green of which 24 are new. |
 | What you will see | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in text. |
 | What you will get | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. Nothing is estimated. |
 | What the NeoMundi API unlocks | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. |
@@ -200,7 +200,7 @@
 | | |
 | --- | --- |
 | What you can connect | 🟢 Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces. |
-| What you can do with no API key | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read, which is why its 37 green tests against the 0.1.1 artefact hold zero local-record assertion. |
+| What you can do with no API key | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read. Two numbers that do not measure the same thing: 37 tests green against the PUBLISHED 0.1.1 artefact, and 56 on the current source, which `confirm()` enriched after that release. Zero local-record assertion in both, and that is coherent. |
 | What you will see | 🟢 The exact shape of the scores that would be written on your traces, without a single one being written. |
 | What you will get | 🟢 Certainty about what the bridge would add to your Langfuse project, before adding it. |
 | What the NeoMundi API unlocks | 🟢 The scores themselves. Without a NeoMundi measurement the bridge has nothing to write: it is a bridge, not a calculator. |
