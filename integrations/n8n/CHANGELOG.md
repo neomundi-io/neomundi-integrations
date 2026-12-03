@@ -63,8 +63,21 @@ Full relevé: `evidence/l5_releve_20261203_reception_reelle.json`. Its bounds
 are stated in LIMITATIONS §18 — the model provider and the evaluators are
 deterministic doubles, and n8n itself is not in the loop.
 
+🟢 **And n8n IS now in the loop.** Five tests in a real instance
+(`docker.n8n.io/n8nio/n8n:latest`, package installed as a custom extension),
+against real paid providers and the real local evaluators — including a real
+`IF` node routing on a signal's own content. LIMITATIONS §20 carries the
+table and its one caveat.
+
 ### Fixed
 
+- 🔴 **`Observe Governed Generation` could not obtain its credential at all.**
+  The operation shipped unusable in a real n8n instance: the credential was
+  gated on `submit`, a parameter the new operation does not carry, so n8n
+  refused it with `Credentials not found`. Declaring the credential twice does
+  **not** fix it — n8n resolves the description with `.find()` on the name and
+  never evaluates a second entry. One entry, gated on the operation, does.
+  Measured in a real instance, not inferred; see LIMITATIONS §19.
 - An `enforcement.applied: true` arriving **from the network** no longer
   reaches the workflow: the node rebuilds that block rather than copying it.
   Same for `advisory`. A future, altered or impersonated server cannot take
