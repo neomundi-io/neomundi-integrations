@@ -58,7 +58,10 @@ def test_refusals_example_runs_offline_and_shows_each_distinct_refusal():
     assert out.count("chain still answered : 'Paris.'") == 6
 
 
-@pytest.mark.parametrize("name", ["01_minimal.py", "02_refusals.py"])
+# 🔴 La liste est EXPLICITE, donc un exemple neuf n est pas execute tant
+# qu il n y est pas. `00_cinq_minutes_sans_cle.py` est le Quick Start sans
+# cle : s il cesse de tourner, la premiere valeur promise disparait.
+@pytest.mark.parametrize("name", ["00_cinq_minutes_sans_cle.py", "01_minimal.py", "02_refusals.py"])
 def test_example_is_syntactically_valid(name):
     source = (EXAMPLES / name).read_text(encoding="utf-8")
     compile(source, name, "exec")

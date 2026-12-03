@@ -70,14 +70,22 @@ print(outcome.request_id)  # the server's id -- your only correlation key
 print(outcome.latency_ms)  # measured, not declared
 ```
 
-Wire it up for free first. `submit=False` measures latency locally and opens no
-socket — verified by replacing `socket.socket.connect` with a raise: nothing
-connects.
+## Five minutes, no key, no provider, no network
 
-⚠ **It still needs an `api_key` and a `base_url`, and that surprises people.**
-The SDK never assumes a host, and it checks the key's *format* locally so an
-invalid key cannot burn a call. Both refusals are deliberate. So pass a
-placeholder with a valid prefix — it is never sent anywhere:
+🟢 **`submit=False` needs nothing but the package.** No `api_key`, no
+`base_url`, no placeholder. It captures each model call, prepares the payload
+that *would* be submitted, and opens no socket — verified by replacing
+`socket.socket.connect` with a raise: nothing connects.
+
+🔴 **And it is not a measurement.** Nothing is scored, nothing is judged, no
+engine runs locally. `submitted` is `False`, `request_id` is `None` and
+`measurement_version` is `None`, because no measurement happened. What you get
+is an honest local ledger of what your calls did — **including what cannot be
+proven**.
+
+⚠ **Before 0.2.2 this needed a placeholder key**, and the page you may have
+read on PyPI said *"wire it up for free first"* without saying so. Measured in
+a clean environment on 2026-12-03, and fixed here. The old form still works.
 
 **Runnable as published — no key, no provider, no network.** `langchain-core`
 ships fake chat models, so this whole block runs on a bare install:
@@ -87,11 +95,7 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage
 from langchain_neomundi import NeoMundiCallbackHandler
 
-handler = NeoMundiCallbackHandler(
-    api_key="ct_test_0000000000000000000000000000",  # never sent: submit=False
-    base_url="https://api.neomundi.io",
-    submit=False,
-)
+handler = NeoMundiCallbackHandler(submit=False)  # 🟢 that is all
 
 chain = FakeMessagesListChatModel(
     responses=[
@@ -103,9 +107,16 @@ chain = FakeMessagesListChatModel(
 )
 chain.invoke("What changed in our refund policy?", config={"callbacks": [handler]})
 
-outcome = handler.last_outcome
-print(outcome.status)  # not_submitted_local_only
-print(outcome.token_count)  # 21
+print(handler.summary())
+# NeoMundi: 1 LLM call(s) seen. Local only -- nothing left this process.
+#   ready to measure   <your model>, 21 tokens, 3 ms
+# What activation adds: the measurement itself -- NeoMundi's signals on this
+# interaction, their signed audit, and a request_id that makes the result
+# re-readable. Not a delivery service.
+
+print(dict(handler.last_outcome.prepared))  # exactly what WOULD be submitted
+# {'token_count': 21, 'latency_ms': 3.1, 'prompt_length': 31, ...}
+# ⚠ lengths, never the text of your prompts
 print(outcome.reason)  # submit=False: nothing left the process
 ```
 
