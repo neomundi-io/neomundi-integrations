@@ -7,6 +7,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
 
+import { recordAction } from '../../core/action';
 import { decide } from '../../core/decide';
 import { REFUSALS, refused, submitted, type Outcome } from '../../core/outcome';
 import { submitObservation, TransportError } from '../../core/submit';
@@ -112,6 +113,13 @@ export class NeoMundi implements INodeType {
 						description:
 							'Run a generation THROUGH NeoMundi and read its intra-generation signals as they arrive. Experimental.',
 						action: 'Observe a governed generation',
+					},
+					{
+						name: 'Record Consumer Action',
+						value: 'recordAction',
+						description:
+							'Record what the workflow DID after a runtime decision, and have it checked against that decision. Opens no socket and bills nothing. A status of Executed is kept only when an attesting NeoMundi observation id is given -- otherwise it is downgraded to Attempted, because a declared action is not an executed one. Experimental.',
+						action: 'Record a consumer action',
 					},
 				],
 				// 🔴 `measure` RESTE le defaut, et c est la garantie de
@@ -260,6 +268,62 @@ export class NeoMundi implements INodeType {
 				displayOptions: { show: { operation: ['observeStream'] } },
 				description:
 					'Whether to actually run the generation. OFF by default: when off, nothing is sent, no socket is opened, and NOTHING IS BILLED -- the node reports what it would have requested. Turning it on bills BOTH your model provider and NeoMundi.',
+			},
+			{
+				displayName: 'What the Workflow Did',
+				name: 'actionKind',
+				type: 'string',
+				default: '',
+				required: true,
+				displayOptions: { show: { operation: ['recordAction'] } },
+				placeholder: 'reroute to the fallback model',
+				description:
+					'Your own words for the action. Never interpreted, only recorded.',
+			},
+			{
+				displayName: 'Action Status',
+				name: 'actionStatus',
+				type: 'options',
+				default: 'attempted',
+				displayOptions: { show: { operation: ['recordAction'] } },
+				description:
+					'What happened to the action. Executed is kept only when an attesting observation id is supplied; otherwise it is downgraded and the record says why.',
+				options: [
+					{ name: 'Requested', value: 'requested', description: 'Declared, nothing attempted yet' },
+					{ name: 'Attempted', value: 'attempted', description: 'Launched, outcome not confirmed' },
+					{ name: 'Executed', value: 'executed', description: 'Confirmed -- REQUIRES an attesting observation id' },
+					{ name: 'Refused', value: 'refused', description: 'Declined by its target, including by a human' },
+					{ name: 'Failed', value: 'failed', description: 'Attempted and errored' },
+				],
+			},
+			{
+				displayName: 'Attested by Observation ID',
+				name: 'attestedByRequestId',
+				type: 'string',
+				default: '',
+				displayOptions: { show: { operation: ['recordAction'] } },
+				placeholder: '={{ $json.requestId }}',
+				description:
+					'The request_id of a NeoMundi observation that attests the action ran. This is the only accepted proof, because it is re-readable in the server record rather than asserted by the workflow.',
+			},
+			{
+				displayName: 'Observation Options',
+				name: 'actionObservation',
+				type: 'collection',
+				placeholder: 'Add field',
+				default: {},
+				displayOptions: { show: { operation: ['recordAction'] } },
+				description:
+					'Identifiers and declarations that a LATER efficacy qualification would need. Nothing here measures an effect, and leaving them empty is reported rather than guessed.',
+				options: [
+					{ displayName: 'Arm', name: 'arm', type: 'options', default: 'unassigned', description: 'Declared, never inferred: an arm chosen after the fact is not an arm', options: [ { name: 'Unassigned', value: 'unassigned' }, { name: 'Control', value: 'control' }, { name: 'Experimental', value: 'experimental' } ] },
+					{ displayName: 'Comparability', name: 'comparability', type: 'string', default: '', description: 'What makes before and after comparable, one per line' , typeOptions: { rows: 3 } },
+					{ displayName: 'Detail', name: 'detail', type: 'string', default: '', description: 'The target own words on a refusal or a failure' },
+					{ displayName: 'Executed At', name: 'executedAt', type: 'string', default: '', description: 'When the action ran, as you observed it' },
+					{ displayName: 'Observation Window (Ms)', name: 'observationWindowMs', type: 'number', default: 0, description: 'How long after the action the state was read' },
+					{ displayName: 'Observed After ID', name: 'observedAfterRequestId', type: 'string', default: '', description: 'The observation id of the state AFTER the action' },
+					{ displayName: 'Observed Before ID', name: 'observedBeforeRequestId', type: 'string', default: '', description: 'The observation id of the state BEFORE the action' },
+				],
 			},
 			{
 				displayName: 'Continuous Measurement (Runtime)',
@@ -434,6 +498,15 @@ export class NeoMundi implements INodeType {
 		// donc elle ne peut pas varier d un element a l autre, et la lire par
 		// element suggererait le contraire.
 		const operation = this.getNodeParameter('operation', 0, 'measure') as string;
+
+		if (operation === 'recordAction') {
+			// 🟢 Aucune socket, aucune facture : on valide une declaration contre
+			// la decision qui la precede. Rien n est appele.
+			for (let i = 0; i < items.length; i++) {
+				out.push(...recordActionOne(this, i));
+			}
+			return [out];
+		}
 
 		if (operation === 'observeStream') {
 			for (let i = 0; i < items.length; i++) {
@@ -889,4 +962,84 @@ function requestIdOf(done: Record<string, unknown> | null): string | null {
 	if (done === null) return null;
 	const v = done.request_id;
 	return typeof v === 'string' && v !== '' ? v : null;
+}
+
+/**
+ * `RUNTIME-EXT-43` — consigner ce que le workflow a FAIT, et le faire contrôler.
+ *
+ * 🟢 AUCUNE SOCKET, AUCUNE FACTURE. Cette opération ne mesure rien et n'appelle
+ * rien : elle confronte une déclaration à la décision qui la précède. Un nœud
+ * NeoMundi qui facturerait en silence serait un piège, alors c'est dit ici.
+ *
+ * 🔴 ET ELLE NE PREND PAS LE STATUT SUR PAROLE. `recordAction` dégrade un
+ * `executed` non attesté en `attempted` : la règle vit dans `core/action.ts`,
+ * pas ici, pour que les autres connecteurs en héritent sans la recopier.
+ *
+ * ⚠ La décision est lue sur l'ÉLÉMENT ENTRANT (`$json.decision`), là où
+ * l'opération « Observe Governed Generation » l'a posée. Une décision absente
+ * n'est pas devinée : la jointure est refusée et le dit.
+ */
+function recordActionOne(ctx: IExecuteFunctions, i: number): INodeExecutionData[] {
+	const entrant = (ctx.getInputData()[i]?.json ?? {}) as Record<string, unknown>;
+	const kind = (ctx.getNodeParameter('actionKind', i, '') as string).trim();
+
+	if (kind === '') {
+		// 🔴 Refus EXPLICITE plutôt qu'un enregistrement anonyme : une action
+		// sans nom ne se rejoint à rien d'intelligible plus tard.
+		return [
+			{
+				json: {
+					status: 'refused',
+					refusal: REFUSALS.APPLICATION_ERROR,
+					detail:
+						'the action needs a name: an unnamed action cannot be joined to ' +
+						'anything readable later',
+				} as unknown as IDataObject,
+				pairedItem: { item: i },
+			},
+		];
+	}
+
+	const opts = ctx.getNodeParameter('actionObservation', i, {}) as Record<string, unknown>;
+	const texte = (v: unknown): string | null => {
+		const s = typeof v === 'string' ? v.trim() : '';
+		return s === '' ? null : s;
+	};
+	// ⚠ Une ligne par condition : n8n n'offre pas de liste de chaînes dans une
+	// `collection`, et un séparateur inventé (virgule, point-virgule) couperait
+	// une condition qui en contient un.
+	const comparabilite = String(opts.comparability ?? '')
+		.split('\n')
+		.map((s) => s.trim())
+		.filter((s) => s !== '');
+	const fenetre = typeof opts.observationWindowMs === 'number' ? opts.observationWindowMs : null;
+
+	const trace = recordAction((entrant.decision ?? null) as never, {
+		kind,
+		status: ctx.getNodeParameter('actionStatus', i, 'attempted') as never,
+		attestedByRequestId: texte(ctx.getNodeParameter('attestedByRequestId', i, '')),
+		executedAt: texte(opts.executedAt),
+		detail: texte(opts.detail),
+		observedBeforeRequestId: texte(opts.observedBeforeRequestId),
+		observedAfterRequestId: texte(opts.observedAfterRequestId),
+		observationWindowMs: fenetre !== null && fenetre > 0 ? fenetre : null,
+		arm: (texte(opts.arm) ?? 'unassigned') as never,
+		comparability: comparabilite.length > 0 ? comparabilite : null,
+	});
+
+	return [
+		{
+			json: {
+				status: 'recorded',
+				// 🔴 Le statut RETENU est remonté au premier niveau pour qu'un
+				// `Switch` route dessus sans descendre dans la trace -- la même
+				// raison qui a fait remonter `decision.outcome`.
+				actionStatus: trace.status,
+				actionAttested: trace.attested,
+				joinValid: trace.join.valid,
+				action: trace,
+			} as unknown as IDataObject,
+			pairedItem: { item: i },
+		},
+	];
 }

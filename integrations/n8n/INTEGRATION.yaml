@@ -162,7 +162,11 @@ value:
     applied always comes back -- refusals included -- so an absence of signals
     is never ambiguous, and the record of the workflow's own decision states
     plainly that NeoMundi applied nothing and that no intervention efficacy
-    was measured.
+    was measured. A workflow can also go further than stopping: it can reroute
+    to a fallback treatment and record that action, which is kept as executed
+    only when an attesting NeoMundi observation id is supplied -- a declared
+    action is not an executed one, and an executed one is still not a
+    demonstrated improvement.
   complements_not_replaces:
     - n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default
     - Langfuse and the community observability nodes, which trace an interaction rather than measure it
@@ -172,6 +176,7 @@ value:
     - Find out for free, with Submit off, which of a workflow's model calls could be measured at all -- and which n8n only estimated.
     - Get a named, auditable reason for every call that was NOT measured, instead of a silent zero.
     - Govern a generation while it runs: switch Runtime on, declare a stop condition, and route the workflow on the recorded decision outcome -- no policy, declared and never satisfied, or satisfied.
+    - Reroute instead of merely stopping: on a satisfied condition, run a fallback generation and record the action with the fallback's own observation id as its attestation. A status of Executed without that id is downgraded, because a declared action is not an executed one -- and no efficacy is claimed either way.
 
 entrypoint:
   kind: node
