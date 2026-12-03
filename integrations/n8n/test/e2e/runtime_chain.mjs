@@ -41,6 +41,7 @@
 import assert from 'node:assert/strict';
 
 import { consumeStream, SIGNAL_EVENT, splitFrames, parseFrame } from '../../dist/core/stream.js';
+import { recordAction } from '../../dist/core/action.js';
 
 const OUVERT = 'http://127.0.0.1:8099';
 const FERME = 'http://127.0.0.1:8100';
@@ -349,6 +350,105 @@ await cas('la separation des trois axes est portee par la CHARGE, sur un vrai fl
   if (enf !== undefined && enf !== null) assert.notEqual(enf.applied, true);
   dit('        neomundiApplied=false  effectMeasured=null  — signal produit, ' +
       'consommateur decide, efficacite NON affirmee');
+});
+
+// ---------- 8. RUNTIME-EXT-51 : la REORIENTATION, sur un vrai flux
+dit('\n--- la reorientation attestee (RUNTIME-EXT-51) ---');
+
+await cas('un signal satisfait DECLENCHE une seconde generation, qui ATTESTE l action', async () => {
+  // (1) un vrai flux, interrompu par la politique de l auteur
+  const premier = await lire(OUVERT, true, 'any_signal');
+  assert.equal(premier.decision.outcome, 'satisfied', 'la politique n a pas ete satisfaite');
+  assert.equal(premier.ending, 'stream_stopped_by_workflow');
+  assert.equal(premier.done, null, 'un arret precoce ne persiste aucune observation');
+
+  // (2) LA REORIENTATION : une seconde generation, distincte, menee a son
+  //     terme. C est ce qui la distingue d une simple interruption.
+  const secours = await lire(OUVERT, true, 'never');
+  assert.equal(secours.ending, 'stream_completed', 'le bras de secours n est pas alle au bout');
+  const attestation = secours.done?.request_id;
+  assert.ok(
+    typeof attestation === 'string' && attestation.length > 0,
+    'la seconde generation ne rend aucun `request_id` : rien ne pourrait attester',
+  );
+
+  // (3) la trace de l action, attestee par l identifiant que LE SERVEUR a emis
+  const trace = recordAction(premier.decision, {
+    kind: 'reorientation vers une seconde generation',
+    status: 'executed',
+    attestedByRequestId: attestation,
+    executedAt: new Date(0).toISOString().replace('1970', '2026'),
+  });
+  assert.equal(trace.status, 'executed', 'une action attestee a ete degradee');
+  assert.equal(trace.attested, true);
+  assert.equal(trace.attestedByRequestId, attestation);
+  assert.equal(trace.join.valid, true, 'la jointure a la decision est refusee');
+  // 🔴 La jointure se verifie contre le signal REELLEMENT recu
+  assert.equal(trace.join.signalSequence, premier.stoppedOn.signal.sequence);
+  assert.equal(trace.join.signalRequestId, premier.stoppedOn.signal.requestId);
+  assert.equal(trace.effectMeasured, null);
+  dit(`        arret a ${premier.stoppedOn.receivedAfterMs} ms sur sequence ` +
+      `${premier.stoppedOn.signal.sequence} -> seconde generation ` +
+      `${secours.chunksSeen} fragments, attestation ${String(attestation).slice(0, 14)}…`);
+  dit(`        statut retenu = ${trace.status}, effectMeasured = ${trace.effectMeasured}`);
+});
+
+await cas('CONTRE-EPREUVE — sans la seconde generation, l action est DEGRADEE', async () => {
+  // 🔴 Meme chaine, meme decision reelle, mais aucune attestation. Si le
+  // statut ne basculait pas, le garde serait decoratif sur le vrai chemin.
+  const premier = await lire(OUVERT, true, 'any_signal');
+  assert.equal(premier.decision.outcome, 'satisfied');
+  const trace = recordAction(premier.decision, {
+    kind: 'reorientation annoncee mais non menee',
+    status: 'executed',
+  });
+  assert.equal(trace.status, 'attempted');
+  assert.equal(trace.claimedStatus, 'executed');
+  assert.ok(String(trace.downgradedBecause).length > 40);
+  dit(`        pretendu=executed  retenu=${trace.status}  (sur une decision REELLE)`);
+});
+
+await cas('NEGATIF — une action rattachee a une politique NON satisfaite est refusee', async () => {
+  // Une politique que ce flux n emet jamais : la decision est reelle et
+  // `declared_not_satisfied`.
+  if (jamaisEmise === undefined) throw new Error('aucune cause absente disponible');
+  const r = await lire(OUVERT, true, jamaisEmise);
+  assert.equal(r.decision.outcome, 'declared_not_satisfied');
+  const trace = recordAction(r.decision, {
+    kind: 'action sur une politique qui ne s est jamais produite',
+    status: 'executed',
+    attestedByRequestId: r.done?.request_id ?? 'req-quelconque',
+  });
+  assert.equal(trace.join.valid, false);
+  assert.equal(trace.join.refusedBecause, 'decision_not_satisfied');
+  assert.equal(trace.status, 'attempted', 'une action sans raison declaree a ete tenue pour executee');
+  dit(`        politique=${jamaisEmise} -> jointure refusee (${trace.join.refusedBecause})`);
+});
+
+await cas('la preparation de la mesure des consequences est DECLAREE, jamais devinee', async () => {
+  const premier = await lire(OUVERT, true, 'any_signal');
+  const avant = await lire(OUVERT, false, 'never');
+  const apres = await lire(OUVERT, false, 'never');
+  const complet = recordAction(premier.decision, {
+    kind: 'reorientation',
+    status: 'executed',
+    attestedByRequestId: apres.done.request_id,
+    observedBeforeRequestId: avant.done.request_id,
+    observedAfterRequestId: apres.done.request_id,
+    observationWindowMs: 60_000,
+    arm: 'experimental',
+    comparability: ['meme hote', 'meme measurement_version', 'meme modele'],
+  });
+  assert.equal(complet.observation.sufficientForComparison, true);
+  assert.deepEqual(complet.observation.whatIsMissing, []);
+  assert.notEqual(complet.observation.beforeRequestId, complet.observation.afterRequestId,
+    'avant et apres portent le MEME identifiant : il n y aurait rien a comparer');
+  // 🔴 Et malgre tout cela : toujours aucun effet mesure.
+  assert.equal(complet.effectMeasured, null);
+  dit(`        avant=${String(complet.observation.beforeRequestId).slice(0, 12)}… ` +
+      `apres=${String(complet.observation.afterRequestId).slice(0, 12)}… ` +
+      `bras=${complet.observation.arm} fenetre=${complet.observation.windowMs} ms`);
+  dit('        suffisant pour COMPARER plus tard, et toujours effectMeasured = null');
 });
 
 dit('');

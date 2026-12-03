@@ -776,7 +776,7 @@
       },
       "value": {
         "host_keeps": "n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.",
-        "neomundi_adds": "Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured.",
+        "neomundi_adds": "Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement.",
         "complements_not_replaces": [
           "n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default",
           "Langfuse and the community observability nodes, which trace an interaction rather than measure it",
@@ -788,6 +788,9 @@
           "Get a named, auditable reason for every call that was NOT measured, instead of a silent zero.",
           {
             "Govern a generation while it runs": "switch Runtime on, declare a stop condition, and route the workflow on the recorded decision outcome -- no policy, declared and never satisfied, or satisfied."
+          },
+          {
+            "Reroute instead of merely stopping": "on a satisfied condition, run a fallback generation and record the action with the fallback's own observation id as its attestation. A status of Executed without that id is downgraded, because a declared action is not an executed one -- and no efficacy is claimed either way."
           }
         ]
       },

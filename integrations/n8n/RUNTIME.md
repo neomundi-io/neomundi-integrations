@@ -249,6 +249,86 @@ qualification d'efficacité possible. Sans eux, il n'y aurait rien à joindre.
 
 ---
 
+## 5 ter. Consigner ce que vous avez FAIT — et le faire contrôler
+
+Le bloc `decision` dit ce que vous avez **décidé**. Il ne dit rien de ce que
+vous avez **fait ensuite** : l'action survient après la fermeture du flux, dans
+votre graphe. L'opération **Record Consumer Action** la consigne.
+
+🟢 **Elle n'ouvre aucune socket et ne facture rien.** Elle confronte votre
+déclaration à la décision qui la précède.
+
+### 🔴 La règle qui compte
+
+> **Une action déclarée n'est pas une action exécutée.**
+
+Un statut `Executed` n'est retenu **que** si vous fournissez un
+**identifiant d'observation NeoMundi** qui l'atteste. Sinon il est **dégradé en
+`attempted`**, et l'enregistrement dit pourquoi.
+
+Pourquoi cette exigence : un `request_id` est persisté par le serveur et
+**relisible** dans son registre. C'est une preuve indépendante de votre
+déclaration. Trois autres voies ont été écartées, et elles sont nommées pour
+qu'on ne les reprenne pas :
+
+| voie écartée | pourquoi |
+|---|---|
+| `metadata` de la requête | accepté par l'API, documenté « forwarded for tracing », et **jamais lu** côté serveur : un lien y serait perdu en silence |
+| `measurement_context_id` | c'est la **portée d'isolation** de `delta_g` et `esi_q` — le détourner changerait ce qui est mesuré |
+| votre parole seule | c'est précisément ce que l'attestation existe pour ne pas accepter |
+
+### Les cinq états, et le domaine fermé
+
+| état | |
+|---|---|
+| `requested` | déclarée, rien n'a encore été tenté |
+| `attempted` | lancée, résultat non confirmé |
+| `executed` | confirmée — **exige** une attestation |
+| `refused` | déclinée par sa cible, y compris par un humain |
+| `failed` | tentée, en erreur |
+
+`actionStatus` est remonté au premier niveau de la sortie, comme
+`decision.outcome` : un `Switch` route dessus sans descendre dans la trace.
+
+### Le scénario de réorientation, éprouvé
+
+```
+NeoMundi (Observe Stream, Runtime = On, Stop = Any Signal)
+  → IF  {{ $json.decision.outcome === "satisfied" }}
+       TRUE  → NeoMundi (Observe Stream)      ← la RÉORIENTATION : une
+       │        sur votre modèle de secours      seconde génération, mesurée
+       │      → NeoMundi (Record Consumer Action)
+       │            What the Workflow Did  = "reroute to fallback"
+       │            Action Status          = Executed
+       │            Attested by Observation ID = {{ $json.requestId }}
+       FALSE → la suite normale
+```
+
+🟢 C'est ce qui distingue une **réorientation** d'une simple interruption : le
+premier flux s'arrête *et* un second traitement s'exécute, dont l'observation
+porte son propre `request_id`.
+
+### 🔴 Préparer la mesure des conséquences, sans l'affirmer
+
+Le bloc `observation` ne stocke que des **identifiants** et des **instants** —
+jamais des valeurs comparées :
+
+| champ | |
+|---|---|
+| `beforeRequestId` / `afterRequestId` | l'état **avant** et **après**, par leurs identifiants d'observation |
+| `windowMs` | la fenêtre d'observation que vous déclarez |
+| `arm` | `control` · `experimental` · `unassigned` — **déclaré, jamais inféré** : un bras choisi après coup n'est pas un bras |
+| `comparability` | ce qui rend l'avant et l'après comparables, une condition par ligne |
+| `sufficientForComparison` | y a-t-il de quoi comparer **plus tard** |
+| `whatIsMissing` | et sinon, **ce qui manque**, nommé |
+
+⚠ **`effectMeasured` vaut toujours `null`.** Avoir de quoi comparer n'est pas
+avoir comparé. Une variation mesurée ne serait pas davantage une relation
+causale, et le plancher de bruit de **10,6 %** observé sur 284 tours appariés
+est une **donnée expérimentale**, pas un seuil universel.
+
+---
+
 ## 6. Les limites instrumentales connues
 
 🔴 **Aucune capacité prédictive n'est démontrée.** Un signal dit qu'une

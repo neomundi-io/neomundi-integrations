@@ -1,0 +1,236 @@
+{
+  "name": "NeoMundi — réorientation attestée (decision → action)",
+  "meta": {
+    "instanceId": "neomundi-exemple-reorientation",
+    "description": "Un signal runtime satisfait une condition declaree, le workflow REORIENTE vers une seconde generation, et consigne son action -- attestee par l identifiant d observation de cette seconde generation. Aucune efficacite n est affirmee."
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔴 `run` est a FALSE par defaut, et c est volontaire.\n//\n// Mettre `true` lance DEUX generations reelles -- la\n// premiere et sa reorientation -- et facture donc deux\n// fois votre fournisseur ET NeoMundi. Un exemple qui\n// facture a l import serait un piege.\nreturn [{ json: {\n  prompt: 'Explique en trois phrases ce qu est un signal de gouvernance.',\n  run: false,\n} }];"
+      },
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "name": "Declare the run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "observeStream",
+        "streamPrompt": "={{ $json.prompt }}",
+        "runStream": "={{ $json.run }}",
+        "runtimeMeasurement": "on",
+        "stopWhen": "any_signal",
+        "signalOutput": "summary",
+        "streamOptions": {
+          "model": "gpt-4o-mini",
+          "timeoutMs": 300000
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000003",
+      "name": "Observe with a stop condition",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.decision.outcome }}",
+              "rightValue": "satisfied",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1000000-0000-4000-8000-000000000004",
+      "name": "Was the condition satisfied?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "observeStream",
+        "streamPrompt": "={{ 'Reformule plus prudemment : ' + $('Declare the run').item.json.prompt }}",
+        "runStream": "={{ $('Declare the run').item.json.run }}",
+        "stopWhen": "never",
+        "runtimeMeasurement": "on",
+        "signalOutput": "summary",
+        "streamOptions": {
+          "model": "gpt-4o-mini",
+          "timeoutMs": 300000
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000005",
+      "name": "Reroute: the fallback generation",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "recordAction",
+        "actionKind": "reroute to the fallback generation",
+        "actionStatus": "executed",
+        "attestedByRequestId": "={{ $json.requestId }}",
+        "actionObservation": {
+          "comparability": "meme hote de mesure\nmeme measurement_version\nmeme modele",
+          "arm": "experimental"
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000006",
+      "name": "Record the action",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        940,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ce que la trace dit, et ce qu elle REFUSE de dire.\n//\n// 🔴 `effectMeasured` vaut TOUJOURS `null` : avoir reoriente\n// n est pas avoir ameliore. Et `whatIsMissing` nomme ce\n// qu il faudrait pour qu une comparaison soit possible un\n// jour -- ici il reste `observedBeforeRequestId`,\n// `observedAfterRequestId` et `observationWindowMs`.\nconst a = $json.action || {};\nreturn [{ json: {\n  actionStatus: $json.actionStatus,\n  attested: $json.actionAttested,\n  joinValid: $json.joinValid,\n  downgradedBecause: a.downgradedBecause || null,\n  joinedToSignalSequence: (a.join || {}).signalSequence,\n  effectMeasured: a.effectMeasured,\n  stillMissingToCompare: (a.observation || {}).whatIsMissing,\n} }];"
+      },
+      "id": "b1000000-0000-4000-8000-000000000007",
+      "name": "Read the recorded action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// La condition ne s est pas produite. 🔴 Et `outcome`\n// distingue ici deux choses qu un booleen confondait :\n// `declared_not_satisfied` dit que le seuil n a jamais ete\n// atteint, `no_policy` dit qu aucun seuil n etait arme.\nconst d = $json.decision || {};\nreturn [{ json: {\n  outcome: d.outcome,\n  signalsConsidered: d.signalsConsidered,\n  policy: d.policy,\n} }];"
+      },
+      "id": "b1000000-0000-4000-8000-000000000008",
+      "name": "Continue: nothing was triggered",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Declare the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Declare the run": {
+      "main": [
+        [
+          {
+            "node": "Observe with a stop condition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Observe with a stop condition": {
+      "main": [
+        [
+          {
+            "node": "Was the condition satisfied?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was the condition satisfied?": {
+      "main": [
+        [
+          {
+            "node": "Reroute: the fallback generation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Continue: nothing was triggered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reroute: the fallback generation": {
+      "main": [
+        [
+          {
+            "node": "Record the action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record the action": {
+      "main": [
+        [
+          {
+            "node": "Read the recorded action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}
