@@ -132,6 +132,19 @@ référencez-la sous `litellm_settings.callbacks` dans `config.yaml`. Lisez
 d'abord [LIMITATIONS §2](LIMITATIONS.md#2-async-streams-are-never-measured) :
 les flux asynchrones sont refusés.
 
+### Quel modèle la mesure nomme
+
+`Outcome.model_name` est le modèle dont le **fournisseur dit qu'il a servi
+l'appel** quand LiteLLM porte ce nom — mesuré dans tous les modes, simple et
+en flux, synchrone et asynchrone. `Outcome.model_source` dit lequel c'est :
+`"served"`, ou `"asked"` quand le fournisseur n'en nomme aucun et que le
+modèle demandé est conservé. 🔴 **Jamais une supposition.**
+
+Cela compte derrière une passerelle, un alias ou un repli, où le modèle qui
+répond n'est pas celui demandé. La mesure ne porte **qu'un** nom : le servi
+remplace le demandé, il ne s'y ajoute pas —
+[LIMITATIONS §8](LIMITATIONS.md#8-model_name-is-the-model-that-served-the-call-when-litellm-carries-it).
+
 ## Refus
 
 | Situation | Statut | Envoyé à NeoMundi |
@@ -164,7 +177,7 @@ cela ([LIMITATIONS §4](LIMITATIONS.md#4-replacing-or-removing-the-logger-is-not
 
 | | |
 |---|---|
-| Suite hors ligne | 47 tests, verts sur Python 3.12 / Linux en local ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
+| Suite hors ligne | 62 tests, verts sur Python 3.12 / Linux en local ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
 | Exécution réelle | **E2** : 4 observations soumises à `https://api.neomundi.io`, 4/4 relues comme persistées (2026-11-26, Python 3.12, `neomundi` 2.1.0). Voir [`evidence/`](evidence/) |
 | Maturité | bêta |
 

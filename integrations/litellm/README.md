@@ -129,6 +129,19 @@ In the **LiteLLM Proxy**, put an instance in a module and reference it under
 [LIMITATIONS §2](LIMITATIONS.md#2-async-streams-are-never-measured) first:
 async streams are refused.
 
+### Which model the measurement names
+
+`Outcome.model_name` is the model the **provider said served the call** when
+LiteLLM carries that name — measured in every mode, plain and streamed, sync
+and async. `Outcome.model_source` says which it is: `"served"`, or `"asked"`
+when the provider named none and the model you requested is kept. 🔴 **Never
+a guess.**
+
+This matters behind a gateway, an alias or a fallback, where the model that
+answers is not the one you asked for. The measurement carries **one** name,
+so the served one replaces the asked one rather than joining it:
+[LIMITATIONS §8](LIMITATIONS.md#8-model_name-is-the-model-that-served-the-call-when-litellm-carries-it).
+
 ## Refusals
 
 | Situation | Status | Sent to NeoMundi |
@@ -161,7 +174,7 @@ deterministic in `litellm_call_id`.
 
 | | |
 |---|---|
-| Offline test suite | 47 tests, green on Python 3.12 / Linux locally; CI runs 3.11–3.13 on Linux, macOS, Windows |
+| Offline test suite | 62 tests, green on Python 3.12 / Linux locally; CI runs 3.11–3.13 on Linux, macOS, Windows |
 | Real execution | **E2**: 4 observations submitted to `https://api.neomundi.io`, 4/4 re-read as persisted (2026-11-26, Python 3.12, `neomundi` 2.1.0). See [`evidence/`](evidence/) |
 | Maturity | beta |
 
