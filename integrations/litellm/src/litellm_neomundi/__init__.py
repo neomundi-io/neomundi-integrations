@@ -39,6 +39,8 @@ INTEGRATION_CONTRACT = {
 }
 
 from .logger import (  # noqa: E402 - contract first, by design
+    MODEL_ASKED,
+    MODEL_SERVED,
     NOT_SUBMITTED_APPLICATION_ERROR,
     NOT_SUBMITTED_CACHE_HIT,
     NOT_SUBMITTED_INTERNAL_ERROR,
@@ -55,6 +57,7 @@ from .logger import (  # noqa: E402 - contract first, by design
     NeoMundiLogger,
     Outcome,
     provider_usage_numbers,
+    served_model,
     verified_token_count,
 )
 
@@ -76,6 +79,9 @@ __all__ = [
     "NOT_SUBMITTED_INTERNAL_ERROR",
     "TOKENS_PROVIDER_TOTAL",
     "TOKENS_PROVIDER_SUM",
+    "MODEL_SERVED",
+    "MODEL_ASKED",
     "provider_usage_numbers",
+    "served_model",
     "verified_token_count",
 ]

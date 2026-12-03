@@ -424,7 +424,7 @@
       "maturity": "beta",
       "evidence": {
         "level": "e2",
-        "offline_tests": 47,
+        "offline_tests": 62,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "proof": "evidence/e2_qualification_20261126T094917Z.json",

@@ -5,6 +5,45 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- 🔴 **`Outcome.model_name` is now the model that SERVED the call**, not the
+  one that was asked for, whenever LiteLLM carries the provider's own name —
+  which, measured, is every mode. It is read at
+  `kwargs["litellm_params"]["metadata"]["hidden_params"]["provider_response_model"]`.
+  Against a gateway, an alias or a fallback that answers with a different
+  model than the one requested, the measurement was previously attributed to
+  the **requested** model; it is now attributed to the one that answered.
+  **A score produced before this change, on such a route, names the wrong
+  model.** Measured 2026-12-03 on `litellm` 1.112.1.
+
+### Added
+
+- **`Outcome.model_source`**: `"served"`, `"asked"`, or `None` when there is
+  no name at all. 🔴 A name is never guessed — a provider that publishes none
+  leaves the asked name in place, labelled `"asked"`, and so does a failed
+  call, which has no provider response to read.
+- **`served_model(kwargs)`**, exported alongside `verified_token_count`: the
+  reading itself, callable on the arguments LiteLLM hands any `CustomLogger`.
+- 14 acceptance tests (`tests/test_served_model.py`), written before the
+  patch and all failing on it. 🔴 **One of them exists because of a trap**:
+  `response_obj.model` is the served name on `completion()` and the **asked**
+  name on a stream, since LiteLLM rebuilds a streamed response with the
+  requested model. A reading of that field would have passed a non-streamed
+  test and been silently wrong on every stream. The test asserts the two
+  fields disagreeing, and the right one winning.
+
+### Documentation
+
+- `LIMITATIONS.md` §8 rewritten in the same commit, with the sentence it
+  replaces **quoted and withdrawn**, the four-mode measurement table, and
+  what it still does not establish — starting with the fact that the
+  submitted measurement carries **one** model name, so the served name
+  replaces the asked one rather than joining it.
+- `evidence.offline_tests` in `INTEGRATION.yaml` said **47** while the suite
+  held **48** before this change. Corrected to the real count, and the index
+  regenerated from it.
+
 ## 0.1.1 — released 2026-11-30
 
 ### Fixed

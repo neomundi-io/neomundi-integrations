@@ -38,6 +38,9 @@ __all__ = [
     "NeoMundiLogger",
     "Outcome",
     "OUTCOMES",
+    "MODEL_SERVED",
+    "MODEL_ASKED",
+    "served_model",
     "SUBMITTED",
     "SKIPPED_SAMPLING",
     "NOT_SUBMITTED_LOCAL_ONLY",
@@ -91,6 +94,27 @@ MEASURED_CALL_TYPES = frozenset({"completion", "acompletion"})
 TOKENS_PROVIDER_TOTAL = "provider_total"
 TOKENS_PROVIDER_SUM = "provider_prompt_plus_completion"
 
+#: ``model_name`` is the model the provider said answered the call.
+MODEL_SERVED = "served"
+#: ``model_name`` is the model the caller asked LiteLLM for: the provider
+#: named none, so the declared value is kept rather than guessed.
+MODEL_ASKED = "asked"
+
+#: Where LiteLLM keeps the model the provider itself named.
+#:
+#: 🔴 This is the only path that holds in **all four** modes. Measured on
+#: litellm 1.111.1 by the e30 bench and re-measured on 1.112.1 before this
+#: was written: it carried the served name on sync plain, sync stream, async
+#: plain and async stream alike, while ``response_obj.model`` carried the
+#: served name on the plain calls and the **asked** name on both streams --
+#: LiteLLM rebuilds a streamed response with the requested model.
+_SERVED_MODEL_PATH = (
+    "litellm_params",
+    "metadata",
+    "hidden_params",
+    "provider_response_model",
+)
+
 #: A key whose lower-cased name contains one of these marks a container of
 #: provider usage numbers (``usage``, ``usageMetadata``, ``prompt_eval_count``,
 #: ``billed_units``...). Durations, timestamps and indices do not match.
@@ -118,8 +142,13 @@ class Outcome:
     token_count: int | None = None
     #: How ``token_count`` was traced to the provider's payload.
     token_source: str | None = None
-    #: The model the caller asked LiteLLM for. Declared, not observed.
+    #: The model the provider said served the call when LiteLLM carries it,
+    #: and the one the caller asked for otherwise. Read ``model_source``.
     model_name: str | None = None
+    #: Where ``model_name`` came from: ``"served"`` when the provider named
+    #: the model that answered, ``"asked"`` when it named none and the
+    #: requested name is kept, ``None`` when neither exists. Never a guess.
+    model_source: str | None = None
     provider: str | None = None
     #: LiteLLM's ``response_cost``: a price-table value, never a measurement.
     declared_cost: float | None = None
@@ -337,6 +366,34 @@ def _as_str(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+def served_model(kwargs: Any) -> str | None:
+    """Return the model the *provider* said served the call, or ``None``.
+
+    Read at
+    ``kwargs["litellm_params"]["metadata"]["hidden_params"]["provider_response_model"]``
+    -- see ``_SERVED_MODEL_PATH`` for why that path and no other.
+
+    🔴 ``response_obj.model`` is deliberately **not** read. It is the served
+    name on ``completion()`` and the **asked** name on a stream, so a reading
+    of the obvious field passes a non-streamed test and is silently wrong on
+    streams.
+
+    ``None`` whenever the name is absent, empty or not a string: the caller
+    then keeps the model it asked for, and says so. Nothing is invented, and
+    a host that raises on the way costs the served name, never the
+    measurement.
+    """
+    node: Any = kwargs
+    try:
+        for step in _SERVED_MODEL_PATH:
+            if not isinstance(node, Mapping):
+                return None
+            node = node.get(step)
+    except Exception:  # noqa: BLE001 - a host defect is not ours to raise
+        return None
+    return _as_str(node)
+
+
 # ---------------------------------------------------------------------- logger
 
 
@@ -519,9 +576,21 @@ class NeoMundiLogger(CustomLogger):
         call_id = self._call_id(kwargs)
         if not self._claim(call_id):
             return
-        model_name = _as_str(kwargs.get("model"))
+        asked = _as_str(kwargs.get("model"))
+        served = served_model(kwargs)
+        if served is not None:
+            model_name, model_source = served, MODEL_SERVED
+        elif asked is not None:
+            model_name, model_source = asked, MODEL_ASKED
+        else:
+            model_name, model_source = None, None
         provider = _as_str(kwargs.get("custom_llm_provider"))
-        base = {"call_id": call_id, "model_name": model_name, "provider": provider}
+        base = {
+            "call_id": call_id,
+            "model_name": model_name,
+            "model_source": model_source,
+            "provider": provider,
+        }
 
         call_type = kwargs.get("call_type")
         if call_type not in MEASURED_CALL_TYPES:
@@ -665,14 +734,16 @@ class NeoMundiLogger(CustomLogger):
             if not self._claim(call_id):
                 return
             exception = kwargs.get("exception") if isinstance(kwargs, Mapping) else None
+            # A failed call has no provider response, so there is no served
+            # name to read: the asked one is all there is, and it is labelled.
+            asked = _as_str(kwargs.get("model")) if isinstance(kwargs, Mapping) else None
             self._record(
                 Outcome(
                     call_id=call_id,
                     status=NOT_SUBMITTED_APPLICATION_ERROR,
                     latency_ms=_latency_ms(start_time, end_time),
-                    model_name=_as_str(kwargs.get("model"))
-                    if isinstance(kwargs, Mapping)
-                    else None,
+                    model_name=asked,
+                    model_source=MODEL_ASKED if asked is not None else None,
                     reason="the application's LiteLLM call failed; a partial measurement "
                     "would be a fabricated observation",
                     error_type=type(exception).__name__ if exception is not None else None,

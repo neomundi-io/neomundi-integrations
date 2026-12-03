@@ -2,6 +2,10 @@
 
 Each item was measured on 2026-11-26 against `litellm` 1.111.0 and
 `neomundi` 2.1.0, Python 3.12 on Linux, offline, rather than assumed.
+⚠ **Two exceptions, each dated in its own section:** §10 was read on
+2026-11-28 against 1.111.0, and §8 was **measured on 2026-12-03 against
+1.112.1** — where it also records that the section it replaces was wrong
+about what the host makes available.
 Read this before relying on any NeoMundi score produced through LiteLLM.
 
 ---
@@ -130,10 +134,61 @@ you unchanged. Embeddings, images and other call types are
 only: `litellm.Cache` needs the proxy extras (`fastapi`), which a clean
 install of this package does not carry.
 
-## 8. `model_name` is what you asked for
+## 8. `model_name` is the model that SERVED the call when LiteLLM carries it
 
-It is `kwargs["model"]`, the model the caller requested from LiteLLM, not a
-model the provider proved served the call.
+🔴 **This section said the opposite until 2026-12-03, and it was right about
+the package at the time.** It read:
+
+> It is `kwargs["model"]`, the model the caller requested from LiteLLM, not a
+> model the provider proved served the call.
+
+**Withdrawn**, because the limit was never imposed by the host: LiteLLM keeps
+the provider's own model name in the arguments it hands this logger, at a
+named path, in every mode. The package now reads it.
+
+**Measured 2026-12-03** against `litellm` **1.112.1** and `neomundi` 2.2.0,
+Python 3.12 on Linux, on the loopback bench of
+`neomundi-devrel/missions/e30-modele-servi-20261130/` — a server that answers
+`served-model-zz-0613` to a request for `asked-model-aa`, as an alias, a
+router or a fallback would:
+
+| | `kwargs["litellm_params"]["metadata"]["hidden_params"]["provider_response_model"]` | `response_obj.model` | `kwargs["model"]` |
+|---|---|---|---|
+| `completion()` | 🟢 served | served | asked |
+| `completion(stream=True)` | 🟢 served | 🔴 **asked** | asked |
+| `acompletion()` | 🟢 served | served | asked |
+| `acompletion(stream=True)` | 🟢 served | 🔴 **asked** | asked |
+
+🔴 **Only the first column holds in all four modes**, and that is why it is
+the only one this package reads. LiteLLM rebuilds a streamed response with
+the **requested** model, so a reading of `response_obj.model` — the obvious
+field — is correct on a plain call and silently wrong on a stream. The same
+goes for `standard_logging_object["response"]["model"]`: served on
+`acompletion()`, asked on `acompletion(stream=True)`.
+
+**What you read.** `Outcome.model_source` says where `model_name` came from:
+`"served"` when the provider named the model that answered, `"asked"` when it
+named none and the requested name is kept, `None` when there is neither. **A
+name is never guessed**, and a failed call is always `"asked"` — there is no
+provider response to read.
+
+### What this does not establish
+
+- 🔴 **The measurement carries ONE model name, not two.** Whether the NeoMundi
+  API can store the asked *and* the served name is out of this package's
+  reach (`AGENTS.md` §2 of the DevRel repository) and was **not probed**. The
+  served name is submitted **instead of** the asked one, not next to it.
+- **One response shape.** An OpenAI-compatible chat-completions body, on a
+  loopback and on `httpx.MockTransport`. A provider whose route does not fill
+  `provider_response_model` falls back to the asked name — that path is
+  covered by a test, not by a measurement against a real provider.
+- **That a provider's `model` field is truthful.** The bench controls the
+  server, so the field is true by construction. Against a real provider,
+  *served* means *what the provider's response says*, which is the most any
+  client can read.
+- **`compatibility.target.verified` still reads `1.111.0`**, the version the
+  E2 proof of §9 was produced on. This section is the only claim measured on
+  1.112.1.
 
 ## 9. Evidence level: E2, on one route
 
