@@ -14,10 +14,29 @@ fails, logs an error and drops them** rather than raising. Measured with a
 mock transport: on 401, 429, 500, a connection error and a timeout, the
 bridge reports `queued` and no score reaches a server.
 
-That is the right behaviour for "never break the host", and it means the
-bridge cannot tell you whether the scores landed. Only reading the trace
+That is the right behaviour for "never break the host", and it means
+`write()` cannot tell you whether the scores landed. Only reading them
 back from Langfuse can. This mirrors NeoMundi's own distinction between an
 acknowledged and a persisted observation.
+
+🟢 **Since 2026-12-02 (unreleased), `bridge.confirm(outcome)` does that
+read.** It polls `GET /api/public/v3/scores` by the bridge's own score ids
+and answers `persisted`, `not_persisted`, `divergent`,
+`not_confirmed_read_failed` or `not_confirmable`. What it still cannot do:
+
+- **tell "dropped" from "not yet ingested".** Both are absent ids at the
+  deadline, so both are `not_persisted`; a longer `timeout_s` narrows it,
+  nothing closes it;
+- **confirm when the read fails too.** With keys Langfuse refuses, the write
+  is dropped *and* the read is refused: `not_confirmed_read_failed`, never a
+  guess. Measured on a local server (step 4 of the evidence file below);
+- **run for free in latency.** It flushes the client, which blocks for
+  seconds while Langfuse retries a failing API (§2), then polls. Off the
+  hot path.
+
+Measured against a self-hosted Langfuse **4.91.0** run locally with no
+account, `langfuse` 5.2.0: `evidence/local_confirm_20261202T042433Z.json`.
+**Not measured against Langfuse Cloud.**
 
 ## 2. Langfuse's `flush()` blocks while it retries
 
@@ -29,8 +48,14 @@ whenever your application calls `flush()` or `shutdown()` — for example at
 the end of a serverless handler.
 
 Score ids are deterministic in (trace, `request_id`, score name), so
-writing the same measurement twice sends the same ids. **Whether Langfuse
-upserts on those ids was not verified**: no Langfuse server was available.
+writing the same measurement twice sends the same ids. 🟢 **Langfuse upserts
+on those ids — one score per id, last value wins** — observed on 2026-12-02
+on a self-hosted Langfuse 4.91.0: the same measurement written twice left
+exactly one score per id, and a different value written on one id replaced
+it (`confirm()` then reports `divergent`). ⚠ **Observed on that server
+version only, through the API; not verified on Langfuse Cloud**, whose
+storage could in principle differ. This section said *« was not verified:
+no Langfuse server was available »* until then.
 
 ## 3. Through `langchain-neomundi`, only the summary is written
 
@@ -105,8 +130,10 @@ measurement written outside any observation
 (`not_written_no_trace`), and an input that is not a NeoMundi measurement
 (`not_written_unsupported_input`).
 
-**What E2 still does not cover**: a self-hosted Langfuse, Langfuse versions
-other than 5.2.0, and the `langchain-neomundi` path, where only the summary
+**What E2 still does not cover**: a self-hosted Langfuse for the E2 write
+path (`confirm()` alone was exercised on one locally, §1 — that is E1-level
+evidence and moves no level), Langfuse versions other than 5.2.0, and the
+`langchain-neomundi` path, where only the summary
 is written — see §3.
 
 ## 7. What is not measured at all

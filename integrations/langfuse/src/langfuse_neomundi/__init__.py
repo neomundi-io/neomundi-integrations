@@ -7,7 +7,10 @@ developer already has open:
 
     bridge = NeoMundiLangfuseBridge(langfuse)
     outcome = bridge.write(record)  # a neomundi TraceRecord or GovernResult
-    print(outcome.status, outcome.signals_written)
+    print(outcome.status, outcome.signals_written)  # "queued"
+
+    # Off the hot path: did it land? Reads the scores back by their ids.
+    print(bridge.confirm(outcome).status)  # "persisted", or why not
 
 This package **transports** measurements. It does not measure, does not
 estimate a token count, does not contact the NeoMundi API, and does not
@@ -37,19 +40,28 @@ INTEGRATION_CONTRACT = {
         "python": ("3.11", "3.12", "3.13"),
     },
     "langfuse_route": "POST /api/public/scores",
+    #: Read-only, used by ``confirm()`` only.
+    "langfuse_read_route": "GET /api/public/v3/scores",
     "contacts_neomundi": False,
     "billed": False,
 }
 
 from .bridge import (  # noqa: E402 - contract first, by design
+    CONFIRM_OUTCOMES,
+    DIVERGENT,
     DRY_RUN,
+    NOT_CONFIRMABLE,
+    NOT_CONFIRMED_READ_FAILED,
+    NOT_PERSISTED,
     NOT_WRITTEN_INTERNAL_ERROR,
     NOT_WRITTEN_NO_TRACE,
     NOT_WRITTEN_UNSUPPORTED_INPUT,
+    PERSISTED,
     QUEUED,
     SCORE_PREFIX,
     SUMMARY_SCORE,
     WRITE_OUTCOMES,
+    ConfirmOutcome,
     NeoMundiLangfuseBridge,
     PlannedScore,
     WriteOutcome,
@@ -69,4 +81,11 @@ __all__ = [
     "NOT_WRITTEN_INTERNAL_ERROR",
     "SCORE_PREFIX",
     "SUMMARY_SCORE",
+    "ConfirmOutcome",
+    "CONFIRM_OUTCOMES",
+    "PERSISTED",
+    "NOT_PERSISTED",
+    "DIVERGENT",
+    "NOT_CONFIRMED_READ_FAILED",
+    "NOT_CONFIRMABLE",
 ]
