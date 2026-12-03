@@ -262,6 +262,35 @@ export class NeoMundi implements INodeType {
 					'Whether to actually run the generation. OFF by default: when off, nothing is sent, no socket is opened, and NOTHING IS BILLED -- the node reports what it would have requested. Turning it on bills BOTH your model provider and NeoMundi.',
 			},
 			{
+				displayName: 'Continuous Measurement (Runtime)',
+				name: 'runtimeMeasurement',
+				type: 'options',
+				default: 'serverDefault',
+				displayOptions: { show: { operation: ['observeStream'] } },
+				description:
+					'Whether NeoMundi emits governance signals DURING the generation instead of only at the end. The resolved state always comes back in `done.runtime` -- including when your request is refused -- so an absence of signals is never ambiguous.',
+				options: [
+					{
+						name: 'Server Default',
+						value: 'serverDefault',
+						description:
+							'Send nothing. The platform flag and your account configuration decide, exactly as today. Existing workflows are unaffected.',
+					},
+					{
+						name: 'On',
+						value: 'on',
+						description:
+							'Request continuous measurement. Honoured if the platform and your account allow it; otherwise REFUSED and declared in `done.runtime.resolved_from`.',
+					},
+					{
+						name: 'Off',
+						value: 'off',
+						description:
+							'No signal will be emitted for this run, whatever the configuration. You can always opt out.',
+					},
+				],
+			},
+			{
 				displayName: 'Stop Reading When',
 				name: 'stopWhen',
 				type: 'options',
@@ -650,6 +679,18 @@ async function observeOne(
 	const run = ctx.getNodeParameter('runStream', i, false) as boolean;
 	const stopWhenRaw = ctx.getNodeParameter('stopWhen', i, STOP_NEVER) as string;
 	const output = ctx.getNodeParameter('signalOutput', i, 'summary') as string;
+	// 🔴 TRI-ETAT, et le defaut est « ne rien envoyer ».
+	//
+	// Un booleen n8n ne porte que deux etats, et une case par defaut a `false`
+	// aurait envoye `runtime: false` -- donc DESACTIVE le canal pour tous les
+	// workflows existants. Le `options` reprend le tri-etat du serveur.
+	const runtimeChoice = ctx.getNodeParameter(
+		'runtimeMeasurement',
+		i,
+		'serverDefault',
+	) as string;
+	const runtime =
+		runtimeChoice === 'on' ? true : runtimeChoice === 'off' ? false : undefined;
 	const opts = ctx.getNodeParameter('streamOptions', i, {}) as Record<string, unknown>;
 
 	// 🔴 Une valeur hors domaine est REFUSEE, jamais rabattue sur `never`.
@@ -762,6 +803,9 @@ async function observeOne(
 		prompt,
 		providerApiKey,
 		...generation,
+		// OMIS quand `undefined` : c est ce qui preserve le comportement
+		// actuel pour un workflow qui ne touche pas au nouveau parametre.
+		...(runtime === undefined ? {} : { runtime }),
 	};
 
 	const result = await consumeStream({

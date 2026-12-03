@@ -204,6 +204,18 @@ export interface StreamRequestBody {
   maxTokens?: number;
   temperature?: number;
   metadata?: Record<string, unknown>;
+  /**
+   * `RUNTIME-EXT-37` -- la mesure continue, demandee par REQUETE.
+   *
+   * `undefined` : le champ n est PAS envoye, et le serveur decide seul comme
+   * aujourd hui. C est ce qui garantit qu aucun workflow existant ne change.
+   *
+   * `true` : actif si la plateforme et le compte l autorisent ; sinon REFUSE,
+   * et le refus est declare dans `done.runtime.resolved_from`.
+   *
+   * `false` : inerte, toujours.
+   */
+  runtime?: boolean;
 }
 
 /**
@@ -231,6 +243,10 @@ export function buildStreamBody(req: StreamRequestBody): Record<string, unknown>
   if (typeof req.maxTokens === 'number') body.max_tokens = req.maxTokens;
   if (typeof req.temperature === 'number') body.temperature = req.temperature;
   if (req.metadata) body.metadata = req.metadata;
+  // 🔴 `typeof === 'boolean'` et non une verite JS : `false` doit partir sur le
+  // fil, car il DESACTIVE. Un `if (req.runtime)` l aurait avale, et le canal
+  // serait reste actif alors que l auteur du workflow l a coupe.
+  if (typeof req.runtime === 'boolean') body.runtime = req.runtime;
   return body;
 }
 
