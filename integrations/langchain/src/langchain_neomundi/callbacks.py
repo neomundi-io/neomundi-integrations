@@ -85,6 +85,11 @@ class Outcome:
     latency_ms: float | None = None
     token_count: int | None = None
     model_name: str | None = None
+    #: Where ``model_name`` came from: ``"served"`` when the host's result
+    #: named the model that answered, ``"asked"`` when it did not and the
+    #: name declared at the start of the run is kept, ``None`` when neither
+    #: exists. Never a guess.
+    model_source: str | None = None
     measurement_version: str | None = None
     #: Human-readable reason, present on every non-``submitted`` status.
     reason: str | None = None
@@ -188,10 +193,11 @@ def _extract_model_name(
     metadata: Mapping[str, Any] | None,
     kwargs: Mapping[str, Any],
 ) -> str | None:
-    """Report the model the caller *asked for*.
+    """Report the model the caller *asked for*, at the start of the run.
 
-    The API does not publish which model actually served the call, so this
-    is a declared value, not an observed one.
+    This is a declared value. ``_extract_served_model`` reads, at the end of
+    the run, the model the host says actually answered; this one is only the
+    fallback when the host says nothing.
     """
     params = kwargs.get("invocation_params")
     if isinstance(params, Mapping):
@@ -212,6 +218,52 @@ def _extract_model_name(
                 if isinstance(value, str) and value:
                     return value
     return None
+
+
+def _served_names(response: Any) -> set[str]:
+    names: set[str] = set()
+
+    def take(container: Any) -> None:
+        if isinstance(container, Mapping):
+            value = container.get("model_name")
+            if isinstance(value, str) and value:
+                names.add(value)
+
+    for batch in getattr(response, "generations", None) or ():
+        for generation in batch or ():
+            for read in (
+                lambda g: getattr(getattr(g, "message", None), "response_metadata", None),
+                lambda g: getattr(g, "generation_info", None),
+            ):
+                try:
+                    take(read(generation))
+                except Exception:  # noqa: BLE001 - a host defect is not ours to raise
+                    pass
+    try:
+        take(getattr(response, "llm_output", None))
+    except Exception:  # noqa: BLE001
+        pass
+    return names
+
+
+def _extract_served_model(response: Any) -> str | None:
+    """Return the model the host says *served* the call, or ``None``.
+
+    Read from the ``LLMResult`` handed to ``on_llm_end``, under the key
+    ``model_name``, at the three places LangChain chat models put it:
+    ``message.response_metadata`` and ``generation_info`` on each generation,
+    and ``llm_output``. Measured on ``langchain-openai`` 1.8.5 (e30 bench):
+    plain calls fill ``response_metadata`` and ``llm_output``, streamed calls
+    fill ``response_metadata`` and ``generation_info``.
+
+    ``None`` when no name is given, and also when two **different** names are
+    given for one run: choosing one would be an invention.
+    """
+    try:
+        names = _served_names(response)
+    except Exception:  # noqa: BLE001
+        return None
+    return next(iter(names)) if len(names) == 1 else None
 
 
 def _documents_to_context(documents: Sequence[Any]) -> list[str]:
@@ -488,6 +540,13 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
 
         token_count = _extract_token_count(response)
         response_text = _extract_response_text(response) if self._capture_response else None
+        served = _extract_served_model(response)
+        if served is not None:
+            model_name, model_source = served, "served"
+        elif pending.model_name is not None:
+            model_name, model_source = pending.model_name, "asked"
+        else:
+            model_name, model_source = None, None
 
         if token_count is None:
             # Rule 1. The SDK would raise here; we refuse before it does so
@@ -511,7 +570,8 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
                     status=NOT_SUBMITTED_NO_TOKEN_COUNT,
                     submitted=False,
                     latency_ms=latency,
-                    model_name=pending.model_name,
+                    model_name=model_name,
+                    model_source=model_source,
                     reason=(
                         "the provider reported no token count; the API counts "
                         "nothing on this route and an estimate would be a "
@@ -526,6 +586,8 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
                 prompt=pending.prompt,
                 response=response_text,
                 token_count=token_count,
+                # None leaves the name given at open untouched.
+                model_name=served,
             )
             record = pending.trace.close()
         except Exception as exc:  # noqa: BLE001 - rule 2
@@ -558,7 +620,8 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
                 request_id=getattr(record, "request_id", None),
                 latency_ms=getattr(record, "latency_ms", None),
                 token_count=getattr(record, "token_count", None),
-                model_name=getattr(record, "model_name", None) or pending.model_name,
+                model_name=getattr(record, "model_name", None) or model_name,
+                model_source=model_source,
                 measurement_version=measurement_version,
                 reason=None if submitted else "submit=False: nothing left the process",
             )
@@ -653,6 +716,7 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
                 submitted=False,
                 latency_ms=latency,
                 model_name=pending.model_name,
+                model_source="asked" if pending.model_name is not None else None,
                 reason="the application's LLM call failed; a partial measurement "
                 "would be a fabricated observation",
                 error_type=type(error).__name__,

@@ -5,6 +5,24 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- `model_name` is now the model that **served** the call when the
+  `LLMResult` handed to `on_llm_end` names it (`model_name` under
+  `message.response_metadata`, `generation_info` or `llm_output`), and the
+  model you **asked for** otherwise. Before, it was always the asked one, so a
+  gateway or alias that rerouted the call produced a measurement attributed
+  to the wrong model. Measured on `langchain-openai` 1.8.5, plain and stream.
+  Two different served names for one run are not arbitrated: the asked name
+  is kept. See `LIMITATIONS.md` §4, rewritten -- its stated reason (*« The API
+  does not publish which model actually served a request »*) did not hold for
+  this hook.
+
+### Added
+
+- `Outcome.model_source`: `"served"`, `"asked"`, or `None` when no name
+  exists. Says where `model_name` came from.
+
 ## 0.2.1 — released 2026-11-30
 
 ### Fixed

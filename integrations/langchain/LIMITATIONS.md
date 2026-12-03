@@ -63,11 +63,42 @@ Account rate limit: **60 requests per minute**, burst 20. A chain bursting
 above that will see `not_submitted_transport_error` on the excess — your
 chain keeps working, but those interactions are **not measured**.
 
-## 4. `model_name` is what you asked for, not what served the call
+## 4. `model_name` is what served the call when LangChain says so, and what you asked for otherwise
 
-The API does not publish which model actually served a request. This package
-reports the model declared by your LangChain configuration. If a gateway
-silently reroutes to another model, the measurement will not say so.
+Until 0.2.1 this section said *« The API does not publish which model actually
+served a request »* and the package submitted the model declared by your
+LangChain configuration. 🔴 **That reason did not hold for this hook.** The
+`LLMResult` handed to `on_llm_end` carries the name the provider answered
+with -- measured on `langchain-openai` 1.8.5 against a server that answers
+`served-model-zz-0613` to a request for `asked-model-aa`
+([e30 bench](https://github.com/neomundi-io/neomundi-devrel/pull/210)):
+
+| mode | where the served name is |
+|---|---|
+| plain | `llm_output["model_name"]` and `generations[i][j].message.response_metadata["model_name"]` |
+| stream | `generations[i][j].generation_info["model_name"]` and the same `response_metadata` path |
+
+So the handler now submits the **served** name, and says so:
+`Outcome.model_source == "served"`. It keeps the **asked** name
+(`model_source == "asked"`) in three cases, and invents nothing in any of them:
+
+- the host's result carries no `model_name` at any of those three places --
+  a chat model integration that stores the served model under another key
+  falls here, and was not exercised;
+- the result carries **two different** served names for one run (several
+  generations answered by different models): choosing one would be a guess;
+- the LLM call failed (`not_submitted_application_error`).
+
+What it still does **not** do:
+
+- **Submit both names.** The measurement carries one `model_name`. Whether
+  the API can store the asked name next to the served one is not established
+  here; when they differ, the asked one is not sent.
+- **Check that the provider is truthful.** *Served* means *what the
+  provider's response says*, which is the most any client can read.
+- **Cover other providers by measurement.** Only `ChatOpenAI` was measured.
+  The code reads the key `model_name`, which is LangChain's own convention,
+  and falls back to the asked name wherever a provider uses another one.
 
 ## 5. RAG context is attached by ancestry, and ancestry can be unusual
 

@@ -208,9 +208,11 @@ How this was built, what broke along the way and what it cost: [MISSION_REPORT.m
 
 ### `Outcome`
 
-`run_id`, `status`, `submitted`, `request_id`, `latency_ms`, `token_count`, `model_name`, `measurement_version`, `reason`, `error_type`.
+`run_id`, `status`, `submitted`, `request_id`, `latency_ms`, `token_count`, `model_name`, `model_source`, `measurement_version`, `reason`, `error_type`.
 
 `request_id` is the **only** reliable correlation key against the API. `run_id` is LangChain's; the server never stores it as an identity. `error_type` carries the exception class name and never its message, which could contain a prompt.
+
+`model_name` is the model the provider says **served** the call when LangChain's result carries it (`model_source == "served"`), and the one you **asked for** otherwise (`"asked"`). See [LIMITATIONS.md](LIMITATIONS.md) §4.
 
 ## Running the tests
 
