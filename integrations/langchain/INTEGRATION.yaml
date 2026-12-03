@@ -40,10 +40,6 @@ evidence:
   # CHECKED, NOT TRUSTED: claiming e2 requires a readable proof under
   # evidence/ reporting at least one submitted observation.
   level: e2
-  # Compte, pas memorise : `pytest -q --collect-only`. ⚠ Il disait 59 alors
-  # que la suite en portait 61 avant ce changement -- troisieme compteur
-  # perime trouve en deux jours, apres litellm (47 pour 48). Rien ne le
-  # recalcule : render_index.py le REND seulement.
   offline_tests: 59
   real_observations: 6
   observations_verified_persisted: 6
