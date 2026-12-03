@@ -118,6 +118,83 @@ billing:
     trace-only route. sample_rate defaults to 1.0, so read the cost section
     before pointing this at a busy application.
 
+
+# The developer journey, cell by cell, each with its qualification.
+#
+# 🔴 `qualification` has a precise meaning, and it ENGAGES:
+#   proven     -- exercised on 2026-12-03 against the PUBLISHED PyPI artefact,
+#                 in a clean virtual environment, with no NeoMundi key
+#                 (`pytest -o pythonpath=`)
+#   declared   -- stated by the author and covered by the repository suite, but
+#                 not exercised from the published artefact
+#   to_qualify -- announced and not yet exercised. ⚠ Never an acquired fact
+#
+# 🔴 Each cell carries BOTH languages: `text` is English, `text_fr` is French.
+# The catalogue has two versions, and a source carrying one made both lie.
+#
+# ⚠ Nothing is embellished here: a capability absent from the published
+# artefact says so.
+developer_journey:
+  qualified_on: 2026-12-03
+  # What you can connect / Ce que vous pouvez connecter
+  connect:
+    text: >-
+      Any LangChain chain or agent, through a `CallbackHandler` passed in
+      `config={"callbacks": [...]}`.
+    text_fr: >-
+      Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé
+      dans `config={"callbacks": [...]}`.
+    qualification: proven
+  # What you can do with no API key / Ce que vous pouvez faire sans clé
+  without_key:
+    text: >-
+      `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no
+      key and no socket, and `summary()` prints the record as one readable
+      sentence. Absent from the published 0.2.1 artefact, where all three
+      key-free forms raised: brought by PR #86, 97 tests green of which 24
+      are new.
+    text_fr: >-
+      `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé
+      et sans socket, et `summary()` rend le relevé en une phrase lisible.
+      Absent de l'artefact publié 0.2.1, où les trois formes sans clé
+      levaient : apporté par la PR #86, 97 épreuves vertes dont 24 neuves.
+    qualification: declared
+  # What you will see / Ce que vous allez voir
+  you_will_see:
+    text: >-
+      Per call: the model, the declared token count, the latency observed,
+      and `prepared`, the payload that WOULD be submitted, in lengths and
+      never in text.
+    text_fr: >-
+      Par appel : le modèle, le décompte déclaré, la latence observée, et
+      `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en
+      textes.
+    qualification: declared
+  # What you will get / Ce que vous allez obtenir
+  you_will_get:
+    text: >-
+      Enough to know what you would hand over BEFORE handing it over, and an
+      explicit refusal when no token count was declared. Nothing is
+      estimated.
+    text_fr: >-
+      De quoi savoir ce que vous confieriez AVANT de le confier, et un refus
+      explicite quand aucun décompte n'a été déclaré. Rien n'est estimé.
+    qualification: declared
+  # What the NeoMundi API unlocks / Ce que l'API NeoMundi débloque
+  api_unlocks:
+    text: >-
+      The measurement itself: the signals, their signed audit, and the
+      `request_id` that makes the result re-readable.
+    text_fr: >-
+      La mesure elle-même : les signaux, leur audit signé, et le
+      `request_id` qui rend le résultat relisable.
+    qualification: proven
+  # Quick Start
+  quickstart:
+    path: examples/00_cinq_minutes_sans_cle.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

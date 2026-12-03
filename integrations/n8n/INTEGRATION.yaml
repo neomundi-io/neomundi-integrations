@@ -256,6 +256,76 @@ billing:
     which makes "how much of my workflow is even measurable?" a free
     question to answer.
 
+
+# The developer journey, cell by cell, each with its qualification.
+#
+# 🔴 `qualification` has a precise meaning, and it ENGAGES:
+#   proven     -- exercised on 2026-12-03 against the PUBLISHED PyPI artefact,
+#                 in a clean virtual environment, with no NeoMundi key
+#                 (`pytest -o pythonpath=`)
+#   declared   -- stated by the author and covered by the repository suite, but
+#                 not exercised from the published artefact
+#   to_qualify -- announced and not yet exercised. ⚠ Never an acquired fact
+#
+# 🔴 Each cell carries BOTH languages: `text` is English, `text_fr` is French.
+# The catalogue has two versions, and a source carrying one made both lie.
+#
+# ⚠ Nothing is embellished here: a capability absent from the published
+# artefact says so.
+developer_journey:
+  qualified_on: 2026-12-03
+  # What you can connect / Ce que vous pouvez connecter
+  connect:
+    text: >-
+      An n8n workflow, through a dedicated NeoMundi node: continuous
+      measurement with no code to write.
+    text_fr: >-
+      Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans
+      écrire de code.
+    qualification: proven
+  # What you can do with no API key / Ce que vous pouvez faire sans clé
+  without_key:
+    text: >-
+      Nothing is testable from PyPI or npm: the node is published on
+      neither, it is built and packed from source. 42 offline tests,
+      evidence level E2, chain exercised through a real socket.
+    text_fr: >-
+      Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur
+      aucun des deux, il se construit et s'empaquette depuis les sources. 42
+      épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une
+      vraie socket.
+    qualification: declared
+  # What you will see / Ce que vous allez voir
+  you_will_see:
+    text: >-
+      The measurement result in the node's output, consumable by the rest of
+      the workflow.
+    text_fr: >-
+      Le résultat de mesure dans la sortie du nœud, consommable par le reste
+      du workflow.
+    qualification: proven
+  # What you will get / Ce que vous allez obtenir
+  you_will_get:
+    text: >-
+      A workflow that can branch on its own measurement, with no code.
+    text_fr: >-
+      Un workflow qui peut brancher sur sa propre mesure, sans écrire de
+      code.
+    qualification: proven
+  # What the NeoMundi API unlocks / Ce que l'API NeoMundi débloque
+  api_unlocks:
+    text: >-
+      The measurement the node carries: it is its content, not an extra.
+    text_fr: >-
+      La mesure que le nœud fait circuler : c'est son contenu, pas son
+      supplément.
+    qualification: proven
+  # Quick Start
+  quickstart:
+    path: README.md
+    runs_without_key: false
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

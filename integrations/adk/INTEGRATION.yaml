@@ -129,6 +129,80 @@ billing:
     provider's response is submitted. Start with submit=False, which needs
     no key and opens no socket.
 
+
+# The developer journey, cell by cell, each with its qualification.
+#
+# 🔴 `qualification` has a precise meaning, and it ENGAGES:
+#   proven     -- exercised on 2026-12-03 against the PUBLISHED PyPI artefact,
+#                 in a clean virtual environment, with no NeoMundi key
+#                 (`pytest -o pythonpath=`)
+#   declared   -- stated by the author and covered by the repository suite, but
+#                 not exercised from the published artefact
+#   to_qualify -- announced and not yet exercised. ⚠ Never an acquired fact
+#
+# 🔴 Each cell carries BOTH languages: `text` is English, `text_fr` is French.
+# The catalogue has two versions, and a source carrying one made both lie.
+#
+# ⚠ Nothing is embellished here: a capability absent from the published
+# artefact says so.
+developer_journey:
+  qualified_on: 2026-12-03
+  # What you can connect / Ce que vous pouvez connecter
+  connect:
+    text: >-
+      Google ADK, through its `before_agent` / `after_agent` callbacks,
+      which hand the model a result it can read.
+    text_fr: >-
+      Google ADK, par ses callbacks `before_agent` / `after_agent`, qui
+      rendent au modèle un résultat qu'il peut lire.
+    qualification: proven
+  # What you can do with no API key / Ce que vous pouvez faire sans clé
+  without_key:
+    text: >-
+      The key-free path is `otel-neomundi`'s, which this package depends on:
+      the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. The
+      adk suite, 23 green against the 0.1.1 artefact, covers the callbacks
+      and NOT the key-free mode: it holds no local-record assertion at all.
+    text_fr: >-
+      Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet
+      dépend : le Quick Start construit un
+      `NeoMundiSpanProcessor(submit=False)`. La suite d'adk, 23 vertes
+      contre l'artefact 0.1.1, couvre les callbacks et PAS le mode sans clé
+      : elle ne porte aucune assertion d'enregistrement local.
+    qualification: declared
+  # What you will see / Ce que vous allez voir
+  you_will_see:
+    text: >-
+      The measurement result handed back to the agent in its own context,
+      readable by the model.
+    text_fr: >-
+      Le résultat de mesure remis à l'agent dans son propre contexte,
+      lisible par le modèle.
+    qualification: proven
+  # What you will get / Ce que vous allez obtenir
+  you_will_get:
+    text: >-
+      An ADK agent that can react to its own measurement, and not merely be
+      observed.
+    text_fr: >-
+      Un agent ADK qui peut réagir à sa propre mesure, et pas seulement être
+      observé.
+    qualification: declared
+  # What the NeoMundi API unlocks / Ce que l'API NeoMundi débloque
+  api_unlocks:
+    text: >-
+      The measurement the agent consumes: without it, the callbacks have
+      nothing to hand it.
+    text_fr: >-
+      La mesure que l'agent consomme : sans elle, les callbacks n'ont rien à
+      lui rendre.
+    qualification: proven
+  # Quick Start
+  quickstart:
+    path: README.md#use
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

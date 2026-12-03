@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from registry import (  # noqa: E402
     EVIDENCE_LEVELS,
+    JOURNEY_CELLS,
     MATURITY_ORDER,
     Integration,
     RegistryError,
@@ -548,6 +549,164 @@ GUIDE_EN = (
 )
 
 
+# ------------------------------------------------------- parcours developpeur
+
+#: 🔴 La marque dit ce que la cellule ENGAGE, et le mot est ecrit a cote --
+#: une pastille seule se lit comme un ornement, et une capacite `to_qualify`
+#: ne doit jamais pouvoir passer pour acquise.
+_JOURNEY_MARK = {
+    "proven": ("🟢", "proven", "éprouvé"),
+    "declared": ("⚠", "declared", "déclaré"),
+    "to_qualify": ("🔴", "to qualify", "à qualifier"),
+}
+
+
+def _first_sentence(text: str, *, limit: int = 150) -> str:
+    """La premiere phrase, pour une cellule de tableau.
+
+    ⚠ Le texte complet reste dans l'entree detaillee : ce resume sert la
+    lecture en survol, il ne la remplace pas. 🔴 Jamais coupe au milieu d'un
+    mot, et jamais sans dire qu'il est coupe.
+    """
+    plat = " ".join(text.split())
+    if not plat:
+        return "—"
+    # ⚠ Couper sur ". " SEULEMENT. Un premier essai coupait aussi sur " -- ",
+    # et rendait des demi-phrases : « La mesure elle-meme » pour une cellule qui
+    # disait ce que l'activation ajoute. Une cellule tronquee a contresens est
+    # pire qu'une cellule longue.
+    if ". " in plat[:limit]:
+        return plat[: plat.index(". ") + 1].rstrip()
+    if len(plat) <= limit:
+        return plat
+    coupe = plat[:limit].rsplit(" ", 1)[0]
+    return f"{coupe} […]"
+
+
+def _journey_cell(integration: Integration, key: str, *, fr: bool, court: bool) -> str:
+    text, qualification = integration.journey_cell(key, fr=fr)
+    mark, mot_en, mot_fr = _JOURNEY_MARK[qualification]
+    if not text:
+        return f"{mark} *{mot_fr if fr else mot_en}*"
+    corps = _first_sentence(text) if court else text
+    corps = corps.replace("|", "\\|").replace("\n", " ")
+    return f"{mark} {corps}"
+
+
+def _journey_table(active: list[Integration], *, fr: bool) -> str:
+    """Les sept colonnes, pour les dix integrations, en survol.
+
+    🔴 Ce tableau ne porte aucun fait que le descripteur ne porte pas : il est
+    GENERE depuis `developer_journey`, et une cellule absente s'y lit
+    `a qualifier`, jamais vide.
+    """
+    titre = (
+        "## Le parcours en cinq minutes — ce que vous obtenez, et à quel moment une clé devient nécessaire"
+        if fr
+        else "## The first five minutes — what you get, and when a key becomes necessary"
+    )
+    intro = (
+        "**Chaque cellule porte sa qualification, et le mot engage.** 🟢 *éprouvé* "
+        "— le comportement a été exercé contre l'artefact **publié**, dans un "
+        "environnement vierge, à la date que le descripteur déclare. ⚠ *déclaré* — "
+        "l'auteur l'affirme et la suite du dépôt le couvre, mais pas depuis "
+        "l'artefact publié. 🔴 *à qualifier* — annoncé et pas encore éprouvé : "
+        "**jamais un acquis**.\n\n"
+        "⚠ Les cellules ci-dessous sont **résumées à leur première phrase**. Le "
+        "texte entier est dans l'entrée de chaque intégration, plus bas."
+        if fr
+        else "**Every cell carries its qualification, and the word engages.** 🟢 "
+        "*proven* — the behaviour was exercised against the **published** artefact, "
+        "in a clean environment, on the date the manifest declares. ⚠ *declared* — "
+        "the author states it and the repository suite covers it, but it was not "
+        "exercised from the published artefact. 🔴 *to qualify* — announced and not "
+        "yet exercised: **never an acquired fact**.\n\n"
+        "⚠ The cells below are **shortened to their first sentence**. The full text "
+        "is in each integration's own entry, further down."
+    )
+    entetes = ["SDK / " + ("Connecteur" if fr else "Connector")]
+    entetes += [(fr_label if fr else en_label) for _, en_label, fr_label in JOURNEY_CELLS]
+    entetes.append("Quick Start")
+
+    lignes = [titre, "", intro, ""]
+    lignes.append("| " + " | ".join(entetes) + " |")
+    lignes.append("| " + " | ".join("---" for _ in entetes) + " |")
+    for i in active:
+        cellules = [f"**[{i.name}](#{i.name.lower().replace(' ', '-').replace('.', '')})**"]
+        cellules += [_journey_cell(i, k, fr=fr, court=True) for k, _, _ in JOURNEY_CELLS]
+        chemin = i.quickstart_path
+        _, qualification = i.journey_cell("quickstart", fr=fr)
+        mark = _JOURNEY_MARK[qualification][0]
+        if chemin and i.quickstart_runs_without_key:
+            cellules.append(f"{mark} [{'sans clé' if fr else 'no key needed'}]({chemin})")
+        elif chemin:
+            cellules.append(f"{mark} [{'clé requise' if fr else 'key required'}]({chemin})")
+        else:
+            cellules.append(f"{mark} —")
+        lignes.append("| " + " | ".join(cellules) + " |")
+
+    ouvertes = sum(1 for i in active if i.quickstart_runs_without_key)
+    lignes.append("")
+    lignes.append(
+        f"🟢 **{ouvertes} des {len(active)} intégrations ouvrent un Quick Start "
+        "qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté "
+        "depuis les descripteurs, jamais retenu de mémoire."
+        if fr
+        else f"🟢 **{ouvertes} of {len(active)} integrations open a Quick Start a "
+        "developer can run with no key at all.** That number is counted from the "
+        "manifests, never remembered."
+    )
+    lignes.append("")
+    lignes.append(
+        "🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, "
+        "structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local "
+        "n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de "
+        "moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est "
+        "la mesure elle-même, son audit signé, et le `request_id` qui rend un "
+        "résultat relisable."
+        if fr
+        else "🔴 **And the line that holds everything else up.** A connector "
+        "**captures, structures and transmits**; the NeoMundi engine **measures**. A "
+        "local record is not a NeoMundi measurement, and no distributed package "
+        "embeds a measurement engine. The API is not a transport: what it adds is "
+        "the measurement itself, its signed audit, and the `request_id` that makes a "
+        "result re-readable."
+    )
+    lignes.append("")
+    lignes.append("---")
+    return "\n".join(lignes)
+
+
+def _journey_detail(integration: Integration, *, fr: bool) -> str:
+    """Le parcours de CETTE integration, texte entier, dans son entree."""
+    if not integration.journey:
+        return ""
+    lignes = [
+        f"\n**{'Le parcours développeur' if fr else 'The developer journey'}**\n",
+        "| | |",
+        "| --- | --- |",
+    ]
+    for key, en_label, fr_label in JOURNEY_CELLS:
+        lignes.append(
+            f"| {fr_label if fr else en_label} | {_journey_cell(integration, key, fr=fr, court=False)} |"
+        )
+    chemin = integration.quickstart_path
+    _, qualification = integration.journey_cell("quickstart", fr=fr)
+    mark = _JOURNEY_MARK[qualification][0]
+    if chemin:
+        sans = integration.quickstart_runs_without_key
+        mot = (
+            ("tourne sans clé" if sans else "exige une clé")
+            if fr
+            else ("runs with no key" if sans else "requires a key")
+        )
+        lignes.append(f"| Quick Start | {mark} [{mot}]({chemin}) |")
+    date = integration.journey.get("qualified_on")
+    if date:
+        lignes.append(f"| {'Qualifié le' if fr else 'Qualified on'} | {date} |")
+    return "\n".join(lignes) + "\n"
+
+
 # -------------------------------------------------------------------- CATALOG
 
 
@@ -564,7 +723,7 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
 
 ---
 """
-    sections = [header]
+    sections = [header, _journey_table(active, fr=fr)]
     for integration in active + archived:
         sections.append(_catalog_entry(integration, fr=fr))
 
@@ -593,6 +752,9 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
     )
     lines = [f"\n## {integration.name}{state}\n"]
     lines.append(f"> {tech.get('what_it_is', '').strip()}\n")
+    journey = _journey_detail(integration, fr=fr)
+    if journey:
+        lines.append(journey)
 
     if fr:
         lines.append("| | |\n| --- | --- |")

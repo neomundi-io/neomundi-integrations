@@ -5,7 +5,8 @@
     "active": 10,
     "archived": 0,
     "evidence_e2_or_better": 9,
-    "published": 8
+    "published": 8,
+    "quickstart_without_key": 8
   },
   "evidence_levels": {
     "e0": "nothing probative yet",
@@ -110,6 +111,39 @@
         "metered": true,
         "note": "Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's usage payload is submitted. Start with submit=False, which needs no key and opens no socket."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "CrewAI crews, through its event listeners.",
+          "text_fr": "Les équipages CrewAI, par ses listeners d'événements.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E1, with no real execution.",
+          "text_fr": "Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32 épreuves hors ligne existent dans le dépôt, au niveau de preuve E1, sans aucune exécution réelle.",
+          "qualification": "to_qualify"
+        },
+        "you_will_see": {
+          "text": "To qualify. No claim is carried here before publication.",
+          "text_fr": "À qualifier. Aucune affirmation n'est portée ici avant publication.",
+          "qualification": "to_qualify"
+        },
+        "you_will_get": {
+          "text": "To qualify.",
+          "text_fr": "À qualifier.",
+          "qualification": "to_qualify"
+        },
+        "api_unlocks": {
+          "text": "The measurement of every crew task, to be qualified against a real execution.",
+          "text_fr": "La mesure de chaque tâche d'équipage, à qualifier contre une exécution réelle.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "README.md",
+          "runs_without_key": false,
+          "qualification": "to_qualify"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -206,6 +240,39 @@
         "metered": true,
         "note": "Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's response is submitted. Start with submit=False, which needs no key and opens no socket."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read.",
+          "text_fr": "Google ADK, par ses callbacks `before_agent` / `after_agent`, qui rendent au modèle un résultat qu'il peut lire.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. The adk suite, 23 green against the 0.1.1 artefact, covers the callbacks and NOT the key-free mode: it holds no local-record assertion at all.",
+          "text_fr": "Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. La suite d'adk, 23 vertes contre l'artefact 0.1.1, couvre les callbacks et PAS le mode sans clé : elle ne porte aucune assertion d'enregistrement local.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "The measurement result handed back to the agent in its own context, readable by the model.",
+          "text_fr": "Le résultat de mesure remis à l'agent dans son propre contexte, lisible par le modèle.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "An ADK agent that can react to its own measurement, and not merely be observed.",
+          "text_fr": "Un agent ADK qui peut réagir à sa propre mesure, et pas seulement être observé.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "The measurement the agent consumes: without it, the callbacks have nothing to hand it.",
+          "text_fr": "La mesure que l'agent consomme : sans elle, les callbacks n'ont rien à lui rendre.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#use",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -296,6 +363,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. sample_rate defaults to 1.0, so read the cost section before pointing this at a busy application."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Any LangChain chain or agent, through a `CallbackHandler` passed in `config={\"callbacks\": [...]}`.",
+          "text_fr": "Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={\"callbacks\": [...]}`.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "`NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 97 tests green of which 24 are new.",
+          "text_fr": "`NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. Absent de l'artefact publié 0.2.1, où les trois formes sans clé levaient : apporté par la PR #86, 97 épreuves vertes dont 24 neuves.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in text.",
+          "text_fr": "Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. Nothing is estimated.",
+          "text_fr": "De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. Rien n'est estimé.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable.",
+          "text_fr": "La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "examples/00_cinq_minutes_sans_cle.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -390,6 +490,39 @@
         "metered": false,
         "note": "The bridge never contacts NeoMundi and bills nothing by itself. The measurement it transports was billed when it was submitted, at 0.030 CHF per observation, by whatever produced it."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces.",
+          "text_fr": "Votre projet Langfuse : le pont écrit les signaux NeoMundi comme des scores Langfuse, sur vos traces existantes.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "`dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read. Two numbers that do not measure the same thing: 37 tests green against the PUBLISHED 0.1.1 artefact, and 56 on the current source, which `confirm()` enriched after that release. Zero local-record assertion in both, and that is coherent.",
+          "text_fr": "`dry_run=True` construit le pont sans client Langfuse et n'écrit rien. Ce n'est PAS le même geste que `submit=False` ailleurs : il suspend l'écriture VERS Langfuse, pas la mesure. Il n'y a donc aucun enregistrement local à lire. Deux nombres, qui ne mesurent pas la même chose : 37 épreuves vertes contre l'ARTEFACT publié 0.1.1, et 56 sur la source courante, que `confirm()` a enrichie après cette publication. Zéro assertion d'enregistrement local dans les deux cas, et c'est cohérent.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "The exact shape of the scores that would be written on your traces, without a single one being written.",
+          "text_fr": "La forme exacte des scores qui seraient écrits sur vos traces, sans qu'aucun ne soit écrit.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "Certainty about what the bridge would add to your Langfuse project, before adding it.",
+          "text_fr": "La certitude de ce que le pont ajouterait à votre projet Langfuse, avant de l'y ajouter.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The scores themselves. Without a NeoMundi measurement the bridge has nothing to write: it is a bridge, not a calculator.",
+          "text_fr": "Les scores eux-mêmes. Sans mesure NeoMundi le pont n'a rien à écrire : c'est un pont, pas un calculateur.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -482,6 +615,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. sample_rate defaults to 1.0 and a gateway sees every call -- start with submit=False, which needs no key and opens no socket."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "The 100+ providers behind a LiteLLM gateway, library or proxy, from ONE attachment point.",
+          "text_fr": "Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Capture with `submit=False`, no key and no socket, with 6 local-record assertions in its suite. The repository suite is ahead of the published 0.1.1 artefact: reading the SERVED model is merged and not yet released.",
+          "text_fr": "La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. La suite du dépôt est en avance sur l'artefact publié 0.1.1 : la lecture du modèle SERVI est fusionnée et pas encore publiée.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "One `Outcome` per routed completion, with the latency LiteLLM observed and only the token count the provider itself published.",
+          "text_fr": "Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "The free answer to a question a gateway does not answer: which of your providers publish a usable `usage` block, and which publish none at all.",
+          "text_fr": "La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en publient aucun.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement of every completion, for any provider, from that same attachment point.",
+          "text_fr": "La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -589,6 +755,39 @@
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing, which examples/02_refusals.py demonstrates by printing the billed count: zero. There is no sampling in 0.1.0."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Microsoft Agent Framework, through a chat middleware: your orchestration does not move.",
+          "text_fr": "Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Capture with `submit=False`, no key and no socket. 21 tests green against the published 0.1.1 artefact, 3 of which assert the local record.",
+          "text_fr": "La capture avec `submit=False`, sans clé ni socket. 21 épreuves vertes contre l'artefact publié 0.1.1, dont 3 qui assertent l'enregistrement local.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "One `Outcome` per chat call the middleware sees.",
+          "text_fr": "Un `Outcome` par appel de chat traversé par le middleware.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A local record of what your agents produce, without touching the agent's code.",
+          "text_fr": "Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The signed measurement of every chat call in the orchestration.",
+          "text_fr": "La mesure signée de chaque appel de chat de l'orchestration.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -689,6 +888,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. One observation per measured model call; aggregate spans are never billed. Start with submit=False, which needs no key and opens no socket."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours.",
+          "text_fr": "Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "The full capture with `submit=False`, no key and no socket. 75 tests green against the published 0.1.1 artefact, 4 of which assert the local record.",
+          "text_fr": "La capture complète avec `submit=False`, sans clé et sans socket. 75 épreuves vertes contre l'artefact publié 0.1.1, dont 4 qui assertent l'enregistrement local.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "One `Outcome` per model span, beside the MLflow trace you already read.",
+          "text_fr": "Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch.",
+          "text_fr": "De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The signed measurement of each interaction, attached to its MLflow trace.",
+          "text_fr": "La mesure signée de chaque interaction, rattachée à sa trace MLflow.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -829,6 +1061,39 @@
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing. Submit is OFF by default, and with it off the node needs no credential at all -- which makes \"how much of my workflow is even measurable?\" a free question to answer."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write.",
+          "text_fr": "Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 42 offline tests, evidence level E2, chain exercised through a real socket.",
+          "text_fr": "Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. 42 épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une vraie socket.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "The measurement result in the node's output, consumable by the rest of the workflow.",
+          "text_fr": "Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A workflow that can branch on its own measurement, with no code.",
+          "text_fr": "Un workflow qui peut brancher sur sa propre mesure, sans écrire de code.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement the node carries: it is its content, not an extra.",
+          "text_fr": "La mesure que le nœud fait circuler : c'est son contenu, pas son supplément.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md",
+          "runs_without_key": false,
+          "qualification": "declared"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -862,7 +1127,7 @@
       "maturity": "beta",
       "evidence": {
         "level": "e2",
-        "offline_tests": 45,
+        "offline_tests": 46,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "cost_chf": 0.12,
@@ -927,6 +1192,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. An agent run is billed once per model call, so a tool-using run costs several observations. Start with submit=False, which needs no key and opens no socket."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched.",
+          "text_fr": "Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Capture with `submit=False`, no key and no socket. 46 tests green against the published 0.1.1 artefact, 5 of which assert the local record.",
+          "text_fr": "La capture avec `submit=False`, sans clé ni socket. 46 épreuves vertes contre l'artefact publié 0.1.1, dont 5 qui assertent l'enregistrement local.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "One `Outcome` per agent generation, and the named refusals when a span is not a model interaction.",
+          "text_fr": "Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A record of your agents' generations, including those that could not be measured, and why.",
+          "text_fr": "Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement of each agent generation, beyond the trace alone.",
+          "text_fr": "La mesure de chaque génération d'agent, par-delà la seule trace.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -1025,6 +1323,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. Nothing is billed for a span alone: only an interaction with a declared count is submitted. Start with submit=False, which needs no key and opens no socket."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-03",
+        "connect": {
+          "text": "Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes.",
+          "text_fr": "Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "The whole capture path, with `submit=False`: no key, no socket. It is the best-covered connector in the library on this point, with 18 local-record assertions and 101 tests green against the published 0.2.0 artefact.",
+          "text_fr": "Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. C'est le connecteur le mieux couvert de la bibliothèque sur ce point, avec 18 assertions d'enregistrement local et 101 épreuves vertes contre l'artefact publié 0.2.0.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none.",
+          "text_fr": "Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a publié aucun.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. Free, before any decision.",
+          "text_fr": "Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` exploitable. Gratuitement, avant toute décision.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. Not a delivery service.",
+          "text_fr": "La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. Pas un service de livraison.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "README.md#quickstart",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
       },
       "links": {
         "readme": "README.md",
