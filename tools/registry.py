@@ -169,6 +169,30 @@ class RegistryError(Exception):
     """A registry defect that must fail CI rather than be rendered."""
 
 
+#: 🔴 The three words a journey cell may carry, and what each ENGAGES.
+#:
+#: ``proven``     the behaviour was exercised against the PUBLISHED artefact,
+#:                in a clean environment, on the date the block declares;
+#: ``declared``   the author states it and the repository suite covers it, but
+#:                it was not exercised from the published artefact;
+#: ``to_qualify`` announced and not yet exercised. ⚠ Never an acquired fact.
+#:
+#: ⚠ The order matters: it is the order a reader should trust them in, and
+#: `render_index.py` renders the marks in it.
+JOURNEY_QUALIFICATIONS: tuple[str, ...] = ("proven", "declared", "to_qualify")
+
+#: The six cells, in the order the catalogue renders them -- which is the
+#: order a developer meets them in: what he connects, what he gets for free,
+#: what he sees, what he obtains, what activation adds, and where to start.
+JOURNEY_CELLS: tuple[tuple[str, str, str], ...] = (
+    ("connect", "What you can connect", "Ce que vous pouvez connecter"),
+    ("without_key", "What you can do with no API key", "Ce que vous pouvez faire sans clé API"),
+    ("you_will_see", "What you will see", "Ce que vous allez voir"),
+    ("you_will_get", "What you will get", "Ce que vous allez obtenir"),
+    ("api_unlocks", "What the NeoMundi API unlocks", "Ce que l'API NeoMundi débloque"),
+)
+
+
 @dataclass
 class Integration:
     slug: str
@@ -250,6 +274,54 @@ class Integration:
     def surfaces_signal(self) -> bool:
         """True when a host can read a measurement result from this integration."""
         return bool(self.signals_surfaced)
+
+    # ----------------------------------------------- le parcours developpeur
+
+    @property
+    def journey(self) -> dict[str, Any]:
+        """The developer journey block, or an empty mapping.
+
+        🔴 Empty is a truthful answer, not a defect: an integration that has
+        not been qualified for the journey declares nothing rather than
+        declaring a guess.
+        """
+        raw = self.data.get("developer_journey")
+        return raw if isinstance(raw, dict) else {}
+
+    def journey_cell(self, key: str, *, fr: bool = False) -> tuple[str, str]:
+        """One cell of the journey, as ``(text, qualification)``.
+
+        ⚠ An absent cell returns ``("", "to_qualify")``. Never ``proven`` by
+        default -- a missing declaration must never read as a verified one.
+
+        🔴 **Both languages, or the catalogue lies in one of them.** The
+        French catalogue existed before this block did; a cell carrying only
+        English made `CATALOG_FR.md` render English, and the reverse. When
+        ``text_fr`` is missing the English text is returned rather than an
+        empty cell -- a visible fallback beats a silent hole.
+        """
+        cell = self.journey.get(key)
+        if not isinstance(cell, dict):
+            return ("", "to_qualify")
+        qualification = str(cell.get("qualification") or "to_qualify")
+        if qualification not in JOURNEY_QUALIFICATIONS:
+            qualification = "to_qualify"
+        text = cell.get("text_fr") if fr else None
+        return (str(text or cell.get("text") or "").strip(), qualification)
+
+    @property
+    def quickstart_runs_without_key(self) -> bool:
+        """True only when the manifest says so. 🔴 Absence means no."""
+        cell = self.journey.get("quickstart")
+        return bool(isinstance(cell, dict) and cell.get("runs_without_key") is True)
+
+    @property
+    def quickstart_path(self) -> str | None:
+        cell = self.journey.get("quickstart")
+        if not isinstance(cell, dict):
+            return None
+        target = cell.get("path")
+        return f"{self.rel_dir}/{target}" if target else None
 
     @property
     def rel_dir(self) -> str:
@@ -399,6 +471,10 @@ def as_json(active: list[Integration], archived: list[Integration]) -> dict[str,
             "archived": len(archived),
             "evidence_e2_or_better": sum(1 for i in active if i.evidence_level in {"e2", "e3"}),
             "published": sum(1 for i in active if i.is_published),
+            # 🔴 Counted, never remembered: how many published integrations
+            # offer a Quick Start a developer can run with NO key. It is the
+            # single number that says whether the free door is actually open.
+            "quickstart_without_key": sum(1 for i in active if i.quickstart_runs_without_key),
         },
         "evidence_levels": EVIDENCE_LEVELS,
         "maturity_levels": list(MATURITY_ORDER),

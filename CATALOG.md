@@ -9,10 +9,47 @@
 
 ---
 
+## The first five minutes — what you get, and when a key becomes necessary
+
+**Every cell carries its qualification, and the word engages.** 🟢 *proven* — the behaviour was exercised against the **published** artefact, in a clean environment, on the date the manifest declares. ⚠ *declared* — the author states it and the repository suite covers it, but it was not exercised from the published artefact. 🔴 *to qualify* — announced and not yet exercised: **never an acquired fact**.
+
+⚠ The cells below are **shortened to their first sentence**. The full text is in each integration's own entry, further down.
+
+| SDK / Connector | What you can connect | What you can do with no API key | What you will see | What you will get | What the NeoMundi API unlocks | Quick Start |
+| --- | --- | --- | --- | --- | --- | --- |
+| **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | 🔴 The measurement of every crew task, to be qualified against a real execution. | 🔴 [key required](integrations/crewai/README.md) |
+| **[Google ADK](#google-adk)** | 🟢 Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read. | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. | 🟢 The measurement result handed back to the agent in its own context, readable by the model. | ⚠ An ADK agent that can react to its own measurement, and not merely be observed. | 🟢 The measurement the agent consumes: without it, the callbacks have nothing to hand it. | ⚠ [no key needed](integrations/adk/README.md#use) |
+| **[LangChain](#langchain)** | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
+| **[Langfuse](#langfuse)** | 🟢 Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces. | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. | 🟢 The exact shape of the scores that would be written on your traces, without a single one being written. | 🟢 Certainty about what the bridge would add to your Langfuse project, before adding it. | 🟢 The scores themselves. | 🟢 [no key needed](integrations/langfuse/README.md#quickstart) |
+| **[LiteLLM](#litellm)** | 🟢 The 100+ providers behind a LiteLLM gateway, library or proxy, from ONE attachment point. | ⚠ Capture with `submit=False`, no key and no socket, with 6 local-record assertions in its suite. | 🟢 One `Outcome` per routed completion, with the latency LiteLLM observed and only the token count the provider itself published. | 🟢 The free answer to a question a gateway does not answer: which of your providers publish a usable `usage` block, and which publish none at all. | 🟢 The measurement of every completion, for any provider, from that same attachment point. | 🟢 [no key needed](integrations/litellm/README.md#quickstart) |
+| **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per chat call the middleware sees. | 🟢 A local record of what your agents produce, without touching the agent's code. | 🟢 The signed measurement of every chat call in the orchestration. | 🟢 [no key needed](integrations/agent-framework/README.md#quickstart) |
+| **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
+| **[n8n](#n8n)** | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. | 🟢 A workflow that can branch on its own measurement, with no code. | 🟢 The measurement the node carries: it is its content, not an extra. | ⚠ [key required](integrations/n8n/README.md) |
+| **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
+| **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
+
+🟢 **8 of 10 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+
+🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
+
+---
 
 ## CrewAI
 
 > A framework for orchestrating role-playing autonomous agents. It carries OpenTelemetry as a hard dependency and declares more than twenty gen_ai.* attributes of its own -- but it builds its OWN tracer provider and never calls set_tracer_provider, so an application's tracing pipeline receives none of them. Measured 2026-11-29: 0 spans, 0 gen_ai attributes in the application's provider.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | ⚠ CrewAI crews, through its event listeners. |
+| What you can do with no API key | 🔴 Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E1, with no real execution. |
+| What you will see | 🔴 To qualify. No claim is carried here before publication. |
+| What you will get | 🔴 To qualify. |
+| What the NeoMundi API unlocks | 🔴 The measurement of every crew task, to be qualified against a real execution. |
+| Quick Start | 🔴 [requires a key](integrations/crewai/README.md) |
+| Qualified on | 2026-12-03 |
 
 | | |
 | --- | --- |
@@ -54,6 +91,19 @@
 
 > Google's framework for building agents. It emits OpenTelemetry GenAI spans of its own for the model calls and the tool calls it runs, which an application exports to the tracing backend it already has.
 
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read. |
+| What you can do with no API key | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. The adk suite, 23 green against the 0.1.1 artefact, covers the callbacks and NOT the key-free mode: it holds no local-record assertion at all. |
+| What you will see | 🟢 The measurement result handed back to the agent in its own context, readable by the model. |
+| What you will get | ⚠ An ADK agent that can react to its own measurement, and not merely be observed. |
+| What the NeoMundi API unlocks | 🟢 The measurement the agent consumes: without it, the callbacks have nothing to hand it. |
+| Quick Start | ⚠ [runs with no key](integrations/adk/README.md#use) |
+| Qualified on | 2026-12-03 |
+
 | | |
 | --- | --- |
 | Package | `adk-neomundi` 0.1.1 |
@@ -93,6 +143,19 @@
 
 > The most widely used framework for composing LLM applications: chains, retrievers, agents and tools.
 
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. |
+| What you can do with no API key | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. Absent from the published 0.2.1 artefact, where all three key-free forms raised: brought by PR #86, 86 tests green of which 24 are new. |
+| What you will see | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in text. |
+| What you will get | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. Nothing is estimated. |
+| What the NeoMundi API unlocks | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. |
+| Quick Start | ⚠ [runs with no key](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
+| Qualified on | 2026-12-03 |
+
 | | |
 | --- | --- |
 | Package | `langchain-neomundi` 0.2.1 |
@@ -130,6 +193,19 @@
 ## Langfuse
 
 > An open-source LLM observability platform: traces, prompts, cost, sessions, datasets and evaluation scores, self-hosted or in the cloud.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces. |
+| What you can do with no API key | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. It is NOT the same gesture as `submit=False` elsewhere: it suspends the write TOWARDS Langfuse, not the measurement. There is therefore no local record to read, which is why its 37 green tests against the 0.1.1 artefact hold zero local-record assertion. |
+| What you will see | 🟢 The exact shape of the scores that would be written on your traces, without a single one being written. |
+| What you will get | 🟢 Certainty about what the bridge would add to your Langfuse project, before adding it. |
+| What the NeoMundi API unlocks | 🟢 The scores themselves. Without a NeoMundi measurement the bridge has nothing to write: it is a bridge, not a calculator. |
+| Quick Start | 🟢 [runs with no key](integrations/langfuse/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
 
 | | |
 | --- | --- |
@@ -169,6 +245,19 @@
 
 > An LLM gateway: one OpenAI-style API to 100+ providers, as a Python library or as a proxy server, with routing, retries, budgets and logging callbacks.
 
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 The 100+ providers behind a LiteLLM gateway, library or proxy, from ONE attachment point. |
+| What you can do with no API key | ⚠ Capture with `submit=False`, no key and no socket, with 6 local-record assertions in its suite. The repository suite is ahead of the published 0.1.1 artefact: reading the SERVED model is merged and not yet released. |
+| What you will see | 🟢 One `Outcome` per routed completion, with the latency LiteLLM observed and only the token count the provider itself published. |
+| What you will get | 🟢 The free answer to a question a gateway does not answer: which of your providers publish a usable `usage` block, and which publish none at all. |
+| What the NeoMundi API unlocks | 🟢 The measurement of every completion, for any provider, from that same attachment point. |
+| Quick Start | 🟢 [runs with no key](integrations/litellm/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
+
 | | |
 | --- | --- |
 | Package | `litellm-neomundi` 0.1.1 |
@@ -206,6 +295,19 @@
 ## Microsoft Agent Framework
 
 > Microsoft's agent runtime, which unifies and succeeds Semantic Kernel and AutoGen -- both now in maintenance. It exposes a ChatMiddleware layer that brackets every model call, and emits OpenTelemetry natively.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. |
+| What you can do with no API key | 🟢 Capture with `submit=False`, no key and no socket. 21 tests green against the published 0.1.1 artefact, 3 of which assert the local record. |
+| What you will see | 🟢 One `Outcome` per chat call the middleware sees. |
+| What you will get | 🟢 A local record of what your agents produce, without touching the agent's code. |
+| What the NeoMundi API unlocks | 🟢 The signed measurement of every chat call in the orchestration. |
+| Quick Start | 🟢 [runs with no key](integrations/agent-framework/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
 
 | | |
 | --- | --- |
@@ -246,6 +348,19 @@
 
 > The tracing layer of MLflow, built on OpenTelemetry: autolog instrumentations for model clients and agent frameworks record each call as a span in a trace, stored next to the experiments and runs MLflow users already compare.
 
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. |
+| What you can do with no API key | 🟢 The full capture with `submit=False`, no key and no socket. 75 tests green against the published 0.1.1 artefact, 4 of which assert the local record. |
+| What you will see | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. |
+| What you will get | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. |
+| What the NeoMundi API unlocks | 🟢 The signed measurement of each interaction, attached to its MLflow trace. |
+| Quick Start | 🟢 [runs with no key](integrations/mlflow/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
+
 | | |
 | --- | --- |
 | Package | `mlflow-neomundi` 0.1.1 |
@@ -283,6 +398,19 @@
 ## n8n
 
 > A workflow automation platform with first-class AI nodes built on LangChain.js. Its LLM tracer records a model call's token counts under one of two DIFFERENT field names, and the difference is the whole measurement question: `tokenUsage` when the provider published counts, `tokenUsageEstimate` when it did not. Measured by reading the shipped source of n8n 2.50.5: the discriminator is literally `isUsageReported = tokenUsage.completionTokens > 0`, and the two fields are mutually exclusive.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. |
+| What you can do with no API key | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 42 offline tests, evidence level E2, chain exercised through a real socket. |
+| What you will see | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. |
+| What you will get | 🟢 A workflow that can branch on its own measurement, with no code. |
+| What the NeoMundi API unlocks | 🟢 The measurement the node carries: it is its content, not an extra. |
+| Quick Start | ⚠ [requires a key](integrations/n8n/README.md) |
+| Qualified on | 2026-12-03 |
 
 | | |
 | --- | --- |
@@ -325,6 +453,19 @@
 
 > OpenAI's framework for agentic applications: agents with tools, handoffs, guardrails and sessions, run in a loop by a Runner, with built-in tracing and pluggable trace processors.
 
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. |
+| What you can do with no API key | 🟢 Capture with `submit=False`, no key and no socket. 46 tests green against the published 0.1.1 artefact, 5 of which assert the local record. |
+| What you will see | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. |
+| What you will get | 🟢 A record of your agents' generations, including those that could not be measured, and why. |
+| What the NeoMundi API unlocks | 🟢 The measurement of each agent generation, beyond the trace alone. |
+| Quick Start | 🟢 [runs with no key](integrations/openai-agents/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
+
 | | |
 | --- | --- |
 | Package | `openai-agents-neomundi` 0.1.1 |
@@ -336,7 +477,7 @@
 | Target verified | `openai-agents` 0.26.0 (bounds 0.26.0 → <0.27) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.1.0 |
 | `measurement_version` verified | **3.5.0 (served live, 4 observations re-read)** |
-| Offline tests | 45 |
+| Offline tests | 46 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |
@@ -362,6 +503,19 @@
 ## OpenTelemetry
 
 > The vendor-neutral tracing standard. Instrumentations for model clients (contrib openai-v2, OpenLLMetry and others) emit GenAI spans that the application exports to the backend it already runs.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. |
+| What you can do with no API key | 🟢 The whole capture path, with `submit=False`: no key, no socket. It is the best-covered connector in the library on this point, with 18 local-record assertions and 101 tests green against the published 0.2.0 artefact. |
+| What you will see | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. |
+| What you will get | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. Free, before any decision. |
+| What the NeoMundi API unlocks | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. Not a delivery service. |
+| Quick Start | 🟢 [runs with no key](integrations/otel/README.md#quickstart) |
+| Qualified on | 2026-12-03 |
 
 | | |
 | --- | --- |

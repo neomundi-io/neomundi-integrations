@@ -124,6 +124,76 @@ billing:
     spans are never billed. Start with submit=False, which needs no key and
     opens no socket.
 
+
+# The developer journey, cell by cell, each with its qualification.
+#
+# 🔴 `qualification` has a precise meaning, and it ENGAGES:
+#   proven     -- exercised on 2026-12-03 against the PUBLISHED PyPI artefact,
+#                 in a clean virtual environment, with no NeoMundi key
+#                 (`pytest -o pythonpath=`)
+#   declared   -- stated by the author and covered by the repository suite, but
+#                 not exercised from the published artefact
+#   to_qualify -- announced and not yet exercised. ⚠ Never an acquired fact
+#
+# 🔴 Each cell carries BOTH languages: `text` is English, `text_fr` is French.
+# The catalogue has two versions, and a source carrying one made both lie.
+#
+# ⚠ Nothing is embellished here: a capability absent from the published
+# artefact says so.
+developer_journey:
+  qualified_on: 2026-12-03
+  # What you can connect / Ce que vous pouvez connecter
+  connect:
+    text: >-
+      Your existing MLflow traces, through a `SpanProcessor` hook: your
+      experiments, your runs and your UI stay yours.
+    text_fr: >-
+      Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos
+      expériences, vos runs et votre UI restent les vôtres.
+    qualification: proven
+  # What you can do with no API key / Ce que vous pouvez faire sans clé
+  without_key:
+    text: >-
+      The full capture with `submit=False`, no key and no socket. 75 tests
+      green against the published 0.1.1 artefact, 4 of which assert the
+      local record.
+    text_fr: >-
+      La capture complète avec `submit=False`, sans clé et sans socket. 75
+      épreuves vertes contre l'artefact publié 0.1.1, dont 4 qui assertent
+      l'enregistrement local.
+    qualification: proven
+  # What you will see / Ce que vous allez voir
+  you_will_see:
+    text: >-
+      One `Outcome` per model span, beside the MLflow trace you already
+      read.
+    text_fr: >-
+      Un `Outcome` par span de modèle, à côté de la trace MLflow que vous
+      lisez déjà.
+    qualification: proven
+  # What you will get / Ce que vous allez obtenir
+  you_will_get:
+    text: >-
+      Enough to know, span by span, what would be measurable, without
+      leaving the tool your teams already watch.
+    text_fr: >-
+      De quoi savoir, span par span, ce qui serait mesurable, sans quitter
+      l'outil où vos équipes regardent déjà.
+    qualification: proven
+  # What the NeoMundi API unlocks / Ce que l'API NeoMundi débloque
+  api_unlocks:
+    text: >-
+      The signed measurement of each interaction, attached to its MLflow
+      trace.
+    text_fr: >-
+      La mesure signée de chaque interaction, rattachée à sa trace MLflow.
+    qualification: proven
+  # Quick Start
+  quickstart:
+    path: README.md#quickstart
+    runs_without_key: true
+    qualification: proven
+
 links:
   readme: README.md
   readme_fr: README_FR.md
