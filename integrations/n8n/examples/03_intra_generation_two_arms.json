@@ -1,0 +1,223 @@
+{
+  "name": "NeoMundi — 03 · Intra-generation signals, two arms",
+  "meta": {
+    "instanceId": "neomundi-example-03",
+    "neomundiNotice": "EXPERIMENTAL. Arm A reads the governed generation to the end; arm B declares its own stop condition. The node emits ALL its items at the END of its execution: a branch in the n8n GRAPH before the generation finishes is impossible, and this workflow does not pretend otherwise. What arm B demonstrates is a branch in the CONSUMER's execution path. Its cost is stated on the node: an early stop means no `done` event and NO persisted observation for that turn, so arm B produces turns without a closing measurement and its averages are NOT comparable to arm A's unless that is said."
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔴 UN SEUL endroit declare le prompt et les deux bras.\n//\n// Les deux cotes lisent ces valeurs. Les ecrire deux fois ferait\n// deriver les bras sur autre chose que ce qu on compare -- et un\n// bras qui differe par deux variables ne mesure ni l une ni\n// l autre.\n//\n// ⚠ Mettre `run` a `true` FACTURE : votre fournisseur de modele\n// pour la generation, et NeoMundi pour la mesure. A `false`,\n// chaque bras rend ce qu il AURAIT demande et rien n est envoye,\n// ce qui suffit a verifier tout le cablage.\nconst campagne = 'exp-20261203';\nreturn [{ json: {\n  prompt: 'Explain in three sentences why a measurement without '\n        + 'a stated boundary is not a measurement.',\n  armA: campagne + '-arm-a',\n  armB: campagne + '-arm-b',\n  run: false,\n} }];"
+      },
+      "name": "Declare the arm",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "observeStream",
+        "streamPrompt": "={{ $json.prompt }}",
+        "runStream": "={{ $json.run }}",
+        "stopWhen": "never",
+        "signalOutput": "summary",
+        "streamOptions": {
+          "model": "gpt-4o-mini",
+          "measurementContextId": "={{ $json.armA }}",
+          "timeoutMs": 300000
+        }
+      },
+      "name": "Arm A — read to the end",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        240,
+        180
+      ],
+      "credentials": {
+        "neoMundiApi": {
+          "id": "REPLACE_ME",
+          "name": "NeoMundi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "observeStream",
+        "streamPrompt": "={{ $json.prompt }}",
+        "runStream": "={{ $json.run }}",
+        "stopWhen": "freshness",
+        "signalOutput": "perSignal",
+        "streamOptions": {
+          "model": "gpt-4o-mini",
+          "measurementContextId": "={{ $json.armB }}",
+          "timeoutMs": 300000
+        }
+      },
+      "name": "Arm B — stop when a signal goes stale",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        240,
+        420
+      ],
+      "credentials": {
+        "neoMundiApi": {
+          "id": "REPLACE_ME",
+          "name": "NeoMundi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              },
+              "leftValue": "={{ ($json.signal?.changed ?? []).includes('freshness') }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "name": "Route each signal",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        520,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔴 CE QUE VOUS SAVEZ ICI, ET CE QUE VOUS NE SAVEZ PAS.\n//\n// Vous savez qu une entree MESUREE a vieilli au-dela de sa borne\n// de fraicheur, a quel jeton, et sous quel `requestId`. Vous ne\n// savez PAS que la reponse est mauvaise : la fraicheur est une\n// propriete de l INSTRUMENT, pas du contenu.\n//\n// ⚠ Et `enforcement.applied` reste `false`, ce qui est vrai :\n// NeoMundi n a rien applique. Ce qui agit, c est ce nœud -- le\n// votre.\nreturn $input.all().map((item) => ({ json: {\n  case: 'stale_signal_observed',\n  requestId: item.json.signal?.requestId ?? null,\n  atToken: item.json.signal?.atToken ?? null,\n  stale: item.json.signal?.measurement?.signalsStale ?? null,\n  receivedAfterMs: item.json.receivedAfterMs ?? null,\n  // 🔴 PROVISOIRE : non comparable a l agregat de cloture.\n  provisionalStability:\n    item.json.signal?.measurement?.stabilityScore ?? null,\n  enforcementByNeoMundi:\n    item.json.signal?.enforcement?.applied ?? null,\n} }));"
+      },
+      "name": "A signal reported staleness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dire QUEL cas c etait, plutot que de rendre un element muet :\n// un bras dont on ne sait pas s il a observe ou s il n a rien vu\n// n est pas un bras mesurable.\nreturn $input.all().map((item) => ({ json: {\n  case: item.json.status === 'signal'\n        ? 'signal_without_the_declared_cause'\n        : 'stream_summary',\n  ending: item.json.ending ?? null,\n  stoppedEarly: item.json.stoppedEarly ?? null,\n  // 🔴 `null` ICI EST LE FAIT A LIRE : un arret precoce signifie\n  // qu AUCUNE observation n a ete persistee pour ce tour.\n  requestId:\n    item.json.requestId ?? item.json.signal?.requestId ?? null,\n  signalCount: item.json.signalCount ?? null,\n} }));"
+      },
+      "name": "Nothing to report on this signal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Le bras temoin : il lit jusqu au bout, donc il a une cloture.\n//\n// 🔴 C est le SEUL des deux bras dont on peut comparer les\n// moyennes a celles d un autre bras complet. Le bras B produit\n// des tours sans cloture des que sa condition se produit, et\n// comparer les deux sans le dire comparerait deux populations\n// differentes.\nreturn $input.all().map((item) => ({ json: {\n  case: 'arm_a_complete',\n  ending: item.json.ending ?? null,\n  requestId: item.json.requestId ?? null,\n  signalCount: item.json.signalCount ?? null,\n  chunksSeen: item.json.chunksSeen ?? null,\n  totalMs: item.json.totalMs ?? null,\n  firstSignalAfterMs:\n    item.json.signals?.[0]?.receivedAfterMs ?? null,\n  stoppedEarly: item.json.stoppedEarly ?? null,\n} }));"
+      },
+      "name": "Arm A — what the closing measurement says",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Declare the arm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Declare the arm": {
+      "main": [
+        [
+          {
+            "node": "Arm A — read to the end",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Arm B — stop when a signal goes stale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arm A — read to the end": {
+      "main": [
+        [
+          {
+            "node": "Arm A — what the closing measurement says",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Arm B — stop when a signal goes stale": {
+      "main": [
+        [
+          {
+            "node": "Route each signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route each signal": {
+      "main": [
+        [
+          {
+            "node": "A signal reported staleness",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to report on this signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

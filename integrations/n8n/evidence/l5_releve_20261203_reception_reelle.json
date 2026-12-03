@@ -1,0 +1,394 @@
+{
+  "piece": "l5_qualification_reception_reelle",
+  "date": "2026-12-03",
+  "portee": {
+    "reel": [
+      "le routeur POST /v1/govern/stream de govern-v3, servi par uvicorn sur une socket locale",
+      "le fenetrage, la cadence, les controles, G, l agregat de cloture",
+      "l emission governance_signal et son contenu",
+      "le cadrage SSE et le decoupage en paquets par le reseau",
+      "le consommateur : consumeStream, le code compile du nœud n8n"
+    ],
+    "substitue": [
+      "le FOURNISSEUR de modele -- un appel reel facturerait un tiers, sans autorisation de depense",
+      "les EVALUATEURS (juge, plongements, moderation) -- memes doubles que L1/L4",
+      "l AUTHENTIFICATION et la PERSISTANCE -- la question posee n est ni l une ni l autre"
+    ],
+    "nonEtabli": [
+      "le comportement avec un vrai fournisseur, dont la cadence de fragments est IRREGULIERE la ou celle-ci est reguliere : les latences ci-dessous sont une BORNE en conditions regulieres, pas une prediction de production",
+      "le plancher de faux evenements, qui se mesure sur un corpus et non sur quinze flux",
+      "le comportement dans une instance n8n REELLE : le consommateur est le code du nœud, pas le nœud charge par n8n"
+    ]
+  },
+  "scenarios": {
+    "nominal": {
+      "etat": {
+        "runtime_signal_enabled": true,
+        "stream_governance_interval": 20,
+        "measurement_version": "3.8.0",
+        "fragments": 300,
+        "journaux": 0,
+        "scenario": {
+          "derive": false,
+          "coherence_morte_entre": null,
+          "moderation_morte_entre": null
+        }
+      },
+      "isolement": "un seul processus serveur, trois bras, cinq tours",
+      "bras": {
+        "never": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            true
+          ],
+          "signauxParTour": [
+            3
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": 16,
+            "min": 5,
+            "max": 47
+          },
+          "resteApresPremierSignalMsMoy": 62,
+          "totalMsMoy": 78,
+          "causesVues": {
+            "first": 5,
+            "coverage": 10
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "freshness": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            true
+          ],
+          "signauxParTour": [
+            3
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": 17,
+            "min": 5,
+            "max": 49
+          },
+          "resteApresPremierSignalMsMoy": 67,
+          "totalMsMoy": 84,
+          "causesVues": {
+            "first": 5,
+            "coverage": 10
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "any_signal": {
+          "tours": 5,
+          "ending": [
+            "stream_stopped_by_workflow"
+          ],
+          "arretsPrecoces": 5,
+          "arretSurSequence": [
+            1
+          ],
+          "doneRecu": 0,
+          "observationPersistee": 0,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            1
+          ],
+          "fragmentsVus": [
+            20
+          ],
+          "premierSignalApresMs": {
+            "moy": 8,
+            "min": 5,
+            "max": 13
+          },
+          "resteApresPremierSignalMsMoy": 0,
+          "totalMsMoy": 9,
+          "causesVues": {
+            "first": 5
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        }
+      }
+    },
+    "signal_eteint": {
+      "etat": {
+        "runtime_signal_enabled": false,
+        "stream_governance_interval": 20,
+        "measurement_version": "3.8.0",
+        "fragments": 300,
+        "journaux": 0,
+        "scenario": {
+          "derive": false,
+          "coherence_morte_entre": null,
+          "moderation_morte_entre": null
+        }
+      },
+      "isolement": "un seul processus serveur, trois bras, cinq tours",
+      "bras": {
+        "never": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            0
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": null,
+            "min": null,
+            "max": null
+          },
+          "resteApresPremierSignalMsMoy": null,
+          "totalMsMoy": 87,
+          "causesVues": {},
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "freshness": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            0
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": null,
+            "min": null,
+            "max": null
+          },
+          "resteApresPremierSignalMsMoy": null,
+          "totalMsMoy": 82,
+          "causesVues": {},
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "any_signal": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            0
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": null,
+            "min": null,
+            "max": null
+          },
+          "resteApresPremierSignalMsMoy": null,
+          "totalMsMoy": 68,
+          "causesVues": {},
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        }
+      }
+    },
+    "degrade_coherence_morte_3_11": {
+      "etat": {
+        "runtime_signal_enabled": true,
+        "stream_governance_interval": 20,
+        "measurement_version": "3.8.0",
+        "fragments": 300,
+        "journaux": 0,
+        "scenario": {
+          "derive": false,
+          "coherence_morte_entre": [
+            3,
+            11
+          ],
+          "moderation_morte_entre": null
+        }
+      },
+      "bras": {
+        "never": {
+          "tours": 5,
+          "ending": [
+            "stream_completed"
+          ],
+          "arretsPrecoces": 0,
+          "arretSurSequence": [
+            null
+          ],
+          "doneRecu": 5,
+          "observationPersistee": 5,
+          "jointureSignalCloture": [
+            true
+          ],
+          "signauxParTour": [
+            4
+          ],
+          "fragmentsVus": [
+            241
+          ],
+          "premierSignalApresMs": {
+            "moy": 21,
+            "min": 20,
+            "max": 23
+          },
+          "resteApresPremierSignalMsMoy": 77,
+          "totalMsMoy": 98,
+          "causesVues": {
+            "first": 5,
+            "coverage": 10,
+            "freshness": 5
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "freshness": {
+          "tours": 5,
+          "ending": [
+            "stream_stopped_by_workflow"
+          ],
+          "arretsPrecoces": 5,
+          "arretSurSequence": [
+            4
+          ],
+          "doneRecu": 0,
+          "observationPersistee": 0,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            4
+          ],
+          "fragmentsVus": [
+            140
+          ],
+          "premierSignalApresMs": {
+            "moy": 20,
+            "min": 20,
+            "max": 21
+          },
+          "resteApresPremierSignalMsMoy": 12,
+          "totalMsMoy": 32,
+          "causesVues": {
+            "first": 5,
+            "coverage": 10,
+            "freshness": 5
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        },
+        "any_signal": {
+          "tours": 5,
+          "ending": [
+            "stream_stopped_by_workflow"
+          ],
+          "arretsPrecoces": 5,
+          "arretSurSequence": [
+            1
+          ],
+          "doneRecu": 0,
+          "observationPersistee": 0,
+          "jointureSignalCloture": [
+            null
+          ],
+          "signauxParTour": [
+            1
+          ],
+          "fragmentsVus": [
+            20
+          ],
+          "premierSignalApresMs": {
+            "moy": 20,
+            "min": 19,
+            "max": 21
+          },
+          "resteApresPremierSignalMsMoy": 2,
+          "totalMsMoy": 22,
+          "causesVues": {
+            "first": 5
+          },
+          "enforcementToujoursFaux": true,
+          "advisoryToujoursNul": true,
+          "valueKindToujoursProvisoire": true,
+          "sequenceMonotone": true
+        }
+      },
+      "isolement": "un processus serveur NEUF par bras et par tour -- quinze processus. 🔴 Obligatoire : la fenetre de panne est indexee sur le numero d appel de l evaluateur, et un appel lance pendant une fenetre n est pas livre pendant elle (constat L2). Deux bras dans un meme processus se contaminent : le premier CONSOMME la fenetre de panne. Mesure du 2026-12-03 : le bras temoin recevait freshness 5/5 et le bras qui l attendait 0/5, avec des chiffres parfaitement deterministes -- un releve stable n est pas un releve independant."
+    }
+  }
+}

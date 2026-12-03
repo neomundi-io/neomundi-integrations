@@ -204,26 +204,141 @@ than letting you hunt for a wiring error that is not there.
 **HTTP Request** or **OpenAI** node, where the provider's own `usage` block
 lands on the item. That is the topology measured end to end on 2026-12-01.
 
-## 6. Cost
+## 6. Intra-generation signals — `Observe Governed Generation`
+
+🔴 **Experimental, and off by default.** This operation does something the
+other one does not: it **runs** the generation through NeoMundi instead of
+measuring one your workflow already made. So it needs your model-provider key,
+and it bills **twice** — your provider for the generation, NeoMundi for the
+measurement.
+
+### What it is for
+
+The `Measure Model Interaction` operation tells you what was measured **after**
+a generation. This one hands you signals **while** it happens: coverage,
+freshness, a provisional stability value, and what changed since the previous
+emission — each stamped with the position in the generation and with the
+`requestId` the closing observation will be persisted under.
+
+### 🔴 The limit, stated before you wire it
+
+**A branch in the n8n graph before the generation finishes is impossible.** An
+ordinary n8n node returns its items at the **end** of its execution; there is
+no mechanism for a node to emit halfway. This is a property of n8n, not a gap
+in this node, and no version of this node will change it.
+
+Measured on n8n 3.4.1's shipped source (2026-12-03), the three native paths
+each fail for an independent reason:
+
+| path | why it cannot |
+| --- | --- |
+| `SSE Trigger` | `inputs: []` — it is a trigger, nothing connects into it. Its only parameter is `url`, so it issues a **GET** and cannot carry the body of `POST /v1/govern/stream`. It wires `onmessage` only, so a **named** event like `governance_signal` is never delivered. And each event starts a new **execution**, not a branch in a running one. |
+| `HTTP Request` | response formats are `autodetect` / `file` / `json` / `text`. None is a stream: it buffers. |
+| `Code` | JavaScript always runs in `JsTaskRunnerSandbox`, out of process. `getNativeVariables()` is the exhaustive globals list — `Buffer`, the seven timers, `btoa`/`atob`, the four `Text*Coder*`, `FormData`. No `fetch`, no `EventSource`, no `http`, and `require` is empty by default. Its only network access buffers. |
+
+**What this node does instead** is read the stream itself, inside n8n's own
+process, and give you a branch in **your own execution path**: it stops reading
+and closes the stream when a condition **you declare** occurs.
+
+### 🔴 What stopping early costs
+
+An early stop **abandons the generation**. There is therefore **no `done`
+event and no persisted observation** for that turn. An arm that stops this way
+produces turns **without a closing measurement**, so its averages are not
+comparable to a complete arm's unless you say so. The result names the case:
+`ending`, `stoppedEarly`, `stoppedOn`, and `requestId: null`.
+
+### Setting it up
+
+1. On your **NeoMundi credential**, fill **Provider API Key**. It lives on the
+   credential rather than on the node on purpose: a node parameter is visible
+   in the workflow, exported with it, and logged with its executions.
+2. Set **Operation** to `Observe Governed Generation` and write a **Prompt**.
+3. Leave **Run Generation** **off** first. In that state nothing is sent, no
+   socket opens, and **nothing is billed** — the node returns what it *would*
+   have requested, which is enough to verify the whole wiring including your
+   experimental arm.
+4. Turn it on when the wiring is right.
+
+### Stop conditions
+
+Read on `changed`, which the server publishes — **never** on `decision`.
+Measured on 2026-12-02: `decision` is `ALLOW` on every window of all four
+scenarios, real drift included, so a condition placed on it would never fire.
+
+| value | fires when |
+| --- | --- |
+| `never` *(default)* | never. The only value that produces a complete observation. |
+| `coverage` | the set of measurable signals changed |
+| `freshness` | a measured input aged past its freshness bound |
+| `stability` | the provisional stability value moved beyond the signal resolution |
+| `any_signal` | the first signal arrives. Useful to measure reception latency; it abandons nearly every generation. |
+
+NeoMundi recommends none of these and applies none of them. When one fires,
+the server's signal still carries `enforcement.applied: false`, which remains
+true — **NeoMundi** applied nothing. What acted is your workflow, and that is a
+different field.
+
+### What you get back
+
+`Signal Output` chooses the shape:
+
+- **One item for the whole stream** *(default)* — a single item with `signals`,
+  `ending`, `signalCount`, `chunksSeen`, `totalMs`, `stoppedEarly`,
+  `stoppedOn`, `done`, `requestId`.
+- **One item per signal** — one item per signal (`status: 'signal'`,
+  `receivedAfterMs`, `signal`) then a final item for the stream, so a `Switch`
+  can route on each signal.
+
+Each signal carries four named levels, the same discipline as the other
+operation:
+
+| level | field | note |
+| --- | --- | --- |
+| MEASURE | `measurement.signalsFresh` / `signalsStale` / `signalsAvailable` / `signalAge` | a property of the **instrument**, not of the content |
+| MEASURE | `measurement.stabilityScore` | 🔴 **provisional**, labelled by `valueKind`. Computed on a window — **not** comparable to the closing aggregate. |
+| DECISION | `governance.decision`, `decisionIsProvisional` | |
+| RECOMMENDATION | `advisory` | always `null`, and said rather than omitted |
+| ACTION | `enforcement.applied` | always `false`, and the **type** forbids anything else |
+
+🔴 `null` is a meaning, never a missing value: the API withholds an aggregate
+when a required input was not measured, and reading `null` as `0` would read an
+outage as the worst possible quality.
+
+🔴 An `enforcement.applied: true` arriving from the network **does not reach
+your workflow**. The node rebuilds that block rather than copying it, so even a
+future, altered or impersonated server cannot take the authority over action
+away from you. The same holds for `advisory`.
+
+### Reproducible experiment
+
+`examples/03_intra_generation_two_arms.json` — arm A reads to the end, arm B
+declares a stop condition, both lanes isolated by `measurementContextId`, and
+`run: false` so you can verify everything before paying anything.
+
+## 7. Cost
 
 | | |
 | --- | --- |
 | A refusal | **0.00** — no socket opens |
 | Submit off | **0.00** — no credential needed |
 | A submitted observation | **0.030 CHF** |
+| `Observe Governed Generation`, Run Generation **off** | **0.00** — no socket, and no provider key needed |
+| `Observe Governed Generation`, Run Generation **on** | your provider's generation **plus** 0.030 CHF |
+| …stopped early by your condition | your provider still bills what it generated; **no observation is persisted**, so there is nothing to re-read |
 
 There is no trace-only route on the API: a submitted observation *is* a
 billed measurement.
 
-## 7. Status
+## 8. Status
 
 | | |
 | --- | --- |
 | Evidence level | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-12-01) |
 | Maturity | experimental |
-| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
+| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
 | Node | ≥ 20.19 |
-| Offline tests | 42 |
+| Offline tests | 94 |
 | Run-time dependencies | **zero**, by n8n's verification rules |
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |

@@ -8,6 +8,18 @@ import type {
 /**
  * The NeoMundi measurement credential.
  *
+ * 🔴 UN SEUL TYPE DE CREDENTIAL, ET `providerApiKey` Y EST OPTIONNEL
+ *
+ * Le champ a ete AJOUTE ici plutot que dans un second type : une credential
+ * existante le voit vide, l operation `measure` ne le lit jamais, et un
+ * workflow d avant continue de fonctionner sans etre touche. Un second type
+ * aurait oblige chaque auteur a recreer une connexion pour une capacite qu il
+ * n emploie peut-etre pas.
+ *
+ * ⚠ Cette cle ne doit JAMAIS devenir un parametre de nœud : un parametre est
+ * visible dans le workflow, exporte avec lui et journalise avec ses
+ * executions.
+ *
  * 🔴 `baseUrl` has NO default, deliberately -- the same decision
  * `neomundi-python-sdk-v2` makes (`_validate_base_url` refuses to assume a
  * host). A connector that silently points at a production API is a
@@ -31,6 +43,15 @@ export class NeoMundiApi implements ICredentialType {
       required: true,
       description:
         'Your NeoMundi API key. Every submitted observation is a BILLED measurement.',
+    },
+    {
+      displayName: 'Provider API Key',
+      name: 'providerApiKey',
+      type: 'string',
+      typeOptions: { password: true },
+      default: '',
+      description:
+        'Only for the Observe Governed Generation operation, which runs the generation THROUGH NeoMundi and therefore needs your model provider key. Leave empty if you only measure calls the workflow already made.',
     },
     {
       displayName: 'Base URL',

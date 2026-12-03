@@ -122,6 +122,81 @@ def check_skeleton(integration: Integration) -> list[str]:
                 "examples/ contains no .json workflow: a node a developer drops into an "
                 "editor is only reproducible if an importable workflow ships with it"
             )
+        problems.extend(_workflow_problems(workflows))
+    return problems
+
+
+def _workflow_problems(workflows: list[Path]) -> list[str]:
+    """Each shipped workflow must actually be importable.
+
+    🔴 POURQUOI CE GARDE EXISTE, ET CE QU IL ATTRAPE
+
+    Le controle d avant ne verifiait que la PRESENCE d un `.json`. Un
+    workflow dont une connexion nomme un nœud absent passait donc le
+    controle et echouait a l IMPORT, chez le developpeur -- le pire endroit
+    pour decouvrir un defaut d emballage, parce qu il se lit comme un defaut
+    du produit.
+
+    Trois choses sont exigees, et aucune n est cosmetique :
+
+      les clefs de structure      sans `nodes` ni `connections`, l editeur
+                                  refuse le fichier
+      des noms de nœuds UNIQUES   n8n adresse les connexions par NOM ; deux
+                                  nœuds homonymes rendent la cible ambigue
+      des connexions RESOLUES     une source ou une cible inconnue est une
+                                  arete morte
+
+    ⚠ Ce que ce garde ne verifie PAS : que le workflow produise un resultat
+    utile, ni que les types de nœuds existent dans l instance de l auteur --
+    cela depend de ce qu il a installe.
+    """
+    problems: list[str] = []
+    for chemin in sorted(workflows):
+        nom = f"examples/{chemin.name}"
+        try:
+            doc = json.loads(chemin.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as err:
+            problems.append(f"{nom} is not readable JSON: {err}")
+            continue
+        if not isinstance(doc, dict):
+            problems.append(f"{nom} is not a JSON object, so it is not a workflow")
+            continue
+        noeuds = doc.get("nodes")
+        connexions = doc.get("connections")
+        if not isinstance(noeuds, list) or not noeuds:
+            problems.append(f"{nom} carries no nodes, so there is nothing to import")
+            continue
+        if not isinstance(connexions, dict):
+            problems.append(f"{nom} carries no connections object")
+            continue
+
+        noms: list[str] = []
+        for i, n in enumerate(noeuds):
+            if not isinstance(n, dict) or not isinstance(n.get("name"), str):
+                problems.append(f"{nom}: node #{i} has no name")
+                continue
+            noms.append(n["name"])
+        doublons = sorted({x for x in noms if noms.count(x) > 1})
+        if doublons:
+            problems.append(
+                f"{nom}: duplicate node names {doublons} -- n8n addresses "
+                "connections by name, so a duplicate makes the target ambiguous"
+            )
+        connus = set(noms)
+        for source, sorties in connexions.items():
+            if source not in connus:
+                problems.append(f"{nom}: connection from unknown node {source!r}")
+            if not isinstance(sorties, dict):
+                continue
+            for branches in sorties.values():
+                for branche in branches or ():
+                    for arete in branche or ():
+                        cible = (arete or {}).get("node")
+                        if cible not in connus:
+                            problems.append(
+                                f"{nom}: connection from {source!r} points at "
+                                f"unknown node {cible!r}"
+                            )
     return problems
 
 
