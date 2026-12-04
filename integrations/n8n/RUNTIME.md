@@ -1,50 +1,53 @@
-# Runtime — la mesure continue, activable par `runtime=True`
+# Runtime — continuous measurement, enabled with `runtime=True`
 
-**Pour qui.** Un auteur de workflow n8n qui veut gouverner une génération
-**pendant** qu'elle se produit, au lieu de la juger après.
+[French version](RUNTIME_FR.md)
+
+**Who this is for.** An n8n workflow author who wants to govern a generation
+**while** it is happening, rather than assess it afterwards.
 
 ---
 
-## 0. Quick Start — et le prérequis qui décide de tout
+## 0. Quick Start — the decisive prerequisite
 
-🔴 **Vérifiez d'abord que l'instance que vous appelez sert la fonctionnalité.**
-Sans ça, tout le reste est inerte — sans erreur, ce qui est pire qu'une erreur.
+🔴 **First check that the instance you are calling serves this feature.**
+Otherwise everything else is inert — without an error, which is worse than an error.
 
 ```
-1. Nœud NeoMundi · Observe Stream
+1. NeoMundi node · Observe Stream
 2. Continuous Measurement (Runtime) = On
-3. Run Generation = Off          ← aucun appel, aucune facture
-4. Exécutez, puis regardez la sortie :
+3. Run Generation = Off          ← no call, no billing
+4. Execute, then inspect the output:
 
-   done.runtime PRÉSENT  → l'instance sert la mesure continue. Continuez.
-   done.runtime ABSENT   → l'instance est ANTÉRIEURE à la fonctionnalité.
-                            Aucun réglage du nœud n'y changera rien :
-                            le serveur doit être mis à jour.
+   done.runtime PRESENT → the instance serves continuous measurement. Continue.
+   done.runtime ABSENT  → the instance PREDATES the feature.
+                          No node setting will change this:
+                          the server must be updated.
 ```
 
-| prérequis de disponibilité réelle | comment le vérifier |
+| Actual availability prerequisite | How to check it |
 |---|---|
-| l'instance connaît l'option | `done.runtime` est **présent** dans la sortie |
-| le plafond vous l'autorise | `done.runtime.resolved_from` ≠ `requete_refusee_par_plafond` |
-| le canal a tourné | `done.runtime.enabled` vaut `true` |
-| des signaux sont arrivés | `signalCount` > 0 — et s'il vaut `0`, lisez `done.runtime.silence_means` |
+| The instance knows the option | `done.runtime` is **present** in the output |
+| The authorization ceiling permits it | `done.runtime.resolved_from` ≠ `requete_refusee_par_plafond` |
+| The channel ran | `done.runtime.enabled` is `true` |
+| Signals arrived | `signalCount` > 0 — if it is `0`, read `done.runtime.silence_means` |
 
-⚠ **Étape 3 à `Off` volontairement.** Une exécution réelle facture **deux
-fois** : votre fournisseur de modèle **et** NeoMundi. Câblez à blanc, puis armez.
+⚠ **Step 3 is deliberately set to `Off`.** A real execution incurs **two
+charges**: your model provider **and** NeoMundi. Wire the workflow in dry-run mode,
+then enable execution.
 
 ---
 
-## 1. En une minute
+## 1. In one minute
 
-Dans le nœud **NeoMundi**, opération **Observe Stream** :
+In the **NeoMundi** node, select the **Observe Stream** operation:
 
-| réglage | valeur |
+| Setting | Value |
 |---|---|
 | **Continuous Measurement (Runtime)** | `On` |
-| **Run Generation** | `On` — ⚠ facture votre fournisseur **et** NeoMundi |
-| **Stop Reading When** | votre condition, ou `Never` |
+| **Run Generation** | `On` — ⚠ incurs charges from your provider **and** NeoMundi |
+| **Stop Reading When** | Your condition, or `Never` |
 
-En appel direct, c'est un champ du corps de `POST /v1/govern/stream` :
+For a direct API call, this is a field in the body of `POST /v1/govern/stream`:
 
 ```json
 {
@@ -55,82 +58,81 @@ En appel direct, c'est un champ du corps de `POST /v1/govern/stream` :
 }
 ```
 
-Le flux porte alors des événements **`governance_signal`** pendant la
-génération, et le `done` porte un bloc **`runtime`** qui dit ce qui a été
-réellement appliqué.
+The stream then carries **`governance_signal`** events during generation, and
+`done` contains a **`runtime`** block describing what was actually applied.
 
 ---
 
-## 2. Les trois états, et pourquoi il y en a trois
+## 2. The three states, and why there are three
 
-| `runtime` | ce qui se passe |
+| `runtime` | What happens |
 |---|---|
-| **omis** (`Server Default`) | la plateforme et votre compte décident, **exactement comme aujourd'hui**. Un workflow existant n'est pas affecté. |
-| **`false`** (`Off`) | aucun signal pour cette exécution, **quelle que soit** la configuration. Vous pouvez toujours vous retirer. |
-| **`true`** (`On`) | actif **si** la plateforme et votre compte l'autorisent. Sinon la demande est **refusée — et déclarée**. |
+| **omitted** (`Server Default`) | The platform and your account decide, **exactly as they do today**. Existing workflows are unaffected. |
+| **`false`** (`Off`) | No signals for this execution, **regardless of** the configuration. You can always opt out. |
+| **`true`** (`On`) | Active **if** the platform and your account allow it. Otherwise the request is **refused — and reported**. |
 
-🔴 **Un refus n'est jamais silencieux.** Si `runtime: true` ne peut pas être
-honoré, `done.runtime.resolved_from` vaut `requete_refusee_par_plafond`. Une
-option ignorée en silence est pire que pas d'option : vous croiriez mesurer en
-continu sans rien mesurer.
-
----
-
-## 3. Le contrat des signaux
-
-### 🔴 Deux conventions de nommage, dans le MÊME élément de workflow
-
-C'est le piège qui coûte le plus de temps, alors il vient en premier :
-
-| ce que vous lisez | convention | exemple |
-|---|---|---|
-| `$json.signals[…].signal.*` et `$json.stoppedOn.signal.*` | **camelCase** — le nœud les **normalise** | `signalContract`, `requestId`, `emittedAt`, `measurement.stabilityScore` |
-| `$json.done.*` | **snake_case** — le `done` est passé **tel quel**, non filtré | `request_id`, `signal_contract`, `measurement.status` |
-
-Ce n'est pas une incohérence : le `done` n'est pas filtré **à dessein**, pour
-qu'un champ ajouté côté serveur vous parvienne sans attendre une version du
-connecteur. Les signaux, eux, sont normalisés pour être typés.
-
-⚠ Un appel **direct** à l'API ne voit que la forme du fil, donc **snake_case
-partout**. La colonne « sur le fil » ci-dessous est celle-là.
-
-### Les champs
-
-| sur le fil | dans le nœud | ce qu'il sert |
-|---|---|---|
-| `signal_contract` | `signalContract` | **`neomundi.govern.signal/1.0`** — la forme de l'événement. Versionné à part de `measurement_version`, qui décrit la **sémantique des nombres**. Un consommateur lit les deux. |
-| `request_id` | `requestId` | le **même** identifiant que le `done`, donc que l'observation persistée |
-| `sequence` | `sequence` | monotone à partir de 1 — détectez une **perte** d'événement sans horloge |
-| `emitted_at` | `emittedAt` | l'instant de l'émission |
-| `at_token` / `at_token_unit` | `atToken` / `atTokenUnit` | où dans la génération, en `fragments` |
-| `measurement_version` | `measurementVersion` | la sémantique des nombres transportés |
-| `measurement` | `measurement` | statut, stabilité, `valueKind`, signaux requis manquants |
-| `change_causes` | `changeCauses` | **pourquoi** ce signal a été émis — domaine fermé |
-| — | `receivedAfterMs` | ⚠ ajouté par le **consommateur** : quand *vous* avez vu le signal. Ce n'est **pas** la latence d'émission du serveur ; l'écart avec `emittedAt` est le transport. |
-
-🔴 **Un signal est un CHANGEMENT, pas une cadence.** Il n'est pas émis à
-intervalle fixe : il est émis quand quelque chose a changé depuis la fenêtre
-précédente. C'est voulu — une cadence répète, et sept à neuf fenêtres sur douze
-ne disaient rien de neuf.
-
-⚠ **Les valeurs intra-génération sont PROVISOIRES** et le disent deux fois :
-`measurement.value_kind` et `governance.decision_is_provisional`. Elles ne sont
-**pas** comparables à l'agrégat du `done`.
+🔴 **A refusal is never silent.** If `runtime: true` cannot be honored,
+`done.runtime.resolved_from` is `requete_refusee_par_plafond`. Silently ignoring
+an option is worse than not having one: you would think continuous measurement
+was running when nothing was being measured.
 
 ---
 
-## 4. Le bloc `done.runtime`
+## 3. The signal contract
 
-Il existe pour une raison précise : **sans lui, « aucun signal » est ambigu.**
+### 🔴 Two naming conventions in the SAME workflow item
 
-| champ | |
+This is the most time-consuming pitfall, so it comes first:
+
+| What you read | Convention | Example |
+|---|---|---|
+| `$json.signals[…].signal.*` and `$json.stoppedOn.signal.*` | **camelCase** — the node **normalizes** them | `signalContract`, `requestId`, `emittedAt`, `measurement.stabilityScore` |
+| `$json.done.*` | **snake_case** — `done` is passed through **as is**, unfiltered | `request_id`, `signal_contract`, `measurement.status` |
+
+This is not an inconsistency: `done` is deliberately left unfiltered so that
+a field added on the server reaches you without waiting for a connector release.
+Signals, on the other hand, are normalized for typing.
+
+⚠ A **direct** API call only sees the wire format, so it uses **snake_case
+throughout**. That is the format in the "On the wire" column below.
+
+### Fields
+
+| On the wire | In the node | Purpose |
+|---|---|---|
+| `signal_contract` | `signalContract` | **`neomundi.govern.signal/1.0`** — the event format. Versioned separately from `measurement_version`, which describes the **semantics of the numbers**. A consumer reads both. |
+| `request_id` | `requestId` | The **same** identifier as in `done`, and therefore the persisted observation |
+| `sequence` | `sequence` | Monotonic, starting at 1 — detect **lost** events without a clock |
+| `emitted_at` | `emittedAt` | The emission timestamp |
+| `at_token` / `at_token_unit` | `atToken` / `atTokenUnit` | Position within generation, in `fragments` |
+| `measurement_version` | `measurementVersion` | The semantics of the numbers being transported |
+| `measurement` | `measurement` | Status, stability, `valueKind`, missing required signals |
+| `change_causes` | `changeCauses` | **Why** the signal was emitted — a closed domain |
+| — | `receivedAfterMs` | ⚠ Added by the **consumer**: when *you* saw the signal. This is **not** server emission latency; the difference from `emittedAt` is transport time. |
+
+🔴 **A signal represents a CHANGE, not a cadence.** Signals are not emitted
+at fixed intervals: they are emitted when something has changed since the
+previous window. This is intentional — a cadence repeats information, and
+seven to nine windows out of twelve contained nothing new.
+
+⚠ **Intra-generation values are PROVISIONAL**, as explicitly stated in both
+`measurement.value_kind` and `governance.decision_is_provisional`. They are
+**not** comparable to the aggregate in `done`.
+
+---
+
+## 4. The `done.runtime` block
+
+It exists for a specific reason: **without it, "no signal" is ambiguous.**
+
+| Field | Meaning |
 |---|---|
-| `enabled` | le canal a-t-il été actif |
+| `enabled` | Whether the channel was active |
 | `resolved_from` | `plafond` · `requete_active` · `requete_desactive` · `requete_refusee_par_plafond` |
-| `requested` | ce que vous avez demandé (`null` si omis) |
-| `platform_and_account_allow` | le plafond était-il ouvert — pour savoir **où chercher** |
-| `windows_considered` / `signals_emitted` / `windows_suppressed` | le compte réel |
-| `silence_means` | **une phrase** qui dit pourquoi il n'y a eu aucun signal |
+| `requested` | What you requested (`null` if omitted) |
+| `platform_and_account_allow` | Whether the authorization ceiling was open — to know **where to look** |
+| `windows_considered` / `signals_emitted` / `windows_suppressed` | Actual counts |
+| `silence_means` | **A sentence** explaining why no signal was emitted |
 
 ```json
 "runtime": {
@@ -141,260 +143,263 @@ Il existe pour une raison précise : **sans lui, « aucun signal » est ambigu.*
 }
 ```
 
-### 🔴 Et si `done.runtime` est **absent** ?
+The literal server response above means: "The channel is ACTIVE and no window
+contained a change — silence is a result, not a failure."
 
-Alors l'instance que vous appelez est **antérieure à cette fonctionnalité**.
+### 🔴 What if `done.runtime` is **absent**?
 
-C'est **mesuré** : le modèle de requête du serveur **ignore** les champs qu'il
-ne connaît pas (`extra` non déclaré → défaut Pydantic « ignore »). Une instance
-ancienne qui reçoit `runtime: true` ne renvoie donc **pas** d'erreur `422` —
-elle **ne fait rien**, en silence.
+The instance you are calling **predates this feature**.
 
-| ce que vous observez | ce que cela veut dire |
+This has been **measured**: the server request model **ignores** fields it
+does not recognize (undeclared `extra` → Pydantic's default "ignore").
+An older instance receiving `runtime: true` therefore does **not** return
+a `422` error — it silently **does nothing**.
+
+| What you observe | What it means |
 |---|---|
-| `done.runtime` **présent**, `enabled: true` | le canal tourne |
-| `done.runtime` **présent**, `enabled: false` | lisez `resolved_from` : vous l'avez coupé, ou le plafond a refusé |
-| `done.runtime` **absent** | 🔴 l'instance ne connaît pas l'option — **mettez le serveur à jour**, le réglage du nœud n'y changera rien |
+| `done.runtime` **present**, `enabled: true` | The channel is running |
+| `done.runtime` **present**, `enabled: false` | Read `resolved_from`: you disabled it, or the authorization ceiling refused it |
+| `done.runtime` **absent** | 🔴 The instance does not know the option — **update the server**; no node setting will change this |
 
-🟢 **Conséquence rassurante** : activer le réglage ne peut **pas** casser un
-workflow pointé sur une instance ancienne. Il sera inerte, et l'absence du bloc
-vous le dira.
+🟢 **Reassuring consequence**: enabling the setting cannot break a workflow
+pointing to an older instance. It will be inert, and the absence of the block
+will tell you so.
 
 ---
 
-## 5. Un scénario de gouvernance en exécution
+## 5. A runtime governance scenario
 
 ```
 Manual Trigger
   → NeoMundi (Observe Stream, Runtime = On, Stop Reading When = Decision)
       → IF   {{ $json.stoppedEarly }}
-            TRUE  → votre action d'arrêt / d'alerte
-            FALSE → la suite normale du workflow
+            TRUE  → your stop / alert action
+            FALSE → normal workflow continuation
 ```
 
-Ce que cela démontre : un consommateur externe reçoit un signal **avant la fin**
-de la génération, et **décide** — ici en abandonnant la lecture. Le nœud rend
-`stoppedEarly` et `stoppedOn`, c'est-à-dire **ce que votre workflow a fait**,
-jamais ce que NeoMundi aurait décidé à votre place.
+What this demonstrates: an external consumer receives a signal **before
+generation ends** and **decides** — here by abandoning the read. The node
+returns `stoppedEarly` and `stoppedOn`, describing **what your workflow did**,
+never what NeoMundi supposedly decided on your behalf.
 
-🔴 **`done` vaut `null` quand le flux ne va pas au bout**, et c'est un fait à
-porter : un arrêt précoce signifie qu'**aucune observation n'a été persistée**
-pour ce tour. Ne comparez pas les moyennes d'un bras qui s'arrête à celles d'un
-bras complet — ce sont deux populations différentes.
+🔴 **`done` is `null` when the stream does not run to completion**, and that
+fact must be recorded: an early stop means **no observation was persisted**
+for that turn. Do not compare the averages of an arm that stops with those
+of a complete arm — they are different populations.
 
-⚠ **Une bifurcation DANS LE GRAPHE avant la fin de la génération reste
-impossible** : un nœud n8n rend ses éléments à la fin. Ce qui est possible est
-une bifurcation dans le **chemin d'exécution du consommateur**, et les deux ne
-se confondent pas.
+⚠ **Branching WITHIN THE GRAPH before generation ends remains impossible**:
+an n8n node returns its items at the end. What is possible is branching within
+the **consumer's execution path**. These two mechanisms are not the same.
 
 ---
 
-## 5 bis. La trace de votre décision — et le `Switch` à trois branches
+## 5 bis. Your decision record — and the three-way `Switch`
 
-Le nœud rend un bloc **`decision`**, toujours présent. Il dit ce que **votre
-workflow** a fait, jamais ce que NeoMundi aurait fait.
+The node returns a **`decision`** block, which is always present. It describes
+what **your workflow** did, never what NeoMundi supposedly did.
 
-| champ | |
+| Field | Meaning |
 |---|---|
-| `decisionContract` | **`neomundi.consumer.decision/1.0`** — versionné à part du contrat du signal : les deux axes évoluent séparément |
-| `policy` | la condition que vous avez déclarée, verbatim |
+| `decisionContract` | **`neomundi.consumer.decision/1.0`** — versioned separately from the signal contract: the two axes evolve independently |
+| `policy` | The condition you declared, verbatim |
 | `outcome` | **`no_policy`** · **`declared_not_satisfied`** · **`satisfied`** |
-| `action` | `kept_reading` ou `stopped_reading` |
-| `satisfiedBy` | `sequence`, `requestId`, `receivedAfterMs`, `atToken`, `changed` — ou `null` |
-| `signalsConsidered` | combien de signaux ont été confrontés à votre politique |
-| `neomundiApplied` | **toujours `false`** |
-| `effectMeasured` | **toujours `null`** |
+| `action` | `kept_reading` or `stopped_reading` |
+| `satisfiedBy` | `sequence`, `requestId`, `receivedAfterMs`, `atToken`, `changed` — or `null` |
+| `signalsConsidered` | How many signals were evaluated against your policy |
+| `neomundiApplied` | **Always `false`** |
+| `effectMeasured` | **Always `null`** |
 
-### 🔴 Pourquoi trois issues et pas un booléen
+### 🔴 Why three outcomes rather than a Boolean?
 
-`stoppedEarly` est un booléen, et son `false` recouvrait **deux situations
-opposées** :
+`stoppedEarly` is a Boolean, and its `false` value used to cover **two
+opposite situations**:
 
-- vous n'avez déclaré **aucune** politique — le `false` ne dit rien du flux ;
-- vous avez déclaré une politique et **rien** ne l'a satisfaite — le `false` dit
-  alors quelque chose de fort : rien dans cette génération n'a atteint votre
-  seuil.
+- You declared **no** policy — `false` tells you nothing about the stream.
+- You declared a policy and **nothing** satisfied it — `false` then says
+  something meaningful: nothing in this generation reached your threshold.
 
-`outcome` les sépare. C'est la même correction que `silence_means` côté serveur,
-appliquée côté consommateur. Et c'est **le** champ sur lequel brancher un
-`Switch` :
+`outcome` distinguishes the two. This is the same correction as the server's
+`silence_means`, applied on the consumer side. And this is **the** field on
+which to branch a `Switch`:
 
 ```
 NeoMundi (Runtime=On, Stop=Stability)
   → Switch  {{ $json.decision.outcome }}
-       "satisfied"               → votre action de gouvernance
-       "declared_not_satisfied"  → la suite normale, seuil jamais atteint
-       "no_policy"               → observation pure, rien n'était armé
+       "satisfied"               → your governance action
+       "declared_not_satisfied"  → normal continuation, threshold never reached
+       "no_policy"               → observation only, no policy armed
 ```
 
-### 🔴 Et ce que la trace refuse de dire
+### 🔴 What the record refuses to claim
 
-`neomundiApplied: false` et `effectMeasured: null` ne sont pas des valeurs par
-défaut : ils rendent **structurelle** une séparation qui, sinon, ne serait que
-documentée.
+`neomundiApplied: false` and `effectMeasured: null` are not default values:
+they make a separation **structural** that would otherwise exist only in
+documentation.
 
-| axe | qui le porte | état |
+| Axis | Responsible party | Status |
 |---|---|---|
-| **production du signal** | le serveur | 🟢 démontré |
-| **décision du consommateur** | votre workflow, tracée ici | 🟢 démontré |
-| **efficacité de l'intervention** | personne | 🔴 **non mesurée** |
+| **Signal production** | The server | 🟢 Demonstrated |
+| **Consumer decision** | Your workflow, recorded here | 🟢 Demonstrated |
+| **Intervention effectiveness** | No party | 🔴 **Not measured** |
 
-Recevoir correctement un signal et agir dessus **ne dit rien** de l'effet de
-cette action. Mesurer un effet demande un bras de comparaison et un plancher de
-bruit déclaré — voir §6.
+Receiving a signal correctly and acting on it **says nothing** about the
+effect of that action. Measuring an effect requires a comparison arm and a
+declared noise floor — see §6.
 
-🟢 **`satisfiedBy.sequence` et `satisfiedBy.requestId` existent pour ça** : ils
-rejoignent la décision à l'observation persistée, ce qui rendra une future
-qualification d'efficacité possible. Sans eux, il n'y aurait rien à joindre.
+🟢 **`satisfiedBy.sequence` and `satisfiedBy.requestId` exist for this purpose**:
+they join the decision to the persisted observation, making a future
+qualification of effectiveness possible. Without them, there would be
+nothing to join.
 
 ---
 
-## 5 ter. Consigner ce que vous avez FAIT — et le faire contrôler
+## 5 ter. Record what you DID — and have it checked
 
-Le bloc `decision` dit ce que vous avez **décidé**. Il ne dit rien de ce que
-vous avez **fait ensuite** : l'action survient après la fermeture du flux, dans
-votre graphe. L'opération **Record Consumer Action** la consigne.
+The `decision` block describes what you **decided**. It says nothing about
+what you **did next**: the action occurs after the stream closes, in your
+graph. The **Record Consumer Action** operation records it.
 
-🟢 **Elle n'ouvre aucune socket et ne facture rien.** Elle confronte votre
-déclaration à la décision qui la précède.
+🟢 **It opens no socket and incurs no charge.** It checks your declaration
+against the decision that precedes it.
 
-### 🔴 La règle qui compte
+### 🔴 The rule that matters
 
-> **Une action déclarée n'est pas une action exécutée.**
+> **A declared action is not an executed action.**
 
-Un statut `Executed` n'est retenu **que** si vous fournissez un
-**identifiant d'observation NeoMundi** qui l'atteste. Sinon il est **dégradé en
-`attempted`**, et l'enregistrement dit pourquoi.
+An `Executed` status is retained **only** if you supply a **NeoMundi
+observation identifier** attesting to it. Otherwise it is **downgraded to
+`attempted`**, and the record explains why.
 
-Pourquoi cette exigence : un `request_id` est persisté par le serveur et
-**relisible** dans son registre. C'est une preuve indépendante de votre
-déclaration. Trois autres voies ont été écartées, et elles sont nommées pour
-qu'on ne les reprenne pas :
+The reason for this requirement: a `request_id` is persisted by the server
+and **retrievable** from its registry. It constitutes evidence independent of
+your declaration. Three other approaches were rejected, and are named here
+so they are not reused:
 
-| voie écartée | pourquoi |
+| Rejected approach | Why |
 |---|---|
-| `metadata` de la requête | accepté par l'API, documenté « forwarded for tracing », et **jamais lu** côté serveur : un lien y serait perdu en silence |
-| `measurement_context_id` | c'est la **portée d'isolation** de `delta_g` et `esi_q` — le détourner changerait ce qui est mesuré |
-| votre parole seule | c'est précisément ce que l'attestation existe pour ne pas accepter |
+| Request `metadata` | Accepted by the API, documented as "forwarded for tracing", and **never read** on the server side: a link placed there would be silently lost |
+| `measurement_context_id` | This is the **isolation scope** of `delta_g` and `esi_q` — repurposing it would change what is measured |
+| Your word alone | This is precisely what the attestation is intended not to accept |
 
-### Les cinq états, et le domaine fermé
+### The five states and their closed domain
 
-| état | |
+| State | Meaning |
 |---|---|
-| `requested` | déclarée, rien n'a encore été tenté |
-| `attempted` | lancée, résultat non confirmé |
-| `executed` | confirmée — **exige** une attestation |
-| `refused` | déclinée par sa cible, y compris par un humain |
-| `failed` | tentée, en erreur |
+| `requested` | Declared; nothing has been attempted yet |
+| `attempted` | Initiated; result not confirmed |
+| `executed` | Confirmed — **requires** an attestation |
+| `refused` | Declined by its target, including a human |
+| `failed` | Attempted; ended in error |
 
-`actionStatus` est remonté au premier niveau de la sortie, comme
-`decision.outcome` : un `Switch` route dessus sans descendre dans la trace.
+`actionStatus` is exposed at the top level of the output, like
+`decision.outcome`: a `Switch` can route on it without navigating into
+the record.
 
-### Le scénario de réorientation, éprouvé
+### The tested rerouting scenario
 
 ```
 NeoMundi (Observe Stream, Runtime = On, Stop = Any Signal)
   → IF  {{ $json.decision.outcome === "satisfied" }}
-       TRUE  → NeoMundi (Observe Stream)      ← la RÉORIENTATION : une
-       │        sur votre modèle de secours      seconde génération, mesurée
+       TRUE  → NeoMundi (Observe Stream)      ← REROUTING: a second,
+       │        on your fallback model         measured generation
        │      → NeoMundi (Record Consumer Action)
        │            What the Workflow Did  = "reroute to fallback"
        │            Action Status          = Executed
        │            Attested by Observation ID = {{ $json.requestId }}
-       FALSE → la suite normale
+       FALSE → normal continuation
 ```
 
-🟢 C'est ce qui distingue une **réorientation** d'une simple interruption : le
-premier flux s'arrête *et* un second traitement s'exécute, dont l'observation
-porte son propre `request_id`.
+🟢 This is what distinguishes **rerouting** from a simple interruption:
+the first stream stops *and* a second treatment runs, with its own
+observation `request_id`.
 
-### 🔴 Préparer la mesure des conséquences, sans l'affirmer
+### 🔴 Preparing to measure the consequences without claiming them
 
-Le bloc `observation` ne stocke que des **identifiants** et des **instants** —
-jamais des valeurs comparées :
+The `observation` block stores only **identifiers** and **time information** —
+never compared values:
 
-| champ | |
+| Field | Meaning |
 |---|---|
-| `beforeRequestId` / `afterRequestId` | l'état **avant** et **après**, par leurs identifiants d'observation |
-| `windowMs` | la fenêtre d'observation que vous déclarez |
-| `arm` | `control` · `experimental` · `unassigned` — **déclaré, jamais inféré** : un bras choisi après coup n'est pas un bras |
-| `comparability` | ce qui rend l'avant et l'après comparables, une condition par ligne |
-| `sufficientForComparison` | y a-t-il de quoi comparer **plus tard** |
-| `whatIsMissing` | et sinon, **ce qui manque**, nommé |
+| `beforeRequestId` / `afterRequestId` | The **before** and **after** states, identified by their observation IDs |
+| `windowMs` | The observation window you declare |
+| `arm` | `control` · `experimental` · `unassigned` — **declared, never inferred**: an arm chosen after the fact is not an arm |
+| `comparability` | What makes before and after comparable, one condition per line |
+| `sufficientForComparison` | Whether there is enough information for a **later** comparison |
+| `whatIsMissing` | If not, **what is missing**, explicitly named |
 
-⚠ **`effectMeasured` vaut toujours `null`.** Avoir de quoi comparer n'est pas
-avoir comparé. Une variation mesurée ne serait pas davantage une relation
-causale, et le plancher de bruit de **10,6 %** observé sur 284 tours appariés
-est une **donnée expérimentale**, pas un seuil universel.
+⚠ **`effectMeasured` is always `null`.** Having enough information to compare
+is not the same as having performed the comparison. A measured variation would
+not itself establish causality either, and the **10.6%** noise floor observed
+across 284 paired turns is an **experimental datum**, not a universal threshold.
 
 ---
 
-## 6. Les limites instrumentales connues
+## 6. Known instrumental limitations
 
-🔴 **Aucune capacité prédictive n'est démontrée.** Un signal dit qu'une
-**situation a changé**. Il ne dit **pas** qu'une dégradation va suivre. Détecter
-n'est pas prédire.
+🔴 **No predictive capability has been demonstrated.** A signal indicates that
+a **situation has changed**. It does **not** indicate that degradation will
+follow. Detection is not prediction.
 
-🔴 **Aucune efficacité d'intervention n'est démontrée.** Une campagne de
-**1 260 tours payés** a établi l'inverse d'un bénéfice facile : *une politique
-qui détruit la mesure ne peut pas être évaluée sur la mesure qu'elle détruit*.
-Et sur 284 tours appariés où le bras conditionné ne s'est jamais arrêté, les
-deux bras — **la même configuration** — divergeaient de **10,6 %** sur la
-décision par pur ré-échantillonnage. Tout écart plus petit que ce plancher de
-bruit ne mesure rien.
+🔴 **No intervention effectiveness has been demonstrated.** A campaign of
+**1,260 paid turns** established the opposite of an easy benefit: *a policy
+that destroys the measurement cannot be evaluated using the measurement it
+destroys*. And across 284 paired turns where the conditioned arm never
+stopped, the two arms — **the same configuration** — disagreed on the
+decision by **10.6%** through resampling alone. Any difference smaller than
+this noise floor measures nothing.
 
-🔴 **Un canal de mesure peut mourir sans retour.** `RUNTIME-EXT-30`, **ouvert** :
-un canal de cohérence dégradé ne se rétablit **jamais** — ni au repos, ni dix
-heures plus tard, ni sur une requête neuve. Une instance atteinte signale alors
-100 % de son trafic sur un instrument sain, **jusqu'à son redémarrage**.
+🔴 **A measurement channel can fail without recovering.** `RUNTIME-EXT-30`,
+**open**: a degraded coherence channel **never** recovers — neither while
+idle, nor ten hours later, nor on a fresh request. An affected instance then
+flags 100% of its traffic on a healthy instrument, **until it is restarted**.
 
-🟢 **Et le contrat de mesure tient sous cette panne** : aucun nombre n'est
-fabriqué. L'agrégat est **retenu** (`null`, jamais `0`), `decision_basis` vaut
-`incomplete_measurement`, `measurement.status` vaut `partial`, et la couverture
-tombe. Les trois axes concordent. Un `null` est un **sens**, pas une valeur
-manquante.
+🟢 **The measurement contract holds under this failure**: no number is
+fabricated. The aggregate is **withheld** (`null`, never `0`),
+`decision_basis` is `incomplete_measurement`, `measurement.status` is
+`partial`, and coverage drops. All three axes agree. A `null` conveys
+**meaning**; it is not merely a missing value.
 
-⚠ **Les mesures indisponibles se lisent, elles ne se devinent pas** :
-`measured_signals`, `unmeasured_signals`, `measurement.missing_required` et
-`evaluators.*.reason` nomment chaque absence et sa cause.
+⚠ **Unavailable measurements are explicitly reported, not guessed**:
+`measured_signals`, `unmeasured_signals`, `measurement.missing_required`
+and `evaluators.*.reason` identify each absence and its cause.
 
 ---
 
-## 7. Ce qui est mesuré, et comment le rejouer
+## 7. What has been measured, and how to replay it
 
-La chaîne a été éprouvée **de bout en bout par une vraie socket** —
-`test/e2e/runtime_chain.mjs`, 7 cas, tous verts :
+The chain was tested **end to end over a real socket** —
+`test/e2e/runtime_chain.mjs`, 7 cases, all passing:
 
-| ce qui est établi | la mesure |
+| What is established | Measurement |
 |---|---|
-| un signal arrive **avant la fin** | 3 signaux, le premier à **7 ms** sur **102 ms** de lecture, **264 fragments** vus |
-| le contrat est versionné et joignable | `neomundi.govern.signal/1.0`, `sequence` **1..3**, `requestId` = `done.request_id` |
-| `runtime=false` rend le canal inerte **sans masquer le plafond** | 0 signal, `platform_and_account_allow` reste `true` |
-| **rétrocompatibilité** : ne rien envoyer = comportement d'avant | `resolved_from: "plafond"`, 0 signal, et le **vocabulaire du flux est identique** — 8 événements, aucun en trop, aucun manquant |
-| un refus n'est jamais silencieux | `resolved_from: "requete_refusee_par_plafond"`, `requested: true`, `enabled: false` |
-| un consommateur **décide avant la fin** | arrêt à **15 ms** après 20 fragments, `ending: "stream_stopped_by_workflow"`, `done: null` |
+| A signal arrives **before the end** | 3 signals, the first at **7 ms** over **102 ms** of reading, **264 fragments** seen |
+| The contract is versioned and joinable | `neomundi.govern.signal/1.0`, `sequence` **1..3**, `requestId` = `done.request_id` |
+| `runtime=false` makes the channel inert **without hiding the authorization ceiling** | 0 signals, `platform_and_account_allow` remains `true` |
+| **Backward compatibility**: sending nothing = previous behavior | `resolved_from: "plafond"`, 0 signals, and the **stream vocabulary is identical** — 8 events, none added, none missing |
+| A refusal is never silent | `resolved_from: "requete_refusee_par_plafond"`, `requested: true`, `enabled: false` |
+| A consumer **decides before the end** | Stop at **15 ms** after 20 fragments, `ending: "stream_stopped_by_workflow"`, `done: null` |
 
 ```sh
-# dans govern-v3 — un vrai serveur, doubles aux bords reseau uniquement
+# in govern-v3 — a real server, test doubles only at the network boundaries
 python scripts/l10_serveur_de_chaine_reelle.py --port 8099 --plafond ouvert
 python scripts/l10_serveur_de_chaine_reelle.py --port 8100 --plafond ferme
-# ici
+# here
 npm run build && node test/e2e/runtime_chain.mjs
 ```
 
-⚠ **Le fournisseur de génération et les trois évaluateurs sont des doubles** —
-sinon l'épreuve serait payante. Tout le reste est réel : la route, la
-résolution du tri-état, l'assemblage du `done`, le cadrage SSE, la socket, et
-`consumeStream` tel qu'il est **publié**.
+⚠ **The generation provider and the three evaluators are test doubles** —
+otherwise the test would incur charges. Everything else is real: the route,
+tri-state resolution, assembly of `done`, SSE framing, the socket, and
+`consumeStream` as **published**.
 
-🔴 **Ce que cela n'établit pas** : une **propagation** n'est ni une capacité
-prédictive, ni une efficacité d'intervention, ni une qualification d'endurance.
-Voir §6.
+🔴 **What this does not establish**: **propagation** is neither predictive
+capability, intervention effectiveness, nor endurance qualification.
+See §6.
 
 ---
 
-## Voir aussi
+## See also
 
-- [`LIMITATIONS.md`](LIMITATIONS.md) — les limites du connecteur, point par point
-- [`examples/04_runtime_gouvernance_en_execution.json`](examples/04_runtime_gouvernance_en_execution.json) — le scénario ci-dessus, importable
-- [`examples/03_intra_generation_two_arms.json`](examples/03_intra_generation_two_arms.json) — deux bras, pour comparer
+- [`LIMITATIONS.md`](LIMITATIONS.md) — connector limitations, point by point
+- [`examples/04_runtime_gouvernance_en_execution.json`](examples/04_runtime_gouvernance_en_execution.json) — the importable scenario above
+- [`examples/03_intra_generation_two_arms.json`](examples/03_intra_generation_two_arms.json) — two arms for comparison
