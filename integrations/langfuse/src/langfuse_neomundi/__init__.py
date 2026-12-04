@@ -21,7 +21,7 @@ Read ``LIMITATIONS.md`` before drawing a conclusion from any score.
 
 from __future__ import annotations
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 #: What this package was built and verified against. Evidence level E2
 #: since 2026-11-26: two real measurements, both re-read from the NeoMundi

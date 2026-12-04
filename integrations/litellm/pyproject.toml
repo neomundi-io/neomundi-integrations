@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "litellm-neomundi"
-version = "0.1.1"
+version = "0.2.0"
 description = "Measure every completion that goes through LiteLLM with the NeoMundi measurement API"
 readme = "README.md"
 license = "Apache-2.0"

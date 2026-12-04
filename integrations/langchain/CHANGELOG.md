@@ -3,7 +3,15 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.3.0 — reviewed; upload pending
+
+Le parcours sans cle -- `local.py`, `Outcome.prepared`, `summary()` --
+et la lecture du modele SERVI. Deux surfaces publiques nouvelles, donc
+une version mineure et non un correctif.
+
+⚠ **Ce titre deviendra `released <AAAA-MM-JJ>`** quand l'artefact sera
+sur PyPI, et pas avant : la porte exige une etiquette, une confirmation
+tapee et une approbation humaine, dont la date est inconnue d'ici.
 
 ### Changed
 
