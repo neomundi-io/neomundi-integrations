@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "langfuse-neomundi"
-version = "0.1.1"
+version = "0.2.0"
 description = "Write NeoMundi measurements back into Langfuse as scores on the trace"
 readme = "README.md"
 license = "Apache-2.0"

@@ -158,7 +158,7 @@
 
 | | |
 | --- | --- |
-| Package | `langchain-neomundi` 0.2.1 |
+| Package | `langchain-neomundi` 0.3.0 |
 | Install | `pip install langchain-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -209,7 +209,7 @@
 
 | | |
 | --- | --- |
-| Package | `langfuse-neomundi` 0.1.1 |
+| Package | `langfuse-neomundi` 0.2.0 |
 | Install | `pip install langfuse-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -260,7 +260,7 @@
 
 | | |
 | --- | --- |
-| Package | `litellm-neomundi` 0.1.1 |
+| Package | `litellm-neomundi` 0.2.0 |
 | Install | `pip install litellm-neomundi` |
 | Maturity | beta |
 | Evidence level | **E2** — plus real execution against production, proof committed |

@@ -21,7 +21,7 @@ Read ``LIMITATIONS.md`` before drawing a conclusion from any score.
 
 from __future__ import annotations
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 #: What this package was built and verified against.
 #:

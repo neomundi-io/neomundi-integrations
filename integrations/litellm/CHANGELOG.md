@@ -3,7 +3,14 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.0 — reviewed; upload pending
+
+La lecture du modele SERVI : `MODEL_SERVED`, `MODEL_ASKED`,
+`served_model()` et `Outcome.model_source`. Surface publique nouvelle.
+
+⚠ **Ce titre deviendra `released <AAAA-MM-JJ>`** quand l'artefact sera
+sur PyPI, et pas avant : la porte exige une etiquette, une confirmation
+tapee et une approbation humaine, dont la date est inconnue d'ici.
 
 ### Changed
 

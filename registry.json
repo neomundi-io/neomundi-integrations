@@ -299,7 +299,7 @@
       "package": {
         "name": "langchain-neomundi",
         "import_name": "langchain_neomundi",
-        "version": "0.2.1",
+        "version": "0.3.0",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/langchain-neomundi/"
       },
@@ -425,7 +425,7 @@
       "package": {
         "name": "langfuse-neomundi",
         "import_name": "langfuse_neomundi",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/langfuse-neomundi/"
       },
@@ -550,7 +550,7 @@
       "package": {
         "name": "litellm-neomundi",
         "import_name": "litellm_neomundi",
-        "version": "0.1.1",
+        "version": "0.2.0",
         "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/litellm-neomundi/"
       },
