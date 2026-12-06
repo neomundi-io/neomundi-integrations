@@ -147,7 +147,7 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 **Mesurez le comportement des IA en continu.**{"  "}
 **Générez des preuves vérifiables à la demande.**
 
-Une API de mesure. {counts["active"]} intégrations. Des preuves vérifiables.
+Une API de mesure. {counts["active"]} intégrations — {counts["evidence_e2_or_better"]} au niveau de preuve E2+. Des preuves vérifiables.
 
 {badges}
 
@@ -219,7 +219,7 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 **Measure AI behavior continuously.**{"  "}
 **Generate verifiable evidence on demand.**
 
-One measurement API. {counts["active"]} integrations. Verifiable evidence.
+One measurement API. {counts["active"]} integrations — {counts["evidence_e2_or_better"]} at evidence level E2+. Verifiable evidence.
 
 {badges}
 
