@@ -39,7 +39,7 @@ evidence:
   # Counted, not remembered: `pytest -q --collect-only`. It read 47 while the
   # suite held 48 from 2026-11-30 to 2026-12-03, and nothing was red --
   # `render_index.py` renders this number, no check recomputes it.
-  offline_tests: 62
+  offline_tests: 70
   real_observations: 4
   observations_verified_persisted: 4
   proof: evidence/e2_qualification_20261126T094917Z.json

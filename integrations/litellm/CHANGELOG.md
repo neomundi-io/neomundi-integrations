@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **OVHcloud AI Endpoints recipe**, no new public API: README section and
+  `tests/test_ovhcloud_recipe.py` (8 offline tests) for LiteLLM's native
+  `ovhcloud/` route and the `openai/` route pointed at OVHcloud. **E1
+  only** — no OVHcloud call was made. ⚠ The native route refuses sync
+  streams; LIMITATIONS §11 says why and what to use instead.
+
 ## 0.2.0 — reviewed; upload pending
 
 La lecture du modele SERVI : `MODEL_SERVED`, `MODEL_ASKED`,
