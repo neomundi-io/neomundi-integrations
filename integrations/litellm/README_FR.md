@@ -158,7 +158,7 @@ URL fonctionne aussi.
 import litellm
 from litellm_neomundi import NeoMundiLogger
 
-logger = NeoMundiLogger(submit=False)   # gratuit d'abord : ni clé, ni socket vers NeoMundi
+logger = NeoMundiLogger(submit=False)  # gratuit d'abord : ni clé, ni socket vers NeoMundi
 litellm.callbacks = [logger]
 
 # Appels simples : la route native de LiteLLM. Lit OVHCLOUD_API_KEY dans l'environnement.

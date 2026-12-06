@@ -155,7 +155,7 @@ works too.
 import litellm
 from litellm_neomundi import NeoMundiLogger
 
-logger = NeoMundiLogger(submit=False)   # free first: no key, no socket to NeoMundi
+logger = NeoMundiLogger(submit=False)  # free first: no key, no socket to NeoMundi
 litellm.callbacks = [logger]
 
 # Plain calls: LiteLLM's native route. Reads OVHCLOUD_API_KEY from the environment.
