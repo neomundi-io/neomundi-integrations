@@ -142,6 +142,54 @@ answers is not the one you asked for. The measurement carries **one** name,
 so the served one replaces the asked one rather than joining it:
 [LIMITATIONS §8](LIMITATIONS.md#8-model_name-is-the-model-that-served-the-call-when-litellm-carries-it).
 
+### OVHcloud AI Endpoints
+
+No separate package: OVHcloud AI Endpoints is one of the providers behind
+LiteLLM, and this logger attaches to it unchanged. LiteLLM 1.112.2 ships a
+native `ovhcloud/` route whose default base URL is
+`https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`; OVHcloud documents the
+service as OpenAI-compatible, so the `openai/` route pointed at that URL
+works too.
+
+```python
+import litellm
+from litellm_neomundi import NeoMundiLogger
+
+logger = NeoMundiLogger(submit=False)  # free first: no key, no socket to NeoMundi
+litellm.callbacks = [logger]
+
+# Plain calls: LiteLLM's native route. Reads OVHCLOUD_API_KEY from the environment.
+answer = litellm.completion(model="ovhcloud/Meta-Llama-3_3-70B-Instruct", messages=messages)
+
+# Streams: use the OpenAI-compatible route and ask for the usage chunk.
+stream = litellm.completion(
+    model="openai/Meta-Llama-3_3-70B-Instruct",
+    api_base="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+    api_key=ovh_key,
+    messages=messages,
+    stream=True,
+    stream_options={"include_usage": True},
+)
+```
+
+What the suite proves, offline only
+([`tests/test_ovhcloud_recipe.py`](tests/test_ovhcloud_recipe.py)):
+
+| OVHcloud-shaped response | Result |
+|---|---|
+| `usage` published, native route | `submitted`, with the NeoMundi `request_id` |
+| `usage` published, `openai/` route, plain or streamed with `include_usage` | measured |
+| no `usage`, `usage` with `prompt_tokens` only, or all zeros | `not_submitted_unverified_token_count`, nothing sent |
+
+🔴 **This is E1: the response shape, not OVHcloud.** No call to OVHcloud was
+made. Whether OVHcloud publishes `usage` for every model, and in a stream,
+is not established — read
+[LIMITATIONS §11](LIMITATIONS.md#11-ovhcloud-ai-endpoints-e1-only-and-the-native-route-refuses-streams)
+before relying on it. The `request_id` is where this package stops: it is
+the key of the observation in the NeoMundi API. Producing an Evidence Pack
+from it is not something a developer can do today —
+[GETTING_STARTED §6](../../GETTING_STARTED.md#6--producing-an-evidence-pack--no-api-exists).
+
 ## Refusals
 
 | Situation | Status | Sent to NeoMundi |

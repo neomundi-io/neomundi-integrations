@@ -247,3 +247,56 @@ own tokenizer estimate — §1 measures three such cases. So:
 three-word label. ⚠ **Never translate LiteLLM's `known` into "measured by
 NeoMundi"**: the first means a usage block exists, the second means it was
 proven to be the provider's.
+
+## 11. OVHcloud AI Endpoints: E1 only, and the native route refuses streams
+
+**Introspected 2026-12-06** on `litellm` 1.112.2, `litellm-neomundi` 0.2.0
+(working tree), `neomundi` 2.2.0, `openai` 3.65.0, Python 3.12 — mission
+`neomundi-devrel#283`. No OVHcloud key, no OVHcloud call, no NeoMundi call.
+
+What was inspected, and where:
+
+- **LiteLLM's code**: `litellm/main.py` `_complete_ovhcloud` (key from
+  `OVHCLOUD_API_KEY`, base from `OVHCLOUD_API_BASE`, default
+  `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`) and
+  `litellm/llms/ovhcloud/chat/transformation.py` (`OVHCloudChatConfig`, a
+  subclass of LiteLLM's OpenAI config);
+- **OVHcloud's public getting-started page** (updated 2026-11-19), which
+  states OpenAI compatibility. ⚠ In the portion read, it showed **no
+  response example and no `usage` block**: the response shape used by the
+  suite is the OpenAI Chat Completions shape, **not** a captured OVHcloud
+  response.
+
+What follows from it:
+
+- 🟢 **Plain calls on the native `ovhcloud/` route** hand the logger the
+  provider's JSON, so a published `usage` is traced and submitted, and a
+  missing, partial or zero `usage` is refused — the same rules as §1.
+- 🔴 **Sync streams on the native `ovhcloud/` route are refused, even when
+  the provider sends a usage chunk**: the logger receives a payload it
+  cannot read (*"the provider's raw payload is not JSON"*). For streams,
+  use `openai/<model>` with the OVHcloud `api_base` and
+  `stream_options={"include_usage": True}`, which is measured offline.
+- ⚠ **On that native stream path, LiteLLM itself resolved `huggingface.co`
+  and attempted 12 connections** in the probe (its own token counting,
+  outside this logger). The first probe run, without a socket guard,
+  printed Hugging Face's *unauthenticated requests* warning, so it did
+  reach the Hub; no credential was present. A network-isolated deployment
+  should expect that call to fail or wait. This is why that case is **not**
+  in the CI suite: it is not offline.
+- ⚠ **LiteLLM prices the native route from its own table**
+  (`Outcome.declared_cost`); it is not sent unless `send_declared_cost=True`
+  (§6), and it is LiteLLM's figure, not OVHcloud's invoice.
+
+What it does **not** establish:
+
+- that OVHcloud publishes `usage` for every model it serves, or in a stream;
+- that OVHcloud's `model` field names the model that served the call;
+- anything about OVHcloud's operation, availability or compliance.
+
+🔴 **E2 would require**, separately authorised: an OVHcloud key from the
+owner's referential (none is authorised today), the account guard reporting
+`AUTORISE` on `NEOMUNDI_VERIFICATION_KEY`, a named observation ceiling and
+cost, and real calls on both forms above — plain native, and
+`openai/` streamed with `include_usage` — re-read as persisted by
+`request_id`, plus one free `submit=False` pass first.

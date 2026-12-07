@@ -269,7 +269,7 @@
 | Target verified | `litellm` 1.111.0 (bounds 1.111.0 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.1.0 |
 | `measurement_version` verified | **3.5.0 (served live, 4 observations re-read)** |
-| Offline tests | 62 |
+| Offline tests | 70 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |
