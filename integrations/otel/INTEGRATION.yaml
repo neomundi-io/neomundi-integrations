@@ -49,7 +49,9 @@ evidence:
   # ⚠ Le registre publie a donc annonce 48 pendant la journee. Trouve par
   # `check_claims.py` cote DevRel, qui lit le registre et le compare a ce que
   # l'inventaire cite -- pas par une relecture.
-  offline_tests: 101
+  # 101 -> 104 on 2026-12-07 (devrel#294): tests/test_recipes.py, counted
+  # by running the suite (103 passed, 1 skipped where `validmind` is absent).
+  offline_tests: 104
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
@@ -107,10 +109,13 @@ value:
     - your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...)
     - litellm-neomundi
     - langchain-neomundi
+    - Fiddler via its OTLP ingestion (E1 offline recipe)
+    - ValidMind via its official SDK (E1 offline recipe)
   typical_use:
     - Measure the model calls of an application that is already traced, without a second timer or a second instrumentation.
     - Jump from a trace in your backend to its NeoMundi observation, and back, with neomundi.request_id.
     - Find out, for free, which of your traced calls could be measured, with submit=False.
+    - Carry the measurement's request_id into Fiddler, or into a ValidMind model record -- two recipes, E1 offline only (local stubs, no account), README "Recipes".
 
 entrypoint:
   kind: span_processor

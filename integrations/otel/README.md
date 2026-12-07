@@ -148,6 +148,86 @@ No exception from this package reaches your application. Outcomes carry no
 prompt, response or key — only lengths and identifiers.
 [`examples/02_refusals.py`](examples/02_refusals.py) shows each one on a real span.
 
+## Recipes: Fiddler and ValidMind — E1 offline, no new package
+
+🔴 **E1 offline, and only that.** Each recipe runs the real client libraries
+against **HTTP stubs on 127.0.0.1**. What it establishes is what the client
+**emits**; what Fiddler or ValidMind **accept, display or index** is not
+established — that needs an account on each, which this library does not have.
+The integration's own E2 (below) says nothing about either recipe.
+
+### Fiddler, through its OTLP ingestion
+
+Fiddler ingests OpenTelemetry over OTLP/HTTP, so this package needs nothing
+new: add Fiddler's exporter next to the backend you already run, and
+`neomundi.request_id` lands on the `neomundi.interaction` span in **both**,
+in the same trace as the GenAI span.
+
+One gap, and it is the application's to close: Fiddler documents
+`fiddler.span.type` (`chain | tool | llm | agent`) as required **on every
+span**, and neither the instrumentation nor this package sets it. A ten-line
+`SpanProcessor` in the application does —
+[`examples/03_fiddler_recipe.py`](examples/03_fiddler_recipe.py) runs both
+configurations and prints eight checks:
+
+| | configuration A, as published | B, plus `FiddlerSpanType` |
+|---|---|---|
+| F1–F7 (measured, `/v1/traces`, headers, `application.id`, `request_id` in both backends, one trace) | 7/7 PASS | 7/7 PASS |
+| F8 `fiddler.span.type` valid on every span | **FAIL** | PASS |
+
+```sh
+pip install -e ".[examples]"          # includes the OTLP/HTTP exporter
+python examples/03_fiddler_recipe.py  # exit 0 = A fails F8 only, B passes all
+```
+
+Covered in CI by `tests/test_recipes.py`.
+
+### ValidMind, through its official SDK
+
+The `Outcome` already carries the three references a model-validation record
+needs: `request_id`, `trace_id` and `measurement_version`. The official
+`validmind` SDK attaches them with one custom test, and the model is chosen
+by `vm.init(model=...)`, which the SDK sends as the `X-MODEL-CUID` header:
+
+```python
+@vm.test("neomundi.ProvenanceRecord")
+def provenance_record(request_id, trace_id, measurement_version, status):
+    """Attach a NeoMundi measurement to the model's validation record."""
+    row = dict(
+        request_id=request_id,
+        trace_id=trace_id,
+        measurement_version=measurement_version,
+        status=status,
+    )
+    return [row], status == "submitted"
+
+
+vm.tests.run_test(
+    "neomundi.ProvenanceRecord",
+    params={
+        "request_id": outcome.request_id,
+        "trace_id": outcome.trace_id,
+        "measurement_version": outcome.measurement_version,
+        "status": outcome.status,
+    },
+).log()
+```
+
+[`examples/04_validmind_recipe.py`](examples/04_validmind_recipe.py) measures
+one interaction offline, attaches it to two fictitious models, and prints what
+the stub received: **8/8 criteria held** with `validmind` 2.15.0.
+
+```sh
+pip install -e ".[examples]" validmind==2.15.0
+python examples/04_validmind_recipe.py   # exit 0 = 8/8
+```
+
+⚠ `validmind` is **not** in this package's extras — it is heavy and nothing
+here depends on it — so **CI skips this recipe's test**; it is replayed by
+hand with the command above. ⚠ The SDK also sends the **list of installed pip
+packages** with every result. See
+[LIMITATIONS §10](LIMITATIONS.md#10-fiddler-and-validmind-recipes-e1-offline-only).
+
 ## What it costs
 
 🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
@@ -159,7 +239,7 @@ count. `sample_rate` (default `1.0`) is deterministic in the trace id.
 
 | | |
 |---|---|
-| Offline test suite | 48 tests, green on Python 3.12 / Linux locally; CI runs 3.11–3.13 on Linux, macOS, Windows |
+| Offline test suite | 104 tests, green on Python 3.12 / Linux locally (the ValidMind recipe test skips where `validmind` is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
 | Real execution | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-11-26) |
 | Maturity | beta |
 
