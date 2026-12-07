@@ -3,6 +3,26 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+No change to the package's code or public API, and no version bump.
+
+### Added
+
+- **Fiddler recipe**, `examples/03_fiddler_recipe.py`: OTLP/HTTP export to a
+  Fiddler-shaped endpoint and to a second backend, with an application-side
+  `SpanProcessor` that sets the `fiddler.span.type` Fiddler requires. E1
+  offline, local stubs only.
+- **ValidMind recipe**, `examples/04_validmind_recipe.py`: the `Outcome`'s
+  `request_id`, `trace_id` and `measurement_version` attached to a model's
+  validation record through the official `validmind` SDK (2.15.0). E1 offline,
+  local stub only; `validmind` is not added to any extra.
+- `tests/test_recipes.py`, three tests; the ValidMind one skips without
+  `validmind`, which is the case in CI.
+- `opentelemetry-exporter-otlp-proto-http` in the `dev` and `examples` extras
+  only. Runtime dependencies are unchanged.
+- README / README_FR "Recipes" section, LIMITATIONS §10.
+
 ## 0.2.0 — released 2026-11-28
 
 Deux capacites generiques, **toutes deux en opt-in**, pour les hotes qui

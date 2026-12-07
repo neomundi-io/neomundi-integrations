@@ -170,3 +170,45 @@ read off the span. See section 1.
 
 Not verified either: Python 3.11 and 3.13, macOS and Windows locally (CI
 runs them), instrumentations other than the three named above.
+
+## 10. Fiddler and ValidMind recipes: E1 offline only
+
+Both recipes in the README run against **HTTP stubs on 127.0.0.1**. Read what
+that does and does not establish before relying on either.
+
+🟢 **Established, offline, on 2026-12-07** — what the clients emit:
+
+- **Fiddler** (`examples/03_fiddler_recipe.py`, run in CI): the OTLP/HTTP
+  exporter posts to `/v1/traces` with the `authorization` and
+  `fiddler-application-id` headers; `application.id` is on every resource;
+  `neomundi.request_id` is on the interaction span in both backends, in the
+  same trace as the GenAI span. Fiddler's contract was taken from its
+  OpenTelemetry integration page, read on 2026-12-07.
+- **ValidMind** (`examples/04_validmind_recipe.py`, `validmind` 2.15.0, **not**
+  run in CI): `request_id`, `trace_id` and `measurement_version` from the
+  `Outcome` reach the `log_test_results` body intact, and `vm.init(model=...)`
+  routes each result to its model through the `X-MODEL-CUID` header.
+
+🔴 **Not established:**
+
+- whether **Fiddler** accepts, displays or indexes these spans, and whether a
+  span typed `chain` for the `neomundi.interaction` marker is what Fiddler's
+  views expect — the value is a reasonable choice, not a verified one;
+- whether **ValidMind** accepts, displays or indexes the result, or renders the
+  custom test in a document template — the stub answers what the SDK needs;
+- any `validmind` version other than 2.15.0, and the optional `fiddler-otel`
+  SDK or an OpenTelemetry Collector, neither of which was run;
+- the NeoMundi values themselves: the measurement is the suite's captured
+  fixture (`measurement_version 3.3.1`), not a new observation.
+
+⚠ **ValidMind sends your environment.** Every `log_test_results` body also
+carries a `metadata` block with the Python version, the platform and the
+**full list of installed pip packages** (94 in the recipe's environment).
+Know that before running it from a sensitive host.
+
+⚠ **`fiddler.span.type` is the application's to set**, not this package's:
+it is a Fiddler convention, and the recipe's `FiddlerSpanType` keeps any value
+the application already set.
+
+Reaching E2 for either recipe needs an account on the platform, an explicit
+authorisation, and a run whose proof is committed — none of which exists today.

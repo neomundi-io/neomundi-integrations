@@ -1260,7 +1260,7 @@
       "maturity": "beta",
       "evidence": {
         "level": "e2",
-        "offline_tests": 101,
+        "offline_tests": 104,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "cost_chf": 0.12,
@@ -1301,12 +1301,15 @@
           "OpenTelemetry GenAI instrumentations (contrib openai-v2, OpenLLMetry)",
           "your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...)",
           "litellm-neomundi",
-          "langchain-neomundi"
+          "langchain-neomundi",
+          "Fiddler via its OTLP ingestion (E1 offline recipe)",
+          "ValidMind via its official SDK (E1 offline recipe)"
         ],
         "typical_use": [
           "Measure the model calls of an application that is already traced, without a second timer or a second instrumentation.",
           "Jump from a trace in your backend to its NeoMundi observation, and back, with neomundi.request_id.",
-          "Find out, for free, which of your traced calls could be measured, with submit=False."
+          "Find out, for free, which of your traced calls could be measured, with submit=False.",
+          "Carry the measurement's request_id into Fiddler, or into a ValidMind model record -- two recipes, E1 offline only (local stubs, no account), README \"Recipes\"."
         ]
       },
       "entrypoint": {

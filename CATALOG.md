@@ -528,7 +528,7 @@
 | Target verified | `opentelemetry-sdk` 1.45.2 (bounds 1.45.2 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.1.0 |
 | `measurement_version` verified | **3.5.0 (E2, 2026-11-26)** |
-| Offline tests | 101 |
+| Offline tests | 104 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-11-26 · last verified 2026-11-26 |
@@ -537,7 +537,7 @@
 
 **What NeoMundi adds.** Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from.
 
-**Complements, does not replace:** OpenTelemetry GenAI instrumentations (contrib openai-v2, OpenLLMetry), your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...), litellm-neomundi, langchain-neomundi.
+**Complements, does not replace:** OpenTelemetry GenAI instrumentations (contrib openai-v2, OpenLLMetry), your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...), litellm-neomundi, langchain-neomundi, Fiddler via its OTLP ingestion (E1 offline recipe), ValidMind via its official SDK (E1 offline recipe).
 
 **What it refuses to do.**
 

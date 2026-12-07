@@ -155,6 +155,88 @@ portent ni prompt, ni réponse, ni clé — seulement des longueurs et des
 identifiants. [`examples/02_refusals.py`](examples/02_refusals.py) montre
 chaque refus sur un vrai span.
 
+## Recettes : Fiddler et ValidMind — E1 hors ligne, aucun nouveau paquet
+
+🔴 **E1 hors ligne, et rien de plus.** Chaque recette exécute les vraies
+bibliothèques clientes contre des **bouchons HTTP sur 127.0.0.1**. Ce qui est
+établi, c'est ce que le client **émet** ; ce que Fiddler ou ValidMind
+**acceptent, affichent ou indexent** ne l'est pas — il faudrait un compte chez
+chacun, que cette bibliothèque n'a pas. L'E2 de l'intégration (plus bas) ne dit
+rien de ces recettes.
+
+### Fiddler, par son ingestion OTLP
+
+Fiddler ingère OpenTelemetry en OTLP/HTTP : ce paquet n'a besoin de rien de
+nouveau. Ajoutez l'exportateur Fiddler à côté du backend que vous utilisez
+déjà, et `neomundi.request_id` arrive sur le span `neomundi.interaction` dans
+**les deux**, dans la même trace que le span GenAI.
+
+Un écart, et c'est à l'application de le combler : Fiddler documente
+`fiddler.span.type` (`chain | tool | llm | agent`) comme requis **sur chaque
+span**, et ni l'instrumentation ni ce paquet ne le posent. Un `SpanProcessor`
+de dix lignes dans l'application le fait —
+[`examples/03_fiddler_recipe.py`](examples/03_fiddler_recipe.py) exécute les
+deux configurations et imprime huit contrôles :
+
+| | configuration A, telle que publiée | B, plus `FiddlerSpanType` |
+|---|---|---|
+| F1–F7 (mesuré, `/v1/traces`, en-têtes, `application.id`, `request_id` dans les deux backends, une seule trace) | 7/7 PASS | 7/7 PASS |
+| F8 `fiddler.span.type` valide sur chaque span | **FAIL** | PASS |
+
+```sh
+pip install -e ".[examples]"          # inclut l'exportateur OTLP/HTTP
+python examples/03_fiddler_recipe.py  # sortie 0 = A échoue F8 seul, B passe tout
+```
+
+Couvert en CI par `tests/test_recipes.py`.
+
+### ValidMind, par son SDK officiel
+
+L'`Outcome` porte déjà les trois références dont un dossier de validation de
+modèle a besoin : `request_id`, `trace_id` et `measurement_version`. Le SDK
+officiel `validmind` les joint avec un test personnalisé, et le modèle est
+choisi par `vm.init(model=...)`, que le SDK transmet dans l'en-tête
+`X-MODEL-CUID` :
+
+```python
+@vm.test("neomundi.ProvenanceRecord")
+def provenance_record(request_id, trace_id, measurement_version, status):
+    """Attach a NeoMundi measurement to the model's validation record."""
+    row = dict(
+        request_id=request_id,
+        trace_id=trace_id,
+        measurement_version=measurement_version,
+        status=status,
+    )
+    return [row], status == "submitted"
+
+
+vm.tests.run_test(
+    "neomundi.ProvenanceRecord",
+    params={
+        "request_id": outcome.request_id,
+        "trace_id": outcome.trace_id,
+        "measurement_version": outcome.measurement_version,
+        "status": outcome.status,
+    },
+).log()
+```
+
+[`examples/04_validmind_recipe.py`](examples/04_validmind_recipe.py) mesure une
+interaction hors ligne, la joint à deux modèles fictifs et imprime ce que le
+bouchon a reçu : **8 critères sur 8 tenus** avec `validmind` 2.15.0.
+
+```sh
+pip install -e ".[examples]" validmind==2.15.0
+python examples/04_validmind_recipe.py   # sortie 0 = 8/8
+```
+
+⚠ `validmind` n'est **pas** dans les extras de ce paquet — il est lourd et rien
+ici n'en dépend — donc **la CI saute le test de cette recette** ; elle se rejoue
+à la main avec la commande ci-dessus. ⚠ Le SDK envoie aussi la **liste des
+paquets pip installés** avec chaque résultat. Voir
+[LIMITATIONS §10](LIMITATIONS.md#10-fiddler-and-validmind-recipes-e1-offline-only).
+
 ## Ce que ça coûte
 
 🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
@@ -167,7 +249,7 @@ dans l'identifiant de trace. **Coupe-circuit :** `processor.sample_rate =
 
 | | |
 |---|---|
-| Suite hors ligne | 48 tests, verts en Python 3.12 / Linux en local ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
+| Suite hors ligne | 104 tests, verts en Python 3.12 / Linux en local (le test de la recette ValidMind est sauté sans `validmind`, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
 | Exécution réelle | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0`, 0,12 CHF (2026-11-26) |
 | Maturité | beta |
 
