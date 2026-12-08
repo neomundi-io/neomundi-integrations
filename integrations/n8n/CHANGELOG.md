@@ -12,8 +12,10 @@ All notable changes to `n8n-nodes-neomundi`.
 - `examples/06_demo_entreprise_provenance_decompte.json` and the dossier
   `evidence/demo_entreprise_20261208/` (raw n8n execution, provenance,
   `verify_dossier.py`, `replay.sh` run verbatim).
-- 🟢 First REAL `tokenUsageEstimate` captured from n8n (Ollama Chat Model
+- 🟢 A `tokenUsageEstimate` written by n8n itself (Ollama Chat Model
   sub-node): 32 / 35 / 33, refused as `not_submitted_unverified_token_count`.
+  The E2 phase built that shape by hand (`qualify.mjs`); no earlier file in
+  `evidence/` carries one captured from an n8n execution.
 - ⚠ Install line fixed in both READMEs: `npm install <tgz>` FAILS in the
   official n8n 2.50.5 image (npm installs the `n8n-workflow` peer, gyp
   error); `--legacy-peer-deps --ignore-scripts` is what was executed.
