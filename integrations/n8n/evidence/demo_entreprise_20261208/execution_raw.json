@@ -1,0 +1,961 @@
+n8n Task Broker ready on 127.0.0.1, port 5679
+Failed to start Python task runner in internal mode. because Python 3 is missing from this system. Launching a Python runner in internal mode is intended only for debugging and is not recommended for production. Users are encouraged to deploy in external mode. See: https://docs.n8n.io/hosting/configuration/task-runners/#setting-up-external-mode
+[license SDK] Skipping renewal on init: renewOnInit is disabled in config
+[license SDK] Skipping renewal on init: license cert is not initialized
+Registered runner "JS Task Runner" (MlZge-o0byvO--25uAArf) 
+Legacy aes-256-cbc encryption key not found; falling back to instance key
+{
+  "data": {
+    "version": 1,
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "Run demo": [
+          {
+            "startTime": 1796742126766,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 3,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {},
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Synthetic tickets": [
+          {
+            "startTime": 1796742126770,
+            "executionIndex": 1,
+            "source": [
+              {
+                "previousNode": "Run demo",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 1000,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "ticket_id": "SYN-001",
+                      "text": "I was charged twice for my December invoice."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-002",
+                      "text": "The export button returns an error 500 since this morning."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-003",
+                      "text": "Can you tell me where your offices are located?"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Timer A": [
+          {
+            "startTime": 1796742127770,
+            "executionIndex": 2,
+            "source": [
+              {
+                "previousNode": "Synthetic tickets",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 9,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "ticket_id": "SYN-001",
+                      "text": "I was charged twice for my December invoice.",
+                      "startedAt": 1796742127778
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-002",
+                      "text": "The export button returns an error 500 since this morning.",
+                      "startedAt": 1796742127778
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-003",
+                      "text": "Can you tell me where your offices are located?",
+                      "startedAt": 1796742127778
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "A - OpenAI-compatible endpoint": [
+          {
+            "startTime": 1796742127779,
+            "executionIndex": 3,
+            "source": [
+              {
+                "previousNode": "Timer A",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 2438,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "id": "chatcmpl-KOEXGRTY42BG5OHFGW4IRYMWON",
+                      "object": "chat.completion",
+                      "created": 1796742129,
+                      "model": "qwen2.5:0.5b",
+                      "system_fingerprint": "fp_ollama",
+                      "choices": [
+                        {
+                          "index": 0,
+                          "message": {
+                            "role": "assistant",
+                            "content": "billing"
+                          },
+                          "finish_reason": "stop"
+                        }
+                      ],
+                      "usage": {
+                        "prompt_tokens": 58,
+                        "prompt_tokens_details": {
+                          "cached_tokens": 0
+                        },
+                        "completion_tokens": 2,
+                        "total_tokens": 60
+                      }
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "chatcmpl-6YM4VZJKVLYZW7I65TSRKHWEBT",
+                      "object": "chat.completion",
+                      "created": 1796742129,
+                      "model": "qwen2.5:0.5b",
+                      "system_fingerprint": "fp_ollama",
+                      "choices": [
+                        {
+                          "index": 0,
+                          "message": {
+                            "role": "assistant",
+                            "content": "Billing"
+                          },
+                          "finish_reason": "stop"
+                        }
+                      ],
+                      "usage": {
+                        "prompt_tokens": 63,
+                        "prompt_tokens_details": {
+                          "cached_tokens": 44
+                        },
+                        "completion_tokens": 2,
+                        "total_tokens": 65
+                      }
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "chatcmpl-6P2HQREBAVVBWWWHALXRYUNL36",
+                      "object": "chat.completion",
+                      "created": 1796742130,
+                      "model": "qwen2.5:0.5b",
+                      "system_fingerprint": "fp_ollama",
+                      "choices": [
+                        {
+                          "index": 0,
+                          "message": {
+                            "role": "assistant",
+                            "content": "Billing"
+                          },
+                          "finish_reason": "stop"
+                        }
+                      ],
+                      "usage": {
+                        "prompt_tokens": 59,
+                        "prompt_tokens_details": {
+                          "cached_tokens": 44
+                        },
+                        "completion_tokens": 2,
+                        "total_tokens": 61
+                      }
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "NeoMundi A": [
+          {
+            "startTime": 1796742130217,
+            "executionIndex": 4,
+            "source": [
+              {
+                "previousNode": "A - OpenAI-compatible endpoint",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 22,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "not_submitted_local_only",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "submit is off: the interaction IS measurable and nothing was sent, so nothing was billed. Turn Submit on to record it.",
+                      "tokenCount": 60,
+                      "tokenSource": "provider_published",
+                      "latencyMs": 2453,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_local_only",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "submit is off: the interaction IS measurable and nothing was sent, so nothing was billed. Turn Submit on to record it.",
+                      "tokenCount": 65,
+                      "tokenSource": "provider_published",
+                      "latencyMs": 2458,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_local_only",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "submit is off: the interaction IS measurable and nothing was sent, so nothing was billed. Turn Submit on to record it.",
+                      "tokenCount": 61,
+                      "tokenSource": "provider_published",
+                      "latencyMs": 2460,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Timer B": [
+          {
+            "startTime": 1796742130239,
+            "executionIndex": 5,
+            "source": [
+              {
+                "previousNode": "Synthetic tickets",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "ticket_id": "SYN-001",
+                      "text": "I was charged twice for my December invoice.",
+                      "startedAt": 1796742130244
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-002",
+                      "text": "The export button returns an error 500 since this morning.",
+                      "startedAt": 1796742130244
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-003",
+                      "text": "Can you tell me where your offices are located?",
+                      "startedAt": 1796742130244
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "B - Native endpoint": [
+          {
+            "startTime": 1796742130245,
+            "executionIndex": 6,
+            "source": [
+              {
+                "previousNode": "Timer B",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 862,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "model": "qwen2.5:0.5b",
+                      "created_at": "2026-12-08T15:02:10.519556797Z",
+                      "message": {
+                        "role": "assistant",
+                        "content": "Billing"
+                      },
+                      "done": true,
+                      "done_reason": "stop",
+                      "total_duration": 264328681,
+                      "load_duration": 944693,
+                      "prompt_eval_count": 58,
+                      "prompt_eval_cached_count": 44,
+                      "prompt_eval_duration": 204086000,
+                      "eval_count": 2,
+                      "eval_duration": 55852000
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "model": "qwen2.5:0.5b",
+                      "created_at": "2026-12-08T15:02:11.105216491Z",
+                      "message": {
+                        "role": "assistant",
+                        "content": "Billing"
+                      },
+                      "done": true,
+                      "done_reason": "stop",
+                      "total_duration": 849373817,
+                      "load_duration": 1861958,
+                      "prompt_eval_count": 63,
+                      "prompt_eval_cached_count": 44,
+                      "prompt_eval_duration": 253737000,
+                      "eval_count": 2,
+                      "eval_duration": 56901000
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "model": "qwen2.5:0.5b",
+                      "created_at": "2026-12-08T15:02:10.790624831Z",
+                      "message": {
+                        "role": "assistant",
+                        "content": "Technical"
+                      },
+                      "done": true,
+                      "done_reason": "stop",
+                      "total_duration": 534844145,
+                      "load_duration": 922291,
+                      "prompt_eval_count": 59,
+                      "prompt_eval_cached_count": 44,
+                      "prompt_eval_duration": 211429000,
+                      "eval_count": 2,
+                      "eval_duration": 56106000
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "NeoMundi B": [
+          {
+            "startTime": 1796742131107,
+            "executionIndex": 7,
+            "source": [
+              {
+                "previousNode": "B - Native endpoint",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 12,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 872,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 873,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 875,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Timer C": [
+          {
+            "startTime": 1796742131119,
+            "executionIndex": 8,
+            "source": [
+              {
+                "previousNode": "Synthetic tickets",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "ticket_id": "SYN-001",
+                      "text": "I was charged twice for my December invoice.",
+                      "startedAt": 1796742131124
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-002",
+                      "text": "The export button returns an error 500 since this morning.",
+                      "startedAt": 1796742131124
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "ticket_id": "SYN-003",
+                      "text": "Can you tell me where your offices are located?",
+                      "startedAt": 1796742131124
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Ollama Chat Model": [
+          {
+            "startTime": 1796742131993,
+            "executionTime": 292,
+            "executionIndex": 10,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "C - Basic LLM Chain",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Billing"
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsageEstimate": {
+                        "completionTokens": 1,
+                        "promptTokens": 31,
+                        "totalTokens": 32
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "Human: Classify this synthetic support ticket as billing, technical or other. Answer in one word.\n\nTicket: I was charged twice for my December invoice."
+                      ],
+                      "estimatedTokens": 31,
+                      "options": {
+                        "lc": 1,
+                        "type": "not_implemented",
+                        "id": [
+                          "langchain",
+                          "chat_models",
+                          "ollama",
+                          "N8nChatOllama"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "ollama",
+                "gen_ai.request.model": "qwen2.5:0.5b",
+                "n8n.llm.usage_reported": false
+              },
+              "subRun": [
+                {
+                  "node": "Ollama Chat Model",
+                  "runIndex": 0
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1796742132295,
+            "executionTime": 318,
+            "executionIndex": 11,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "C - Basic LLM Chain",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Billing"
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsageEstimate": {
+                        "completionTokens": 1,
+                        "promptTokens": 34,
+                        "totalTokens": 35
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "Human: Classify this synthetic support ticket as billing, technical or other. Answer in one word.\n\nTicket: The export button returns an error 500 since this morning."
+                      ],
+                      "estimatedTokens": 34,
+                      "options": {
+                        "lc": 1,
+                        "type": "not_implemented",
+                        "id": [
+                          "langchain",
+                          "chat_models",
+                          "ollama",
+                          "N8nChatOllama"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "ollama",
+                "gen_ai.request.model": "qwen2.5:0.5b",
+                "n8n.llm.usage_reported": false
+              },
+              "subRun": [
+                {
+                  "node": "Ollama Chat Model",
+                  "runIndex": 1
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1796742132618,
+            "executionTime": 292,
+            "executionIndex": 12,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "C - Basic LLM Chain",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Billing"
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsageEstimate": {
+                        "completionTokens": 1,
+                        "promptTokens": 32,
+                        "totalTokens": 33
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "Human: Classify this synthetic support ticket as billing, technical or other. Answer in one word.\n\nTicket: Can you tell me where your offices are located?"
+                      ],
+                      "estimatedTokens": 32,
+                      "options": {
+                        "lc": 1,
+                        "type": "not_implemented",
+                        "id": [
+                          "langchain",
+                          "chat_models",
+                          "ollama",
+                          "N8nChatOllama"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "ollama",
+                "gen_ai.request.model": "qwen2.5:0.5b",
+                "n8n.llm.usage_reported": false
+              },
+              "subRun": [
+                {
+                  "node": "Ollama Chat Model",
+                  "runIndex": 2
+                }
+              ]
+            }
+          }
+        ],
+        "C - Basic LLM Chain": [
+          {
+            "startTime": 1796742131125,
+            "executionIndex": 9,
+            "source": [
+              {
+                "previousNode": "Timer C",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 1786,
+            "metadata": {
+              "tracing": {
+                "llm.tokens.in": 32,
+                "llm.tokens.out": 1,
+                "llm.tokens.total": 33,
+                "llm.tokens.estimated": true
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "text": "Billing"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "text": "Billing"
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "text": "Billing"
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "NeoMundi C": [
+          {
+            "startTime": 1796742132911,
+            "executionIndex": 13,
+            "source": [
+              {
+                "previousNode": "C - Basic LLM Chain",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 11,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 1795,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 1797,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "status": "not_submitted_no_token_count",
+                      "submitted": false,
+                      "requestId": null,
+                      "reason": "no tokenUsage and no tokenUsageEstimate were found on the input: there is no token count to trace to a provider response. If the upstream node is an AI Agent with a Chat Model sub-node, this is expected and not a wiring mistake: n8n#26302 (closed as not planned, 2026-03-19) means the sub-node's tokenUsage is never forwarded to the Agent's output. Measure the model call directly, or supply the count with Declared mode.",
+                      "latencyMs": 1798,
+                      "modelName": "qwen2.5:0.5b"
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "NeoMundi C"
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "Ollama Chat Model": [
+          {
+            "subRun": [
+              {
+                "node": "Ollama Chat Model",
+                "runIndex": 0
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "Ollama Chat Model",
+                "runIndex": 1
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "Ollama Chat Model",
+                "runIndex": 2
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1796742126760,
+        "source": "cli",
+        "triggerNode": {
+          "name": "Run demo",
+          "type": "n8n-nodes-base.manualTrigger"
+        }
+      }
+    },
+    "resumeToken": "fe38331617d4a9f6e3a15db239f586ed82c39ff6bbe40fae4ebcee1a18df085b"
+  },
+  "mode": "cli",
+  "startedAt": "2026-12-08T15:02:06.755Z",
+  "stoppedAt": "2026-12-08T15:02:12.922Z",
+  "storedAt": "db",
+  "status": "success",
+  "finished": true
+}

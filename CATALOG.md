@@ -36,11 +36,11 @@
 | **[LiteLLM](#litellm)** | 🟢 The 100+ providers behind a LiteLLM gateway, library or proxy, from ONE attachment point. | ⚠ Capture with `submit=False`, no key and no socket, with 6 local-record assertions in its suite. | 🟢 One `Outcome` per routed completion, with the latency LiteLLM observed and only the token count the provider itself published. | 🟢 The free answer to a question a gateway does not answer: which of your providers publish a usable `usage` block, and which publish none at all. | 🟢 The measurement of every completion, for any provider, from that same attachment point. | 🟢 [no key needed](integrations/litellm/README.md#quickstart) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per chat call the middleware sees. | 🟢 A local record of what your agents produce, without touching the agent's code. | 🟢 The signed measurement of every chat call in the orchestration. | 🟢 [no key needed](integrations/agent-framework/README.md#quickstart) |
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
-| **[n8n](#n8n)** | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. | 🟢 A workflow that can branch on its own measurement, with no code. | 🟢 The measurement the node carries: it is its content, not an extra. | ⚠ [key required](integrations/n8n/README.md) |
+| **[n8n](#n8n)** | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. | 🟢 A workflow that can branch on its own measurement, with no code. | 🟢 The measurement the node carries: it is its content, not an extra. | ⚠ [no key needed](integrations/n8n/DEMO.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 
-🟢 **8 of 10 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **9 of 10 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -501,11 +501,11 @@
 | | |
 | --- | --- |
 | What you can connect | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. |
-| What you can do with no API key | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 42 offline tests, evidence level E2, chain exercised through a real socket. |
+| What you can do with no API key | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 137 offline tests, evidence level E2, chain exercised through a real socket. From source, the enterprise demo (DEMO.md) runs in a real n8n with no key. |
 | What you will see | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. |
 | What you will get | 🟢 A workflow that can branch on its own measurement, with no code. |
 | What the NeoMundi API unlocks | 🟢 The measurement the node carries: it is its content, not an extra. |
-| Quick Start | ⚠ [requires a key](integrations/n8n/README.md) |
+| Quick Start | ⚠ [runs with no key](integrations/n8n/DEMO.md) |
 | Qualified on | 2026-12-03 |
 
 | | |
@@ -519,7 +519,7 @@
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
 | NeoMundi SDK | ≥ none -- zero run-time dependencies by n8n's verification rules, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` verified | **3.5.0 (E2, 2026-12-01)** |
-| Offline tests | 42 |
+| Offline tests | 137 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-12-01 |

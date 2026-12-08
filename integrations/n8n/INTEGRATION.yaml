@@ -82,7 +82,7 @@ evidence:
   # E0 nothing yet, E1 offline tests, E2 + real execution against
   # production, E3 + independently reproduced.
   level: e2
-  offline_tests: 42
+  offline_tests: 137
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
@@ -287,13 +287,15 @@ developer_journey:
   without_key:
     text: >-
       Nothing is testable from PyPI or npm: the node is published on
-      neither, it is built and packed from source. 42 offline tests,
-      evidence level E2, chain exercised through a real socket.
+      neither, it is built and packed from source. 137 offline tests,
+      evidence level E2, chain exercised through a real socket. From
+      source, the enterprise demo (DEMO.md) runs in a real n8n with no key.
     text_fr: >-
       Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur
-      aucun des deux, il se construit et s'empaquette depuis les sources. 42
+      aucun des deux, il se construit et s'empaquette depuis les sources. 137
       épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une
-      vraie socket.
+      vraie socket. Depuis les sources, la démo entreprise (DEMO_FR.md)
+      tourne dans un vrai n8n sans aucune clé.
     qualification: declared
   # What you will see / Ce que vous allez voir
   you_will_see:
@@ -321,9 +323,14 @@ developer_journey:
       supplément.
     qualification: proven
   # Quick Start
+  # 🔴 Changed 2026-12-08 (mission #289): DEMO.md runs end to end with NO
+  # NeoMundi key -- Submit is off in every node. Measured by running
+  # evidence/demo_entreprise_20261208/replay.sh verbatim. Still `declared`,
+  # not `proven`: it was exercised from a source-built tarball, not from a
+  # published artefact (the node is on no registry).
   quickstart:
-    path: README.md
-    runs_without_key: false
+    path: DEMO.md
+    runs_without_key: true
     qualification: declared
 
 links:

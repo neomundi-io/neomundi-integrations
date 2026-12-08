@@ -1,0 +1,60 @@
+{
+  "dossier": "n8n-demo-entreprise-provenance-decompte-20261208",
+  "question": "For each model call in an n8n workflow: did the token count come from the provider, from n8n's own estimate, or is it missing?",
+  "data": "SYNTHETIC only: three fictitious support tickets SYN-001..003. No customer data.",
+  "executed_at_utc": {
+    "started": "2026-12-08T15:02:06.755Z",
+    "stopped": "2026-12-08T15:02:12.922Z"
+  },
+  "where": "GitHub Actions runner (ubuntu, linux x64), docker network 'neodemo'; window of agent engineering, mission #289",
+  "n8n": {
+    "version": "2.50.5",
+    "image": "docker.n8n.io/n8nio/n8n:2.50.5",
+    "repo_digest": "sha256:66e0e08bdfd334e28b05e6ea817a5ade4721f9e5c1b078fecb30643ac8416c42",
+    "run": "n8n execute --id=neoDemoProv00001 --rawOutput (CLI, see run.sh)"
+  },
+  "model": {
+    "server": "ollama 0.40.21",
+    "image_repo_digest": "ollama/ollama@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd",
+    "model": "qwen2.5:0.5b",
+    "model_blob": "sha256:c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515",
+    "cost": "0.00 (local)"
+  },
+  "connector": {
+    "package": "n8n-nodes-neomundi 0.1.0",
+    "built_from": "neomundi-io/neomundi-integrations@2e07370338439f63be3bdad2d4e49f2e54eb3e9e integrations/n8n (npm install, npm run build, npm pack)",
+    "tarball_sha256": "c7146b64f5a8267a91d7ab82395ef183303576a8deb1ced849116cef47d4e15a",
+    "npm_registry": "NOT published -- built from source",
+    "install": "npm install --legacy-peer-deps --ignore-scripts <tgz> in /home/node/.n8n/nodes",
+    "tarball_reproducible": "NO, measured: a second build of the same commit on the same runner gave sha256 473ffcae3f7a4ac9aa144ed9693ade14c199f6a5df90ecbe9efd0cfa13271c11. The tarball digest identifies THIS run's build, not the source; the source is identified by the commit. Same verdicts on both builds (replay.sh, 2026-12-08)."
+  },
+  "neomundi_api": {
+    "key_present_in_window": false,
+    "submit": false,
+    "sockets_to_neomundi": 0,
+    "observations_billed": 0,
+    "cost_chf": 0.0
+  },
+  "what_this_dossier_is_NOT": [
+    "not a NeoMundi Evidence Pack: no observation was submitted, so no request_id, no RGC contract, no signature",
+    "not independently anchored by itself: MANIFEST.sha256 travels with the files (AGENTS_ENGINEERING 6.4); the external anchor is the public git commit that carries it",
+    "not a measurement of n8n's estimator error: n=3, and the A and C requests are not byte-identical (different client paths)",
+    "latencyMs in branch A is a workflow bracket (one timer for the three items), not a provider duration"
+  ],
+  "replays": [
+    {
+      "how": "second execution, fresh n8n database, same tarball",
+      "verdicts": "identical, same token counts"
+    },
+    {
+      "how": "replay.sh run verbatim, node_modules and dist deleted first, fresh model volume",
+      "duration_s": 64,
+      "verdicts": "identical, same token counts, VERDICT: CONSISTENT"
+    }
+  ],
+  "falsification": {
+    "how": "total_tokens 60 -> 600 in a copy of execution_raw.json, manifest NOT recomputed",
+    "result": "FAIL on the digest AND MISMATCH on branch A ticket SYN-001",
+    "limit": "a coherent rewrite (edit AND recompute MANIFEST.sha256) is NOT caught by this dossier alone; only the public git commit is an external anchor"
+  }
+}

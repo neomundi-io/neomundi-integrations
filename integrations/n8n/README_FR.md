@@ -1,6 +1,6 @@
 # n8n-nodes-neomundi
 
-[English](README.md) · [Catalogue](../../CATALOG_FR.md) · [Limites](LIMITATIONS.md) · [Valeur](VALUE.md)
+[English](README.md) · [Catalogue](../../CATALOG_FR.md) · [Limites](LIMITATIONS.md) · [Valeur](VALUE.md) · [**Démo entreprise**](DEMO_FR.md)
 
 Un nœud communautaire qui mesure un appel de modèle que votre workflow n8n
 a **déjà** fait — et qui **refuse tout décompte estimé par n8n au lieu
@@ -59,7 +59,7 @@ Tant que le registre ne le sert pas, installer depuis ce dépôt :
 ```bash
 npm run build && npm pack      # dans integrations/n8n
 # puis, dans le dossier d'extensions personnalisées de n8n :
-npm install /chemin/vers/n8n-nodes-neomundi-0.1.0.tgz
+npm install --legacy-peer-deps --ignore-scripts /chemin/vers/n8n-nodes-neomundi-0.1.0.tgz
 ```
 
 Le paquet n'a **aucune dépendance d'exécution** — les règles de
@@ -138,7 +138,7 @@ une mesure facturée.
 | Maturité | experimental |
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |
-| Tests hors ligne | 42 |
+| Tests hors ligne | 137 (mesuré le 2026-12-08) |
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
 | Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
 | Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |
