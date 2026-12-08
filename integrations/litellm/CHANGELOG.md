@@ -12,6 +12,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   `ovhcloud/` route and the `openai/` route pointed at OVHcloud. **E1
   only** — no OVHcloud call was made. ⚠ The native route refuses sync
   streams; LIMITATIONS §11 says why and what to use instead.
+- `value.compatibilities` in `INTEGRATION.yaml`: OVHcloud AI Endpoints is
+  now individually visible in the generated catalogue, with its own
+  benefit, evidence level and status, rather than only inside this
+  README. No code change. Commercial visibility mission, 2026-12-08.
 
 ## 0.2.0 — reviewed; upload pending
 

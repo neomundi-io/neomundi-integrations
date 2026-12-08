@@ -38,6 +38,35 @@ EVIDENCE_LEVELS = {
 
 PUBLISH_TARGETS = ("pypi", "npm", "none")
 
+#: A compatibility obtained by REUSING an existing connector, rather than by
+#: a dedicated package. Declared under a host integration's
+#: ``value.compatibilities``, never as a sibling registry: the host's own
+#: ``INTEGRATION.yaml`` stays the single source of truth so a compatibility
+#: cannot drift from the package it actually runs through.
+#:
+#: 🔴 Two axes, never mixed -- the same rule the organisation already keeps
+#: for audits. ``evidence_level`` is the PROOF axis (E0-E3, reused verbatim
+#: from above). ``status`` is the CYCLE axis: a compatibility can be
+#: `qualified` at E1 and still be `qualified`, not `in_progress` -- E1 is a
+#: truthful, bounded qualification, not a placeholder for E2.
+COMPATIBILITY_STATUSES = ("qualified", "in_progress", "blocked")
+
+#: What a commercial reader needs to judge a compatibility without opening
+#: its host's README. ``demo`` and ``limits`` are deliberately optional: a
+#: compatibility can be real before a runnable demo exists, and a one-line
+#: caveat is not always warranted.
+COMPATIBILITY_REQUIRED_FIELDS = (
+    "slug",
+    "name",
+    "category",
+    "benefit",
+    "benefit_fr",
+    "integration_type",
+    "evidence_level",
+    "status",
+    "doc",
+)
+
 #: What a developer actually installs and runs. Declared, never guessed.
 #:
 #: 🔴 Added with the `n8n` integration, the first in this library that
@@ -275,6 +304,21 @@ class Integration:
         """True when a host can read a measurement result from this integration."""
         return bool(self.signals_surfaced)
 
+    @property
+    def compatibilities(self) -> tuple[dict[str, Any], ...]:
+        """Third-party tools made compatible by REUSING this connector.
+
+        🔴 A compatibility obtained by reuse gets the same commercial
+        visibility as a dedicated package -- it is rendered as its own
+        catalogue entry by `render_index.py` -- without being presented as
+        an independent package when it is not one. Empty is the truthful
+        answer for every integration that reuses nothing yet.
+        """
+        raw = (self.data.get("value") or {}).get("compatibilities") or []
+        if not isinstance(raw, list):
+            return ()
+        return tuple(dict(item) for item in raw if isinstance(item, dict))
+
     # ----------------------------------------------- le parcours developpeur
 
     @property
@@ -425,6 +469,35 @@ def load_one(directory: Path, *, archived: bool = False) -> Integration:
     version_field = "compatibility.python" if runtime == "python" else "compatibility.node"
     _require(data, version_field, problems)
 
+    # 🔴 Same closed-domain discipline as `signals_surfaced` above: a
+    # compatibility obtained by reuse must carry everything a commercial
+    # reader needs, or it is refused rather than rendered half-filled.
+    raw_compat = (data.get("value") or {}).get("compatibilities")
+    if raw_compat is not None:
+        if not isinstance(raw_compat, list):
+            problems.append("value.compatibilities must be a list")
+        else:
+            for item in raw_compat:
+                if not isinstance(item, dict):
+                    problems.append("value.compatibilities entries must be mappings")
+                    continue
+                label = item.get("slug") or item.get("name") or "?"
+                for field in COMPATIBILITY_REQUIRED_FIELDS:
+                    if not item.get(field):
+                        problems.append(f"compatibility {label!r} missing field: {field}")
+                level = str(item.get("evidence_level", "")).lower()
+                if level not in EVIDENCE_LEVELS:
+                    problems.append(
+                        f"compatibility {label!r} evidence_level {level!r} is not one of "
+                        f"{sorted(EVIDENCE_LEVELS)}"
+                    )
+                status = item.get("status")
+                if status not in COMPATIBILITY_STATUSES:
+                    problems.append(
+                        f"compatibility {label!r} status {status!r} is not one of "
+                        f"{COMPATIBILITY_STATUSES}"
+                    )
+
     return Integration(
         slug=directory.name, path=directory, data=data, archived=archived, problems=problems
     )
@@ -450,6 +523,24 @@ def load_all() -> tuple[list[Integration], list[Integration]]:
 
     active.sort(key=lambda i: i.name.lower())
     archived.sort(key=lambda i: i.name.lower())
+
+    # 🔴 A compatibility slug is a catalogue ROW, not a detail of its host --
+    # declaring it twice would either render the same row twice or let two
+    # different write-ups fight over one entry. Checked here, across every
+    # active integration, because `load_one` sees only its own manifest.
+    seen: dict[str, str] = {}
+    for integration in active:
+        for compat in integration.compatibilities:
+            slug = compat.get("slug")
+            if not slug:
+                continue
+            if slug in seen:
+                raise RegistryError(
+                    f"compatibility slug {slug!r} is declared twice: "
+                    f"{seen[slug]} and {integration.slug}"
+                )
+            seen[slug] = integration.slug
+
     return active, archived
 
 
@@ -463,6 +554,24 @@ def as_json(active: list[Integration], archived: list[Integration]) -> dict[str,
         payload["install"] = integration.install_line
         return payload
 
+    def compat_entry(integration: Integration, compat: dict[str, Any]) -> dict[str, Any]:
+        payload = dict(compat)
+        payload["host_slug"] = integration.slug
+        payload["host_name"] = integration.name
+        payload["host_directory"] = integration.rel_dir
+        return payload
+
+    all_compat = [compat_entry(i, c) for i in active for c in i.compatibilities]
+
+    # 🔴 Two populations counted on the SAME rule, so the headline number
+    # never double-counts: a connector or a compatibility is "qualified"
+    # once it carries more than E0 -- and, for a compatibility, once its
+    # own cycle status says `qualified` rather than `in_progress`/`blocked`.
+    qualified_connectors = sum(1 for i in active if i.evidence_level != "e0")
+    qualified_compat = [
+        c for c in all_compat if c["status"] == "qualified" and c["evidence_level"] != "e0"
+    ]
+
     return {
         "library": "neomundi-integrations",
         "generated_by": "tools/build_registry.py",
@@ -475,11 +584,29 @@ def as_json(active: list[Integration], archived: list[Integration]) -> dict[str,
             # offer a Quick Start a developer can run with NO key. It is the
             # single number that says whether the free door is actually open.
             "quickstart_without_key": sum(1 for i in active if i.quickstart_runs_without_key),
+            # --- commercial visibility counters (2026-12-08 mission) -------
+            # 🔴 The FIRST number a prospect should see. It is the union of
+            # two populations that must never be presented as one package
+            # count: autonomous connectors (their own distributed package)
+            # and compatibilities obtained by reusing one of them.
+            "total_qualified_compatibilities": qualified_connectors + len(qualified_compat),
+            "autonomous_connectors": len(active),
+            "compatibilities_via_reuse": len(all_compat),
+            "compatibilities_qualified": len(qualified_compat),
+            "compatibilities_in_progress": sum(
+                1 for c in all_compat if c["status"] == "in_progress"
+            ),
+            "compatibilities_blocked": sum(1 for c in all_compat if c["status"] == "blocked"),
+            "compatibilities_evidence_e2_or_better": sum(
+                1 for c in all_compat if c["evidence_level"] in {"e2", "e3"}
+            ),
         },
         "evidence_levels": EVIDENCE_LEVELS,
         "maturity_levels": list(MATURITY_ORDER),
+        "compatibility_statuses": list(COMPATIBILITY_STATUSES),
         "integrations": [entry(i) for i in active],
         "archived": [entry(i) for i in archived],
+        "compatibilities": all_compat,
     }
 
 

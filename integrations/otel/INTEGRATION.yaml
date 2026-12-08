@@ -51,7 +51,10 @@ evidence:
   # l'inventaire cite -- pas par une relecture.
   # 101 -> 104 on 2026-12-07 (devrel#294): tests/test_recipes.py, counted
   # by running the suite (103 passed, 1 skipped where `validmind` is absent).
-  offline_tests: 104
+  # 104 -> 106 on 2026-12-08 (devrel#300/e35, Credo AI): two more tests in
+  # tests/test_recipes.py, counted the same way -- 105 passed, 1 skipped
+  # where `validmind` is absent (CI does not install it or `pycredoai`).
+  offline_tests: 106
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
@@ -109,13 +112,104 @@ value:
     - your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...)
     - litellm-neomundi
     - langchain-neomundi
-    - Fiddler via its OTLP ingestion (E1 offline recipe)
-    - ValidMind via its official SDK (E1 offline recipe)
+  # 🔴 Compatibilities obtained by REUSING this connector, each with the same
+  # commercial visibility as an autonomous package: rendered as their own
+  # catalogue entry by `render_index.py`, never only as a line of prose
+  # above. Added 2026-12-08, consolidating what devrel#294 (Fiddler,
+  # ValidMind) and devrel#300/e35 (Credo AI) had qualified but left buried
+  # inside this integration's own "Complements, does not replace" text.
+  compatibilities:
+    - slug: fiddler
+      name: Fiddler
+      category: AI observability / model monitoring
+      benefit: >-
+        Carry NeoMundi's signed measurement (request_id, trace_id) into
+        Fiddler's existing OTLP-based observability surface, with no new
+        package to install and no second instrumentation.
+      benefit_fr: >-
+        Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à
+        la surface d'observabilité OTLP de Fiddler, sans paquet
+        supplémentaire ni seconde instrumentation.
+      integration_type: Reuse via OpenTelemetry OTLP ingestion (no dedicated package)
+      evidence_level: e1
+      status: qualified
+      doc: README.md#fiddler-through-its-otlp-ingestion
+      demo: examples/03_fiddler_recipe.py
+      limits: >-
+        E1 offline only: both stub configurations run against a local
+        OTLP/HTTP receiver, never against a real Fiddler tenant. Fiddler's
+        required fiddler.span.type attribute is not set by the
+        instrumentation itself -- the recipe shows the gap, then closes it
+        with a ten-line application-side SpanProcessor.
+      limits_fr: >-
+        E1 hors ligne uniquement : les deux configurations tournent contre
+        un récepteur OTLP/HTTP local, jamais contre un tenant Fiddler réel.
+        L'attribut fiddler.span.type exigé par Fiddler n'est pas posé par
+        l'instrumentation elle-même -- la recette montre l'écart, puis le
+        referme avec un SpanProcessor applicatif de dix lignes.
+    - slug: validmind
+      name: ValidMind
+      category: AI model risk management / model validation
+      benefit: >-
+        Attach a NeoMundi measurement's three references (request_id,
+        trace_id, measurement_version) to the right model's validation
+        record, through ValidMind's own test framework.
+      benefit_fr: >-
+        Rattacher les trois références d'une mesure NeoMundi (request_id,
+        trace_id, measurement_version) au dossier de validation du bon
+        modèle, via le cadre de tests propre à ValidMind.
+      integration_type: Reuse via the official validmind SDK (no dedicated package)
+      evidence_level: e1
+      status: qualified
+      doc: README.md#validmind-through-its-official-sdk
+      demo: examples/04_validmind_recipe.py
+      limits: >-
+        E1 offline only: the ValidMind server is a local HTTP stub, not a
+        real account -- this establishes what the SDK emits, never what a
+        ValidMind tenant accepts, displays or indexes. The SDK also sends
+        the interpreter's full pip package list with every result.
+      limits_fr: >-
+        E1 hors ligne uniquement : le serveur ValidMind est un bouchon HTTP
+        local, pas un compte réel -- ceci établit ce que le SDK émet, jamais
+        ce qu'un tenant ValidMind accepte, affiche ou indexe. Le SDK envoie
+        aussi la liste complète des paquets pip de l'interpréteur avec
+        chaque résultat.
+    - slug: credoai
+      name: Credo AI
+      category: AI governance / GRC (risk, evidence and controls)
+      benefit: >-
+        Attach a NeoMundi measurement as evidence on an existing Credo AI
+        use-case control requirement -- and, separately, on a model record
+        -- through Credo AI's own official SDK, with request_id, trace_id,
+        measurement_version and a sha256 of the full record all re-readable
+        from Credo AI.
+      benefit_fr: >-
+        Rattacher une mesure NeoMundi comme preuve sur une exigence de
+        contrôle de cas d'usage Credo AI existante -- et, séparément, sur un
+        modèle -- via le SDK officiel de Credo AI, avec request_id,
+        trace_id, measurement_version et un sha256 du dossier complet tous
+        relisibles depuis Credo AI.
+      integration_type: Reuse via the official pycredoai SDK (no dedicated package)
+      evidence_level: e1
+      status: qualified
+      doc: README.md#credo-ai-through-its-official-sdk
+      demo: examples/05_credoai_recipe.py
+      limits: >-
+        E1 offline only: the Credo AI backend is a local HTTP stub, not a
+        real tenant. The evidence type (control requirement vs. question) is
+        decided server-side and not verified here, and the SDK silently
+        drops a free metadata= field rather than rejecting it.
+      limits_fr: >-
+        E1 hors ligne uniquement : le backend Credo AI est un bouchon HTTP
+        local, pas un tenant réel. Le type de preuve (exigence de contrôle ou
+        question) est décidé côté serveur et n'est pas vérifié ici, et le SDK
+        jette silencieusement un champ metadata= libre plutôt que de le
+        refuser.
   typical_use:
     - Measure the model calls of an application that is already traced, without a second timer or a second instrumentation.
     - Jump from a trace in your backend to its NeoMundi observation, and back, with neomundi.request_id.
     - Find out, for free, which of your traced calls could be measured, with submit=False.
-    - Carry the measurement's request_id into Fiddler, or into a ValidMind model record -- two recipes, E1 offline only (local stubs, no account), README "Recipes".
+    - Carry the measurement's request_id into Fiddler, a ValidMind model record, or a Credo AI use-case control -- three recipes, E1 offline only (local stubs, no account), README "Recipes".
 
 entrypoint:
   kind: span_processor
