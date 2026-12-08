@@ -1,6 +1,6 @@
 # n8n-nodes-neomundi
 
-[Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [Value](VALUE.md)
+[Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [Value](VALUE.md) · [**Enterprise demo**](DEMO.md)
 
 A community node that measures a model call your n8n workflow already made —
 and **refuses any count n8n estimated rather than read from the provider**.
@@ -63,7 +63,7 @@ Until the registry serves the package, install from this repository:
 ```bash
 npm pack                     # in integrations/n8n, after `npm run build`
 # then, in your n8n custom-extensions directory:
-npm install /path/to/n8n-nodes-neomundi-0.1.0.tgz
+npm install --legacy-peer-deps --ignore-scripts /path/to/n8n-nodes-neomundi-0.1.0.tgz
 ```
 
 The package has **zero run-time dependencies** — n8n's community-node
@@ -338,7 +338,7 @@ billed measurement.
 | Maturity | experimental |
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
 | Node | ≥ 20.19 |
-| Offline tests | 95 |
+| Offline tests | 137 (measured 2026-12-08) |
 | Run-time dependencies | **zero**, by n8n's verification rules |
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |

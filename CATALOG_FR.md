@@ -36,11 +36,11 @@
 | **[LiteLLM](#litellm)** | 🟢 Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache. | ⚠ La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. | 🟢 Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié. | 🟢 La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en […] | 🟢 La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache. | 🟢 [sans clé](integrations/litellm/README.md#quickstart) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par appel de chat traversé par le middleware. | 🟢 Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent. | 🟢 La mesure signée de chaque appel de chat de l'orchestration. | 🟢 [sans clé](integrations/agent-framework/README.md#quickstart) |
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
-| **[n8n](#n8n)** | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. | ⚠ [clé requise](integrations/n8n/README.md) |
+| **[n8n](#n8n)** | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. | ⚠ [sans clé](integrations/n8n/DEMO.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
 
-🟢 **8 des 10 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **9 des 10 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -501,11 +501,11 @@
 | | |
 | --- | --- |
 | Ce que vous pouvez connecter | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. |
-| Ce que vous pouvez faire sans clé API | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. 42 épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une vraie socket. |
+| Ce que vous pouvez faire sans clé API | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. 137 épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une vraie socket. Depuis les sources, la démo entreprise (DEMO_FR.md) tourne dans un vrai n8n sans aucune clé. |
 | Ce que vous allez voir | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. |
 | Ce que vous allez obtenir | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. |
 | Ce que l'API NeoMundi débloque | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. |
-| Quick Start | ⚠ [exige une clé](integrations/n8n/README.md) |
+| Quick Start | ⚠ [tourne sans clé](integrations/n8n/DEMO.md) |
 | Qualifié le | 2026-12-03 |
 
 | | |
@@ -519,7 +519,7 @@
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | SDK NeoMundi | ≥ none -- zero run-time dependencies by n8n's verification rules, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` vérifiée | **3.5.0 (E2, 2026-12-01)** |
-| Tests hors ligne | 42 |
+| Tests hors ligne | 137 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-12-01 |

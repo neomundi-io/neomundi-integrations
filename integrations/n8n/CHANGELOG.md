@@ -4,6 +4,28 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ## Unreleased
 
+### Enterprise demo — one control, one dossier (2026-12-08, mission #289)
+
+- `DEMO.md` / `DEMO_FR.md`: a five-minute demo of ONE control -- *did this
+  token count come from the provider or from n8n's estimate?* -- executed in
+  a self-hosted n8n 2.50.5 with a local model, synthetic data, no key, CHF 0.00.
+- `examples/06_demo_entreprise_provenance_decompte.json` and the dossier
+  `evidence/demo_entreprise_20261208/` (raw n8n execution, provenance,
+  `verify_dossier.py`, `replay.sh` run verbatim).
+- 🟢 A `tokenUsageEstimate` written by n8n itself (Ollama Chat Model
+  sub-node): 32 / 35 / 33, refused as `not_submitted_unverified_token_count`.
+  The E2 phase built that shape by hand (`qualify.mjs`); no earlier file in
+  `evidence/` carries one captured from an n8n execution.
+- ⚠ Install line fixed in both READMEs: `npm install <tgz>` FAILS in the
+  official n8n 2.50.5 image (npm installs the `n8n-workflow` peer, gyp
+  error); `--legacy-peer-deps --ignore-scripts` is what was executed.
+- ⚠ Offline test count aligned on what `npm test` reports today: **137**
+  (manifest and README_FR said 42, README said 95).
+- ⚠ Found, not fixed: Ollama's native `/api/chat` publishes
+  `prompt_eval_count` / `eval_count`; the node does not read those names and
+  refuses with `not_submitted_no_token_count`. Safe, but a coverage gap.
+
+
 ### Added — `Observe Governed Generation`, experimental
 
 A second operation that **runs** a generation through NeoMundi and reads its

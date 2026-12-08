@@ -1,0 +1,47 @@
+{
+  "classifier": "n8n-nodes-neomundi dist/core/decide.js",
+  "results": [
+    {
+      "node": "Ollama Chat Model",
+      "run": 0,
+      "n8nFieldsPresent": [
+        "response",
+        "tokenUsageEstimate"
+      ],
+      "executionTimeMs": 292,
+      "decision": {
+        "ok": false,
+        "status": "not_submitted_unverified_token_count",
+        "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement."
+      }
+    },
+    {
+      "node": "Ollama Chat Model",
+      "run": 1,
+      "n8nFieldsPresent": [
+        "response",
+        "tokenUsageEstimate"
+      ],
+      "executionTimeMs": 318,
+      "decision": {
+        "ok": false,
+        "status": "not_submitted_unverified_token_count",
+        "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement."
+      }
+    },
+    {
+      "node": "Ollama Chat Model",
+      "run": 2,
+      "n8nFieldsPresent": [
+        "response",
+        "tokenUsageEstimate"
+      ],
+      "executionTimeMs": 292,
+      "decision": {
+        "ok": false,
+        "status": "not_submitted_unverified_token_count",
+        "reason": "n8n recorded tokenUsageEstimate and no tokenUsage: the provider published no count and this number is n8n's own estimate. An estimate is never submitted as a measurement."
+      }
+    }
+  ]
+}
