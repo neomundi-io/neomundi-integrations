@@ -85,7 +85,7 @@ Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
 
 ---
 
-## Available integrations
+## Available integrations — autonomous connectors
 
 | Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |
 | --- | --- | --- | --- | --- | --- |
@@ -99,6 +99,20 @@ Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
 | **[n8n](integrations/n8n/)** | `n8n-nodes-neomundi` | repo | experimental | **E2** | Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement. |
 | **[OpenAI Agents SDK](integrations/openai-agents/)** | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every model call the agent loop makes -- the call that decides on a tool and the one that reads its result -- with the provider's own token count and the latency the SDK recorded, each outcome naming the agent and the tools it requested. |
 | **[OpenTelemetry](integrations/otel/)** | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from. |
+
+## Compatibilities obtained by reuse — individually visible
+
+**A compatibility obtained by reusing an existing connector is a good architectural decision, and gets the same commercial visibility as an autonomous connector — without being presented as an independent package when it is not one.** Each row has its own entry, in the full catalogue, with its benefit, its evidence and a link to a runnable demonstration.
+
+| Tool / Platform | Category | Benefit | Integration type | Evidence | Status | Via |
+| --- | --- | --- | --- | --- | --- | --- |
+| **[OVHcloud AI Endpoints](CATALOG.md#ovhcloud-ai-endpoints-litellm)** | Sovereign / EU cloud LLM hosting | Measure every chat completion routed to OVHcloud's hosted models -- LiteLLM's native route or its OpenAI-compatible endpoint -- from the same single […] | Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package) | **E1** | 🟢 qualified | [LiteLLM](CATALOG.md#litellm) |
+| **[Fiddler](CATALOG.md#fiddler-opentelemetry)** | AI observability / model monitoring | Carry NeoMundi's signed measurement (request_id, trace_id) into Fiddler's existing OTLP-based observability surface, with no new package to install […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
+| **[ValidMind](CATALOG.md#validmind-opentelemetry)** | AI model risk management / model validation | Attach a NeoMundi measurement's three references (request_id, trace_id, measurement_version) to the right model's validation record, through […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
+| **[Credo AI](CATALOG.md#credo-ai-opentelemetry)** | AI governance / GRC (risk, evidence and controls) | Attach a NeoMundi measurement as evidence on an existing Credo AI use-case control requirement -- and, separately, on a model record -- through Credo […] | Reuse via the official pycredoai SDK (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
+
+---
+
 
 ## Start in three lines
 
