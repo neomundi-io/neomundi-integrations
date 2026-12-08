@@ -78,6 +78,40 @@ value:
     - LiteLLM logging callbacks
     - Langfuse
     - langchain-neomundi
+  # 🔴 Compatibility obtained by REUSING this connector: same commercial
+  # visibility as an autonomous package, rendered as its own catalogue entry
+  # by `render_index.py`. Qualified by devrel#283/#92 (merged 2026-12-07) and
+  # left visible only inside this README until the 2026-12-08 mission.
+  compatibilities:
+    - slug: ovhcloud
+      name: OVHcloud AI Endpoints
+      category: Sovereign / EU cloud LLM hosting
+      benefit: >-
+        Measure every chat completion routed to OVHcloud's hosted models --
+        LiteLLM's native route or its OpenAI-compatible endpoint -- from the
+        same single attachment point used for every other provider behind
+        the gateway. No separate package, no separate instrumentation.
+      benefit_fr: >-
+        Mesurer chaque complétion de chat routée vers les modèles hébergés
+        par OVHcloud -- route native de LiteLLM ou point de terminaison
+        compatible OpenAI -- depuis le même point d'attache unique utilisé
+        pour tout autre fournisseur derrière la passerelle. Aucun paquet
+        séparé, aucune instrumentation séparée.
+      integration_type: Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package)
+      evidence_level: e1
+      status: qualified
+      doc: README.md#ovhcloud-ai-endpoints
+      limits: >-
+        E1 offline only: the response shape, not OVHcloud itself -- no call
+        to OVHcloud was made. LiteLLM's native route refuses sync streams
+        even when the provider sends a usage chunk; use the openai/ route
+        with include_usage instead.
+      limits_fr: >-
+        E1 hors ligne uniquement : la forme de la réponse, pas OVHcloud
+        lui-même -- aucun appel à OVHcloud n'a été effectué. La route native
+        de LiteLLM refuse les flux synchrones même quand le fournisseur
+        envoie un segment usage ; utiliser la route openai/ avec
+        include_usage à la place.
   typical_use:
     - Measure every provider behind a LiteLLM Proxy without instrumenting each application.
     - Detect a behavioural regression after a routing or model change that latency and cost do not show.

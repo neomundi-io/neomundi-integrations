@@ -9,6 +9,18 @@
 
 ---
 
+## En un coup d'œil
+
+| | |
+| --- | --- |
+| 🟢 **Total de compatibilités qualifiées** | 14 |
+| Connecteurs autonomes (paquet dédié) | 10 |
+| Paquets publiés (PyPI / npm) | 8 |
+| Intégrations avec preuve E2+ | 9 connecteur(s) + 0 compatibilité(s) |
+| En cours de qualification | 0 compatibilité(s) |
+
+---
+
 ## Le parcours en cinq minutes — ce que vous obtenez, et à quel moment une clé devient nécessaire
 
 **Chaque cellule porte sa qualification, et le mot engage.** 🟢 *éprouvé* — le comportement a été exercé contre l'artefact **publié**, dans un environnement vierge, à la date que le descripteur déclare. ⚠ *déclaré* — l'auteur l'affirme et la suite du dépôt le couvre, mais pas depuis l'artefact publié. 🔴 *à qualifier* — annoncé et pas encore éprouvé : **jamais un acquis**.
@@ -33,6 +45,90 @@
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
 ---
+## Compatibilités obtenues par réutilisation — visibles individuellement
+
+**Une compatibilité obtenue en réutilisant un connecteur existant est une bonne décision d'architecture, et reçoit la même visibilité commerciale qu'un connecteur autonome — sans être présentée comme un paquet indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, plus bas, avec son bénéfice, sa preuve et son lien de démonstration.
+
+| Outil / Plateforme | Catégorie | Bénéfice | Type d'intégration | Preuve | Statut | Via |
+| --- | --- | --- | --- | --- | --- | --- |
+| **[OVHcloud AI Endpoints](#ovhcloud-ai-endpoints-litellm)** | Sovereign / EU cloud LLM hosting | Mesurer chaque complétion de chat routée vers les modèles hébergés par OVHcloud -- route native de LiteLLM ou point de terminaison compatible OpenAI […] | Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package) | **E1** | 🟢 qualifiée | [LiteLLM](#litellm) |
+| **[Fiddler](#fiddler-opentelemetry)** | AI observability / model monitoring | Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à la surface d'observabilité OTLP de Fiddler, sans paquet supplémentaire ni seconde […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+| **[ValidMind](#validmind-opentelemetry)** | AI model risk management / model validation | Rattacher les trois références d'une mesure NeoMundi (request_id, trace_id, measurement_version) au dossier de validation du bon modèle, via le cadre […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+| **[Credo AI](#credo-ai-opentelemetry)** | AI governance / GRC (risk, evidence and controls) | Rattacher une mesure NeoMundi comme preuve sur une exigence de contrôle de cas d'usage Credo AI existante -- et, séparément, sur un modèle -- via le […] | Reuse via the official pycredoai SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+
+---
+
+
+## OVHcloud AI Endpoints (LiteLLM)
+
+> Mesurer chaque complétion de chat routée vers les modèles hébergés par OVHcloud -- route native de LiteLLM ou point de terminaison compatible OpenAI -- depuis le même point d'attache unique utilisé pour tout autre fournisseur derrière la passerelle. Aucun paquet séparé, aucune instrumentation séparée.
+
+| | |
+| --- | --- |
+| Catégorie | Sovereign / EU cloud LLM hosting |
+| Type d'intégration | Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package) |
+| Réutilise | [LiteLLM](#litellm) (integrations/litellm/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#ovhcloud-ai-endpoints](integrations/litellm/README.md#ovhcloud-ai-endpoints) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : la forme de la réponse, pas OVHcloud lui-même -- aucun appel à OVHcloud n'a été effectué. La route native de LiteLLM refuse les flux synchrones même quand le fournisseur envoie un segment usage ; utiliser la route openai/ avec include_usage à la place.
+
+
+## Fiddler (OpenTelemetry)
+
+> Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à la surface d'observabilité OTLP de Fiddler, sans paquet supplémentaire ni seconde instrumentation.
+
+| | |
+| --- | --- |
+| Catégorie | AI observability / model monitoring |
+| Type d'intégration | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) |
+| Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#fiddler-through-its-otlp-ingestion](integrations/otel/README.md#fiddler-through-its-otlp-ingestion) |
+| Démonstration reproductible | [examples/03_fiddler_recipe.py](integrations/otel/examples/03_fiddler_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : les deux configurations tournent contre un récepteur OTLP/HTTP local, jamais contre un tenant Fiddler réel. L'attribut fiddler.span.type exigé par Fiddler n'est pas posé par l'instrumentation elle-même -- la recette montre l'écart, puis le referme avec un SpanProcessor applicatif de dix lignes.
+
+
+## ValidMind (OpenTelemetry)
+
+> Rattacher les trois références d'une mesure NeoMundi (request_id, trace_id, measurement_version) au dossier de validation du bon modèle, via le cadre de tests propre à ValidMind.
+
+| | |
+| --- | --- |
+| Catégorie | AI model risk management / model validation |
+| Type d'intégration | Reuse via the official validmind SDK (no dedicated package) |
+| Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#validmind-through-its-official-sdk](integrations/otel/README.md#validmind-through-its-official-sdk) |
+| Démonstration reproductible | [examples/04_validmind_recipe.py](integrations/otel/examples/04_validmind_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : le serveur ValidMind est un bouchon HTTP local, pas un compte réel -- ceci établit ce que le SDK émet, jamais ce qu'un tenant ValidMind accepte, affiche ou indexe. Le SDK envoie aussi la liste complète des paquets pip de l'interpréteur avec chaque résultat.
+
+
+## Credo AI (OpenTelemetry)
+
+> Rattacher une mesure NeoMundi comme preuve sur une exigence de contrôle de cas d'usage Credo AI existante -- et, séparément, sur un modèle -- via le SDK officiel de Credo AI, avec request_id, trace_id, measurement_version et un sha256 du dossier complet tous relisibles depuis Credo AI.
+
+| | |
+| --- | --- |
+| Catégorie | AI governance / GRC (risk, evidence and controls) |
+| Type d'intégration | Reuse via the official pycredoai SDK (no dedicated package) |
+| Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#credo-ai-through-its-official-sdk](integrations/otel/README.md#credo-ai-through-its-official-sdk) |
+| Démonstration reproductible | [examples/05_credoai_recipe.py](integrations/otel/examples/05_credoai_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : le backend Credo AI est un bouchon HTTP local, pas un tenant réel. Le type de preuve (exigence de contrôle ou question) est décidé côté serveur et n'est pas vérifié ici, et le SDK jette silencieusement un champ metadata= libre plutôt que de le refuser.
+
 
 ## CrewAI
 
@@ -528,7 +624,7 @@
 | Cible vérifiée | `opentelemetry-sdk` 1.45.2 (bornes 1.45.2 → <2.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.1.0 |
 | `measurement_version` vérifiée | **3.5.0 (E2, 2026-11-26)** |
-| Tests hors ligne | 104 |
+| Tests hors ligne | 106 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-11-26 · dernière vérification 2026-11-26 |
@@ -537,7 +633,7 @@
 
 **Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from.
 
-**Complète, ne remplace pas :** OpenTelemetry GenAI instrumentations (contrib openai-v2, OpenLLMetry), your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...), litellm-neomundi, langchain-neomundi, Fiddler via its OTLP ingestion (E1 offline recipe), ValidMind via its official SDK (E1 offline recipe).
+**Complète, ne remplace pas :** OpenTelemetry GenAI instrumentations (contrib openai-v2, OpenLLMetry), your tracing backend (Jaeger, Tempo, Honeycomb, Datadog...), litellm-neomundi, langchain-neomundi.
 
 **Ce qu'elle refuse de faire.**
 

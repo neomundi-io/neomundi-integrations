@@ -155,14 +155,14 @@ portent ni prompt, ni réponse, ni clé — seulement des longueurs et des
 identifiants. [`examples/02_refusals.py`](examples/02_refusals.py) montre
 chaque refus sur un vrai span.
 
-## Recettes : Fiddler et ValidMind — E1 hors ligne, aucun nouveau paquet
+## Recettes : Fiddler, ValidMind et Credo AI — E1 hors ligne, aucun nouveau paquet
 
 🔴 **E1 hors ligne, et rien de plus.** Chaque recette exécute les vraies
 bibliothèques clientes contre des **bouchons HTTP sur 127.0.0.1**. Ce qui est
-établi, c'est ce que le client **émet** ; ce que Fiddler ou ValidMind
+établi, c'est ce que le client **émet** ; ce que Fiddler, ValidMind ou Credo AI
 **acceptent, affichent ou indexent** ne l'est pas — il faudrait un compte chez
 chacun, que cette bibliothèque n'a pas. L'E2 de l'intégration (plus bas) ne dit
-rien de ces recettes.
+rien des trois.
 
 ### Fiddler, par son ingestion OTLP
 
@@ -237,6 +237,51 @@ ici n'en dépend — donc **la CI saute le test de cette recette** ; elle se rej
 paquets pip installés** avec chaque résultat. Voir
 [LIMITATIONS §10](LIMITATIONS.md#10-fiddler-and-validmind-recipes-e1-offline-only).
 
+### Credo AI, par son SDK officiel
+
+Les mêmes `request_id`, `trace_id` et `measurement_version` — plus un sha256
+du dossier complet persisté — deviennent une preuve textuelle rattachée à une
+exigence de contrôle Credo AI **existante** sur un cas d'usage, via le SDK
+officiel `pycredoai`. Le dossier complet est aussi rattaché comme preuve
+fichier `.json` sur le même contrôle, et la même référence est vérifiée
+séparément sur un **modèle** :
+
+```python
+from credoai import CredoAI
+from credoai.models import ControlEvidenceCreate, TextData
+
+client = CredoAI(api_key=credo_key, tenant=tenant)
+text = (
+    f"NeoMundi evidence -- request_id={record['request_id']}; "
+    f"trace_id={record['audit']['trace_id']}; "
+    f"measurement_version={record['audit']['measurement_version']}; "
+    f"record_sha256={sha256(record_bytes)}"
+)
+client.use_case_evidence.create_use_case_control_evidence(
+    use_case_id,
+    control_id,
+    ControlEvidenceCreate(control_requirement_id=control_requirement_id, data=TextData(value=text)),
+)
+```
+
+[`examples/05_credoai_recipe.py`](examples/05_credoai_recipe.py) exécute ceci
+contre un bouchon local et imprime **13 critères sur 13 tenus** avec
+`pycredoai` 1.5.1, couvrant : la preuve de contrôle du cas d'usage, le dossier
+complet comme preuve fichier, une preuve de question de questionnaire, un
+champ personnalisé du cas d'usage, les deux mêmes sur un modèle, un champ
+`metadata=` libre jeté silencieusement par le SDK, un fichier non nommé
+refusé côté client, et une relecture réussie.
+
+```sh
+pip install -e ".[examples]" pycredoai==1.5.1
+python examples/05_credoai_recipe.py   # sortie 0 = 13/13
+```
+
+⚠ `pycredoai` n'est **pas** dans les extras de ce paquet — c'est un SDK de
+niche et rien ici n'en dépend — donc **la CI saute le test de cette recette** ;
+elle se rejoue à la main avec la commande ci-dessus. Voir
+[LIMITATIONS §11](LIMITATIONS.md#11-credo-ai-recipe-e1-offline-only).
+
 ## Ce que ça coûte
 
 🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
@@ -249,7 +294,7 @@ dans l'identifiant de trace. **Coupe-circuit :** `processor.sample_rate =
 
 | | |
 |---|---|
-| Suite hors ligne | 104 tests, verts en Python 3.12 / Linux en local (le test de la recette ValidMind est sauté sans `validmind`, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
+| Suite hors ligne | 106 tests, verts en Python 3.12 / Linux en local (le test de la recette ValidMind est sauté sans `validmind`, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
 | Exécution réelle | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0`, 0,12 CHF (2026-11-26) |
 | Maturité | beta |
 

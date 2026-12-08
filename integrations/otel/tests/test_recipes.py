@@ -1,12 +1,13 @@
-"""The Fiddler and ValidMind recipes must run, and must show what they claim.
+"""The Fiddler, ValidMind and Credo AI recipes must run, and show what they claim.
 
-Both are E1 offline: every backend is an HTTP stub on 127.0.0.1. These tests
-read what the recipes print, the same way ``test_examples.py`` does.
+All three are E1 offline: every backend is an HTTP stub on 127.0.0.1. These
+tests read what the recipes print, the same way ``test_examples.py`` does.
 
-⚠ ``validmind`` is not in any extra of this package -- it is heavy and nothing
-here depends on it -- so its recipe test SKIPS unless it is installed. CI does
-not install it: that recipe is replayed by hand (``README.md`` names the
-command), and a skip is reported as a skip, never as a pass.
+⚠ ``validmind`` and ``pycredoai`` are not in any extra of this package -- both
+are heavy, and nothing here depends on either -- so their recipe tests SKIP
+unless the package is installed. CI does not install either: those recipes
+are replayed by hand (each README names the command), and a skip is reported
+as a skip, never as a pass.
 """
 
 from __future__ import annotations
@@ -66,3 +67,20 @@ def test_validmind_recipe_attaches_the_outcome_to_the_right_model():
     # The references come from the Outcome, not from a hand-typed record.
     assert "request_id          : 00000000-0000-4000-8000-000000000331" in out
     assert "params.request_id     : 00000000-0000-4000-8000-000000000331" in out
+
+
+def test_credoai_recipe_attaches_the_reference_to_use_case_and_model():
+    pytest.importorskip("credoai")
+    result = _run("05_credoai_recipe.py")
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout
+    assert "13/13 criteria held." in out
+    assert "FAIL" not in out
+    # The reference comes from the shared fixture, not a hand-typed record.
+    assert '"request_id": "00000000-0000-4000-8000-000000000331"' in out
+
+
+def test_credoai_recipe_never_prints_the_api_key():
+    pytest.importorskip("credoai")
+    result = _run("05_credoai_recipe.py")
+    assert "cle-fictive" not in result.stdout

@@ -101,6 +101,196 @@ def _table(integrations: list[Integration], *, fr: bool) -> str:
     )
 
 
+# -------------------------------------------------------- compatibilities
+#
+# 🔴 A compatibility obtained by REUSING a connector (no dedicated package)
+# gets the same commercial visibility as an autonomous connector: its own
+# row in the main catalogue table, and its own anchored entry below --
+# never only a mention inside the host connector's prose. Declared under
+# the host's `value.compatibilities`; rendered here, never hand-written.
+
+_COMPAT_STATUS_MARK = {
+    "qualified": ("🟢", "qualified", "qualifiée"),
+    "in_progress": ("🟡", "in progress", "en cours de qualification"),
+    "blocked": ("🔴", "blocked", "bloquée"),
+}
+
+
+def _compat_anchor(name: str) -> str:
+    return name.lower().replace(" ", "-").replace(".", "").replace("(", "").replace(")", "")
+
+
+def _all_compatibilities(active: list[Integration]) -> list[tuple[Integration, dict]]:
+    return [(i, c) for i in active for c in i.compatibilities]
+
+
+def _compat_row(host: Integration, compat: dict, *, fr: bool) -> str:
+    mark, en_word, fr_word = _COMPAT_STATUS_MARK.get(
+        compat["status"], ("🔴", compat["status"], compat["status"])
+    )
+    status_text = f"{mark} {fr_word if fr else en_word}"
+    benefit = _first_sentence(str(compat.get("benefit_fr" if fr else "benefit", "")))
+    anchor = _compat_anchor(f"{compat['name']} ({host.name})")
+    return (
+        f"| **[{compat['name']}](#{anchor})** "
+        f"| {compat['category']} "
+        f"| {benefit} "
+        f"| {compat['integration_type']} "
+        f"| **{compat['evidence_level'].upper()}** "
+        f"| {status_text} "
+        f"| [{host.name}](#{host.name.lower().replace(' ', '-').replace('.', '')}) |"
+    )
+
+
+def _glance(
+    active: list[Integration], archived: list[Integration] | None = None, *, fr: bool
+) -> str:
+    """The five counters a prospect reads before anything else.
+
+    🔴 Rendered first in the catalogue, and from the SAME counts object
+    `README.md` and the badges read -- never recomputed by hand here.
+    """
+    c = as_json(active, archived or [])["counts"]
+    if fr:
+        rows = [
+            ("🟢 **Total de compatibilités qualifiées**", c["total_qualified_compatibilities"]),
+            ("Connecteurs autonomes (paquet dédié)", c["autonomous_connectors"]),
+            ("Paquets publiés (PyPI / npm)", c["published"]),
+            (
+                "Intégrations avec preuve E2+",
+                f"{c['evidence_e2_or_better']} connecteur(s) + {c['compatibilities_evidence_e2_or_better']} compatibilité(s)",
+            ),
+            (
+                "En cours de qualification",
+                f"{c['compatibilities_in_progress']} compatibilité(s)"
+                + (
+                    f", {c['compatibilities_blocked']} bloquée(s)"
+                    if c["compatibilities_blocked"]
+                    else ""
+                ),
+            ),
+        ]
+        title = "## En un coup d'œil"
+    else:
+        rows = [
+            ("🟢 **Total qualified compatibilities**", c["total_qualified_compatibilities"]),
+            ("Autonomous connectors (dedicated package)", c["autonomous_connectors"]),
+            ("Published packages (PyPI / npm)", c["published"]),
+            (
+                "Integrations with E2+ evidence",
+                f"{c['evidence_e2_or_better']} connector(s) + {c['compatibilities_evidence_e2_or_better']} compatibility(ies)",
+            ),
+            (
+                "Currently being qualified",
+                f"{c['compatibilities_in_progress']} compatibility(ies)"
+                + (
+                    f", {c['compatibilities_blocked']} blocked"
+                    if c["compatibilities_blocked"]
+                    else ""
+                ),
+            ),
+        ]
+        title = "## At a glance"
+    body = "\n".join(f"| {label} | {value} |" for label, value in rows)
+    return f"{title}\n\n| | |\n| --- | --- |\n{body}\n\n---\n"
+
+
+def _compat_table(active: list[Integration], *, fr: bool) -> str:
+    pairs = _all_compatibilities(active)
+    title = (
+        "## Compatibilités obtenues par réutilisation — visibles individuellement"
+        if fr
+        else "## Compatibilities obtained by reuse — individually visible"
+    )
+    if not pairs:
+        body = "_Aucune pour l'instant._" if fr else "_None yet._"
+        return f"{title}\n\n{body}\n\n---\n"
+    intro = (
+        "**Une compatibilité obtenue en réutilisant un connecteur existant est une "
+        "bonne décision d'architecture, et reçoit la même visibilité commerciale "
+        "qu'un connecteur autonome — sans être présentée comme un paquet "
+        "indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, "
+        "plus bas, avec son bénéfice, sa preuve et son lien de démonstration."
+        if fr
+        else "**A compatibility obtained by reusing an existing connector is a good "
+        "architectural decision, and gets the same commercial visibility as an "
+        "autonomous connector — without being presented as an independent "
+        "package when it is not one.** Each row has its own entry, further down, "
+        "with its benefit, its evidence and a link to a runnable demonstration."
+    )
+    head = (
+        "| Outil / Plateforme | Catégorie | Bénéfice | Type d'intégration | Preuve | Statut | Via |"
+        if fr
+        else "| Tool / Platform | Category | Benefit | Integration type | Evidence | Status | Via |"
+    )
+    rows = [_compat_row(host, compat, fr=fr) for host, compat in pairs]
+    return "\n".join(
+        [
+            title,
+            "",
+            intro,
+            "",
+            head,
+            "| --- | --- | --- | --- | --- | --- | --- |",
+            *rows,
+            "",
+            "---",
+            "",
+        ]
+    )
+
+
+def _compat_detail(host: Integration, compat: dict, *, fr: bool) -> str:
+    anchor_name = f"{compat['name']} ({host.name})"
+    mark, en_word, fr_word = _COMPAT_STATUS_MARK.get(
+        compat["status"], ("🔴", compat["status"], compat["status"])
+    )
+    lines = [f"\n## {anchor_name}\n"]
+    lines.append(f"> {compat.get('benefit_fr' if fr else 'benefit', '').strip()}\n")
+    lines.append("| | |\n| --- | --- |")
+    if fr:
+        lines.append(f"| Catégorie | {compat['category']} |")
+        lines.append(f"| Type d'intégration | {compat['integration_type']} |")
+        lines.append(
+            f"| Réutilise | [{host.name}](#{host.name.lower().replace(' ', '-').replace('.', '')}) ({host.rel_dir}/) |"
+        )
+        lines.append(
+            f"| Niveau de preuve | **{compat['evidence_level'].upper()}** — {EVIDENCE_LEVELS.get(compat['evidence_level'], '')} |"
+        )
+        lines.append(f"| Statut | {mark} {fr_word} |")
+        lines.append(f"| Documentation | [{compat['doc']}]({host.rel_dir}/{compat['doc']}) |")
+        if compat.get("demo"):
+            lines.append(
+                f"| Démonstration reproductible | [{compat['demo']}]({host.rel_dir}/{compat['demo']}) |"
+            )
+        logo_note = (
+            "Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente."
+        )
+        lines.append(f"| Logo | ⚠ {logo_note} |")
+        if compat.get("limits_fr") or compat.get("limits"):
+            lines.append(f"\n🔴 {compat.get('limits_fr') or compat.get('limits')}")
+    else:
+        lines.append(f"| Category | {compat['category']} |")
+        lines.append(f"| Integration type | {compat['integration_type']} |")
+        lines.append(
+            f"| Reuses | [{host.name}](#{host.name.lower().replace(' ', '-').replace('.', '')}) ({host.rel_dir}/) |"
+        )
+        lines.append(
+            f"| Evidence level | **{compat['evidence_level'].upper()}** — {EVIDENCE_LEVELS.get(compat['evidence_level'], '')} |"
+        )
+        lines.append(f"| Status | {mark} {en_word} |")
+        lines.append(f"| Documentation | [{compat['doc']}]({host.rel_dir}/{compat['doc']}) |")
+        if compat.get("demo"):
+            lines.append(
+                f"| Reproducible demo | [{compat['demo']}]({host.rel_dir}/{compat['demo']}) |"
+            )
+        logo_note = "Logo not shown: usage not authorised yet — pending the owner's decision."
+        lines.append(f"| Logo | ⚠ {logo_note} |")
+        if compat.get("limits"):
+            lines.append(f"\n🔴 {compat['limits']}")
+    return "\n".join(lines) + "\n"
+
+
 # Verification publique d un Evidence Pack. Texte MESURE le 2026-11-30 avec le
 # paquet que l index sert (0.4.2) et execute tel qu il est ecrit : voir
 # neomundi-devrel missions/e26-verificateur-042-20261130 et DEVREL-VERIF-20261130.
@@ -123,7 +313,12 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
     niveaux = "#maturité-et-niveau-de-preuve" if fr else "#maturity-and-evidence-level"
     badges = " ".join(
         [
-            f"[![]({shield('integrations', str(counts['active']), '0f766e')})]({catalogue})",
+            # 🔴 First badge, first number: the TOTAL qualified compatibilities
+            # (autonomous connectors + reuse), not the connector count alone.
+            # 2026-12-08 mission — commercial visibility of every obtained
+            # compatibility, not only of dedicated packages.
+            f"[![]({shield('qualified compatibilities', str(counts['total_qualified_compatibilities']), '0f766e')})]({catalogue})",
+            f"[![]({shield('connectors', str(counts['active']), '6b7280')})]({catalogue})",
             f"[![]({shield('evidence E2+', str(counts['evidence_e2_or_better']), '0f766e')})]({niveaux})",
             "[![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)]"
             "(https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)",
@@ -147,7 +342,7 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 **Mesurez le comportement des IA en continu.**{"  "}
 **Générez des preuves vérifiables à la demande.**
 
-Une API de mesure. {counts["active"]} intégrations — {counts["evidence_e2_or_better"]} au niveau de preuve E2+. Des preuves vérifiables.
+Une API de mesure. **{counts["total_qualified_compatibilities"]} compatibilités qualifiées** — {counts["active"]} connecteurs autonomes, {counts["compatibilities_qualified"]} obtenues par réutilisation — dont {counts["evidence_e2_or_better"] + counts["compatibilities_evidence_e2_or_better"]} au niveau de preuve E2+. Des preuves vérifiables.
 
 {badges}
 
@@ -219,7 +414,7 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 **Measure AI behavior continuously.**{"  "}
 **Generate verifiable evidence on demand.**
 
-One measurement API. {counts["active"]} integrations — {counts["evidence_e2_or_better"]} at evidence level E2+. Verifiable evidence.
+One measurement API. **{counts["total_qualified_compatibilities"]} qualified compatibilities** — {counts["active"]} autonomous connectors, {counts["compatibilities_qualified"]} obtained by reuse — of which {counts["evidence_e2_or_better"] + counts["compatibilities_evidence_e2_or_better"]} at evidence level E2+. Verifiable evidence.
 
 {badges}
 
@@ -723,7 +918,14 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
 
 ---
 """
-    sections = [header, _journey_table(active, fr=fr)]
+    sections = [
+        header,
+        _glance(active, fr=fr),
+        _journey_table(active, fr=fr),
+        _compat_table(active, fr=fr),
+    ]
+    for host, compat in _all_compatibilities(active):
+        sections.append(_compat_detail(host, compat, fr=fr))
     for integration in active + archived:
         sections.append(_catalog_entry(integration, fr=fr))
 
@@ -893,6 +1095,14 @@ def render_badges(active: list[Integration], archived: list[Integration]) -> dic
     """
     counts = as_json(active, archived)["counts"]
     out: dict[str, str] = {
+        "qualified-compatibilities.json": json.dumps(
+            {
+                "schemaVersion": 1,
+                "label": "qualified compatibilities",
+                "message": str(counts["total_qualified_compatibilities"]),
+                "color": "0f766e",
+            }
+        ),
         "library.json": json.dumps(
             {
                 "schemaVersion": 1,

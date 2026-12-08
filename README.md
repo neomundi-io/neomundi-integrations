@@ -11,9 +11,9 @@
 **Measure AI behavior continuously.**  
 **Generate verifiable evidence on demand.**
 
-One measurement API. 10 integrations — 9 at evidence level E2+. Verifiable evidence.
+One measurement API. **14 qualified compatibilities** — 10 autonomous connectors, 4 obtained by reuse — of which 9 at evidence level E2+. Verifiable evidence.
 
-[![](https://img.shields.io/badge/integrations-10-0f766e?style=flat-square)](CATALOG.md) [![](https://img.shields.io/badge/evidence_E2+-9-0f766e?style=flat-square)](#maturity-and-evidence-level) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
+[![](https://img.shields.io/badge/qualified_compatibilities-14-0f766e?style=flat-square)](CATALOG.md) [![](https://img.shields.io/badge/connectors-10-6b7280?style=flat-square)](CATALOG.md) [![](https://img.shields.io/badge/evidence_E2+-9-0f766e?style=flat-square)](#maturity-and-evidence-level) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
 
 **[Full catalogue](CATALOG.md)** · **[How maturity is decided](#maturity-and-evidence-level)** · **[Contribute](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 

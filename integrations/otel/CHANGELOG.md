@@ -17,11 +17,23 @@ No change to the package's code or public API, and no version bump.
   `request_id`, `trace_id` and `measurement_version` attached to a model's
   validation record through the official `validmind` SDK (2.15.0). E1 offline,
   local stub only; `validmind` is not added to any extra.
-- `tests/test_recipes.py`, three tests; the ValidMind one skips without
-  `validmind`, which is the case in CI.
+- **Credo AI recipe**, `examples/05_credoai_recipe.py`: the same three
+  references, plus a sha256 of the full record, attached as evidence on a
+  use-case control requirement and, separately, on a model, through the
+  official `pycredoai` SDK (1.5.1). E1 offline, local stub only; `pycredoai`
+  is not added to any extra. 13/13 criteria held. Consolidates what
+  devrel#300 (e35) had already qualified but had not surfaced here.
+- `tests/test_recipes.py`, five tests; the ValidMind one skips without
+  `validmind` and the two Credo AI ones skip without `pycredoai`, which is
+  the case in CI.
 - `opentelemetry-exporter-otlp-proto-http` in the `dev` and `examples` extras
   only. Runtime dependencies are unchanged.
-- README / README_FR "Recipes" section, LIMITATIONS §10.
+- README / README_FR "Recipes" section, LIMITATIONS §10–§11.
+- `value.compatibilities` in `INTEGRATION.yaml`: Fiddler, ValidMind and
+  Credo AI are now individually visible in the generated catalogue, with
+  their own benefit, evidence level and status — not only inside this
+  integration's own "Complements, does not replace" prose. Commercial
+  visibility mission, 2026-12-08.
 
 ## 0.2.0 — released 2026-11-28
 

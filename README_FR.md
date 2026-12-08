@@ -11,9 +11,9 @@
 **Mesurez le comportement des IA en continu.**  
 **Générez des preuves vérifiables à la demande.**
 
-Une API de mesure. 10 intégrations — 9 au niveau de preuve E2+. Des preuves vérifiables.
+Une API de mesure. **14 compatibilités qualifiées** — 10 connecteurs autonomes, 4 obtenues par réutilisation — dont 9 au niveau de preuve E2+. Des preuves vérifiables.
 
-[![](https://img.shields.io/badge/integrations-10-0f766e?style=flat-square)](CATALOG_FR.md) [![](https://img.shields.io/badge/evidence_E2+-9-0f766e?style=flat-square)](#maturité-et-niveau-de-preuve) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
+[![](https://img.shields.io/badge/qualified_compatibilities-14-0f766e?style=flat-square)](CATALOG_FR.md) [![](https://img.shields.io/badge/connectors-10-6b7280?style=flat-square)](CATALOG_FR.md) [![](https://img.shields.io/badge/evidence_E2+-9-0f766e?style=flat-square)](#maturité-et-niveau-de-preuve) [![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml) [![](https://img.shields.io/badge/licence-Apache----2.0-6b7280?style=flat-square)](LICENSE) [![](https://img.shields.io/badge/EU_AI_Act-Evidence_Pack-D4A545?style=flat-square)](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)
 
 **[Catalogue détaillé](CATALOG_FR.md)** · **[Comment la maturité est décidée](#maturité-et-niveau-de-preuve)** · **[Contribuer](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
 
