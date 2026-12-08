@@ -124,21 +124,27 @@ def _all_compatibilities(active: list[Integration]) -> list[tuple[Integration, d
     return [(i, c) for i in active for c in i.compatibilities]
 
 
-def _compat_row(host: Integration, compat: dict, *, fr: bool) -> str:
+def _compat_row(host: Integration, compat: dict, *, fr: bool, anchor_prefix: str = "") -> str:
+    """🔴 `anchor_prefix` points a row's links at the page that actually HOLDS
+    the anchors (CATALOG.md / CATALOG_FR.md): empty when this row renders
+    inside that same page, the catalogue's own filename when it renders
+    inside README.md / README_FR.md instead -- a bare `#anchor` there would
+    silently resolve to nothing, on the SAME page the link sits on."""
     mark, en_word, fr_word = _COMPAT_STATUS_MARK.get(
         compat["status"], ("🔴", compat["status"], compat["status"])
     )
     status_text = f"{mark} {fr_word if fr else en_word}"
     benefit = _first_sentence(str(compat.get("benefit_fr" if fr else "benefit", "")))
     anchor = _compat_anchor(f"{compat['name']} ({host.name})")
+    host_anchor = host.name.lower().replace(" ", "-").replace(".", "")
     return (
-        f"| **[{compat['name']}](#{anchor})** "
+        f"| **[{compat['name']}]({anchor_prefix}#{anchor})** "
         f"| {compat['category']} "
         f"| {benefit} "
         f"| {compat['integration_type']} "
         f"| **{compat['evidence_level'].upper()}** "
         f"| {status_text} "
-        f"| [{host.name}](#{host.name.lower().replace(' ', '-').replace('.', '')}) |"
+        f"| [{host.name}]({anchor_prefix}#{host_anchor}) |"
     )
 
 
@@ -195,7 +201,11 @@ def _glance(
     return f"{title}\n\n| | |\n| --- | --- |\n{body}\n\n---\n"
 
 
-def _compat_table(active: list[Integration], *, fr: bool) -> str:
+def _compat_table(active: list[Integration], *, fr: bool, anchor_prefix: str = "") -> str:
+    """🔴 `anchor_prefix`: see `_compat_row`. Pass the catalogue's own filename
+    when this table is embedded in README.md / README_FR.md, so every link
+    crosses into CATALOG.md / CATALOG_FR.md instead of resolving against the
+    README's own (non-existent) anchors."""
     pairs = _all_compatibilities(active)
     title = (
         "## Compatibilités obtenues par réutilisation — visibles individuellement"
@@ -205,17 +215,28 @@ def _compat_table(active: list[Integration], *, fr: bool) -> str:
     if not pairs:
         body = "_Aucune pour l'instant._" if fr else "_None yet._"
         return f"{title}\n\n{body}\n\n---\n"
+    # 🔴 "further down" / "plus bas" is only true on the catalogue's OWN page:
+    # embedded in README, the detail entry lives in another file entirely.
+    entry_location = (
+        "dans le catalogue détaillé"
+        if (fr and anchor_prefix)
+        else "plus bas"
+        if fr
+        else "in the full catalogue"
+        if anchor_prefix
+        else "further down"
+    )
     intro = (
         "**Une compatibilité obtenue en réutilisant un connecteur existant est une "
         "bonne décision d'architecture, et reçoit la même visibilité commerciale "
         "qu'un connecteur autonome — sans être présentée comme un paquet "
-        "indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, "
-        "plus bas, avec son bénéfice, sa preuve et son lien de démonstration."
+        f"indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, "
+        f"{entry_location}, avec son bénéfice, sa preuve et son lien de démonstration."
         if fr
         else "**A compatibility obtained by reusing an existing connector is a good "
         "architectural decision, and gets the same commercial visibility as an "
         "autonomous connector — without being presented as an independent "
-        "package when it is not one.** Each row has its own entry, further down, "
+        f"package when it is not one.** Each row has its own entry, {entry_location}, "
         "with its benefit, its evidence and a link to a runnable demonstration."
     )
     head = (
@@ -223,7 +244,7 @@ def _compat_table(active: list[Integration], *, fr: bool) -> str:
         if fr
         else "| Tool / Platform | Category | Benefit | Integration type | Evidence | Status | Via |"
     )
-    rows = [_compat_row(host, compat, fr=fr) for host, compat in pairs]
+    rows = [_compat_row(host, compat, fr=fr, anchor_prefix=anchor_prefix) for host, compat in pairs]
     return "\n".join(
         [
             title,
@@ -359,9 +380,11 @@ Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence P
 {_VERIFICATION_FR}
 ---
 
-## Intégrations disponibles
+## Intégrations disponibles — connecteurs autonomes
 
 {_table(active, fr=True)}
+
+{_compat_table(active, fr=True, anchor_prefix="CATALOG_FR.md")}
 
 {_render_quickstart(active, fr=True)}
 
@@ -431,9 +454,11 @@ What these integrations make possible at the end of the chain: **[an Evidence Pa
 {_VERIFICATION_EN}
 ---
 
-## Available integrations
+## Available integrations — autonomous connectors
 
 {_table(active, fr=False)}
+
+{_compat_table(active, fr=False, anchor_prefix="CATALOG.md")}
 
 {_render_quickstart(active, fr=False)}
 
