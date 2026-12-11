@@ -24,7 +24,7 @@ Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integ
 Repository = "https://github.com/neomundi-io/neomundi-integrations"
 
 [tool.setuptools]
-packages = ["neomundi_dify"]
+packages = ["dify_neomundi"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

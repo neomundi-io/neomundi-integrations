@@ -14,7 +14,7 @@ technology:
 
 package:
   name: dify-neomundi
-  import_name: neomundi_dify
+  import_name: dify_neomundi
   version: 0.1.0
   # Distributed as a Dify Marketplace plugin (.difypkg), not on PyPI.
   # `none` until the Marketplace really lists it.

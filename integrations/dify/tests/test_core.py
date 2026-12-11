@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from neomundi_dify import core  # noqa: E402
+from dify_neomundi import core  # noqa: E402
 
 KEY = "ct_live_secret_value_123"
 

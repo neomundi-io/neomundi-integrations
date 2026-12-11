@@ -54,6 +54,29 @@ def test_manifest_declares_what_the_marketplace_checks():
         "translation",
     }
     assert 1 <= len(m["tags"]) <= 3 and set(m["tags"]) <= allowed
+    # The packager (dify-plugin-daemon 0.6.17) accepts fewer tags than the curation policy lists.
+    packager = {
+        "search",
+        "image",
+        "videos",
+        "weather",
+        "finance",
+        "design",
+        "travel",
+        "social",
+        "news",
+        "medical",
+        "productivity",
+        "education",
+        "business",
+        "entertainment",
+        "utilities",
+        "agent",
+        "rag",
+        "other",
+        "trigger",
+    }
+    assert set(m["tags"]) <= packager
     assert m["meta"]["runner"]["version"] == "3.12"
 
 
@@ -91,7 +114,7 @@ def run_tool(params: dict, credentials: dict):
 
 
 def test_tool_runs_without_a_key_and_sends_nothing(monkeypatch):
-    from neomundi_dify import core
+    from dify_neomundi import core
 
     monkeypatch.setattr(core, "_default_opener", lambda *a: pytest.fail("a socket was opened"))
     monkeypatch.setattr(
@@ -120,7 +143,7 @@ def test_tool_names_a_missing_count():
 
 def test_guard_really_trips_when_a_key_is_set(monkeypatch):
     """The no-socket guard above is not vacuous: with a key, the same guard fires."""
-    from neomundi_dify import core
+    from dify_neomundi import core
 
     monkeypatch.setattr(
         core, "_default_opener", lambda *a: (_ for _ in ()).throw(RuntimeError("socket"))

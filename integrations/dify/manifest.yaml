@@ -31,6 +31,6 @@ network:
   domains:
     - api.neomundi.io
 verified: false
+# Tags accepted by the Dify packager (dify-plugin-daemon manifest_entities/tags.go).
 tags:
-  - llm
-  - devtools
+  - business
