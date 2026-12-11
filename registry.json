@@ -4,7 +4,7 @@
   "counts": {
     "active": 13,
     "archived": 0,
-    "evidence_e2_or_better": 12,
+    "evidence_e2_or_better": 13,
     "published": 8,
     "quickstart_without_key": 12,
     "total_qualified_compatibilities": 17,
@@ -52,13 +52,13 @@
       },
       "maturity": "experimental",
       "evidence": {
-        "level": "e1",
+        "level": "e2",
         "offline_tests": 32,
-        "real_observations": 0,
-        "observations_verified_persisted": 0,
-        "cost_chf": 0.0,
-        "proof": null,
-        "reason": "Twenty-four deterministic offline tests, no credential and no socket: crewai itself is NOT imported by the suite -- the event bus and the two event classes are injected -- so the layer is provable without the host. The tests guard what matters most: the span never asserts the served model, because CrewAI does not publish it; the submitted count comes from the provider's usage payload and never from a span; the one-slot mailbox refuses rather than overwrites and counts refusals; and wiring is REFUSED when CrewAI already writes spans into the target provider, which would give not_submitted_ambiguous_spans. The chain was additionally run end to end against crewai 1.15.45 with a local stub provider over real HTTP: the chain DECIDED -- not_submitted_local_only rather than not_submitted_no_genai_span -- with a token count of 40, exactly what the provider declared. Eight further tests cover the per-provider usage aliases found by reading crewAIInc/crewAI#8197: Gemini publishes no total_tokens at all, Bedrock's aliases are missing from the host normaliser so its usage reads all-zero, and a partial payload makes the normaliser RECONSTITUTE a total the provider never published. In the last three cases the connector declares None, never a zero and never a reconstituted total. No real provider call has been made."
+        "real_observations": 3,
+        "observations_verified_persisted": 3,
+        "cost_chf": 0.09,
+        "proof": "evidence/e2_qualification_20261211T172149Z.json",
+        "reason": "Twenty-four deterministic offline tests, no credential and no socket: crewai itself is NOT imported by the suite -- the event bus and the two event classes are injected -- so the layer is provable without the host. The tests guard what matters most: the span never asserts the served model, because CrewAI does not publish it; the submitted count comes from the provider's usage payload and never from a span; the one-slot mailbox refuses rather than overwrites and counts refusals; and wiring is REFUSED when CrewAI already writes spans into the target provider, which would give not_submitted_ambiguous_spans. The chain was additionally run end to end against crewai 1.15.45 with a local stub provider over real HTTP: the chain DECIDED -- not_submitted_local_only rather than not_submitted_no_genai_span -- with a token count of 40, exactly what the provider declared. Eight further tests cover the per-provider usage aliases found by reading crewAIInc/crewAI#8197: Gemini publishes no total_tokens at all, Bedrock's aliases are missing from the host normaliser so its usage reads all-zero, and a partial payload makes the normaliser RECONSTITUTE a total the provider never published. In the last three cases the connector declares None, never a zero and never a reconstituted total. On 2026-12-11 the chain then ran against a REAL model (crewai 1.15.51, crewai.LLM on a local Ollama server): three crew tasks submitted on the service verification account and re-read as persisted at measurement 3.8.0, for 0.09 CHF. That run also found that OTEL_SDK_DISABLED, which the example used to silence CrewAI's product telemetry, turns the application's TracerProvider into a no-op too, so every call was refused as not_submitted_no_genai_span; the example, the notebook and the wiring error now name CREWAI_DISABLE_TELEMETRY instead."
       },
       "compatibility": {
         "python": [
@@ -84,7 +84,7 @@
         "requires": [
           "otel-neomundi>=0.2.0,<0.3 -- the Outcome, the closed refusal set and the decision live there and are never copied here"
         ],
-        "measurement_version_verified": "none (E1)"
+        "measurement_version_verified": "3.8.0 (E2, 2026-12-11)"
       },
       "value": {
         "host_keeps": "CrewAI keeps the crew, the agents, the tasks, the event bus and its own product telemetry. Nothing is replaced and no model call is rewritten, blocked or read.",
@@ -131,8 +131,8 @@
           "qualification": "declared"
         },
         "without_key": {
-          "text": "Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E1, with no real execution.",
-          "text_fr": "Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32 épreuves hors ligne existent dans le dépôt, au niveau de preuve E1, sans aucune exécution réelle.",
+          "text": "Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E2 (three real model calls measured on 2026-12-11).",
+          "text_fr": "Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32 épreuves hors ligne existent dans le dépôt, au niveau de preuve E2 (trois vrais appels de modèle mesurés le 2026-12-11).",
           "qualification": "to_qualify"
         },
         "you_will_see": {
@@ -146,9 +146,9 @@
           "qualification": "to_qualify"
         },
         "api_unlocks": {
-          "text": "The measurement of every crew task, to be qualified against a real execution.",
-          "text_fr": "La mesure de chaque tâche d'équipage, à qualifier contre une exécution réelle.",
-          "qualification": "to_qualify"
+          "text": "The measurement of every model call a crew task makes, submitted and re-read as persisted against a real model on 2026-12-11.",
+          "text_fr": "La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11.",
+          "qualification": "declared"
         },
         "quickstart": {
           "path": "README.md",

@@ -121,7 +121,8 @@ def _refuser_la_double_instrumentation(tracer_provider: Any) -> None:
             f"({', '.join(suspects)}). Two model spans in one interaction give "
             "`not_submitted_ambiguous_spans`: the right refusal, but a lost "
             "measurement. Use a provider CrewAI does not write to, or disable "
-            "its tracing (OTEL_SDK_DISABLED=true)."
+            "its tracing (CREWAI_DISABLE_TELEMETRY=true -- not OTEL_SDK_DISABLED, "
+            "which also silences this provider)."
         )
 
 

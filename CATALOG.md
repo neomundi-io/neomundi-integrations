@@ -16,7 +16,7 @@
 | 🟢 **Total qualified compatibilities** | 17 |
 | Autonomous connectors (dedicated package) | 13 |
 | Published packages (PyPI / npm) | 8 |
-| Integrations with E2+ evidence | 12 connector(s) + 0 compatibility(ies) |
+| Integrations with E2+ evidence | 13 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -29,7 +29,7 @@
 
 | SDK / Connector | What you can connect | What you can do with no API key | What you will see | What you will get | What the NeoMundi API unlocks | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
-| **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | 🔴 The measurement of every crew task, to be qualified against a real execution. | 🔴 [key required](integrations/crewai/README.md) |
+| **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | ⚠ The measurement of every model call a crew task makes, submitted and re-read as persisted against a real model on 2026-12-11. | 🔴 [key required](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | 🟢 Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read. | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. | 🟢 The measurement result handed back to the agent in its own context, readable by the model. | ⚠ An ADK agent that can react to its own measurement, and not merely be observed. | 🟢 The measurement the agent consumes: without it, the callbacks have nothing to hand it. | ⚠ [no key needed](integrations/adk/README.md#use) |
 | **[LangChain](#langchain)** | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
@@ -143,10 +143,10 @@
 | | |
 | --- | --- |
 | What you can connect | ⚠ CrewAI crews, through its event listeners. |
-| What you can do with no API key | 🔴 Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E1, with no real execution. |
+| What you can do with no API key | 🔴 Nothing is testable from PyPI: the package is not published there. 32 offline tests exist in the repository, at evidence level E2 (three real model calls measured on 2026-12-11). |
 | What you will see | 🔴 To qualify. No claim is carried here before publication. |
 | What you will get | 🔴 To qualify. |
-| What the NeoMundi API unlocks | 🔴 The measurement of every crew task, to be qualified against a real execution. |
+| What the NeoMundi API unlocks | ⚠ The measurement of every model call a crew task makes, submitted and re-read as persisted against a real model on 2026-12-11. |
 | Quick Start | 🔴 [requires a key](integrations/crewai/README.md) |
 | Qualified on | 2026-12-03 |
 
@@ -155,14 +155,14 @@
 | Package | `crewai-neomundi` 0.1.0 |
 | Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'` |
 | Maturity | experimental |
-| Evidence level | **E1** — offline tests, green across platforms |
+| Evidence level | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Platforms | linux, macos, windows |
 | Target verified | `crewai` 1.15.47 (bounds 1.15.46 → <2.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.2.0 |
-| `measurement_version` verified | **none (E1)** |
+| `measurement_version` verified | **3.8.0 (E2, 2026-12-11)** |
 | Offline tests | 32 |
-| Real observations | 0, of which 0 re-read as persisted |
+| Real observations | 3, of which 3 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-11-29 |
 

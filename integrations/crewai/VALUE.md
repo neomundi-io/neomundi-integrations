@@ -7,7 +7,9 @@ télémétrie produit**. Rien n'est remplacé. **Aucun appel de modèle n'est
 réécrit, bloqué ni lu.**
 
 ⚠ La télémétrie produit de CrewAI part vers **son** collecteur et se coupe par
-`OTEL_SDK_DISABLED`. **Ce paquet n'y touche pas.**
+`CREWAI_DISABLE_TELEMETRY=true`. **Ce paquet n'y touche pas.** 🔴 Pas par
+`OTEL_SDK_DISABLED` : cette variable éteint aussi le `TracerProvider` de
+l'application, donc la mesure (constaté le 2026-12-11).
 
 ## 🔴 Ce que NeoMundi ajoute — et la première ligne est inattendue
 

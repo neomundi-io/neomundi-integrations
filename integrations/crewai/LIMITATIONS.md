@@ -1,11 +1,29 @@
 # Limites de `crewai-neomundi`
 
-> **Niveau de preuve E1 · maturité experimental.**
-> 🔴 **Aucun appel à un fournisseur réel n'a eu lieu.**
+> **Niveau de preuve E2 · maturité experimental.**
+> Trois vrais appels de modèle mesurés le 2026-12-11, sur une seule forme de
+> fournisseur.
 
 ---
 
-## 1. 🔴 Ce que E1 signifie ici, exactement
+## 1. 🟢 Ce que E2 couvre ici, exactement
+
+Le 2026-12-11, trois équipages CrewAI à un agent (`crewai 1.15.51`) ont appelé
+un **vrai modèle** : `crewai.LLM` pointé sur un serveur Ollama local
+(`llama3.2:3b`). Le listener a émis le span GenAI et déclaré le total publié
+par le fournisseur ; `otel-neomundi` a soumis par le client SDK ; **3/3 relus
+comme enregistrés**, mesure 3.8.0
+(`evidence/e2_qualification_20261211T172149Z.json`).
+
+🔴 **Non exercés** : un fournisseur hébergé (OpenAI, Anthropic, Gemini,
+Bedrock…), les outils, les équipages multi-agents, le streaming.
+
+🔴 **Piège constaté pendant ce passage** : `OTEL_SDK_DISABLED=true`, que
+l'exemple employait pour couper la télémétrie produit de CrewAI, éteint aussi
+le `TracerProvider` de l'application — chaque appel finissait en
+`not_submitted_no_genai_span`. Utiliser `CREWAI_DISABLE_TELEMETRY=true`.
+
+### Avant E2 : la suite hors ligne
 
 **Vingt-quatre tests déterministes, hors ligne, sans identifiant et sans
 socket.** `crewai` **n'est pas importé** par la suite : le bus et les deux

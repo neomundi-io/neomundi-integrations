@@ -1,0 +1,75 @@
+{
+  "proof": "crewai-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-11T17:21:06.017570+00:00",
+  "finished_utc": "2026-12-11T17:21:16.063365+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "crewai listen() + otel NeoMundiSpanProcessor (crewai 1.15, SDK client) <- one-agent Crew <- crewai.LLM -> ollama /v1",
+  "authorisation": {
+    "authorised_by": "Sebastien (chat 2026-12-11: 'Oui, lance crewAI')",
+    "budget_chf": 0.15,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "crewai-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0.0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "real_crew_1",
+      "status": "not_submitted_local_only",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 4226.7789,
+      "token_count": 125,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "reason": "submit=False: nothing left the process"
+    },
+    {
+      "phase": "real_crew_2",
+      "status": "not_submitted_local_only",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2429.2768,
+      "token_count": 137,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "reason": "submit=False: nothing left the process"
+    },
+    {
+      "phase": "real_crew_3",
+      "status": "not_submitted_local_only",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 602.6993,
+      "token_count": 107,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": null,
+      "reason": "submit=False: nothing left the process"
+    },
+    {
+      "phase": "mailbox",
+      "submitted": false,
+      "status": "mailbox_refusals",
+      "reason": "0 interaction(s) refused by the one-slot mailbox"
+    }
+  ],
+  "readback": [],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

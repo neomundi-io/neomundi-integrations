@@ -15,7 +15,11 @@ import os
 
 # 🟢 La telemetrie produit de CrewAI est coupee : cet exemple ne doit rien
 # envoyer chez un tiers.
-os.environ.setdefault("OTEL_SDK_DISABLED", "true")
+# 🔴 PAS `OTEL_SDK_DISABLED` : il eteint aussi le TracerProvider de
+# l'application, donc le span du listener -- chaque appel finissait en
+# `not_submitted_no_genai_span`. Mesure le 2026-12-11 sur un vrai modele.
+os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
+os.environ.setdefault("CREWAI_DISABLE_TRACKING", "true")
 
 from opentelemetry.sdk.trace import TracerProvider  # noqa: E402
 from otel_neomundi import NeoMundiSpanProcessor  # noqa: E402
