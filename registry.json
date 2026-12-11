@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 11,
+    "active": 12,
     "archived": 0,
     "evidence_e2_or_better": 9,
     "published": 8,
-    "quickstart_without_key": 10,
-    "total_qualified_compatibilities": 15,
-    "autonomous_connectors": 11,
+    "quickstart_without_key": 11,
+    "total_qualified_compatibilities": 16,
+    "autonomous_connectors": 12,
     "compatibilities_via_reuse": 4,
     "compatibilities_qualified": 4,
     "compatibilities_in_progress": 0,
@@ -170,6 +170,133 @@
       "directory": "integrations/crewai",
       "archived": false,
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'"
+    },
+    {
+      "slug": "dify",
+      "name": "Dify",
+      "technology": {
+        "name": "Dify",
+        "homepage": "https://dify.ai/",
+        "what_it_is": "An open-source platform for building LLM apps, workflows and agents in a visual editor, extended through the Dify Marketplace of plugins."
+      },
+      "package": {
+        "name": "dify-neomundi",
+        "import_name": "neomundi_dify",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": null
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 32,
+        "real_observations": 0,
+        "observations_verified_persisted": 0
+      },
+      "compatibility": {
+        "python": [
+          "3.12"
+        ],
+        "platforms": [
+          "linux"
+        ],
+        "target": {
+          "name": "dify_plugin",
+          "min": "0.11.1",
+          "max": "<0.12",
+          "verified": "0.11.1"
+        },
+        "neomundi_sdk": {
+          "min": "none -- standard-library HTTP, by the Marketplace's dependency rule",
+          "verified": "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
+        },
+        "measurement_version_verified": "none yet"
+      },
+      "value": {
+        "host_keeps": "Dify keeps the apps, workflows, LLM nodes, model providers, logs and its own tracing integrations. No model call is rewritten, blocked or delayed.",
+        "neomundi_adds": "Signed, independently verifiable behavioural measurement of each LLM call a workflow makes, returned as workflow variables (request_id, decision, stability score) that the workflow can branch on with no code.",
+        "complements_not_replaces": [
+          "Langfuse",
+          "LangSmith",
+          "Arize Phoenix"
+        ],
+        "typical_use": [
+          "Detect a behavioural drift of a production workflow that latency, cost and error rate do not show.",
+          "Branch a workflow on its own measurement, with no code.",
+          "Answer an audit with signed records instead of log lines you assert yourself."
+        ]
+      },
+      "entrypoint": {
+        "kind": "tool",
+        "symbol": "neomundi/measure_llm_call",
+        "snippet": "# In the Dify workflow editor:\n#   Start -> LLM -> NeoMundi: Measure an LLM call -> End\n# Map: Model answer <- LLM.text, Total tokens <- LLM.usage.total_tokens,\n#      Latency (seconds) <- LLM.usage.latency, Run id <- sys.workflow_run_id\n# No key configured: nothing is sent, nothing is billed.\n"
+      },
+      "signals_surfaced": [
+        "decision",
+        "decision_basis",
+        "measurement_status",
+        "stability_score",
+        "measurement_context_id"
+      ],
+      "refusals": [
+        "No token count was mapped, so nothing is submitted and nothing is estimated.",
+        "The token count is not a positive integer, so it is refused rather than corrected.",
+        "No latency was mapped, so nothing is submitted; a latency is never invented.",
+        "The answer is empty, so there is no model call to measure.",
+        "Sampling excluded the run, so no socket opens and nothing is billed.",
+        "The measurement API refused or could not be reached, so the failure is named and the key never shown."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. Without a key, with Submit off, or outside the sample, nothing is sent and nothing is billed."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-11",
+        "connect": {
+          "text": "Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code.",
+          "text_fr": "Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket.",
+          "text_fr": "Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary.",
+          "text_fr": "Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé d'une ligne.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly.",
+          "text_fr": "Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable.",
+          "text_fr": "La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/00_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": null,
+      "last_verified": "2026-12-11",
+      "directory": "integrations/dify",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/dify'"
     },
     {
       "slug": "adk",

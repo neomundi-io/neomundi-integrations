@@ -1,0 +1,100 @@
+identity:
+  name: measure_llm_call
+  author: neomundi
+  label:
+    en_US: Measure an LLM call
+description:
+  human:
+    en_US: "Measure the call an LLM node just made: map its text and usage, and get a signed NeoMundi measurement, or the named reason nothing was sent."
+  llm: "Submit one finished LLM call (answer, prompt, model, real token count and latency) to NeoMundi for behavioural measurement. Returns request_id, decision and stability score, or a named refusal when the count or latency is missing. Never estimates a token count."
+parameters:
+  - name: llm_response
+    type: string
+    required: true
+    label:
+      en_US: Model answer
+    human_description:
+      en_US: "The LLM node's text output."
+    llm_description: "The model's answer to measure."
+    form: llm
+  - name: llm_prompt
+    type: string
+    required: false
+    label:
+      en_US: Prompt
+    human_description:
+      en_US: "The prompt sent to the model (optional)."
+    llm_description: "The prompt that produced the answer."
+    form: llm
+  - name: total_tokens
+    type: number
+    required: false
+    label:
+      en_US: Total tokens
+    human_description:
+      en_US: "The LLM node's usage.total_tokens. Missing or zero is refused by name, never estimated."
+    form: form
+  - name: latency_seconds
+    type: number
+    required: false
+    label:
+      en_US: Latency (seconds)
+    human_description:
+      en_US: "The LLM node's usage.latency, in seconds as Dify publishes it."
+    form: form
+  - name: model_name
+    type: string
+    required: false
+    label:
+      en_US: Model name
+    human_description:
+      en_US: "The model the LLM node used (optional)."
+    form: form
+  - name: submit
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Submit
+    human_description:
+      en_US: "Off: prepare the measurement and send nothing (free). On: submit it (billed). Without an API key nothing is ever sent."
+    form: form
+  - name: sample_rate
+    type: number
+    required: false
+    default: 1
+    min: 0
+    max: 1
+    label:
+      en_US: Sample rate
+    human_description:
+      en_US: "Share of runs to measure, from 0 to 1. The choice is deterministic in the run id, so a run is always measured or always skipped."
+    form: form
+  - name: run_id
+    type: string
+    required: false
+    label:
+      en_US: Run id
+    human_description:
+      en_US: "Used for deterministic sampling. Map sys.workflow_run_id."
+    form: form
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    submitted:
+      type: boolean
+    reason:
+      type: string
+    request_id:
+      type: string
+    decision:
+      type: string
+    measurement_status:
+      type: string
+    stability_score:
+      type: number
+extra:
+  python:
+    source: tools/measure_llm_call.py

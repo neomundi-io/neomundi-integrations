@@ -1,0 +1,78 @@
+# Builds the Dify Marketplace package (.difypkg) of integrations/dify and runs
+# the checks the Marketplace runs on a submission, with Dify's own tools:
+#   - the packager of langgenius/dify-plugin-daemon (`plugin package`);
+#   - langgenius/dify-marketplace-toolkit: validate-difypkg.py (package rules)
+#     and test-plugin-install.py (the plugin starts and registers).
+# Mirrors langgenius/dify-plugins/.github/workflows/pre-check-plugin.yaml.
+# The package is kept as an artifact: it is the file submitted to the
+# Marketplace. Nothing here publishes anything.
+name: Dify package
+
+on:
+  pull_request:
+    paths: ["integrations/dify/**", ".github/workflows/dify-package.yml"]
+  push:
+    branches: [main]
+    paths: ["integrations/dify/**", ".github/workflows/dify-package.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PLUGIN_DIR: integrations/dify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline tests
+        working-directory: integrations/dify
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          pytest -q
+
+      - name: Dify packager and Marketplace toolkit
+        run: |
+          gh release download -R langgenius/dify-plugin-daemon --pattern "dify-plugin-linux-amd64" --dir "$RUNNER_TEMP/dify"
+          chmod +x "$RUNNER_TEMP/dify/dify-plugin-linux-amd64"
+          gh repo clone langgenius/dify-marketplace-toolkit "$RUNNER_TEMP/toolkit" -- --depth 1
+          python -m pip install requests
+
+      - name: Package
+        run: |
+          version=$(python -c "import yaml;print(yaml.safe_load(open('$PLUGIN_DIR/manifest.yaml'))['version'])")
+          out="$RUNNER_TEMP/neomundi-$version.difypkg"
+          "$RUNNER_TEMP/dify/dify-plugin-linux-amd64" plugin package "$PLUGIN_DIR" -o "$out"
+          echo "PKG=$out" >> "$GITHUB_ENV"
+          echo "### Package contents" >> "$GITHUB_STEP_SUMMARY"
+          python -m zipfile -l "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Marketplace package validation
+        run: |
+          python "$RUNNER_TEMP/toolkit/validator/validate-difypkg.py" "$PKG" \
+            --pr-body-file "$PLUGIN_DIR/MARKETPLACE_PR.md" \
+            --output-dir "$RUNNER_TEMP/report"
+          cat "$RUNNER_TEMP"/report/*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Plugin install test
+        run: |
+          mkdir -p "$RUNNER_TEMP/unpacked" && cd "$RUNNER_TEMP/unpacked" && python -m zipfile -e "$PKG" .
+          python -m venv .venv && . .venv/bin/activate
+          pip install -r requirements.txt
+          INSTALL_METHOD=serverless SERVERLESS_PORT=8080 SERVERLESS_HOST=0.0.0.0 \
+            timeout 300 python3 "$RUNNER_TEMP/toolkit/validator/test-plugin-install.py" -d .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dify-difypkg
+          path: ${{ env.PKG }}
+          if-no-files-found: error
