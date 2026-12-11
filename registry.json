@@ -574,7 +574,7 @@
       "maturity": "experimental",
       "evidence": {
         "level": "e2",
-        "offline_tests": 43,
+        "offline_tests": 45,
         "real_observations": 3,
         "observations_verified_persisted": 3,
         "cost_chf": 0.09,
