@@ -2,7 +2,7 @@
 
 ## 1. Evidence level E2 — and what it does not cover
 
-45 offline tests run the component with LangFlow's own classes (`lfx` 1.14)
+51 offline tests run the component with LangFlow's own classes (`lfx` 1.14)
 and check that LangFlow's own folder loader builds it. On 2026-12-11, three
 real model calls (`ChatOpenAI` on a local Ollama server, `llama3.2:3b`) were
 made, timed and measured by the component, submitted through its own

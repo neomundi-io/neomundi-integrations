@@ -68,7 +68,7 @@ not self-service today.
 | NeoMundi API Key | optional | none: free local mode |
 | Send Measurement | off: prepare locally, send nothing | on |
 | Sample Rate | share of runs measured, 0 to 1 | 1 |
-| Run Id | sampling key: same id, same decision | none |
+| Run Id | sampling key: same id, same decision; without one, a random draw at the rate | none |
 
 ## What you get back
 
