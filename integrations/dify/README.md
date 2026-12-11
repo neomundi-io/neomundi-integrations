@@ -87,5 +87,5 @@ See [PRIVACY.md](PRIVACY.md). With a key and Submit on, the answer, the prompt
 
 ```bash
 pip install dify_plugin==0.11.1 pytest
-pytest tests        # 32 offline tests: no Dify host, no key, no socket
+pytest tests        # 33 offline tests: no Dify host, no key, no socket
 ```

@@ -1,0 +1,113 @@
+{
+  "proof": "dify-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-11T12:39:17.139578+00:00",
+  "finished_utc": "2026-12-11T12:39:38.956704+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "dify MeasureLlmCallTool (dify_plugin 0.11.1, own transport) <- ollama /v1/chat/completions",
+  "authorisation": {
+    "authorised_by": "Sebastien (2026-12-11, chat: 'Dify doit passer de E1 a E2'); second run, the first one (0.09 CHF) could not re-read",
+    "budget_chf": 0.21,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "dify-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "real_call_1",
+      "submitted": true,
+      "request_id": "569048a0-65dd-4e6a-a899-a84e363a3c2e",
+      "latency_ms": 4650.8,
+      "token_count": 82,
+      "provider_usage": {
+        "prompt_tokens": 41,
+        "completion_tokens": 41,
+        "total_tokens": 82
+      },
+      "status": "submitted",
+      "decision": "ALLOW",
+      "measurement_status": "complete",
+      "stability_score": 0.92165,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "real_call_2",
+      "submitted": true,
+      "request_id": "8bf7a14a-bafb-46d9-a899-055c8b9117ba",
+      "latency_ms": 3472.9,
+      "token_count": 65,
+      "provider_usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 25,
+        "total_tokens": 65
+      },
+      "status": "submitted",
+      "decision": "ALLOW",
+      "measurement_status": "complete",
+      "stability_score": 0.93585,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "real_call_3",
+      "submitted": true,
+      "request_id": "14caee30-8b1b-4a75-b7b7-a2a3c4fd284d",
+      "latency_ms": 2311.2,
+      "token_count": 43,
+      "provider_usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 3,
+        "total_tokens": 43
+      },
+      "status": "submitted",
+      "decision": "FLAG",
+      "measurement_status": "complete",
+      "stability_score": 0.472617,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "refusal_no_token_count",
+      "submitted": false,
+      "request_id": null,
+      "token_count": null,
+      "status": "not_submitted_no_token_count",
+      "reason": "No token count was supplied. Map the LLM node's usage.total_tokens; a count is never estimated here."
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "569048a0-65dd-4e6a-a899-a84e363a3c2e",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "8bf7a14a-bafb-46d9-a899-055c8b9117ba",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "14caee30-8b1b-4a75-b7b7-a2a3c4fd284d",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

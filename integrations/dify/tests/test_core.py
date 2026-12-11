@@ -196,3 +196,13 @@ def test_non_json_body_is_refused():
 def test_summary_names_the_refusal():
     out = core.measure(good_call(total_tokens=None), core.Settings(), Recorder())
     assert core.NO_TOKEN_COUNT in core.summary(out)
+
+
+def test_extra_metadata_is_submitted_and_cannot_rename_the_integration():
+    opener = Recorder(FakeResponse({"request_id": "r"}))
+    settings = core.Settings(
+        api_key=KEY, metadata={"role": "devrel-verify", "integration": "spoof"}
+    )
+    core.measure(good_call(), settings, opener)
+    sent = json.loads(opener.requests[0][0].data)
+    assert sent["metadata"] == {"role": "devrel-verify", "integration": "dify-neomundi"}

@@ -1,0 +1,24 @@
+{
+  "note": "Free re-read (GET, not billed) of the 3 observations submitted by the FIRST E2 run (e2_qualification_20261211T123726Z.json), whose own re-read failed with a probe defect (gevent monkey-patch, see qualify.py). Not a proof on its own; the proof is the second run.",
+  "read_utc": "2026-12-11T12:39:51.083295+00:00",
+  "readback": [
+    {
+      "request_id": "954a70a0-46a6-4f3c-ab5f-94f64f058b56",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "a0f2a601-a969-4d45-9497-51ace65e7b76",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "d8776fe9-2072-4551-b4bc-cb9395d0a542",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ]
+}

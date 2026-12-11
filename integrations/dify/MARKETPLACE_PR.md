@@ -63,12 +63,13 @@ Built and checked in CI with Dify's own tools (`dify-plugin-daemon` packager, `d
 `validate-difypkg.py` and `test-plugin-install.py`): see the source repository's `Dify package` workflow.
 
 ```
-$ pytest integrations/dify        # 32 offline tests: no Dify host, no key, no socket
-32 passed
+$ pytest integrations/dify        # 33 offline tests: no Dify host, no key, no socket
+33 passed
 ```
 
 ## Reviewer notes
 
 Limitation, stated rather than hidden: the plugin has been exercised in-process with `dify_plugin` 0.11.1's own Tool
 and entity models, and its install test registers it with the plugin daemon, but it has not yet run inside a full
-Dify Community Edition server or on Dify Cloud. Measurement against the real API is the next step on our side.
+Dify Community Edition server or on Dify Cloud. Against the real API, three real model calls were measured through the
+plugin's own tool class and transport and re-read as persisted (NeoMundi measurement version 3.8.0).

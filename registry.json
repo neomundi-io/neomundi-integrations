@@ -4,7 +4,7 @@
   "counts": {
     "active": 12,
     "archived": 0,
-    "evidence_e2_or_better": 9,
+    "evidence_e2_or_better": 10,
     "published": 8,
     "quickstart_without_key": 11,
     "total_qualified_compatibilities": 16,
@@ -188,10 +188,13 @@
       },
       "maturity": "experimental",
       "evidence": {
-        "level": "e1",
-        "offline_tests": 32,
-        "real_observations": 0,
-        "observations_verified_persisted": 0
+        "level": "e2",
+        "offline_tests": 33,
+        "real_observations": 3,
+        "observations_verified_persisted": 3,
+        "cost_chf": 0.09,
+        "proof": "evidence/e2_qualification_20261211T123917Z.json",
+        "reason": "The first real run (evidence/e2_qualification_20261211T123726Z.json, 0.09 CHF) submitted three observations and could not re-read them: the probe imported dify_plugin, whose gevent monkey-patch broke the SDK client used for the re-read. The probe now runs the tool in a child process, as Dify runs plugins, and the run was repeated rather than patched. The first run's observations were later re-read for free (evidence/readback_first_run_20261211.json): persisted, 3.8.0."
       },
       "compatibility": {
         "python": [
@@ -210,7 +213,7 @@
           "min": "none -- standard-library HTTP, by the Marketplace's dependency rule",
           "verified": "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
         },
-        "measurement_version_verified": "none yet"
+        "measurement_version_verified": "3.8.0 (E2, 2026-12-11)"
       },
       "value": {
         "host_keeps": "Dify keeps the apps, workflows, LLM nodes, model providers, logs and its own tracing integrations. No model call is rewritten, blocked or delayed.",
@@ -275,7 +278,7 @@
         "api_unlocks": {
           "text": "The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable.",
           "text_fr": "La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable.",
-          "qualification": "to_qualify"
+          "qualification": "declared"
         },
         "quickstart": {
           "path": "examples/00_five_minutes_no_key.py",

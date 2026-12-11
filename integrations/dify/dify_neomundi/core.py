@@ -64,6 +64,9 @@ class Settings:
     base_url: str = DEFAULT_BASE_URL
     submit: bool = True
     sample_rate: float = 1.0
+    # Added to the submitted metadata. Not exposed in Dify: used by the E2
+    # probe to mark its observations as technical (role=devrel-verify).
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -148,7 +151,7 @@ def sampled_in(run_id: Any, rate: float) -> bool:
     return bucket / 2**64 < rate
 
 
-def build_body(call: Call, tokens: int, latency: float) -> dict:
+def build_body(call: Call, tokens: int, latency: float, extra: dict | None = None) -> dict:
     prompt = _as_text(call.prompt)
     response = _as_text(call.response) or ""
     model = _as_text(call.model_name)
@@ -164,7 +167,7 @@ def build_body(call: Call, tokens: int, latency: float) -> dict:
     body: dict = {"source_type": "llm", "mode": "OBS", "raw_metrics": raw, "llm_response": response}
     if prompt is not None:
         body["llm_prompt"] = prompt
-    body["metadata"] = {"integration": "dify-neomundi"}
+    body["metadata"] = {**(extra or {}), "integration": "dify-neomundi"}
     return body
 
 
@@ -194,7 +197,7 @@ def decide(call: Call, settings: Settings) -> tuple[Outcome | None, dict | None]
                 "a latency is never invented here."
             ),
         ), None
-    body = build_body(call, tokens, latency)
+    body = build_body(call, tokens, latency, settings.metadata)
     if not sampled_in(call.run_id, settings.sample_rate):
         return Outcome(
             SAMPLED_OUT, reason=f"Not in the {settings.sample_rate:.0%} sample for this run."

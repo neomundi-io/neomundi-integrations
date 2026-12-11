@@ -1,0 +1,92 @@
+{
+  "proof": "dify-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-11T12:36:33.145731+00:00",
+  "finished_utc": "2026-12-11T12:36:51.462370+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "dify MeasureLlmCallTool (dify_plugin 0.11.1, own transport) <- ollama /v1/chat/completions",
+  "authorisation": {
+    "authorised_by": "Sebastien (2026-12-11, chat: « Dify doit passer de E1 a E2 »)",
+    "budget_chf": 0.3,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "dify-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0.0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "real_call_1",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 10120.4,
+      "token_count": 90,
+      "provider_usage": {
+        "prompt_tokens": 41,
+        "completion_tokens": 49,
+        "total_tokens": 90
+      },
+      "status": "prepared_not_submitted",
+      "decision": null,
+      "measurement_status": null,
+      "stability_score": null,
+      "reason": "No NeoMundi API key is configured: nothing left this process and nothing was billed."
+    },
+    {
+      "phase": "real_call_2",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 5177.9,
+      "token_count": 89,
+      "provider_usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 49,
+        "total_tokens": 89
+      },
+      "status": "prepared_not_submitted",
+      "decision": null,
+      "measurement_status": null,
+      "stability_score": null,
+      "reason": "No NeoMundi API key is configured: nothing left this process and nothing was billed."
+    },
+    {
+      "phase": "real_call_3",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2441.7,
+      "token_count": 43,
+      "provider_usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 3,
+        "total_tokens": 43
+      },
+      "status": "prepared_not_submitted",
+      "decision": null,
+      "measurement_status": null,
+      "stability_score": null,
+      "reason": "No NeoMundi API key is configured: nothing left this process and nothing was billed."
+    },
+    {
+      "phase": "refusal_no_token_count",
+      "submitted": false,
+      "request_id": null,
+      "token_count": null,
+      "status": "not_submitted_no_token_count",
+      "reason": "No token count was supplied. Map the LLM node's usage.total_tokens; a count is never estimated here."
+    }
+  ],
+  "readback": [],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

@@ -24,13 +24,26 @@ package:
 maturity: experimental
 
 evidence:
-  # E1: the offline suite, green on CI. No real execution against the API,
-  # and no run inside a Dify server yet.
-  level: e1
+  # E2 on 2026-12-11: three real model calls (local Ollama, llama3.2:3b,
+  # provider usage block), each measured through the plugin's OWN tool class
+  # and transport, submitted to production on the service verification
+  # account (guard passed), and re-read as persisted at measurement 3.8.0.
+  # Not exercised: a Dify server (see LIMITATIONS.md).
+  level: e2
   # Counted with `pytest --collect-only -q`, not remembered.
-  offline_tests: 32
-  real_observations: 0
-  observations_verified_persisted: 0
+  offline_tests: 33
+  real_observations: 3
+  observations_verified_persisted: 3
+  cost_chf: 0.09
+  proof: evidence/e2_qualification_20261211T123917Z.json
+  reason: >-
+    The first real run (evidence/e2_qualification_20261211T123726Z.json,
+    0.09 CHF) submitted three observations and could not re-read them: the
+    probe imported dify_plugin, whose gevent monkey-patch broke the SDK
+    client used for the re-read. The probe now runs the tool in a child
+    process, as Dify runs plugins, and the run was repeated rather than
+    patched. The first run's observations were later re-read for free
+    (evidence/readback_first_run_20261211.json): persisted, 3.8.0.
 
 compatibility:
   # dify_plugin 0.11.1 requires Python 3.12, and Dify runs plugins on 3.12.
@@ -47,7 +60,7 @@ compatibility:
     # (POST /v1/govern) with the standard library, as the n8n node does.
     min: "none -- standard-library HTTP, by the Marketplace's dependency rule"
     verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
-  measurement_version_verified: none yet
+  measurement_version_verified: "3.8.0 (E2, 2026-12-11)"
 
 value:
   host_keeps: >-
@@ -142,7 +155,7 @@ developer_journey:
     text_fr: >-
       La mesure elle-même : les signaux, leur audit signé, et le `request_id`
       qui rend le résultat relisable.
-    qualification: to_qualify
+    qualification: declared
   quickstart:
     path: examples/00_five_minutes_no_key.py
     runs_without_key: true
