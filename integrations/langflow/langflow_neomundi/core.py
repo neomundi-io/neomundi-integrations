@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -42,8 +43,8 @@ TIMEOUT_S = 30
 SUBMITTED = "submitted"
 PREPARED = "prepared_not_submitted"
 SAMPLED_OUT = "not_submitted_sampled_out"
-NO_TOKEN_COUNT = "not_submitted_no_token_count"
-INVALID_TOKEN_COUNT = "not_submitted_invalid_token_count"
+NO_TOKEN_COUNT = "not_submitted_no_token_count"  # noqa: S105 -- a status name
+INVALID_TOKEN_COUNT = "not_submitted_invalid_token_count"  # noqa: S105 -- a status name
 NO_LATENCY = "not_submitted_no_latency"
 NOT_A_MODEL_CALL = "not_submitted_not_a_model_call"
 TRANSPORT_ERROR = "not_submitted_transport_error"
@@ -120,7 +121,7 @@ def token_count(value: Any) -> tuple[int | None, str | None]:
         number = float(value)
     except (TypeError, ValueError):
         return None, INVALID_TOKEN_COUNT
-    if number != number or number <= 0 or number != int(number):
+    if math.isnan(number) or number <= 0 or number != int(number):
         return None, INVALID_TOKEN_COUNT
     return int(number), None
 
@@ -135,7 +136,7 @@ def latency_ms(value: Any) -> float | None:
         seconds = float(value)
     except (TypeError, ValueError):
         return None
-    if seconds != seconds or seconds < 0 or seconds == float("inf"):
+    if math.isnan(seconds) or seconds < 0 or math.isinf(seconds):
         return None
     return round(seconds * 1000.0, 3)
 
@@ -222,7 +223,7 @@ def _default_opener(request: urllib.request.Request, timeout: float) -> Any:
 def submit(body: dict, settings: Settings, opener: Opener | None = None) -> Outcome:
     opener = opener or _default_opener
     base = (settings.base_url or DEFAULT_BASE_URL).rstrip("/")
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 -- https base, fixed by default
         base + GOVERN_PATH,
         data=json.dumps(body).encode("utf-8"),
         method="POST",
