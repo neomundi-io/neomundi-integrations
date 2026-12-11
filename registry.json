@@ -181,7 +181,7 @@
       },
       "package": {
         "name": "dify-neomundi",
-        "import_name": "neomundi_dify",
+        "import_name": "dify_neomundi",
         "version": "0.1.0",
         "published_on": "none",
         "pypi_url": null

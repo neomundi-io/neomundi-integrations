@@ -1,9 +1,9 @@
 from collections.abc import Generator
 from typing import Any
 
+from dify_neomundi import core
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
-from neomundi_dify import core
 
 
 class MeasureLlmCallTool(Tool):
