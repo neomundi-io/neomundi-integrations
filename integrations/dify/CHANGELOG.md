@@ -5,7 +5,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 0.1.0 — unreleased
 
-First version, evidence level E1.
+First version, evidence level E2: three real observations, re-read as persisted
+(measurement 3.8.0).
 
 ### Added
 

@@ -5,13 +5,18 @@ Each item was measured rather than assumed, on `dify_plugin` 0.11.1, on
 
 ---
 
-## 1. Evidence level E1: no real measurement yet
+## 1. Evidence level E2 — and what it does not cover
 
-32 offline tests: the measuring core against a recorded transport, and the
-plugin's own YAML files and tool class loaded with `dify_plugin`'s models.
-**No call has been submitted to the real API from this plugin**, and it has not
-yet run inside a Dify server. Reaching that is the E2 step, with the service
-verification account.
+33 offline tests, and on 2026-12-11 three real model calls (local Ollama,
+`llama3.2:3b`, provider usage block) measured through the plugin's own tool
+class and transport, submitted to production and re-read as persisted at
+measurement version 3.8.0 (0.09 CHF, `evidence/`).
+
+**Not exercised: a Dify server.** The tool class ran in its own process with
+`dify_plugin` 0.11.1's runtime objects, and the packaged plugin starts and
+registers under Dify's install test (`Dify package` workflow) — but no workflow
+has yet run it inside Dify Community Edition or Dify Cloud, so Dify's own
+parameter mapping and credential storage are not covered.
 
 ## 2. Dify may hand over an ESTIMATED token count, and the plugin cannot tell
 
@@ -33,14 +38,21 @@ Prefer providers that return a usage block.
 seconds; the plugin converts it to milliseconds and never adjusts it. It
 includes Dify's own overhead around the provider call.
 
-## 4. The key is not checked when saved
+## 4. A plugin process must not share an SDK client created before it
+
+Importing `dify_plugin` applies gevent's `monkey.patch_all`. Inside Dify this is
+harmless (each plugin runs in its own process), but a test harness that imports
+the plugin next to an HTTP client created earlier breaks that client; the E2
+probe paid this once and now runs the tool in a child process.
+
+## 5. The key is not checked when saved
 
 The only authenticated route is a billed measurement, so saving a credential
 does not call the API. A wrong key surfaces on the first submitted measurement
 as `not_submitted_transport_error` with HTTP 401 — the key is scrubbed from the
 message.
 
-## 5. One call per tool node
+## 6. One call per tool node
 
 The tool measures the call you map. An Agent node's inner model calls, or the
 calls of an iteration, are measured only if you map each one to a tool node.

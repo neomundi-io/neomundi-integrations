@@ -16,7 +16,7 @@
 | 🟢 **Total qualified compatibilities** | 16 |
 | Autonomous connectors (dedicated package) | 12 |
 | Published packages (PyPI / npm) | 8 |
-| Integrations with E2+ evidence | 9 connector(s) + 0 compatibility(ies) |
+| Integrations with E2+ evidence | 10 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -30,7 +30,7 @@
 | SDK / Connector | What you can connect | What you can do with no API key | What you will see | What you will get | What the NeoMundi API unlocks | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
 | **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | 🔴 The measurement of every crew task, to be qualified against a real execution. | 🔴 [key required](integrations/crewai/README.md) |
-| **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | 🔴 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
+| **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | 🟢 Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read. | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. | 🟢 The measurement result handed back to the agent in its own context, readable by the model. | ⚠ An ADK agent that can react to its own measurement, and not merely be observed. | 🟢 The measurement the agent consumes: without it, the callbacks have nothing to hand it. | ⚠ [no key needed](integrations/adk/README.md#use) |
 | **[LangChain](#langchain)** | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
 | **[Langfuse](#langfuse)** | 🟢 Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces. | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. | 🟢 The exact shape of the scores that would be written on your traces, without a single one being written. | 🟢 Certainty about what the bridge would add to your Langfuse project, before adding it. | 🟢 The scores themselves. | 🟢 [no key needed](integrations/langfuse/README.md#quickstart) |
@@ -198,7 +198,7 @@
 | What you can do with no API key | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. |
 | What you will see | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. |
 | What you will get | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. |
-| What the NeoMundi API unlocks | 🔴 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. |
+| What the NeoMundi API unlocks | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. |
 | Quick Start | ⚠ [runs with no key](integrations/dify/examples/00_five_minutes_no_key.py) |
 | Qualified on | 2026-12-11 |
 
@@ -207,14 +207,14 @@
 | Package | `dify-neomundi` 0.1.0 |
 | Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/dify'` |
 | Maturity | experimental |
-| Evidence level | **E1** — offline tests, green across platforms |
+| Evidence level | **E2** — plus real execution against production, proof committed |
 | Python | 3.12 |
 | Platforms | linux |
 | Target verified | `dify_plugin` 0.11.1 (bounds 0.11.1 → <0.12) |
 | NeoMundi SDK | ≥ none -- standard-library HTTP, by the Marketplace's dependency rule, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
-| `measurement_version` verified | **none yet** |
-| Offline tests | 32 |
-| Real observations | 0, of which 0 re-read as persisted |
+| `measurement_version` verified | **3.8.0 (E2, 2026-12-11)** |
+| Offline tests | 33 |
+| Real observations | 3, of which 3 re-read as persisted |
 | Metered | yes |
 | Delivered | None · last verified 2026-12-11 |
 

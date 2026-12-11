@@ -7,6 +7,9 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 
 
 class MeasureLlmCallTool(Tool):
+    # Extra submitted metadata; empty in Dify. The E2 probe subclasses it.
+    extra_metadata: dict = {}  # noqa: RUF012
+
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
         call = core.Call(
             response=tool_parameters.get("llm_response"),
@@ -21,6 +24,7 @@ class MeasureLlmCallTool(Tool):
             api_key=str(self.runtime.credentials.get("api_key") or ""),
             submit=tool_parameters.get("submit") is not False,
             sample_rate=1.0 if rate is None else float(rate),
+            metadata=dict(self.extra_metadata),
         )
         outcome = core.measure(call, settings)
         result = outcome.as_dict()
