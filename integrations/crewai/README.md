@@ -2,8 +2,9 @@
 
 > 🟢 **New here? Start with [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the whole path: exact versions, executable commands, measured outputs, the common errors — and 🔴 **which steps are still blocked, and why**.
 
-> **Evidence level E1 · maturity experimental**
-> Twenty-four offline tests. 🔴 **No real provider call has been made.**
+> **Evidence level E2 · maturity experimental**
+> 32 offline tests, and three real model calls (a local Ollama model through
+> `crewai.LLM`) measured and re-read as persisted on 2026-12-11.
 
 Measure the model calls of a **CrewAI** crew with NeoMundi, over OpenTelemetry.
 
@@ -86,5 +87,5 @@ lost measurement.
 
 ## Read before concluding
 
-[`LIMITATIONS.md`](LIMITATIONS.md) — what E1 means here, and the six things this
+[`LIMITATIONS.md`](LIMITATIONS.md) — what E2 covers here, and the six things this
 package does not establish.

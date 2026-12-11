@@ -1,5 +1,20 @@
 # Changelog
 
+## Non publiée — 2026-12-11
+
+### Qualified
+
+- 🟢 **E2** : trois vrais appels de modèle (`crewai.LLM` sur un modèle Ollama
+  local), 3/3 relus comme enregistrés, mesure 3.8.0, 0,09 CHF. `qualify.py`
+  est la sonde.
+
+### Fixed
+
+- 🔴 L'exemple et le notebook coupaient la télémétrie de CrewAI par
+  `OTEL_SDK_DISABLED`, qui éteint aussi le `TracerProvider` de l'application :
+  aucun appel n'était mesuré. Remplacé par `CREWAI_DISABLE_TELEMETRY`, et le
+  message du refus de double instrumentation ne conseille plus cette variable.
+
 ## Non publiée — 2026-11-30
 
 ### Changed

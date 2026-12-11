@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 17 |
 | Connecteurs autonomes (paquet dédié) | 13 |
 | Paquets publiés (PyPI / npm) | 8 |
-| Intégrations avec preuve E2+ | 12 connecteur(s) + 0 compatibilité(s) |
+| Intégrations avec preuve E2+ | 13 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -29,7 +29,7 @@
 
 | SDK / Connecteur | Ce que vous pouvez connecter | Ce que vous pouvez faire sans clé API | Ce que vous allez voir | Ce que vous allez obtenir | Ce que l'API NeoMundi débloque | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
-| **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | 🔴 La mesure de chaque tâche d'équipage, à qualifier contre une exécution réelle. | 🔴 [clé requise](integrations/crewai/README.md) |
+| **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. | 🔴 [clé requise](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | 🟢 Google ADK, par ses callbacks `before_agent` / `after_agent`, qui rendent au modèle un résultat qu'il peut lire. | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | 🟢 Le résultat de mesure remis à l'agent dans son propre contexte, lisible par le modèle. | ⚠ Un agent ADK qui peut réagir à sa propre mesure, et pas seulement être observé. | 🟢 La mesure que l'agent consomme : sans elle, les callbacks n'ont rien à lui rendre. | ⚠ [sans clé](integrations/adk/README.md#use) |
 | **[LangChain](#langchain)** | 🟢 Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. | ⚠ Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes. | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. | 🟢 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
@@ -143,10 +143,10 @@
 | | |
 | --- | --- |
 | Ce que vous pouvez connecter | ⚠ Les équipages CrewAI, par ses listeners d'événements. |
-| Ce que vous pouvez faire sans clé API | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32 épreuves hors ligne existent dans le dépôt, au niveau de preuve E1, sans aucune exécution réelle. |
+| Ce que vous pouvez faire sans clé API | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32 épreuves hors ligne existent dans le dépôt, au niveau de preuve E2 (trois vrais appels de modèle mesurés le 2026-12-11). |
 | Ce que vous allez voir | 🔴 À qualifier. Aucune affirmation n'est portée ici avant publication. |
 | Ce que vous allez obtenir | 🔴 À qualifier. |
-| Ce que l'API NeoMundi débloque | 🔴 La mesure de chaque tâche d'équipage, à qualifier contre une exécution réelle. |
+| Ce que l'API NeoMundi débloque | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. |
 | Quick Start | 🔴 [exige une clé](integrations/crewai/README.md) |
 | Qualifié le | 2026-12-03 |
 
@@ -155,14 +155,14 @@
 | Paquet | `crewai-neomundi` 0.1.0 |
 | Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'` |
 | Maturité | experimental |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
 | Cible vérifiée | `crewai` 1.15.47 (bornes 1.15.46 → <2.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.2.0 |
-| `measurement_version` vérifiée | **none (E1)** |
+| `measurement_version` vérifiée | **3.8.0 (E2, 2026-12-11)** |
 | Tests hors ligne | 32 |
-| Observations réelles | 0, dont 0 relues persistées |
+| Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-11-29 |
 

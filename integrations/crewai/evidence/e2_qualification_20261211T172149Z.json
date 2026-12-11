@@ -1,0 +1,96 @@
+{
+  "proof": "crewai-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-11T17:21:49.138631+00:00",
+  "finished_utc": "2026-12-11T17:22:01.022406+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "crewai listen() + otel NeoMundiSpanProcessor (crewai 1.15, SDK client) <- one-agent Crew <- crewai.LLM -> ollama /v1",
+  "authorisation": {
+    "authorised_by": "Sebastien (chat 2026-12-11: 'Oui, lance crewAI')",
+    "budget_chf": 0.15,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "crewai-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "real_crew_1",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "0be0a69e-c7ad-4ec9-946b-df798ad7db20",
+      "latency_ms": 4473.8577,
+      "token_count": 131,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_crew_2",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "0848f491-93ab-489a-971c-c388822b5364",
+      "latency_ms": 3003.6305,
+      "token_count": 147,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_crew_3",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "1a8f5019-40e2-47cb-b373-2f2b287e10ac",
+      "latency_ms": 653.5475,
+      "token_count": 108,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "mailbox",
+      "submitted": false,
+      "status": "mailbox_refusals",
+      "reason": "0 interaction(s) refused by the one-slot mailbox"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "0be0a69e-c7ad-4ec9-946b-df798ad7db20",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "0848f491-93ab-489a-971c-c388822b5364",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "1a8f5019-40e2-47cb-b373-2f2b287e10ac",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}
