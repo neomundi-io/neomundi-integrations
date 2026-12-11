@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 10,
+    "active": 11,
     "archived": 0,
     "evidence_e2_or_better": 9,
     "published": 8,
-    "quickstart_without_key": 9,
-    "total_qualified_compatibilities": 14,
-    "autonomous_connectors": 10,
+    "quickstart_without_key": 10,
+    "total_qualified_compatibilities": 15,
+    "autonomous_connectors": 11,
     "compatibilities_via_reuse": 4,
     "compatibilities_qualified": 4,
     "compatibilities_in_progress": 0,
@@ -691,6 +691,129 @@
       "directory": "integrations/litellm",
       "archived": false,
       "install": "pip install litellm-neomundi"
+    },
+    {
+      "slug": "llamaindex",
+      "name": "LlamaIndex",
+      "technology": {
+        "name": "LlamaIndex",
+        "homepage": "https://www.llamaindex.ai/",
+        "what_it_is": "The data framework for LLM applications: ingestion, indexes, retrievers, query and chat engines, and agents over your own documents."
+      },
+      "package": {
+        "name": "llamaindex-neomundi",
+        "import_name": "llamaindex_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/llamaindex-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 55,
+        "real_observations": 0,
+        "observations_verified_persisted": 0
+      },
+      "compatibility": {
+        "python": [
+          "3.11",
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "llama-index-core",
+          "min": "0.12",
+          "max": "<0.15",
+          "verified": "0.14.26"
+        },
+        "neomundi_sdk": {
+          "min": "2.2.0",
+          "verified": "2.2.0"
+        },
+        "measurement_version_verified": "none yet"
+      },
+      "value": {
+        "host_keeps": "LlamaIndex keeps ingestion, indexing, retrieval, synthesis and whatever observability handler you already attach to its dispatcher.",
+        "neomundi_adds": "Signed, independently verifiable behavioural measurement of each LLM call, with the retrieved nodes attached as RAG context -- from one instrumentation on LlamaIndex's dispatcher, without a measurement call per call site.",
+        "complements_not_replaces": [
+          "Arize Phoenix",
+          "Langfuse",
+          "OpenTelemetry"
+        ],
+        "typical_use": [
+          "Detect a behavioural regression of a RAG pipeline that latency, cost and error rate do not show.",
+          "Answer an audit with signed records instead of log lines you assert yourself.",
+          "Produce runtime inputs to an EU AI Act dossier, which cannot be retrofitted."
+        ]
+      },
+      "entrypoint": {
+        "kind": "dispatcher_instrumentation",
+        "symbol": "llamaindex_neomundi.NeoMundiInstrumentation",
+        "snippet": "neomundi = NeoMundiInstrumentation(api_key=..., base_url=\"https://api.neomundi.io\").instrument()\nanswer = index.as_query_engine().query(question)\nprint(neomundi.last_outcome.request_id)  # your correlation key\n"
+      },
+      "refusals": [
+        "The response reports no token count, so nothing is submitted and nothing is estimated.",
+        "Your own LLM call failed, so there is no complete interaction to measure.",
+        "The measurement API is unreachable, so the failure is reported and your query is untouched.",
+        "Sampling excluded the run, so no socket opens and nothing is billed.",
+        "A chat that LlamaIndex runs through the same LLM's completion is one interaction, so it is billed once."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. sample_rate defaults to 1.0, so read the cost section before pointing this at a busy application."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-11",
+        "connect": {
+          "text": "Any LlamaIndex LLM call -- direct, or inside a query engine, chat engine or agent -- through one instrumentation attached to LlamaIndex's root dispatcher with `.instrument()`.",
+          "text_fr": "Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur racine de LlamaIndex avec `.instrument()`.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "`NeoMundiInstrumentation()` with no client captures and PREPARES, opens no socket, and `summary()` prints what it saw in a few lines.",
+          "text_fr": "`NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "Per call: the model, the token count the provider reported, the latency observed, and `prepared` -- the payload that WOULD be submitted, in lengths and never in text, with the number of retrieved nodes.",
+          "text_fr": "Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et jamais en textes, avec le nombre de nœuds récupérés.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was reported. Nothing is estimated.",
+          "text_fr": "De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. Rien n'est estimé.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable.",
+          "text_fr": "La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/00_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": "2026-12-11",
+      "last_verified": "2026-12-11",
+      "directory": "integrations/llamaindex",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex'"
     },
     {
       "slug": "agent-framework",
