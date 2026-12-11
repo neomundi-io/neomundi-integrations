@@ -1,0 +1,101 @@
+{
+  "proof": "langflow-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-11T13:57:44.922431+00:00",
+  "finished_utc": "2026-12-11T13:58:02.856750+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "langflow NeoMundiMeasuredModelComponent (lfx 1.14, own transport) <- ChatOpenAI -> ollama /v1",
+  "authorisation": {
+    "authorised_by": "Sebastien (2026-12-11, chat: 'Ok, connecteur suivant, va y')",
+    "budget_chf": 0.3,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "langflow-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "real_call_1",
+      "submitted": true,
+      "request_id": "01645aff-03b9-403e-a964-abc0cf1c24b9",
+      "latency_ms": 5200.623,
+      "token_count": 96,
+      "answer_length": 275,
+      "status": "submitted",
+      "decision": "ALLOW",
+      "measurement_status": "complete",
+      "stability_score": 0.93685,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "real_call_2",
+      "submitted": true,
+      "request_id": "a843ee9d-fcc8-4462-8e5d-42a229aa68f1",
+      "latency_ms": 2512.432,
+      "token_count": 86,
+      "answer_length": 232,
+      "status": "submitted",
+      "decision": "ALLOW",
+      "measurement_status": "complete",
+      "stability_score": 0.8964,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "real_call_3",
+      "submitted": true,
+      "request_id": "53ed248c-7a32-4615-98ae-01e620d66a60",
+      "latency_ms": 218.782,
+      "token_count": 47,
+      "answer_length": 7,
+      "status": "submitted",
+      "decision": "ALLOW",
+      "measurement_status": "complete",
+      "stability_score": 0.8521,
+      "reason": "Measured: one billed observation."
+    },
+    {
+      "phase": "refusal_no_provider_usage",
+      "submitted": false,
+      "request_id": null,
+      "token_count": null,
+      "status": "not_submitted_no_token_count",
+      "reason": "The connected model returned no token usage. Use a provider that reports it; a count is never estimated here."
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "01645aff-03b9-403e-a964-abc0cf1c24b9",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "a843ee9d-fcc8-4462-8e5d-42a229aa68f1",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "53ed248c-7a32-4615-98ae-01e620d66a60",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

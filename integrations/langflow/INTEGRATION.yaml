@@ -1,0 +1,163 @@
+# The single source of truth for this integration. The index, the catalogue
+# and the badges are generated from it; `tools/check_conformance.py` refuses
+# what it cannot verify.
+
+slug: langflow
+name: LangFlow
+
+technology:
+  name: LangFlow
+  homepage: https://www.langflow.org/
+  what_it_is: >-
+    An open-source visual builder for AI agents and flows, whose components
+    are Python classes from its `lfx` library.
+
+package:
+  name: langflow-neomundi
+  import_name: langflow_neomundi
+  version: 0.1.0
+  # Installed from source today; `none` until a real distribution exists.
+  published_on: none
+  pypi_url: null
+
+maturity: experimental
+
+evidence:
+  # E2 on 2026-12-11: three real model calls (langchain_openai.ChatOpenAI
+  # on a local Ollama server, llama3.2:3b), each made, timed and measured by
+  # the component itself with LangFlow's own usage extraction, submitted
+  # through the component's own transport on the service verification
+  # account (guard passed), re-read as persisted at measurement 3.8.0.
+  # Not exercised: a LangFlow server (see LIMITATIONS.md).
+  level: e2
+  # Counted with `pytest --collect-only -q`, not remembered.
+  offline_tests: 43
+  real_observations: 3
+  observations_verified_persisted: 3
+  cost_chf: 0.09
+  proof: evidence/e2_qualification_20261211T135744Z.json
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux]
+  target:
+    name: lfx
+    min: "1.14"
+    max: "<2"
+    verified: "1.14.0"
+  neomundi_sdk:
+    min: "none -- standard-library HTTP, same core as the Dify plugin"
+    verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
+  measurement_version_verified: "3.8.0 (E2, 2026-12-11)"
+
+value:
+  host_keeps: >-
+    LangFlow keeps the flows, model components, providers, playground and its
+    own tracing integrations. The component calls the connected model once
+    and passes its answer on unchanged.
+  neomundi_adds: >-
+    Signed, independently verifiable behavioural measurement of a model call
+    in a flow, returned beside the answer (request_id, decision, stability
+    score) so the flow can branch on it.
+  complements_not_replaces:
+    - Langfuse
+    - LangSmith
+    - Arize Phoenix
+  typical_use:
+    - Detect a behavioural drift of a production flow that latency, cost and error rate do not show.
+    - Route a FLAG decision to a review branch of the flow.
+    - Answer an audit with signed records instead of log lines you assert yourself.
+
+entrypoint:
+  kind: component
+  symbol: langflow_neomundi.component.NeoMundiMeasuredModelComponent
+  snippet: |
+    # LANGFLOW_COMPONENTS_PATH=.../integrations/langflow/langflow_components
+    # In a flow:
+    #   Chat Input -> NeoMundi Measured Model Call <- Language Model
+    #   Model Response -> Chat Output ; Measurement -> branch on decision
+    # No key configured: nothing is sent, nothing is billed.
+
+signals_surfaced:
+  - decision
+  - decision_basis
+  - measurement_status
+  - stability_score
+  - measurement_context_id
+
+refusals:
+  - The provider reported no token usage, so nothing is submitted and nothing is estimated.
+  - The token count is not a positive integer, so it is refused rather than corrected.
+  - The model returned an empty answer, so there is no model call to measure.
+  - Sampling excluded the run, so no socket opens and nothing is billed.
+  - The measurement API refused or could not be reached, so the failure is named, the flow goes on and the key is never shown.
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no
+    trace-only route. Without a key, with Send Measurement off, or outside
+    the sample, nothing is sent and nothing is billed.
+
+developer_journey:
+  qualified_on: 2026-12-11
+  connect:
+    text: >-
+      Any LangFlow model component, connected to the NeoMundi component, which
+      calls it in place of a plain model call.
+    text_fr: >-
+      Tout composant modèle de LangFlow, branché au composant NeoMundi, qui
+      l'appelle à la place d'un appel de modèle simple.
+    qualification: declared
+  without_key:
+    text: >-
+      With no key the component runs in free local mode: it calls the model,
+      names what cannot be measured and returns the payload that WOULD be sent,
+      opening no socket to NeoMundi.
+    text_fr: >-
+      Sans clé, le composant tourne en mode local gratuit : il appelle le
+      modèle, nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT
+      envoyée, sans ouvrir de socket vers NeoMundi.
+    qualification: declared
+  you_will_see:
+    text: >-
+      Two outputs: the model's answer, and a measurement record -- status,
+      request_id, decision, stability_score, token_count, latency_ms and a
+      one-line summary.
+    text_fr: >-
+      Deux sorties : la réponse du modèle, et un enregistrement de mesure --
+      status, request_id, decision, stability_score, token_count, latency_ms et
+      un résumé d'une ligne.
+    qualification: declared
+  you_will_get:
+    text: >-
+      A flow that can branch on its own measurement, and an explicit refusal
+      whenever a call cannot be measured honestly.
+    text_fr: >-
+      Un flux qui peut brancher sur sa propre mesure, et un refus explicite
+      chaque fois qu'un appel ne peut pas être mesuré honnêtement.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      The measurement itself: the signals, their signed audit, and the
+      `request_id` that makes the result re-readable.
+    text_fr: >-
+      La mesure elle-même : les signaux, leur audit signé, et le `request_id`
+      qui rend le résultat relisable.
+    qualification: declared
+  quickstart:
+    path: examples/00_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: declared
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+
+delivered: null
+last_verified: 2026-12-11

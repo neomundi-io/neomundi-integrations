@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 16 |
-| Connecteurs autonomes (paquet dédié) | 12 |
+| 🟢 **Total de compatibilités qualifiées** | 17 |
+| Connecteurs autonomes (paquet dédié) | 13 |
 | Paquets publiés (PyPI / npm) | 8 |
-| Intégrations avec preuve E2+ | 10 connecteur(s) + 0 compatibilité(s) |
+| Intégrations avec preuve E2+ | 11 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -33,6 +33,7 @@
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | 🟢 Google ADK, par ses callbacks `before_agent` / `after_agent`, qui rendent au modèle un résultat qu'il peut lire. | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | 🟢 Le résultat de mesure remis à l'agent dans son propre contexte, lisible par le modèle. | ⚠ Un agent ADK qui peut réagir à sa propre mesure, et pas seulement être observé. | 🟢 La mesure que l'agent consomme : sans elle, les callbacks n'ont rien à lui rendre. | ⚠ [sans clé](integrations/adk/README.md#use) |
 | **[LangChain](#langchain)** | 🟢 Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. | ⚠ Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes. | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. | 🟢 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
+| **[LangFlow](#langflow)** | ⚠ Tout composant modèle de LangFlow, branché au composant NeoMundi, qui l'appelle à la place d'un appel de modèle simple. | ⚠ Sans clé, le composant tourne en mode local gratuit : il appelle le modèle, nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT […] | ⚠ Deux sorties : la réponse du modèle, et un enregistrement de mesure -- status, request_id, decision, stability_score, token_count, latency_ms et un […] | ⚠ Un flux qui peut brancher sur sa propre mesure, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langflow/examples/00_five_minutes_no_key.py) |
 | **[Langfuse](#langfuse)** | 🟢 Votre projet Langfuse : le pont écrit les signaux NeoMundi comme des scores Langfuse, sur vos traces existantes. | 🟢 `dry_run=True` construit le pont sans client Langfuse et n'écrit rien. | 🟢 La forme exacte des scores qui seraient écrits sur vos traces, sans qu'aucun ne soit écrit. | 🟢 La certitude de ce que le pont ajouterait à votre projet Langfuse, avant de l'y ajouter. | 🟢 Les scores eux-mêmes. | 🟢 [sans clé](integrations/langfuse/README.md#quickstart) |
 | **[LiteLLM](#litellm)** | 🟢 Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache. | ⚠ La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. | 🟢 Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié. | 🟢 La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en […] | 🟢 La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache. | 🟢 [sans clé](integrations/litellm/README.md#quickstart) |
 | **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | 🔴 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
@@ -42,7 +43,7 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
 
-🟢 **11 des 12 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **12 des 13 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -339,6 +340,58 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. sample_rate defaults to 1.0, so read the cost section before pointing this at a busy application.
 
 [Guide](integrations/langchain/README_FR.md) · [Limites](integrations/langchain/LIMITATIONS.md) · [Valeur et ROI](integrations/langchain/VALUE.md) · [Notebook](integrations/langchain/notebooks/quickstart.ipynb) · [Exemples](integrations/langchain/examples/) · [Preuves](integrations/langchain/evidence/) · [Rapport de mission](integrations/langchain/MISSION_REPORT.md) · [Journal](integrations/langchain/CHANGELOG.md)
+
+
+## LangFlow
+
+> An open-source visual builder for AI agents and flows, whose components are Python classes from its `lfx` library.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ Tout composant modèle de LangFlow, branché au composant NeoMundi, qui l'appelle à la place d'un appel de modèle simple. |
+| Ce que vous pouvez faire sans clé API | ⚠ Sans clé, le composant tourne en mode local gratuit : il appelle le modèle, nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket vers NeoMundi. |
+| Ce que vous allez voir | ⚠ Deux sorties : la réponse du modèle, et un enregistrement de mesure -- status, request_id, decision, stability_score, token_count, latency_ms et un résumé d'une ligne. |
+| Ce que vous allez obtenir | ⚠ Un flux qui peut brancher sur sa propre mesure, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. |
+| Ce que l'API NeoMundi débloque | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. |
+| Quick Start | ⚠ [tourne sans clé](integrations/langflow/examples/00_five_minutes_no_key.py) |
+| Qualifié le | 2026-12-11 |
+
+| | |
+| --- | --- |
+| Paquet | `langflow-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/langflow'` |
+| Maturité | experimental |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
+| Python | 3.12, 3.13 |
+| Plateformes | linux |
+| Cible vérifiée | `lfx` 1.14.0 (bornes 1.14 → <2) |
+| SDK NeoMundi | ≥ none -- standard-library HTTP, same core as the Dify plugin, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
+| `measurement_version` vérifiée | **3.8.0 (E2, 2026-12-11)** |
+| Tests hors ligne | 43 |
+| Observations réelles | 3, dont 3 relues persistées |
+| Facturée | oui |
+| Livrée | None · dernière vérification 2026-12-11 |
+
+**Ce que la technologie garde.** LangFlow keeps the flows, model components, providers, playground and its own tracing integrations. The component calls the connected model once and passes its answer on unchanged.
+
+**Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of a model call in a flow, returned beside the answer (request_id, decision, stability score) so the flow can branch on it.
+
+**Complète, ne remplace pas :** Langfuse, LangSmith, Arize Phoenix.
+
+**Ce qu'elle refuse de faire.**
+
+- The provider reported no token usage, so nothing is submitted and nothing is estimated.
+- The token count is not a positive integer, so it is refused rather than corrected.
+- The model returned an empty answer, so there is no model call to measure.
+- Sampling excluded the run, so no socket opens and nothing is billed.
+- The measurement API refused or could not be reached, so the failure is named, the flow goes on and the key is never shown.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. Without a key, with Send Measurement off, or outside the sample, nothing is sent and nothing is billed.
+
+[Guide](integrations/langflow/README_FR.md) · [Limites](integrations/langflow/LIMITATIONS.md) · [Valeur et ROI](integrations/langflow/VALUE.md) · [Notebook](integrations/langflow/notebooks/quickstart.ipynb) · [Exemples](integrations/langflow/examples/) · [Journal](integrations/langflow/CHANGELOG.md)
 
 
 ## Langfuse
