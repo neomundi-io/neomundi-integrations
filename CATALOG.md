@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 15 |
-| Autonomous connectors (dedicated package) | 11 |
+| 🟢 **Total qualified compatibilities** | 16 |
+| Autonomous connectors (dedicated package) | 12 |
 | Published packages (PyPI / npm) | 8 |
 | Integrations with E2+ evidence | 9 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -30,6 +30,7 @@
 | SDK / Connector | What you can connect | What you can do with no API key | What you will see | What you will get | What the NeoMundi API unlocks | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
 | **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | 🔴 The measurement of every crew task, to be qualified against a real execution. | 🔴 [key required](integrations/crewai/README.md) |
+| **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | 🔴 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | 🟢 Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read. | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. | 🟢 The measurement result handed back to the agent in its own context, readable by the model. | ⚠ An ADK agent that can react to its own measurement, and not merely be observed. | 🟢 The measurement the agent consumes: without it, the callbacks have nothing to hand it. | ⚠ [no key needed](integrations/adk/README.md#use) |
 | **[LangChain](#langchain)** | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
 | **[Langfuse](#langfuse)** | 🟢 Your Langfuse project: the bridge writes NeoMundi's signals as Langfuse scores, on your existing traces. | 🟢 `dry_run=True` builds the bridge with no Langfuse client and writes nothing. | 🟢 The exact shape of the scores that would be written on your traces, without a single one being written. | 🟢 Certainty about what the bridge would add to your Langfuse project, before adding it. | 🟢 The scores themselves. | 🟢 [no key needed](integrations/langfuse/README.md#quickstart) |
@@ -41,7 +42,7 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 
-🟢 **10 of 11 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **11 of 12 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -182,6 +183,59 @@
 🔴 Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's usage payload is submitted. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/crewai/README.md) · [Limitations](integrations/crewai/LIMITATIONS.md) · [Value and ROI](integrations/crewai/VALUE.md) · [Notebook](integrations/crewai/notebooks/quickstart.ipynb) · [Examples](integrations/crewai/examples/) · [Changelog](integrations/crewai/CHANGELOG.md)
+
+
+## Dify
+
+> An open-source platform for building LLM apps, workflows and agents in a visual editor, extended through the Dify Marketplace of plugins.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. |
+| What you can do with no API key | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. |
+| What you will see | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. |
+| What you will get | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. |
+| What the NeoMundi API unlocks | 🔴 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. |
+| Quick Start | ⚠ [runs with no key](integrations/dify/examples/00_five_minutes_no_key.py) |
+| Qualified on | 2026-12-11 |
+
+| | |
+| --- | --- |
+| Package | `dify-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/dify'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12 |
+| Platforms | linux |
+| Target verified | `dify_plugin` 0.11.1 (bounds 0.11.1 → <0.12) |
+| NeoMundi SDK | ≥ none -- standard-library HTTP, by the Marketplace's dependency rule, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
+| `measurement_version` verified | **none yet** |
+| Offline tests | 32 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | yes |
+| Delivered | None · last verified 2026-12-11 |
+
+**What the technology keeps.** Dify keeps the apps, workflows, LLM nodes, model providers, logs and its own tracing integrations. No model call is rewritten, blocked or delayed.
+
+**What NeoMundi adds.** Signed, independently verifiable behavioural measurement of each LLM call a workflow makes, returned as workflow variables (request_id, decision, stability score) that the workflow can branch on with no code.
+
+**Complements, does not replace:** Langfuse, LangSmith, Arize Phoenix.
+
+**What it refuses to do.**
+
+- No token count was mapped, so nothing is submitted and nothing is estimated.
+- The token count is not a positive integer, so it is refused rather than corrected.
+- No latency was mapped, so nothing is submitted; a latency is never invented.
+- The answer is empty, so there is no model call to measure.
+- Sampling excluded the run, so no socket opens and nothing is billed.
+- The measurement API refused or could not be reached, so the failure is named and the key never shown.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. Without a key, with Submit off, or outside the sample, nothing is sent and nothing is billed.
+
+[Guide](integrations/dify/README.md) · [Limitations](integrations/dify/LIMITATIONS.md) · [Value and ROI](integrations/dify/VALUE.md) · [Notebook](integrations/dify/notebooks/quickstart.ipynb) · [Examples](integrations/dify/examples/) · [Changelog](integrations/dify/CHANGELOG.md)
 
 
 ## Google ADK

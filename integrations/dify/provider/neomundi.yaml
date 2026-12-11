@@ -1,0 +1,27 @@
+identity:
+  author: neomundi
+  name: neomundi
+  label:
+    en_US: NeoMundi
+  description:
+    en_US: "Measure the LLM calls of your Dify workflows: real token count and latency in, signed measurement out. Free local mode without a key."
+  icon: icon.png
+  # Host categories (dify_plugin's ToolLabelEnum); the marketplace tags are in manifest.yaml.
+  tags:
+    - business
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: false
+    label:
+      en_US: NeoMundi API key
+    placeholder:
+      en_US: Leave empty to run in free local mode
+    help:
+      en_US: "Optional. Without a key the tool prepares the measurement and sends nothing. With a key, each submitted measurement is billed (0.030 CHF on the minimal tier). Request access at neomundi.io."
+    url: https://neomundi.io/contact-us/?utm_source=dify&utm_medium=plugin&utm_campaign=api_key
+tools:
+  - tools/measure_llm_call.yaml
+extra:
+  python:
+    source: provider/neomundi.py
