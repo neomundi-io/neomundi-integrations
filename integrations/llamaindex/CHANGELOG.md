@@ -5,7 +5,13 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## 0.1.0 — unreleased
 
-First version, evidence level E1.
+First version, evidence level E2.
+
+### Qualified
+
+- E2 on 2026-12-11: three real model calls in a LlamaIndex query engine
+  (`OpenAILike` on a local Ollama model), 3/3 re-read as persisted at
+  measurement 3.8.0, 0.09 CHF. `qualify.py` is the probe.
 
 ### Added
 

@@ -1,0 +1,102 @@
+{
+  "proof": "llamaindex-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-11T17:01:28.237504+00:00",
+  "finished_utc": "2026-12-11T17:01:42.425493+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "llamaindex NeoMundiInstrumentation (llama-index-core 0.14, SDK client) <- VectorStoreIndex query engine <- OpenAILike -> ollama /v1",
+  "authorisation": {
+    "authorised_by": "Sebastien (chat 2026-12-11: 'Sinon lance')",
+    "budget_chf": 0.15,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "llamaindex-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "real_query_1",
+      "submitted": true,
+      "request_id": "a495b56f-8da8-4c0e-b972-55e832c59a08",
+      "latency_ms": 3953.0000000086147,
+      "token_count": 186,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_query_2",
+      "submitted": true,
+      "request_id": "4a7a230d-2d54-4762-9378-439a9995dfa2",
+      "latency_ms": 780.9999999881256,
+      "token_count": 181,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_query_3",
+      "submitted": true,
+      "request_id": "277f7e01-01ea-4a36-b301-01cf6146771f",
+      "latency_ms": 2640.999999974156,
+      "token_count": 209,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "refusal_no_provider_usage",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 0.0,
+      "token_count": null,
+      "model_name": null,
+      "model_source": null,
+      "status": "not_submitted_no_token_count",
+      "measurement_version": null,
+      "reason": "the response reported no token count; the API counts nothing on this route and an estimate would be a fabricated measurement"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "a495b56f-8da8-4c0e-b972-55e832c59a08",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "4a7a230d-2d54-4762-9378-439a9995dfa2",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "277f7e01-01ea-4a36-b301-01cf6146771f",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

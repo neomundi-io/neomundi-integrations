@@ -5,13 +5,20 @@ Each item was measured rather than assumed, on `llama-index-core` 0.12.0 and
 
 ---
 
-## 1. Evidence level E1: no real measurement yet
+## 1. Evidence level E2, on one provider shape
 
-55 offline tests, against a mock transport that replays a captured production
-response. **No call has been submitted to the real API from this package.**
-That is enough to trust the wiring and the refusals; it is not enough to
-claim that a measurement produced through LlamaIndex persists and verifies.
-Reaching that is the E2 step, with the service verification account.
+On 2026-12-11, three questions were answered by a real `VectorStoreIndex`
+query engine with a real model: `OpenAILike` pointed at a local Ollama server
+(`llama3.2:3b`). Each LLM call was timed from LlamaIndex's own span events,
+its count read from the provider's `usage`, submitted through the SDK client,
+and re-read as persisted at measurement 3.8.0
+(`evidence/e2_qualification_20261211T170128Z.json`). A MockLLM call with no
+usage was refused by name and not billed.
+
+**Not exercised:** a hosted provider (OpenAI, Anthropic, Gemini...), whose
+response objects may carry usage differently; streaming; agents and
+multi-call pipelines; a real embedding model. The offline suite covers those
+shapes, not a real run.
 
 ## 2. The token count comes from the provider's response, and many are silent
 

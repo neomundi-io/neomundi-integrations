@@ -10,8 +10,9 @@
 
 </div>
 
-> **Niveau de preuve E1 · maturité expérimentale.** 55 tests hors ligne.
-> Aucune exécution réelle contre l'API NeoMundi n'est encore versée.
+> **Niveau de preuve E2 · maturité expérimentale.** 55 tests hors ligne, et
+> trois vrais appels de modèle dans un moteur de requête LlamaIndex, mesurés
+> et relus comme enregistrés le 2026-12-11 (mesure 3.8.0).
 
 ---
 
@@ -102,7 +103,7 @@ client.
 | | |
 |---|---|
 | Suite hors ligne | 55 tests, verts sur Python 3.11–3.13 en CI ; lancés à la main sur `llama-index-core` 0.12.0 et 0.14.26 |
-| Exécution réelle | aucune encore : niveau de preuve E1 |
+| Exécution réelle | E2 : 3 vrais appels (modèle Ollama local via `OpenAILike`), 3/3 relus comme enregistrés, 0,09 CHF |
 | Maturité | expérimentale |
 
 Lire [LIMITATIONS.md](LIMITATIONS.md) avant de conclure quoi que ce soit d'un score.
