@@ -226,3 +226,26 @@ def test_langflow_loader_builds_the_component_from_a_folder():
     assert template["display_name"] == "NeoMundi Measured Model Call"
     assert [o["name"] for o in template["outputs"]] == ["response", "measurement"]
     assert {"llm", "input_value", "neomundi_api_key"} <= set(template["template"])
+
+
+def test_langflow_engine_runs_the_component():
+    """``Component.run()`` is what LangFlow's engine calls: no helper may shadow it."""
+    import asyncio
+
+    c = component()
+    asyncio.run(c.run())
+    assert c.measurement_data().data["status"] == core.PREPARED
+    assert len(RecordingModel.received) == 1
+
+
+def test_component_runs_inside_a_langflow_graph():
+    from lfx.components.input_output import ChatOutput
+    from lfx.graph import Graph
+
+    c = NeoMundiMeasuredModelComponent(_id="neomundi")
+    c.set(llm=model(), input_value="Capital of France?")
+    chat = ChatOutput(_id="out")
+    chat.set(input_value=c.model_response)
+    ran = [r.vertex.id for r in Graph(start=c, end=chat).start() if hasattr(r, "vertex")]
+    assert ran == ["neomundi", "out"]
+    assert len(RecordingModel.received) == 1
