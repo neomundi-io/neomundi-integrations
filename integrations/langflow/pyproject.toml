@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langflow-neomundi"
+version = "0.1.0"
+description = "NeoMundi measurement component for LangFlow: call the connected model and measure the call"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "NeoMundi", email = "contact@neomundi.org" }]
+requires-python = ">=3.10"
+# lfx is LangFlow's component library (the BUNDLE_API surface). The measuring
+# core itself is standard library only.
+dependencies = ["lfx>=1.14,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+examples = []
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/langflow"
+Repository = "https://github.com/neomundi-io/neomundi-integrations"
+
+[tool.setuptools]
+packages = ["langflow_neomundi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
