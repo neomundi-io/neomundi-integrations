@@ -222,7 +222,7 @@ deterministic in `litellm_call_id`.
 
 | | |
 |---|---|
-| Offline test suite | 62 tests, green on Python 3.12 / Linux locally; CI runs 3.11–3.13 on Linux, macOS, Windows |
+| Offline test suite | 70 tests, green on Python 3.12 / Linux locally; CI runs 3.11–3.13 on Linux, macOS, Windows |
 | Real execution | **E2**: 4 observations submitted to `https://api.neomundi.io`, 4/4 re-read as persisted (2026-11-26, Python 3.12, `neomundi` 2.1.0). See [`evidence/`](evidence/) |
 | Maturity | beta |
 
