@@ -139,6 +139,10 @@ class NeoMundiMeasuredModelComponent(Component):
         Output(display_name="Measurement", name="measurement", method="measurement_data"),
     ]
 
+    def _pre_run_setup(self):
+        # One model call per build, shared by both outputs; a new build calls again.
+        self._neomundi_result = None
+
     def _measure_once(self) -> tuple[str, dict]:
         cached = getattr(self, "_neomundi_result", None)
         if cached is not None:
@@ -183,7 +187,8 @@ class NeoMundiMeasuredModelComponent(Component):
 
     def model_response(self) -> Message:
         text, _ = self._measure_once()
-        return Message(text=text)
+        # model_validate: ty cannot see `text` as a constructor field of Message.
+        return Message.model_validate({"text": text})
 
     def measurement_data(self) -> Data:
         _, result = self._measure_once()

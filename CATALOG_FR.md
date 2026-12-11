@@ -370,7 +370,7 @@
 | Cible vérifiée | `lfx` 1.14.0 (bornes 1.14 → <2) |
 | SDK NeoMundi | ≥ none -- standard-library HTTP, same core as the Dify plugin, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` vérifiée | **3.8.0 (E2, 2026-12-11)** |
-| Tests hors ligne | 45 |
+| Tests hors ligne | 51 |
 | Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-12-11 |

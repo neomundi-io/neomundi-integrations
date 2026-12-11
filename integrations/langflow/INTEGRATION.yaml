@@ -31,7 +31,7 @@ evidence:
   # Not exercised: a LangFlow server (see LIMITATIONS.md).
   level: e2
   # Counted with `pytest --collect-only -q`, not remembered.
-  offline_tests: 45
+  offline_tests: 51
   real_observations: 3
   observations_verified_persisted: 3
   cost_chf: 0.09
