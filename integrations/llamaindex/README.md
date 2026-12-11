@@ -10,8 +10,9 @@
 
 </div>
 
-> **Evidence level E1 · maturity experimental.** 55 offline tests. No real
-> execution against the NeoMundi API has been committed yet.
+> **Evidence level E2 · maturity experimental.** 55 offline tests, and three
+> real model calls in a LlamaIndex query engine, measured and re-read as
+> persisted on 2026-12-11 (measurement 3.8.0).
 
 ---
 
@@ -97,7 +98,7 @@ span of the call, so every LLM call of one query is in or out together.
 | | |
 |---|---|
 | Offline test suite | 55 tests, green on Python 3.11–3.13 in CI; run by hand on `llama-index-core` 0.12.0 and 0.14.26 |
-| Real execution | none yet: evidence level E1 |
+| Real execution | E2: 3 real calls (local Ollama model through `OpenAILike`), 3/3 re-read as persisted, 0.09 CHF |
 | Maturity | experimental |
 
 Read [LIMITATIONS.md](LIMITATIONS.md) before drawing a conclusion from any score.

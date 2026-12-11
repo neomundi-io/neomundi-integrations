@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 17 |
 | Connecteurs autonomes (paquet dédié) | 13 |
 | Paquets publiés (PyPI / npm) | 8 |
-| Intégrations avec preuve E2+ | 11 connecteur(s) + 0 compatibilité(s) |
+| Intégrations avec preuve E2+ | 12 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -36,7 +36,7 @@
 | **[LangFlow](#langflow)** | ⚠ Tout composant modèle de LangFlow, branché au composant NeoMundi, qui l'appelle à la place d'un appel de modèle simple. | ⚠ Sans clé, le composant tourne en mode local gratuit : il appelle le modèle, nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT […] | ⚠ Deux sorties : la réponse du modèle, et un enregistrement de mesure -- status, request_id, decision, stability_score, token_count, latency_ms et un […] | ⚠ Un flux qui peut brancher sur sa propre mesure, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langflow/examples/00_five_minutes_no_key.py) |
 | **[Langfuse](#langfuse)** | 🟢 Votre projet Langfuse : le pont écrit les signaux NeoMundi comme des scores Langfuse, sur vos traces existantes. | 🟢 `dry_run=True` construit le pont sans client Langfuse et n'écrit rien. | 🟢 La forme exacte des scores qui seraient écrits sur vos traces, sans qu'aucun ne soit écrit. | 🟢 La certitude de ce que le pont ajouterait à votre projet Langfuse, avant de l'y ajouter. | 🟢 Les scores eux-mêmes. | 🟢 [sans clé](integrations/langfuse/README.md#quickstart) |
 | **[LiteLLM](#litellm)** | 🟢 Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache. | ⚠ La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. | 🟢 Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié. | 🟢 La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en […] | 🟢 La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache. | 🟢 [sans clé](integrations/litellm/README.md#quickstart) |
-| **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | 🔴 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
+| **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par appel de chat traversé par le middleware. | 🟢 Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent. | 🟢 La mesure signée de chaque appel de chat de l'orchestration. | 🟢 [sans clé](integrations/agent-framework/README.md#quickstart) |
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. | ⚠ [sans clé](integrations/n8n/DEMO.md) |
@@ -509,7 +509,7 @@
 | Ce que vous pouvez faire sans clé API | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. |
 | Ce que vous allez voir | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et jamais en textes, avec le nombre de nœuds récupérés. |
 | Ce que vous allez obtenir | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. Rien n'est estimé. |
-| Ce que l'API NeoMundi débloque | 🔴 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. |
+| Ce que l'API NeoMundi débloque | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. |
 | Quick Start | ⚠ [tourne sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | Qualifié le | 2026-12-11 |
 
@@ -518,14 +518,14 @@
 | Paquet | `llamaindex-neomundi` 0.1.0 |
 | Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex'` |
 | Maturité | experimental |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
 | Cible vérifiée | `llama-index-core` 0.14.26 (bornes 0.12 → <0.15) |
 | SDK NeoMundi | ≥ 2.2.0, vérifié 2.2.0 |
-| `measurement_version` vérifiée | **none yet** |
+| `measurement_version` vérifiée | **3.8.0 (E2, 2026-12-11)** |
 | Tests hors ligne | 55 |
-| Observations réelles | 0, dont 0 relues persistées |
+| Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-11 · dernière vérification 2026-12-11 |
 

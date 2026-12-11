@@ -1,0 +1,81 @@
+{
+  "proof": "llamaindex-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-11T17:00:55.583305+00:00",
+  "finished_utc": "2026-12-11T17:01:19.367297+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "llamaindex NeoMundiInstrumentation (llama-index-core 0.14, SDK client) <- VectorStoreIndex query engine <- OpenAILike -> ollama /v1",
+  "authorisation": {
+    "authorised_by": "Sebastien (chat 2026-12-11)",
+    "budget_chf": 0.15,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.2.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "llamaindex-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0.0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "real_query_1",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 11784.638899989659,
+      "token_count": 202,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "captured and prepared locally, nothing left the process; read `prepared` for the payload, `summary()` for a sentence"
+    },
+    {
+      "phase": "real_query_2",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 1607.4548000178766,
+      "token_count": 197,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "captured and prepared locally, nothing left the process; read `prepared` for the payload, `summary()` for a sentence"
+    },
+    {
+      "phase": "real_query_3",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 3747.2308999858797,
+      "token_count": 227,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "captured and prepared locally, nothing left the process; read `prepared` for the payload, `summary()` for a sentence"
+    },
+    {
+      "phase": "refusal_no_provider_usage",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 0.13470000703819096,
+      "token_count": null,
+      "model_name": null,
+      "model_source": null,
+      "status": "not_submitted_no_token_count",
+      "measurement_version": null,
+      "reason": "the response reported no token count; the API counts nothing on this route and an estimate would be a fabricated measurement"
+    }
+  ],
+  "readback": [],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

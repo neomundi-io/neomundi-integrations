@@ -22,13 +22,21 @@ package:
 maturity: experimental
 
 evidence:
-  # E1: the offline suite, green on CI. No real execution against the API
-  # yet -- that is E2, and it needs the service verification account.
-  level: e1
+  # E2 on 2026-12-11: three questions answered by a real LlamaIndex
+  # VectorStoreIndex query engine with a real model (OpenAILike on a local
+  # Ollama server, llama3.2:3b). The instrumentation timed each LLM span from
+  # LlamaIndex's own events, read the provider's `usage`, and submitted
+  # through the SDK client on the service verification account (guard
+  # passed); all three re-read as persisted at measurement 3.8.0. A fourth
+  # call, LlamaIndex's MockLLM with no usage, was refused by name, unbilled.
+  # Not exercised: a hosted provider, streaming, a real embedding model.
+  level: e2
   # Counted with `pytest --collect-only -q`, not remembered.
   offline_tests: 55
-  real_observations: 0
-  observations_verified_persisted: 0
+  real_observations: 3
+  observations_verified_persisted: 3
+  cost_chf: 0.09
+  proof: evidence/e2_qualification_20261211T170128Z.json
 
 compatibility:
   python: ["3.11", "3.12", "3.13"]
@@ -43,7 +51,7 @@ compatibility:
   neomundi_sdk:
     min: "2.2.0"
     verified: "2.2.0"
-  measurement_version_verified: none yet
+  measurement_version_verified: "3.8.0 (E2, 2026-12-11)"
 
 value:
   host_keeps: >-
@@ -130,7 +138,7 @@ developer_journey:
     text_fr: >-
       La mesure elle-même : les signaux, leur audit signé, et le `request_id`
       qui rend le résultat relisable.
-    qualification: to_qualify
+    qualification: declared
   quickstart:
     path: examples/00_five_minutes_no_key.py
     runs_without_key: true

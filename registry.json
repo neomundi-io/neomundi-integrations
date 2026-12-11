@@ -4,7 +4,7 @@
   "counts": {
     "active": 13,
     "archived": 0,
-    "evidence_e2_or_better": 11,
+    "evidence_e2_or_better": 12,
     "published": 8,
     "quickstart_without_key": 12,
     "total_qualified_compatibilities": 17,
@@ -968,10 +968,12 @@
       },
       "maturity": "experimental",
       "evidence": {
-        "level": "e1",
+        "level": "e2",
         "offline_tests": 55,
-        "real_observations": 0,
-        "observations_verified_persisted": 0
+        "real_observations": 3,
+        "observations_verified_persisted": 3,
+        "cost_chf": 0.09,
+        "proof": "evidence/e2_qualification_20261211T170128Z.json"
       },
       "compatibility": {
         "python": [
@@ -994,7 +996,7 @@
           "min": "2.2.0",
           "verified": "2.2.0"
         },
-        "measurement_version_verified": "none yet"
+        "measurement_version_verified": "3.8.0 (E2, 2026-12-11)"
       },
       "value": {
         "host_keeps": "LlamaIndex keeps ingestion, indexing, retrieval, synthesis and whatever observability handler you already attach to its dispatcher.",
@@ -1051,7 +1053,7 @@
         "api_unlocks": {
           "text": "The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable.",
           "text_fr": "La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable.",
-          "qualification": "to_qualify"
+          "qualification": "declared"
         },
         "quickstart": {
           "path": "examples/00_five_minutes_no_key.py",
