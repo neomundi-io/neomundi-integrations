@@ -255,9 +255,9 @@
       "developer_journey": {
         "qualified_on": "2026-12-03",
         "connect": {
-          "text": "Google ADK, through its `before_agent` / `after_agent` callbacks, which hand the model a result it can read.",
-          "text_fr": "Google ADK, par ses callbacks `before_agent` / `after_agent`, qui rendent au modèle un résultat qu'il peut lire.",
-          "qualification": "proven"
+          "text": "Google ADK, through its `before_model_callback` / `after_model_callback`: two callbacks that return `None`, so the model call runs unchanged, and that hand the interaction to `otel-neomundi`.",
+          "text_fr": "Google ADK, par ses `before_model_callback` / `after_model_callback` : deux callbacks qui rendent `None`, donc l'appel de modèle s'exécute inchangé, et qui confient l'interaction à `otel-neomundi`.",
+          "qualification": "declared"
         },
         "without_key": {
           "text": "The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. The adk suite, 23 green against the 0.1.1 artefact, covers the callbacks and NOT the key-free mode: it holds no local-record assertion at all.",
@@ -265,19 +265,19 @@
           "qualification": "declared"
         },
         "you_will_see": {
-          "text": "The measurement result handed back to the agent in its own context, readable by the model.",
-          "text_fr": "Le résultat de mesure remis à l'agent dans son propre contexte, lisible par le modèle.",
-          "qualification": "proven"
+          "text": "One `Outcome` per measured model turn in `processor.outcomes`, on the application side, and `mailbox.refused` counting the turns that ran unmeasured. Nothing is handed back to the model.",
+          "text_fr": "Un `Outcome` par tour de modèle mesuré dans `processor.outcomes`, côté application, et `mailbox.refused` qui compte les tours exécutés sans mesure. Rien n'est rendu au modèle.",
+          "qualification": "declared"
         },
         "you_will_get": {
-          "text": "An ADK agent that can react to its own measurement, and not merely be observed.",
-          "text_fr": "Un agent ADK qui peut réagir à sa propre mesure, et pas seulement être observé.",
+          "text": "An ADK agent whose model turns are measured without being altered, with the token count taken from the provider's response and never estimated.",
+          "text_fr": "Un agent ADK dont les tours de modèle sont mesurés sans être modifiés, avec le décompte de jetons pris dans la réponse du fournisseur et jamais estimé.",
           "qualification": "declared"
         },
         "api_unlocks": {
-          "text": "The measurement the agent consumes: without it, the callbacks have nothing to hand it.",
-          "text_fr": "La mesure que l'agent consomme : sans elle, les callbacks n'ont rien à lui rendre.",
-          "qualification": "proven"
+          "text": "Submission with `submit=True`: each turn becomes an observation on the NeoMundi API. Without a key, `submit=False` keeps the result local and opens no socket.",
+          "text_fr": "La soumission avec `submit=True` : chaque tour devient une observation sur l'API NeoMundi. Sans clé, `submit=False` garde le résultat en local et n'ouvre aucune socket.",
+          "qualification": "declared"
         },
         "quickstart": {
           "path": "README.md#use",
