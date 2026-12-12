@@ -5,6 +5,8 @@
 
 # NeoMundi Integrations
 
+**[Créer une clé API — 500 observations offertes](https://controltower.neomundi.io/welcome)**
+
 > 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
 
 **Connectez votre infrastructure IA existante.**  

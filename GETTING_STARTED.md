@@ -1,14 +1,14 @@
 # Getting Started — From Integration to Verifiable Evidence
 
 > **Single source of truth, version `1.0.0`, measured 2026-12-01.**
-> Every command below was executed in a **clean virtual environment** on that
+> The command transcripts below were recorded in a **clean virtual environment** on that
 > date, and every output is a transcript — not an illustration.
 > Divergences are machine-checked by
 > [`tools/check_getting_started.py`](tools/check_getting_started.py).
 
-🔴 **Read this first: three of the seven steps do not work yet.** This guide says
-which, why, and who is working on them. It does not describe a product you
-cannot have.
+**[Get an API key — 500 free observations](https://controltower.neomundi.io/welcome)**
+
+Create an account and verify your email to activate your key. The access instructions reflect the current offer. The measured transcripts below are dated 2026-12-01.
 
 ---
 
@@ -16,7 +16,7 @@ cannot have.
 
 | # | step | state | if blocked, why |
 |---|---|---|---|
-| 0 | **get an account and a key** | 🔴 **blocked** | registration creates a **pending request** a NeoMundi administrator promotes |
+| 0 | **get an account and a key** | 🟢 **self-service** | [Create an account](https://controltower.neomundi.io/welcome), then verify your email |
 | 1 | **install an integration** | 🟢 **works** | — |
 | 2 | **get your first observation, with no key** | 🟢 **works** | — |
 | 3 | **submit a measured observation** | 🟡 **needs a key** | step 0 |
@@ -24,9 +24,7 @@ cannot have.
 | 5 | **produce an Evidence Pack** | 🔴 **blocked** | the Evidence engine has **no API** and is not installable with `pip` |
 | 6 | **verify independently, with no key** | 🟢 **works, fully** | — |
 
-🟢 **So what works end to end today is: install → observe locally → verify what
-is already published.** 🔴 **What does not: producing *your own* verifiable
-evidence.** Step 4's ordering and step 5's missing surface are tracked in
+You can install an integration, observe locally, submit a measurement with your key and verify published evidence. Emitting a contract for your own observation and producing your own Evidence Pack are tracked in
 `DEVREL-CHAINE-01` of the private architecture register; §7 of this guide gives
 the exit criteria.
 
@@ -143,12 +141,10 @@ client = NeoMundiClient(api_key="ct_live_...", base_url="https://api.neomundi.io
 
 | | |
 |---|---|
-| 🔴 **every submitted observation is billed** | 0.030 CHF on the minimal tier. **There is no trace-only route**: closing a measurement submits `POST /v1/govern` |
-| 🔴 **you need a key, and getting one is not self-service today** | `POST /v1/auth/register` is served and creates a **pending request**; a NeoMundi administrator promotes it to an account, and the trial key is minted in that same act |
-| where to ask | <https://neomundi.io/contact-us/> |
+| Trial allowance | 500 free observations are included with a self-service API key. |
+| Submit an observation | Closing a submitted measurement calls `POST /v1/govern`. |
+| Get a key | [Open Control Tower](https://controltower.neomundi.io/welcome), create an account and verify your email. |
 
-⚠ **This guide does not pretend otherwise.** Until registration yields a usable
-key without a human on our side, step 0 is a gate — see §7.
 
 ## 5. 🔴 Emitting an RGC contract — blocked, and not for the reason usually given
 
@@ -188,7 +184,6 @@ Evidence Pack today is false, including ours when we have made it.
 | 3 | emit contracts | an emission that needs **no** separate step, or a documented and tooled one |
 | 4 | expose emission to developers | an SDK method, or the route documented here |
 | 5 | an API that **produces** an archive | a surface a third party can run, with proof of execution |
-| 0 | self-service activation | registration yields a usable key **without a human on our side** |
 
 ## 8. Common errors, and what they actually mean
 
