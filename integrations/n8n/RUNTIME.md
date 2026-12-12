@@ -25,7 +25,7 @@ Sans ça, tout le reste est inerte — sans erreur, ce qui est pire qu'une erreu
 | prérequis de disponibilité réelle | comment le vérifier |
 |---|---|
 | l'instance connaît l'option | `done.runtime` est **présent** dans la sortie |
-| le plafond vous l'autorise | `done.runtime.resolved_from` ≠ `requete_refusee_par_plafond` |
+| la plateforme et votre compte l'autorisent | `done.runtime.resolved_from` ≠ `requete_refusee_par_plafond` |
 | le canal a tourné | `done.runtime.enabled` vaut `true` |
 | des signaux sont arrivés | `signalCount` > 0 — et s'il vaut `0`, lisez `done.runtime.silence_means` |
 
@@ -65,9 +65,14 @@ réellement appliqué.
 
 | `runtime` | ce qui se passe |
 |---|---|
-| **omis** (`Server Default`) | la plateforme et votre compte décident, **exactement comme aujourd'hui**. Un workflow existant n'est pas affecté. |
+| **`true`** (`On`) | **actif pour tout compte** dès que la plateforme est allumée — elle l'est en production depuis le 2026-12-12. Refusé — **et déclaré** — seulement si la plateforme est éteinte ou si votre compte s'est retiré. |
 | **`false`** (`Off`) | aucun signal pour cette exécution, **quelle que soit** la configuration. Vous pouvez toujours vous retirer. |
-| **`true`** (`On`) | actif **si** la plateforme et votre compte l'autorisent. Sinon la demande est **refusée — et déclarée**. |
+| **omis** (`Server Default`) | **inerte**, sauf si votre compte a demandé le signal par défaut. Un workflow existant n'est pas affecté : il ne reçoit rien de plus qu'avant. |
+
+🔴 **La plateforme est un vrai interrupteur.** Éteinte, elle coupe le canal pour
+**tout le monde**, quels que soient la requête et le compte
+(`resolved_from: plateforme_eteinte`, ou `requete_refusee_par_plafond` si vous
+aviez demandé `true`).
 
 🔴 **Un refus n'est jamais silencieux.** Si `runtime: true` ne peut pas être
 honoré, `done.runtime.resolved_from` vaut `requete_refusee_par_plafond`. Une
@@ -117,6 +122,13 @@ ne disaient rien de neuf.
 `measurement.value_kind` et `governance.decision_is_provisional`. Elles ne sont
 **pas** comparables à l'agrégat du `done`.
 
+🔴 **Tant que rien n'est mesuré, il n'y a pas de nombre.** Le premier signal
+d'un flux porte en général `measurement.status: "not_attempted"` et
+`measurement.stability_score: null`. Ne branchez **jamais** un seuil sans
+tester `null` d'abord. Jusqu'au 2026-12-12, ce premier signal publiait `1.0` —
+une stabilité parfaite là où rien n'était mesuré (`RUNTIME-SIGNAL-VALEUR-01`,
+corrigé).
+
 ---
 
 ## 4. Le bloc `done.runtime`
@@ -126,11 +138,24 @@ Il existe pour une raison précise : **sans lui, « aucun signal » est ambigu.*
 | champ | |
 |---|---|
 | `enabled` | le canal a-t-il été actif |
-| `resolved_from` | `plafond` · `requete_active` · `requete_desactive` · `requete_refusee_par_plafond` |
+| `resolved_from` | d'où vient l'état — six valeurs, tableau ci-dessous |
 | `requested` | ce que vous avez demandé (`null` si omis) |
-| `platform_and_account_allow` | le plafond était-il ouvert — pour savoir **où chercher** |
+| `platform_and_account_allow` | plateforme allumée **et** compte non retiré — pour savoir **où chercher** |
 | `windows_considered` / `signals_emitted` / `windows_suppressed` | le compte réel |
 | `silence_means` | **une phrase** qui dit pourquoi il n'y a eu aucun signal |
+
+| `resolved_from` | `enabled` | ce que cela veut dire |
+|---|---|---|
+| `requete_active` | `true` | vous avez envoyé `runtime: true`, et c'est honoré |
+| `compte` | `true` | champ omis, et votre compte demande le signal par défaut |
+| `requete_desactive` | `false` | vous avez envoyé `runtime: false` |
+| `non_demande` | `false` | champ omis — `silence_means` vous dit d'envoyer `runtime: true` |
+| `requete_refusee_par_plafond` | `false` | `runtime: true` demandé, mais plateforme éteinte ou compte retiré |
+| `plateforme_eteinte` | `false` | champ omis et plateforme éteinte |
+
+⚠ **`plafond` n'existe plus.** C'était la valeur d'avant le 2026-12-12 pour un
+champ omis ; elle est remplacée par `compte` et `non_demande`. Un `Switch` qui
+la testait ne la verra plus jamais.
 
 ```json
 "runtime": {
@@ -153,7 +178,7 @@ elle **ne fait rien**, en silence.
 | ce que vous observez | ce que cela veut dire |
 |---|---|
 | `done.runtime` **présent**, `enabled: true` | le canal tourne |
-| `done.runtime` **présent**, `enabled: false` | lisez `resolved_from` : vous l'avez coupé, ou le plafond a refusé |
+| `done.runtime` **présent**, `enabled: false` | lisez `resolved_from` : vous l'avez coupé, vous ne l'avez pas demandé, ou la plateforme / votre compte a refusé |
 | `done.runtime` **absent** | 🔴 l'instance ne connaît pas l'option — **mettez le serveur à jour**, le réglage du nœud n'y changera rien |
 
 🟢 **Conséquence rassurante** : activer le réglage ne peut **pas** casser un
@@ -335,6 +360,21 @@ est une **donnée expérimentale**, pas un seuil universel.
 **situation a changé**. Il ne dit **pas** qu'une dégradation va suivre. Détecter
 n'est pas prédire.
 
+🔴 **Le signal n'est pas une alerte précoce d'invention — c'est mesuré.**
+Pilote préenregistré en production, 160 flux, 2026-12-12
+(`RUNTIME-QUALIF-PROD-P01`) :
+
+| ce qui a été mesuré | résultat |
+|---|---|
+| la stabilité à mi-flux annonce-t-elle la stabilité finale ? | **non démontré** — ρ 0,20, IC 95 % [−0,09 ; 0,51] |
+| sujets **inventés** | signalés **19 fois sur 20** par la mesure **finale** ; le signal intra-génération les voit **stables** (0,84) : le juge factuel ne tourne qu'à la clôture |
+| contradiction, bascule de sujet | le dernier signal rejoint la finale à quelques millièmes près |
+| réponses sans dérive | **2,45** changements annoncés par flux — le signal est bavard |
+| promesse produit | `true` → signaux **80/80** ; omis → **0/80** ; latence ajoutée **nulle** |
+
+Conséquence pour votre workflow : pour **arrêter une invention**, lisez la
+décision du `done`, pas un signal intermédiaire.
+
 🔴 **Aucune efficacité d'intervention n'est démontrée.** Une campagne de
 **1 260 tours payés** a établi l'inverse d'un bénéfice facile : *une politique
 qui détruit la mesure ne peut pas être évaluée sur la mesure qu'elle détruit*.
@@ -370,7 +410,7 @@ La chaîne a été éprouvée **de bout en bout par une vraie socket** —
 | un signal arrive **avant la fin** | 3 signaux, le premier à **7 ms** sur **102 ms** de lecture, **264 fragments** vus |
 | le contrat est versionné et joignable | `neomundi.govern.signal/1.0`, `sequence` **1..3**, `requestId` = `done.request_id` |
 | `runtime=false` rend le canal inerte **sans masquer le plafond** | 0 signal, `platform_and_account_allow` reste `true` |
-| **rétrocompatibilité** : ne rien envoyer = comportement d'avant | `resolved_from: "plafond"`, 0 signal, et le **vocabulaire du flux est identique** — 8 événements, aucun en trop, aucun manquant |
+| **rétrocompatibilité** : ne rien envoyer = comportement d'avant | `resolved_from: "plafond"` à l'époque (`non_demande` aujourd'hui), 0 signal, et le **vocabulaire du flux est identique** — 8 événements, aucun en trop, aucun manquant |
 | un refus n'est jamais silencieux | `resolved_from: "requete_refusee_par_plafond"`, `requested: true`, `enabled: false` |
 | un consommateur **décide avant la fin** | arrêt à **15 ms** après 20 fragments, `ending: "stream_stopped_by_workflow"`, `done: null` |
 
