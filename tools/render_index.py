@@ -323,57 +323,21 @@ _VERIFICATION_FR = "## Contrôlez ce pack vous-même — sans clé, sans compte,
 
 
 def render_readme(active: list[Integration], archived: list[Integration], *, fr: bool) -> str:
-    counts = as_json(active, archived)["counts"]
-    other = "README.md" if fr else "README_FR.md"
-
-    # 🔴 Chaque badge est un LIEN. Un badge nu est une impasse : le lecteur voit
-    # un chiffre, veut savoir d'ou il vient, et n'a rien a cliquer. Les trois
-    # premiers menent a leur propre source de verite -- le catalogue genere, la
-    # section qui definit les niveaux, le fichier de licence.
-    catalogue = "CATALOG_FR.md" if fr else "CATALOG.md"
-    niveaux = "#maturité-et-niveau-de-preuve" if fr else "#maturity-and-evidence-level"
-    badges = " ".join(
-        [
-            # 🔴 First badge, first number: the TOTAL qualified compatibilities
-            # (autonomous connectors + reuse), not the connector count alone.
-            # 2026-12-08 mission — commercial visibility of every obtained
-            # compatibility, not only of dedicated packages.
-            f"[![]({shield('qualified compatibilities', str(counts['total_qualified_compatibilities']), '0f766e')})]({catalogue})",
-            f"[![]({shield('connectors', str(counts['active']), '6b7280')})]({catalogue})",
-            f"[![]({shield('evidence E2+', str(counts['evidence_e2_or_better']), '0f766e')})]({niveaux})",
-            "[![CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)]"
-            "(https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)",
-            f"[![]({shield('licence', 'Apache--2.0', '6b7280')})](LICENSE)",
-            f"[![]({shield('EU AI Act', 'Evidence Pack', 'D4A545')})]"
-            "(https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)",
-        ]
-    )
-
     if fr:
         return f"""{MARK}
 <div align="center">
 
-[![English](https://img.shields.io/badge/EN-English-6b7280?style=flat-square)]({other}) · [![Français](https://img.shields.io/badge/FR-Fran%C3%A7ais-2563eb?style=flat-square)](README_FR.md)
+[![English](https://img.shields.io/badge/EN-English-6b7280?style=flat-square)](README.md) · [![Français](https://img.shields.io/badge/FR-Fran%C3%A7ais-2563eb?style=flat-square)](README_FR.md)
 
 # NeoMundi Integrations
 
-**[Créer une clé API — 500 observations offertes](https://controltower.neomundi.io/welcome)**
+Connectez vos outils IA existants à l’API de mesure et consultez le niveau de preuve de chaque intégration.
 
-> 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
+[![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-**Connectez votre infrastructure IA existante.**{"  "}
-**Mesurez le comportement des IA en continu.**{"  "}
-**Générez des preuves vérifiables à la demande.**
+[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
-Une API de mesure. **{counts["total_qualified_compatibilities"]} compatibilités qualifiées** — {counts["active"]} connecteurs autonomes, {counts["compatibilities_qualified"]} obtenues par réutilisation — dont {counts["evidence_e2_or_better"] + counts["compatibilities_evidence_e2_or_better"]} au niveau de preuve E2+. Des preuves vérifiables.
-
-{badges}
-
-**[Catalogue détaillé](CATALOG_FR.md)** · **[Comment la maturité est décidée](#maturité-et-niveau-de-preuve)** · **[Contribuer](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
-
-[SDK NeoMundi](https://github.com/neomundi-io/neomundi-python-sdk) · [Architecture produit](https://github.com/neomundi-io/.github/blob/main/docs/PRODUCT_ARCHITECTURE.fr.md) · [Cas d'usage et pilotes](https://github.com/neomundi-io/neomundi-use-cases)
-
-Ce que ces intégrations rendent possible, en bout de chaîne : **[un Evidence Pack que l'on peut télécharger et contrôler](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)**.
+[![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
 </div>
 
@@ -429,27 +393,17 @@ Apache-2.0. Voir [LICENSE](LICENSE).
     return f"""{MARK}
 <div align="center">
 
-[![English](https://img.shields.io/badge/EN-English-2563eb?style=flat-square)](README.md) · [![Français](https://img.shields.io/badge/FR-Fran%C3%A7ais-6b7280?style=flat-square)]({other})
+[![English](https://img.shields.io/badge/EN-English-2563eb?style=flat-square)](README.md) · [![Français](https://img.shields.io/badge/FR-Fran%C3%A7ais-6b7280?style=flat-square)](README_FR.md)
 
 # NeoMundi Integrations
 
-**[Get an API key — 500 free observations](https://controltower.neomundi.io/welcome)**
+Connect your existing AI stack to the measurement API and check the evidence level for each integration.
 
-> 🟢 **New here? Start with [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the whole path: exact versions, executable commands, measured outputs, the common errors — and 🔴 **which steps are still blocked, and why**.
+[![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-**Connect your existing AI stack.**{"  "}
-**Measure AI behavior continuously.**{"  "}
-**Generate verifiable evidence on demand.**
+[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [Evidence levels](#maturity-and-evidence-level)
 
-One measurement API. **{counts["total_qualified_compatibilities"]} qualified compatibilities** — {counts["active"]} autonomous connectors, {counts["compatibilities_qualified"]} obtained by reuse — of which {counts["evidence_e2_or_better"] + counts["compatibilities_evidence_e2_or_better"]} at evidence level E2+. Verifiable evidence.
-
-{badges}
-
-**[Full catalogue](CATALOG.md)** · **[How maturity is decided](#maturity-and-evidence-level)** · **[Contribute](CONTRIBUTING.md)** · **[Maintenance](MAINTENANCE.md)**
-
-[NeoMundi SDK](https://github.com/neomundi-io/neomundi-python-sdk) · [Product architecture](https://github.com/neomundi-io/.github/blob/main/docs/PRODUCT_ARCHITECTURE.md) · [Use cases and pilots](https://github.com/neomundi-io/neomundi-use-cases)
-
-What these integrations make possible at the end of the chain: **[an Evidence Pack you can download and check](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/)**.
+[![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
 </div>
 
