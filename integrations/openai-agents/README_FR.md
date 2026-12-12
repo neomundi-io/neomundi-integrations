@@ -232,7 +232,7 @@ cellule de notebook ne facture pas deux fois.
 
 | | |
 |---|---|
-| Suite hors ligne | 45 tests, verts sous Python 3.12 / Linux en local ; la CI exécute 3.11–3.13 sous Linux, macOS, Windows |
+| Suite hors ligne | 46 tests, verts sous Python 3.12 / Linux en local ; la CI exécute 3.11–3.13 sous Linux, macOS, Windows |
 | Exécution réelle | **E2** : 4 observations soumises à `https://api.neomundi.io`, 4/4 relues comme persistées (2026-11-26, Python 3.12, `neomundi` 2.1.0). Voir [`evidence/`](evidence/) |
 | Maturité | bêta |
 

@@ -150,9 +150,9 @@ not exist yet.
 - **Truth.** NeoMundi verifies the integrity and authenticity of a record.
   It does not verify that the answer was correct.
 
-## 10. Alpha maturity
+## 10. Beta maturity
 
-59 offline tests and one real-execution proof of 6 observations. That is
+97 offline tests and one real-execution proof of 6 observations. That is
 enough to trust the refusals and the safety guarantee; it is not enough to
 call the package battle-tested. The LangChain callback surface it depends on
 is stable; this package is new.

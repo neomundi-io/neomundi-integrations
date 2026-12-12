@@ -24,7 +24,9 @@ And one class that **reports without blocking**:
    ``LIMITATIONS.md`` states an evidence level or a maturity, it states the
    one the manifest declares. A verified E2 badge above a README that says
    "E1, no real measurement" is a library contradicting itself, and the
-   reader cannot tell which half to believe.
+   reader cannot tell which half to believe. Read since 2026-12-08: the
+   status-table rows, a heading that names a maturity (``## 10. Alpha
+   maturity``), and the offline-suite row against ``evidence.offline_tests``.
 
    🔴 **It warns; it never fails the run.** The contradictions it exists to
    find all came from manifest-only commits, and were caught by a human
@@ -330,6 +332,22 @@ _LEVEL_STATEMENT = re.compile(
 _LEVEL_TOKEN = re.compile(r"\bE([0-3])\b")
 _MATURITY_ROW = re.compile(r"^\|\s*(maturity|maturité)\s*\|(?P<cell>[^|]*)\|", re.IGNORECASE)
 
+#: A heading that states a maturity: ``## 10. Alpha maturity``. The table row
+#: above was the only form read until 2026-12-08, and ``langchain`` had carried
+#: that heading beside ``maturity: beta`` since the library's first commit.
+_MATURITY_HEADING = re.compile(r"^#{1,6}\s.*\b(maturity|maturité)\b", re.IGNORECASE)
+
+#: The status-table row that states the offline suite's size, in either
+#: language: ``| Offline test suite | 62 tests, ...``. The first integer in the
+#: cell is the count. Found the same day: three READMEs disagreed with their
+#: own ``evidence.offline_tests`` (59 for 97, 62 for 70, 45 for 46).
+_OFFLINE_ROW = re.compile(
+    r"^\|\s*(offline test suite|offline tests|suite hors ligne|tests hors ligne)\s*\|"
+    r"(?P<cell>[^|]*)\|",
+    re.IGNORECASE,
+)
+_FIRST_INTEGER = re.compile(r"\d+")
+
 #: Spellings accepted for each maturity, English and French.
 _MATURITY_WORDS = {
     "experimental": ("experimental", "expérimental", "expérimentale"),
@@ -355,6 +373,8 @@ def check_prose_agrees(integration: Integration) -> list[str]:
     problems: list[str] = []
     level = integration.evidence_level.upper()
     maturity = integration.maturity
+    declared_tests = (integration.data.get("evidence") or {}).get("offline_tests")
+    offline_tests = declared_tests if isinstance(declared_tests, int) else None
 
     # The manifest can contradict itself too, and the catalogue renders it:
     # "measurement_version verified: none (E1)" beside four real observations.
@@ -389,6 +409,30 @@ def check_prose_agrees(integration: Integration) -> list[str]:
                     problems.append(
                         f"{name}:{number} states maturity {row.group('cell').strip()!r} "
                         f"but the manifest declares {maturity!r}"
+                    )
+            if _MATURITY_HEADING.match(line):
+                # A heading naming no maturity word ("## Maturity") states
+                # nothing; one naming another maturity contradicts.
+                heading = line.lower()
+                accepted = _MATURITY_WORDS.get(maturity, (maturity,))
+                stated = [
+                    word
+                    for words in _MATURITY_WORDS.values()
+                    for word in words
+                    if re.search(rf"\b{re.escape(word)}\b", heading)
+                ]
+                if stated and not any(word in accepted for word in stated):
+                    problems.append(
+                        f"{name}:{number} heading states maturity {stated[0]!r} "
+                        f"but the manifest declares {maturity!r}: {line.strip()[:90]}"
+                    )
+            offline = _OFFLINE_ROW.match(line)
+            if offline and offline_tests is not None:
+                count = _FIRST_INTEGER.search(offline.group("cell"))
+                if count and int(count.group()) != offline_tests:
+                    problems.append(
+                        f"{name}:{number} states {count.group()} offline tests but "
+                        f"evidence.offline_tests declares {offline_tests}"
                     )
     return problems
 
