@@ -357,6 +357,8 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 
 # NeoMundi Integrations
 
+**[Créer une clé API — 500 observations offertes](https://controltower.neomundi.io/welcome)**
+
 > 🟢 **Vous arrivez ? Commencez par [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** de tout le parcours : versions exactes, commandes exécutables, sorties mesurées, erreurs courantes — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
 
 **Connectez votre infrastructure IA existante.**{"  "}
@@ -430,6 +432,8 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 [![English](https://img.shields.io/badge/EN-English-2563eb?style=flat-square)](README.md) · [![Français](https://img.shields.io/badge/FR-Fran%C3%A7ais-6b7280?style=flat-square)]({other})
 
 # NeoMundi Integrations
+
+**[Get an API key — 500 free observations](https://controltower.neomundi.io/welcome)**
 
 > 🟢 **New here? Start with [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** It is the **single source of truth** for the whole path: exact versions, executable commands, measured outputs, the common errors — and 🔴 **which steps are still blocked, and why**.
 
