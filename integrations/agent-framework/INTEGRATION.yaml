@@ -92,8 +92,9 @@ value:
     call the framework makes -- five signals with explicit provenance and
     an explicit measured / not-measured state -- attached at the
     framework's own middleware layer, with the latency measured around the
-    call rather than read off a span. It never invents a token count: a
-    provider that publishes none produces a named refusal and no bill.
+    call rather than read off a span. Every token count it submits is one
+    the provider published; when a provider publishes none, the outcome
+    states why and nothing is billed.
   complements_not_replaces:
     - Agent Framework's native OpenTelemetry emission
     - otel-neomundi, which can read the same spans but must have the count declared by hand

@@ -191,7 +191,7 @@ flux, n'est pas établi — lisez
 avant de vous y fier. Le `request_id` est l'endroit où ce paquet s'arrête :
 c'est la clé de l'observation dans l'API NeoMundi. En produire un Evidence
 Pack n'est pas possible pour un développeur aujourd'hui —
-[GETTING_STARTED §6](../../GETTING_STARTED.md#6--producing-an-evidence-pack--no-api-exists).
+[GETTING_STARTED §7](../../GETTING_STARTED.md#7-verify-evidence-packs-independently--no-key-no-account).
 
 ## Refus
 
