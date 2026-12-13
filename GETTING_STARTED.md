@@ -1,8 +1,9 @@
 # Getting Started — From Integration to Verifiable Evidence
 
-> **Single source of truth, version `1.0.0`, measured 2026-12-01.**
-> The command transcripts below were recorded in a **clean virtual environment** on that
-> date, and every output is a transcript — not an illustration.
+> **Single source of truth, version `1.0.1`, measured 2026-12-01, re-qualified 2026-12-13.**
+> The command transcripts below were recorded in a **clean virtual environment**, and
+> every output is a transcript — not an illustration. §1, §2, §3 and §9 were re-run on
+> 2026-12-13 against the versions the index served that day (§10).
 > Divergences are machine-checked by
 > [`tools/check_getting_started.py`](tools/check_getting_started.py).
 
@@ -38,8 +39,8 @@ pip install litellm-neomundi
 
 ```
 litellm-neomundi 0.1.1
-neomundi         2.2.0
-litellm          1.111.1
+neomundi         2.2.1
+litellm          1.113.4
 site-packages    True
 ```
 
@@ -48,7 +49,8 @@ client exposes `govern`, `govern_stream`, `stream` and **nothing else** — no
 `verify`, no `RGC_VERIFY_PATH`, no `verify_evidence_archive`. ⚠ **You would not
 be able to verify anything, and nothing would tell you why.** See §8.2.
 
-Ten integrations exist; **eight are published**. Pick the one that matches your
+Ten integrations exist; **eight are published** on PyPI, and CrewAI installs
+straight from this repository (row below). Pick the one that matches your
 stack — [`CATALOG.md`](CATALOG.md) lists them with their evidence level.
 
 🔴 **And one of the ten is not on this path at all.** Everything below is a
@@ -68,7 +70,7 @@ document applies to it except §6 (what a measurement means) and §7
 | Microsoft Agent Framework | `agent-framework-neomundi` | 🟢 |
 | MLflow | `mlflow-neomundi` | 🟡 needs `[examples]` — §8.4 |
 | Google ADK | `adk-neomundi` | ⚠ wiring only — §8.5 |
-| CrewAI | — | 🔴 **not published** |
+| CrewAI | `crewai-neomundi` — installed from the repository: `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'` | 🟡 needs a reachable model (a local stub works) — see its guide |
 | n8n | `n8n-nodes-neomundi` | ⚠ **not a pip package** — npm node, see its own guide |
 
 ## 2. Your first observation — no key, no provider, nothing leaves the process
@@ -115,7 +117,7 @@ report on that number, you are reporting something nobody attested.
 
 ## 3. What the SDK actually gives you
 
-Measured on `neomundi` **2.2.0**, installed from the index:
+Measured on `neomundi` **2.2.1**, installed from the index:
 
 ```
 NeoMundiClient : base_url, build_request_body, close, govern, govern_stream,
@@ -226,7 +228,7 @@ verification surface. Every integration requires **≥ 2.1.0**, so installing on
 upgrades the SDK — **silently**.
 
 ```sh
-pip install --upgrade neomundi    # 2.2.0 or newer
+pip install --upgrade neomundi    # 2.2.1 or newer
 ```
 
 ### 8.3 `pip` fails with `OSError: [Errno 2]` or an `AssertionError` on Windows
@@ -334,16 +336,18 @@ changed**. Exit criterion 2 in §7 closes this.
 
 | | |
 |---|---|
-| date | **2026-12-01** |
-| `neomundi` | **2.2.0** |
-| `litellm-neomundi` · `litellm` | **0.1.1** · **1.111.1** |
+| date | **2026-12-01**, re-qualified **2026-12-13** |
+| `neomundi` | **2.2.1** |
+| `litellm-neomundi` · `litellm` | **0.1.1** · **1.113.4** |
 | `neomundi-evidence-verify` | **0.4.2** (protocol `1.0.0-rc.1`, corpus `1.3.0`) |
 | verification route | `GET /v1/rgc/verify/{request_id}` — keyless |
 | Python | **3.12** (every package requires ≥ 3.11) |
 
 🟢 **Drift is machine-checked.** `python tools/check_getting_started.py` compares
-every version above against the index and **fails** if one has moved — so this
-page cannot quietly become wrong.
+every NeoMundi version above against the index and **fails** if one has moved — so
+this page cannot quietly become wrong. For `litellm`, a third-party dependency that
+releases almost daily, it checks that the cited version is still served and meets the
+integration's declared floor (`>=1.111.0`); a newer `litellm` is reported, not failed.
 
 ## 11. What this guide does not claim
 

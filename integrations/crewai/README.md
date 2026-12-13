@@ -8,6 +8,16 @@
 
 Measure the model calls of a **CrewAI** crew with NeoMundi, over OpenTelemetry.
 
+## Install
+
+Install it from this repository until its first release lands on the index:
+
+```sh
+pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'
+```
+
+This pulls `otel-neomundi` and `crewai` from PyPI as dependencies.
+
 ```python
 from opentelemetry.sdk.trace import TracerProvider
 from otel_neomundi import NeoMundiSpanProcessor
