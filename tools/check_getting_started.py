@@ -10,9 +10,10 @@ boucle : une page qui etait vraie la semaine derniere.
 
 | ce qui est cite dans le guide | l autorite |
 |---|---|
-| `neomundi` **2.2.0** | ce que **l index** sert |
-| `litellm-neomundi` **0.1.1**, `litellm` **1.111.1** | l index, et le plancher du depot |
-| `neomundi-evidence-verify` **0.4.2** | l index |
+| `neomundi` **2.2.1** | ce que **l index** sert (version courante) |
+| `litellm-neomundi` **0.1.1** | ce que **l index** sert (version courante) |
+| `neomundi-evidence-verify` **0.4.2** | ce que **l index** sert (version courante) |
+| `litellm` **1.113.4** | l index **la sert** (non retiree), et elle respecte le plancher du depot |
 | les paquets presentes comme **publies** | l index : `404` = non publie |
 | les paquets presentes comme **NON publies** | l index : present = la ligne est fausse |
 
@@ -87,6 +88,47 @@ PUBLIES_ATTENDUS = (
 #: absent, ce qui a deja coute deux jours a `adk` le 2026-11-30.
 NON_PUBLIE_ATTENDU = "crewai-neomundi"
 
+#: Les dependances TIERCES citees par le guide, et le manifeste qui en fixe le
+#: plancher.
+#:
+#: 🔴 Mesure du 2026-12-11 et du 2026-12-12 : ce flux a echoue deux nuits de
+#: suite parce que `litellm` publie presque chaque jour (1.113.2, puis 1.113.3,
+#: puis 1.113.4 le 2026-12-13). Exiger que le guide cite la DERNIERE version
+#: d un paquet que NeoMundi ne publie pas rend le controle rouge en permanence,
+#: et un controle toujours rouge ne signale plus rien.
+#:
+#: 🟢 La regle pour une dependance tierce : la version citee doit etre SERVIE par
+#: l index (ni absente, ni retiree) et respecter le plancher que l integration
+#: declare. Une version plus recente servie est signalee, sans echec. Les paquets
+#: NeoMundi restent compares a la version courante, strictement.
+TIERCES = {
+    "litellm": ("integrations/litellm/pyproject.toml", r'"litellm>=([0-9.]+)'),
+}
+
+
+def _tuple(version: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in re.findall(r"[0-9]+", version))
+
+
+def servie_exactement(dist: str, version: str) -> bool | None:
+    """True si l index sert cette version precise (non retiree), False sinon."""
+    req = urllib.request.Request(
+        f"https://pypi.org/pypi/{dist}/{version}/json",
+        headers={"User-Agent": "neomundi-doc-check"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            fichiers = json.load(r).get("urls") or []
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(
+            f"REFUS : l index est illisible ({type(e).__name__}) -- ne rien conclure"
+        ) from e
+    return bool(fichiers) and not all(f.get("yanked") for f in fichiers)
+
 
 def servie(dist: str) -> str | None:
     """La version que l index sert, ou None si le paquet n y est pas."""
@@ -141,6 +183,24 @@ def main(argv: list[str] | None = None) -> int:
     print()
     for dist, version in citees.items():
         reelle = servie(dist)
+        if dist in TIERCES:
+            manifeste, motif = TIERCES[dist]
+            m = re.search(motif, (racine / manifeste).read_text(encoding="utf-8"))
+            plancher = m.group(1) if m else None
+            if not servie_exactement(dist, version):
+                etat = "🔴 NON SERVIE"
+                ecarts.append(f"{dist}: le guide cite {version}, que l index ne sert pas")
+            elif plancher is None or _tuple(version) < _tuple(plancher):
+                etat = "🔴 SOUS LE PLANCHER"
+                ecarts.append(
+                    f"{dist}: le guide cite {version}, sous le plancher {plancher} de {manifeste}"
+                )
+            elif reelle != version:
+                etat = f"ok (servie ; plus recente : {reelle})"
+            else:
+                etat = "ok"
+            print(f"  {dist:28s} guide {version:10s} index {str(reelle):10s} {etat}")
+            continue
         etat = "ok" if reelle == version else "🔴 DERIVE"
         print(f"  {dist:28s} guide {version:10s} index {str(reelle):10s} {etat}")
         if reelle != version:
