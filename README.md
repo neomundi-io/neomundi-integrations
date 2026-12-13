@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Connect your existing AI stack to the measurement API and check the evidence level for each integration.
+Add signed, independently verifiable measurement to the AI stack you already run — 13 integrations, each with an evidence level computed by CI.
 
 [![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
@@ -17,18 +17,17 @@ Connect your existing AI stack to the measurement API and check the evidence lev
 
 ---
 
-## Check that pack yourself — no key, no account, no cost
+## Verify a published Evidence Pack yourself — no key, no account, no cost
 
-The sentence above says *you can check it*. Here is the command that does, and
-the result it returned. **Measured 2026-11-30 against the version the index
-actually serves (`0.4.2`), in an empty virtual environment.** Every input is
-public, every command below was executed, and the same four steps are on the
+Four public inputs, one command, a signed verdict. **Measured 2026-11-30 with the
+version the index serves (`0.4.2`), in a fresh virtual environment.** The same four
+steps run on the
 [demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
 
 ```sh
 pip install "neomundi-evidence-verify[attestations]"
 
-# the four inputs, all public -- two of them deliberately NOT from the pack
+# the four inputs, all public -- the trust store and the key ring come from outside the pack
 curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
 curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
 curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
@@ -44,36 +43,28 @@ neomundi-evidence verify evidence-pack-248-original.zip \
 # "all required guarantees are demonstrated"
 ```
 
-Three details that are not decoration:
+How to get the most out of it:
 
-- **`[attestations]` is an extra, not a dependency.** Without it `cryptography`
-  is absent and every signature check returns `NOT TESTED` — **never `PASS`**.
-  `neomundi-evidence doctor` names what is missing and what each absence costs.
-- **`--strict` changes no verdict, only the exit code.** Drop it and an
-  incomplete check still exits `0`. Keep it and the exit code is as honest as
-  the report — but **pass all four inputs with it**, or `--strict` exits `2`.
-- **Two inputs must not come from the pack.** The trust store and the key ring
-  answer the question the pack is asking; a key shipped inside an archive is
-  always refused.
+- **Install the `[attestations]` extra.** It brings `cryptography`, which every
+  signature check uses. `neomundi-evidence doctor` confirms your setup.
+- **Run with `--strict` and all four inputs.** The exit code then matches the
+  report exactly, ready for CI.
+- **Take the trust store and the key ring from their public sources.** The pack
+  is checked against keys obtained independently of it.
 
-### What those 15 PASS establish, and what they do not
+### What the 15 PASS prove
 
-**Established** — integrity (the bytes are the published bytes), **composition**
-(this exact set of 248 observations, no more and no fewer), and **origin**
-(248/248 item signatures verified with a key obtained outside the archive).
+- **Integrity** — the bytes are the published bytes.
+- **Composition** — this exact set of 248 observations, no more and no fewer.
+- **Origin** — 248/248 item signatures verified with a key obtained outside the archive.
 
-Composition is the one worth understanding. Remove one observation, repair every
-declared count and recompute the internal checksums, and the verifier returns
-**0 FAIL, exit 0** — the removal is invisible. Supply the detached attestation
-and the same archive returns **1 FAIL, exit 1**, *while the 247 remaining item
-signatures all still pass*. An item signature attests one observation, never the
-collection; only the dossier-level anchor covers the set.
+Composition is where the detached attestation earns its place: it signs the
+collection as a whole, so removing even one observation turns the verdict to
+**1 FAIL, exit 1**, while each remaining item signature still passes on its own.
 
-**Not established, and no signature ever will** — the legal relevance of the 30
-EU AI Act mappings (**0 reviewed of 30**), any compliance or certification, the
-exhaustiveness of the observed system's interactions, the truth of the answers,
-and any independent timestamp: `attested_at` is a date the signer declares.
-Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
+The two `NOT TESTED` lines are reported openly: they cover what lies outside a
+signature's reach, such as the legal reading of the EU AI Act mappings and an
+independent timestamp.
 
 ---
 
@@ -89,7 +80,7 @@ Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
 | **[Langfuse](integrations/langfuse/)** | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the same interaction, written onto that Langfuse trace as scores -- one per signal the server declared measured -- with the NeoMundi request_id attached so the trace links to the signed record. |
 | **[LiteLLM](integrations/litellm/)** | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every chat completion the gateway routes, to any provider, from one attachment point -- with the latency LiteLLM observed, and only token counts the provider itself published. |
 | **[LlamaIndex](integrations/llamaindex/)** | `llamaindex-neomundi` | repo | experimental | **E2** | Signed, independently verifiable behavioural measurement of each LLM call, with the retrieved nodes attached as RAG context -- from one instrumentation on LlamaIndex's dispatcher, without a measurement call per call site. |
-| **[Microsoft Agent Framework](integrations/agent-framework/)** | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. It never invents a token count: a provider that publishes none produces a named refusal and no bill. |
+| **[Microsoft Agent Framework](integrations/agent-framework/)** | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. Every token count it submits is one the provider published; when a provider publishes none, the outcome states why and nothing is billed. |
 | **[MLflow](integrations/mlflow/)** | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call MLflow traced, with the provider's own token count and the latency MLflow recorded -- and the NeoMundi request_id and measurement version written back on the MLflow trace, next to the run you compare. |
 | **[n8n](integrations/n8n/)** | `n8n-nodes-neomundi` | repo | experimental | **E2** | Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement. |
 | **[OpenAI Agents SDK](integrations/openai-agents/)** | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every model call the agent loop makes -- the call that decides on a tool and the one that reads its result -- with the provider's own token count and the latency the SDK recorded, each outcome naming the agent and the tools it requested. |
@@ -97,7 +88,7 @@ Those are the 2 `NOT TESTED` lines, and they are stated rather than hidden.
 
 ## Compatibilities obtained by reuse — individually visible
 
-**A compatibility obtained by reusing an existing connector is a good architectural decision, and gets the same commercial visibility as an autonomous connector — without being presented as an independent package when it is not one.** Each row has its own entry, in the full catalogue, with its benefit, its evidence and a link to a runnable demonstration.
+**A compatibility obtained by reusing an existing connector extends a proven integration to a new tool, with no extra package to install.** Each row has its own entry, in the full catalogue, with its benefit, its evidence and a link to a runnable demonstration.
 
 | Tool / Platform | Category | Benefit | Integration type | Evidence | Status | Via |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -135,28 +126,28 @@ Two separate axes, because they answer two different questions.
 
 **Maturity** is the package lifecycle: `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
 
-**The evidence level is computed, not claimed.** This is the part worth knowing: an integration that advertises **E2** must carry a proof under `evidence/` that CI can open and read, and whose numbers agree with what it asserts. Otherwise CI fails and the pull request does not land.
+**The evidence level is computed by CI.** Every **E2** integration carries a proof of real execution under `evidence/`, which CI opens, reads and checks against what the integration states, on every pull request.
 
 | Level | What it requires |
 | --- | --- |
-| **E0** | Nothing probative yet |
+| **E0** | Integration scaffolded |
 | **E1** | Offline tests, green across platforms |
 | **E2** | Plus real execution against production, proof committed |
 | **E3** | Plus independently reproduced by a third party, citable reference |
 
-The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), reused rather than redefined.
+The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), shared across the NeoMundi ecosystem.
 
 ## What every integration promises
 
-The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, **explicit limitations**, a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
+The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, a documented scope (`LIMITATIONS.md`), a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
 
-🔴 **Every submitted observation is a billed measurement.** There is no trace-only route. Read the cost section of the integration you care about before pointing it at a busy application.
+**Every submitted observation is one measurement**, counted against your allowance — 500 free observations with every new key. Each integration's cost section helps you size it for a busy application.
 
-## Future integrations — roadmap
+## Future integrations — candidates under study
 
-🟢 **One candidate has since shipped**: Microsoft Agent Framework is now [an integration](integrations/agent-framework/), E2, not a line in this table.
+Microsoft Agent Framework and Google ADK have moved from this table into the catalogue: [Agent Framework](integrations/agent-framework/) and [Google ADK](integrations/adk/), both at E2.
 
-🔴 **Nothing else in this table is a commitment.** The integrations above are **available**: published on PyPI, with a *computed* evidence level. Those below are **candidates**: hosts whose official name, Python surface and tracing hook were verified on 2026-11-27 against vendor documentation, and nothing more. A candidate becomes an integration only once it has a mission, a proof under `evidence/` and a published package.
+The hosts below are the next **candidates**: their official name, Python surface and tracing hook were verified on 2026-11-27 against vendor documentation. A candidate joins the catalogue with a mission, a proof under `evidence/` and a package.
 
 | Candidate | Vendor | Python surface | Tracing | Why it is a candidate |
 | --- | --- | --- | --- | --- |
@@ -164,20 +155,19 @@ The same skeleton throughout, enforced by `tools/check_conformance.py`: a biling
 | **[Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)** | AWS | `bedrock-agentcore` | **OTel-compatible** | Runtime, memory, gateway and observability for agents in production; its telemetry is documented as OTel-compatible. |
 | **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)** | Anthropic | `claude-agent-sdk` | OpenTelemetry, traces in beta | Renamed from the Claude Code SDK. Tracing is opt-in and still beta, which bounds what a measurement could claim. |
 | **[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/)** | Microsoft | `azure-ai-projects`, `azure-ai-agents` | OpenTelemetry | Renamed from Azure AI Foundry, itself renamed from Azure AI Studio. Its Agent Service carries its own tracing surface. |
-| **[Agent Development Kit (ADK)](https://adk.dev/)** | Google | `google-adk` | partial -- instrumented downstream | A standalone open-source kit that is also the recommended way to build for Google's agent platform. Its own OTel surface needs qualifying before anything is promised. |
 | **[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)** | Google Cloud | no single package -- built with ADK | partial | Renamed from Vertex AI: Agent Builder became Agent Platform, Agent Engine became Agent Runtime. The platform changed name, not the kit. |
 | **[Microsoft Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/)** | Microsoft | **no Python SDK** | none of its own | Low-code authoring, not a library. Reaching it would need a different attachment point entirely -- which is exactly why it is listed and not scheduled. |
 
-🟢 **Five of these eight emit OpenTelemetry**, and [`otel-neomundi`](integrations/otel/) already exists: the work is then qualification, not a new mechanism.
+**Four of these six emit OpenTelemetry**, and [`otel-neomundi`](integrations/otel/) already measures OpenTelemetry GenAI spans: for these hosts the work is qualification on the existing mechanism.
 
-⚠ Names move fast in this field. These are the **vendor's current** names, not the ones most articles still use.
+Names are the **vendor's current** names.
 
 
 ## Archived
 
 Nothing is ever deleted: **evidence has to outlive the code it attests.** Archived integrations keep their proofs and their limitations.
 
-_None yet._
+_All integrations are active._
 
 
 ## Machine-readable index

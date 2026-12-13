@@ -188,7 +188,7 @@ is not established — read
 before relying on it. The `request_id` is where this package stops: it is
 the key of the observation in the NeoMundi API. Producing an Evidence Pack
 from it is not something a developer can do today —
-[GETTING_STARTED §6](../../GETTING_STARTED.md#6--producing-an-evidence-pack--no-api-exists).
+[GETTING_STARTED §7](../../GETTING_STARTED.md#7-verify-evidence-packs-independently--no-key-no-account).
 
 ## Refusals
 

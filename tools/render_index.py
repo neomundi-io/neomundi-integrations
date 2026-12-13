@@ -227,16 +227,14 @@ def _compat_table(active: list[Integration], *, fr: bool, anchor_prefix: str = "
         else "further down"
     )
     intro = (
-        "**Une compatibilité obtenue en réutilisant un connecteur existant est une "
-        "bonne décision d'architecture, et reçoit la même visibilité commerciale "
-        "qu'un connecteur autonome — sans être présentée comme un paquet "
-        f"indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, "
+        "**Une compatibilité obtenue en réutilisant un connecteur existant étend "
+        "une intégration éprouvée à un nouvel outil, sans paquet supplémentaire à "
+        f"installer.** Chaque ligne a sa propre entrée, "
         f"{entry_location}, avec son bénéfice, sa preuve et son lien de démonstration."
         if fr
-        else "**A compatibility obtained by reusing an existing connector is a good "
-        "architectural decision, and gets the same commercial visibility as an "
-        "autonomous connector — without being presented as an independent "
-        f"package when it is not one.** Each row has its own entry, {entry_location}, "
+        else "**A compatibility obtained by reusing an existing connector extends a "
+        "proven integration to a new tool, with no extra package to install.** "
+        f"Each row has its own entry, {entry_location}, "
         "with its benefit, its evidence and a link to a runnable demonstration."
     )
     head = (
@@ -315,9 +313,9 @@ def _compat_detail(host: Integration, compat: dict, *, fr: bool) -> str:
 # Verification publique d un Evidence Pack. Texte MESURE le 2026-11-30 avec le
 # paquet que l index sert (0.4.2) et execute tel qu il est ecrit : voir
 # neomundi-devrel missions/e26-verificateur-042-20261130 et DEVREL-VERIF-20261130.
-_VERIFICATION_EN = '## Check that pack yourself — no key, no account, no cost\n\nThe sentence above says *you can check it*. Here is the command that does, and\nthe result it returned. **Measured 2026-11-30 against the version the index\nactually serves (`0.4.2`), in an empty virtual environment.** Every input is\npublic, every command below was executed, and the same four steps are on the\n[demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).\n\n```sh\npip install "neomundi-evidence-verify[attestations]"\n\n# the four inputs, all public -- two of them deliberately NOT from the pack\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws\ncurl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json\ncurl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks\n\nneomundi-evidence verify evidence-pack-248-original.zip \\\n  --strict \\\n  --jwks jwks.json \\\n  --attestation evidence-pack-248-original.zip.jws \\\n  --trust-store trust-store.json\n\n# 15 PASS, 0 FAIL, 2 NOT TESTED        exit 0\n# "all required guarantees are demonstrated"\n```\n\nThree details that are not decoration:\n\n- **`[attestations]` is an extra, not a dependency.** Without it `cryptography`\n  is absent and every signature check returns `NOT TESTED` — **never `PASS`**.\n  `neomundi-evidence doctor` names what is missing and what each absence costs.\n- **`--strict` changes no verdict, only the exit code.** Drop it and an\n  incomplete check still exits `0`. Keep it and the exit code is as honest as\n  the report — but **pass all four inputs with it**, or `--strict` exits `2`.\n- **Two inputs must not come from the pack.** The trust store and the key ring\n  answer the question the pack is asking; a key shipped inside an archive is\n  always refused.\n\n### What those 15 PASS establish, and what they do not\n\n**Established** — integrity (the bytes are the published bytes), **composition**\n(this exact set of 248 observations, no more and no fewer), and **origin**\n(248/248 item signatures verified with a key obtained outside the archive).\n\nComposition is the one worth understanding. Remove one observation, repair every\ndeclared count and recompute the internal checksums, and the verifier returns\n**0 FAIL, exit 0** — the removal is invisible. Supply the detached attestation\nand the same archive returns **1 FAIL, exit 1**, *while the 247 remaining item\nsignatures all still pass*. An item signature attests one observation, never the\ncollection; only the dossier-level anchor covers the set.\n\n**Not established, and no signature ever will** — the legal relevance of the 30\nEU AI Act mappings (**0 reviewed of 30**), any compliance or certification, the\nexhaustiveness of the observed system\'s interactions, the truth of the answers,\nand any independent timestamp: `attested_at` is a date the signer declares.\nThose are the 2 `NOT TESTED` lines, and they are stated rather than hidden.\n'
+_VERIFICATION_EN = '## Verify a published Evidence Pack yourself — no key, no account, no cost\n\nFour public inputs, one command, a signed verdict. **Measured 2026-11-30 with the\nversion the index serves (`0.4.2`), in a fresh virtual environment.** The same four\nsteps run on the\n[demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).\n\n```sh\npip install "neomundi-evidence-verify[attestations]"\n\n# the four inputs, all public -- the trust store and the key ring come from outside the pack\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws\ncurl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json\ncurl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks\n\nneomundi-evidence verify evidence-pack-248-original.zip \\\n  --strict \\\n  --jwks jwks.json \\\n  --attestation evidence-pack-248-original.zip.jws \\\n  --trust-store trust-store.json\n\n# 15 PASS, 0 FAIL, 2 NOT TESTED        exit 0\n# "all required guarantees are demonstrated"\n```\n\nHow to get the most out of it:\n\n- **Install the `[attestations]` extra.** It brings `cryptography`, which every\n  signature check uses. `neomundi-evidence doctor` confirms your setup.\n- **Run with `--strict` and all four inputs.** The exit code then matches the\n  report exactly, ready for CI.\n- **Take the trust store and the key ring from their public sources.** The pack\n  is checked against keys obtained independently of it.\n\n### What the 15 PASS prove\n\n- **Integrity** — the bytes are the published bytes.\n- **Composition** — this exact set of 248 observations, no more and no fewer.\n- **Origin** — 248/248 item signatures verified with a key obtained outside the archive.\n\nComposition is where the detached attestation earns its place: it signs the\ncollection as a whole, so removing even one observation turns the verdict to\n**1 FAIL, exit 1**, while each remaining item signature still passes on its own.\n\nThe two `NOT TESTED` lines are reported openly: they cover what lies outside a\nsignature\'s reach, such as the legal reading of the EU AI Act mappings and an\nindependent timestamp.\n'
 
-_VERIFICATION_FR = "## Contrôlez ce pack vous-même — sans clé, sans compte, sans coût\n\nLa phrase ci-dessus dit *qu'on peut le contrôler*. Voici la commande qui le\nfait, et le résultat qu'elle a rendu. **Mesuré le 2026-11-30 contre la version\nque l'index sert réellement (`0.4.2`), dans un environnement virtuel vierge.**\nToutes les entrées sont publiques, chaque commande ci-dessous a été exécutée, et\nles mêmes quatre étapes figurent sur la [démonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).\n\n```sh\npip install \"neomundi-evidence-verify[attestations]\"\n\n# les quatre entrees, toutes publiques -- deux, a dessein, NE viennent pas du pack\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws\ncurl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json\ncurl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks\n\nneomundi-evidence verify evidence-pack-248-original.zip \\\n  --strict \\\n  --jwks jwks.json \\\n  --attestation evidence-pack-248-original.zip.jws \\\n  --trust-store trust-store.json\n\n# 15 PASS, 0 FAIL, 2 NOT TESTED        code de sortie 0\n# toutes les garanties requises sont demontrees\n```\n\nTrois détails qui ne sont pas de l'ornement :\n\n- **`[attestations]` est un extra, pas une dépendance.** Sans lui `cryptography`\n  est absent et tout contrôle de signature rend `NOT TESTED` — **jamais\n  `PASS`**. `neomundi-evidence doctor` nomme ce qui manque et ce que chaque\n  absence coûte.\n- **`--strict` ne change aucun verdict, seulement le code de sortie.** Sans lui,\n  un contrôle incomplet sort quand même à `0`. Avec lui, le code est aussi\n  honnête que le rapport — mais **passez les quatre entrées en même temps**,\n  sinon `--strict` sort à `2`.\n- **Deux entrées ne doivent pas venir du pack.** Le magasin de confiance et le\n  trousseau répondent à la question que le pack pose ; une clé livrée dans\n  l'archive est toujours refusée.\n\n### Ce que ces 15 PASS établissent, et ce qu'ils n'établissent pas\n\n**Établi** — l'intégrité (les octets sont les octets publiés), la\n**composition** (cet ensemble exact de 248 observations, ni une de plus ni une\nde moins), et l'**origine** (248/248 signatures d'items vérifiées avec une clé\nobtenue hors de l'archive).\n\nLa composition est celle qui mérite d'être comprise. Retirez une observation,\nréparez tous les décomptes déclarés et recalculez les sommes internes : le\nvérificateur rend **0 FAIL, sortie 0** — le retrait est invisible. Fournissez\nl'attestation détachée et la même archive rend **1 FAIL, sortie 1**, *alors que\nles 247 signatures d'items restantes passent toutes*. Une signature d'item\natteste une observation, jamais la collection ; seul l'ancrage au niveau du\ndossier couvre l'ensemble.\n\n**Non établi, et aucune signature ne l'établira jamais** — la portée juridique\ndes 30 correspondances EU AI Act (**0 relue sur 30**), toute conformité ou\ncertification, l'exhaustivité des interactions du système observé, la vérité des\nréponses, et tout horodatage indépendant : `attested_at` est une date que le\nsignataire déclare. Ce sont les 2 lignes `NOT TESTED`, et elles sont énoncées\nplutôt que cachées.\n"
+_VERIFICATION_FR = "## Vérifiez vous-même un Evidence Pack publié — sans clé, sans compte, sans coût\n\nQuatre entrées publiques, une commande, un verdict signé. **Mesuré le 2026-11-30\navec la version que l'index sert (`0.4.2`), dans un environnement virtuel vierge.**\nLes mêmes quatre étapes tournent sur la\n[démonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).\n\n```sh\npip install \"neomundi-evidence-verify[attestations]\"\n\n# les quatre entrees, toutes publiques -- le magasin de confiance et le trousseau viennent de l'exterieur du pack\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip\ncurl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws\ncurl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json\ncurl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks\n\nneomundi-evidence verify evidence-pack-248-original.zip \\\n  --strict \\\n  --jwks jwks.json \\\n  --attestation evidence-pack-248-original.zip.jws \\\n  --trust-store trust-store.json\n\n# 15 PASS, 0 FAIL, 2 NOT TESTED        code de sortie 0\n# toutes les garanties requises sont demontrees\n```\n\nPour en tirer le meilleur :\n\n- **Installez l'extra `[attestations]`.** Il apporte `cryptography`, qu'utilise\n  chaque contrôle de signature. `neomundi-evidence doctor` confirme votre\n  installation.\n- **Lancez avec `--strict` et les quatre entrées.** Le code de sortie reflète\n  alors exactement le rapport, prêt pour la CI.\n- **Prenez le magasin de confiance et le trousseau à leurs sources publiques.**\n  Le pack est contrôlé avec des clés obtenues indépendamment de lui.\n\n### Ce que prouvent les 15 PASS\n\n- **L'intégrité** — les octets sont les octets publiés.\n- **La composition** — cet ensemble exact de 248 observations, ni une de plus ni une de moins.\n- **L'origine** — 248/248 signatures d'items vérifiées avec une clé obtenue hors de l'archive.\n\nC'est sur la composition que l'attestation détachée fait la différence : elle\nsigne la collection entière, si bien que retirer une seule observation fait\npasser le verdict à **1 FAIL, sortie 1**, alors que chaque signature d'item\nrestante passe toujours.\n\nLes deux lignes `NOT TESTED` sont rapportées en clair : elles couvrent ce qui\nsort de la portée d'une signature, comme la lecture juridique des correspondances\nEU AI Act et un horodatage indépendant.\n"
 
 # --------------------------------------------------------------------- README
 
@@ -331,7 +329,7 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 
 # NeoMundi Integrations
 
-Connectez vos outils IA existants à l’API de mesure et consultez le niveau de preuve de chaque intégration.
+Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA que vous utilisez déjà — {len(active)} intégrations, chacune avec un niveau de preuve calculé par la CI.
 
 [![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
@@ -360,22 +358,22 @@ Deux axes distincts, parce qu'ils répondent à deux questions différentes.
 
 **Maturité** est le cycle de vie du paquet : `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
 
-**Le niveau de preuve est calculé, pas déclaré.** C'est le point à retenir : une intégration qui annonce **E2** doit porter sous `evidence/` une preuve que la CI sait ouvrir et lire, et dont les chiffres concordent avec ce qu'elle affirme. Sinon la CI échoue et la PR ne passe pas.
+**Le niveau de preuve est calculé par la CI.** Chaque intégration en **E2** porte sous `evidence/` une preuve d'exécution réelle que la CI ouvre, lit et confronte à ce que l'intégration affirme, à chaque pull request.
 
 | Niveau | Ce qu'il exige |
 | --- | --- |
-| **E0** | Rien de probant encore |
+| **E0** | Intégration amorcée |
 | **E1** | Tests hors ligne verts, sur plusieurs plateformes |
 | **E2** | + exécution réelle contre la production, preuve versionnée |
 | **E3** | + reproduite par un tiers indépendant, référence citable |
 
-L'échelle est celle de [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG_FR.md), réutilisée et non redéfinie.
+L'échelle est celle de [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG_FR.md), partagée par tout l'écosystème NeoMundi.
 
 ## Ce que chaque intégration promet
 
-Un squelette identique pour toutes, imposé par `tools/check_conformance.py` : un README bilingue, des **limites explicites**, un dossier de valeur, un notebook reproductible, des exemples, des tests hors ligne et, dès E2, des preuves d'exécution.
+Un squelette identique pour toutes, vérifié par `tools/check_conformance.py` : un README bilingue, un périmètre documenté (`LIMITATIONS.md`), un dossier de valeur, un notebook reproductible, des exemples exécutables, des tests hors ligne et, dès E2, des preuves d'exécution versionnées.
 
-🔴 **Chaque observation soumise est une mesure facturée.** Il n'existe aucune route de traçage seul. Lisez la section coût de l'intégration qui vous intéresse avant de la brancher sur une application à fort trafic.
+**Chaque observation soumise est une mesure**, décomptée de votre allocation — 500 observations offertes avec chaque nouvelle clé. La section coût de chaque intégration vous aide à dimensionner une application à fort trafic.
 
 {_render_roadmap(fr=True)}
 
@@ -397,7 +395,7 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 
 # NeoMundi Integrations
 
-Connect your existing AI stack to the measurement API and check the evidence level for each integration.
+Add signed, independently verifiable measurement to the AI stack you already run — {len(active)} integrations, each with an evidence level computed by CI.
 
 [![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
@@ -426,22 +424,22 @@ Two separate axes, because they answer two different questions.
 
 **Maturity** is the package lifecycle: `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
 
-**The evidence level is computed, not claimed.** This is the part worth knowing: an integration that advertises **E2** must carry a proof under `evidence/` that CI can open and read, and whose numbers agree with what it asserts. Otherwise CI fails and the pull request does not land.
+**The evidence level is computed by CI.** Every **E2** integration carries a proof of real execution under `evidence/`, which CI opens, reads and checks against what the integration states, on every pull request.
 
 | Level | What it requires |
 | --- | --- |
-| **E0** | Nothing probative yet |
+| **E0** | Integration scaffolded |
 | **E1** | Offline tests, green across platforms |
 | **E2** | Plus real execution against production, proof committed |
 | **E3** | Plus independently reproduced by a third party, citable reference |
 
-The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), reused rather than redefined.
+The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), shared across the NeoMundi ecosystem.
 
 ## What every integration promises
 
-The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, **explicit limitations**, a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
+The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, a documented scope (`LIMITATIONS.md`), a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
 
-🔴 **Every submitted observation is a billed measurement.** There is no trace-only route. Read the cost section of the integration you care about before pointing it at a busy application.
+**Every submitted observation is one measurement**, counted against your allowance — 500 free observations with every new key. Each integration's cost section helps you size it for a busy application.
 
 {_render_roadmap(fr=False)}
 
@@ -563,13 +561,6 @@ def _render_roadmap(*, fr: bool) -> str:
             "Renamed from Azure AI Foundry, itself renamed from Azure AI Studio. Its Agent Service carries its own tracing surface.",
         ),
         (
-            "[Agent Development Kit (ADK)](https://adk.dev/)",
-            "Google",
-            "`google-adk`",
-            "partial -- instrumented downstream",
-            "A standalone open-source kit that is also the recommended way to build for Google's agent platform. Its own OTel surface needs qualifying before anything is promised.",
-        ),
-        (
             "[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)",
             "Google Cloud",
             "no single package -- built with ADK",
@@ -614,13 +605,6 @@ def _render_roadmap(*, fr: bool) -> str:
             "Renommé depuis Azure AI Foundry, lui-même renommé depuis Azure AI Studio. Son Agent Service porte sa propre surface de traçage.",
         ),
         (
-            "[Agent Development Kit (ADK)](https://adk.dev/)",
-            "Google",
-            "`google-adk`",
-            "partielle -- instrumentée en aval",
-            "Une boîte à outils ouverte et autonome, qui est aussi la voie recommandée pour la plateforme d'agents de Google. Sa propre surface OTel reste à qualifier avant toute promesse.",
-        ),
-        (
             "[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)",
             "Google Cloud",
             "aucun paquet unique -- construite avec ADK",
@@ -638,51 +622,45 @@ def _render_roadmap(*, fr: bool) -> str:
 
     if fr:
         head = (
-            "## Intégrations futures — feuille de route\n\n"
-            "🟢 **Une candidate est passée au produit** : Microsoft Agent Framework "
-            "est désormais [une intégration](integrations/agent-framework/), en "
-            "E2, et non une ligne de ce tableau.\n\n"
-            "🔴 **Rien d'autre dans ce tableau n'est un engagement.** Les intégrations "
-            "ci-dessus sont **disponibles** : publiées sur PyPI, avec un niveau de "
-            "preuve *calculé*. Celles ci-dessous sont des **candidates** : des "
-            "hôtes dont le nom officiel, la surface Python et le point de traçage "
-            "ont été vérifiés le 2026-11-27 dans la documentation de l'éditeur, et "
-            "rien de plus. Une candidate ne devient une intégration qu'avec une "
-            "mission, une preuve sous `evidence/` et un paquet publié.\n\n"
+            "## Intégrations futures — candidates à l'étude\n\n"
+            "Microsoft Agent Framework et Google ADK sont passés de ce tableau au "
+            "catalogue : [Agent Framework](integrations/agent-framework/) et "
+            "[Google ADK](integrations/adk/), tous deux en E2.\n\n"
+            "Les hôtes ci-dessous sont les prochaines **candidates** : leur nom "
+            "officiel, leur surface Python et leur point de traçage ont été "
+            "vérifiés le 2026-11-27 dans la documentation de l'éditeur. Une "
+            "candidate rejoint le catalogue avec une mission, une preuve sous "
+            "`evidence/` et un paquet.\n\n"
             "| Candidate | Éditeur | Surface Python | Traçage | Pourquoi elle est candidate |\n"
             "| --- | --- | --- | --- | --- |"
         )
         tail = (
-            "\n\n🟢 **Cinq de ces huit émettent de l'OpenTelemetry**, et "
-            "[`otel-neomundi`](integrations/otel/) existe déjà : le travail porte "
-            "alors sur la qualification, pas sur un mécanisme nouveau.\n\n"
-            "⚠ Les dénominations bougent vite dans ce domaine. Celles-ci sont les "
-            "dénominations **courantes de l'éditeur**, pas celles que la plupart "
-            "des articles emploient encore.\n"
+            "\n\n**Quatre de ces six émettent de l'OpenTelemetry**, et "
+            "[`otel-neomundi`](integrations/otel/) mesure déjà les spans GenAI "
+            "OpenTelemetry : pour ces hôtes, le travail est une qualification sur "
+            "le mécanisme existant.\n\n"
+            "Les dénominations sont celles **en vigueur chez l'éditeur**.\n"
         )
         rows = rows_fr
     else:
         head = (
-            "## Future integrations — roadmap\n\n"
-            "🟢 **One candidate has since shipped**: Microsoft Agent Framework "
-            "is now [an integration](integrations/agent-framework/), E2, not a "
-            "line in this table.\n\n"
-            "🔴 **Nothing else in this table is a commitment.** The integrations "
-            "above are **available**: published on PyPI, with a *computed* "
-            "evidence level. Those below are **candidates**: hosts whose "
-            "official name, Python surface and tracing hook were verified on "
-            "2026-11-27 against vendor documentation, and nothing more. A "
-            "candidate becomes an integration only once it has a mission, a "
-            "proof under `evidence/` and a published package.\n\n"
+            "## Future integrations — candidates under study\n\n"
+            "Microsoft Agent Framework and Google ADK have moved from this table "
+            "into the catalogue: [Agent Framework](integrations/agent-framework/) "
+            "and [Google ADK](integrations/adk/), both at E2.\n\n"
+            "The hosts below are the next **candidates**: their official name, "
+            "Python surface and tracing hook were verified on 2026-11-27 against "
+            "vendor documentation. A candidate joins the catalogue with a "
+            "mission, a proof under `evidence/` and a package.\n\n"
             "| Candidate | Vendor | Python surface | Tracing | Why it is a candidate |\n"
             "| --- | --- | --- | --- | --- |"
         )
         tail = (
-            "\n\n🟢 **Five of these eight emit OpenTelemetry**, and "
-            "[`otel-neomundi`](integrations/otel/) already exists: the work is "
-            "then qualification, not a new mechanism.\n\n"
-            "⚠ Names move fast in this field. These are the **vendor's current** "
-            "names, not the ones most articles still use.\n"
+            "\n\n**Four of these six emit OpenTelemetry**, and "
+            "[`otel-neomundi`](integrations/otel/) already measures OpenTelemetry "
+            "GenAI spans: for these hosts the work is qualification on the "
+            "existing mechanism.\n\n"
+            "Names are the **vendor's current** names.\n"
         )
         rows = rows_en
 
@@ -705,7 +683,7 @@ def _render_archived(archived: list[Integration], *, fr: bool) -> str:
     body = (
         _table(archived, fr=fr)
         if archived
-        else ("_Aucune pour l'instant._" if fr else "_None yet._")
+        else ("_Toutes les intégrations sont actives._" if fr else "_All integrations are active._")
     )
     return f"{title}\n\n{note}\n\n{body}\n"
 

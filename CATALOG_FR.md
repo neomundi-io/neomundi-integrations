@@ -50,7 +50,7 @@
 ---
 ## Compatibilités obtenues par réutilisation — visibles individuellement
 
-**Une compatibilité obtenue en réutilisant un connecteur existant est une bonne décision d'architecture, et reçoit la même visibilité commerciale qu'un connecteur autonome — sans être présentée comme un paquet indépendant quand elle ne l'est pas.** Chaque ligne a sa propre entrée, plus bas, avec son bénéfice, sa preuve et son lien de démonstration.
+**Une compatibilité obtenue en réutilisant un connecteur existant étend une intégration éprouvée à un nouvel outil, sans paquet supplémentaire à installer.** Chaque ligne a sa propre entrée, plus bas, avec son bénéfice, sa preuve et son lien de démonstration.
 
 | Outil / Plateforme | Catégorie | Bénéfice | Type d'intégration | Preuve | Statut | Via |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -583,7 +583,7 @@
 
 **Ce que la technologie garde.** Agent Framework keeps the agent runtime, the connectors, the OpenTelemetry emission, the typed usage_details and the model metadata it already carries. The middleware is added to the client and replaces nothing. And it keeps a property worth naming: when a provider publishes no token count, the framework leaves usage_details absent rather than filling it.
 
-**Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. It never invents a token count: a provider that publishes none produces a named refusal and no bill.
+**Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. Every token count it submits is one the provider published; when a provider publishes none, the outcome states why and nothing is billed.
 
 **Complète, ne remplace pas :** Agent Framework's native OpenTelemetry emission, otel-neomundi, which can read the same spans but must have the count declared by hand, your tracing backend.
 
