@@ -37,6 +37,12 @@ Ces recettes ont une preuve hors ligne. La dernière colonne indique ce qu’il 
 | **ValidMind** via OpenTelemetry et le SDK ValidMind | Rattacher les références de la mesure au dossier de validation du modèle correspondant. | [Recette](integrations/otel/examples/04_validmind_recipe.py). Vérifier la réception des références et leur relecture depuis le dossier du modèle. |
 | **Credo AI** via OpenTelemetry et le SDK Credo AI | Associer les références de mesure et l’empreinte du dossier à un contrôle ou à un modèle. | [Recette](integrations/otel/examples/05_credoai_recipe.py). Vérifier le rattachement au bon objet, le type de preuve et la relecture depuis l’interface. |
 
+## Datadog
+
+**Aucun gain de détection par rapport à Datadog n’est établi dans les résultats reproductibles liés à cette page.** Le point d’intégration documenté passe par OpenTelemetry. Le processeur NeoMundi peut inscrire l’identifiant de mesure dans le span GenAI que l’exporteur transmet à son outil de traces. La preuve open source couvre le processeur et le rattachement de la mesure. La relecture depuis un compte Datadog et le gain éventuel sur les détections restent à documenter. [Documentation OpenTelemetry](integrations/otel/README.md) · [Preuve d’exécution](integrations/otel/evidence/e2_qualification_20261126T210719Z.json)
+
+Pour mesurer le gain, rejouer les mêmes interactions étiquetées avec les évaluateurs et seuils Datadog déjà configurés, puis avec la mesure NeoMundi activée. Relever les défauts supplémentaires détectés, les fausses alertes, la couverture et le surcoût.
+
 ## Protocole commun
 
 Figer le corpus, les réponses, les versions et la configuration habituelle de l’outil. Exécuter le même scénario avec et sans l’intégration. Pour une alerte, publier les vrais positifs, les fausses alertes et les cas sans mesure. Pour une trace ou un dossier, publier le taux de rattachement et de relecture, ainsi que les erreurs ou les références manquantes. Conserver les commandes, les résultats des deux variantes et les limites observées.

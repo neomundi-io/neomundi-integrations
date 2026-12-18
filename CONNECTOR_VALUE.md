@@ -37,6 +37,12 @@ These recipes have offline evidence. The final column describes the checks to ru
 | **ValidMind** via OpenTelemetry and the ValidMind SDK | Attach measurement references to the correct model validation record. | [Recipe](integrations/otel/examples/04_validmind_recipe.py). Check receipt and readback from the model record. |
 | **Credo AI** via OpenTelemetry and the Credo AI SDK | Link measurement references and the record checksum to a control or model. | [Recipe](integrations/otel/examples/05_credoai_recipe.py). Check attachment to the intended object, evidence type and readback in the service. |
 
+## Datadog
+
+**The reproducible results linked from this page establish no detection gain over Datadog.** The documented integration path uses OpenTelemetry. The NeoMundi processor can write the measurement ID into the GenAI span sent by the exporter to the tracing backend. The open-source evidence covers the processor and measurement linkage. Readback from a Datadog account and any added detection benefit still need documented evidence. [OpenTelemetry documentation](integrations/otel/README.md) · [Execution evidence](integrations/otel/evidence/e2_qualification_20261126T210719Z.json)
+
+To measure the gain, replay the same labelled interactions using the configured Datadog evaluators and thresholds, then enable NeoMundi measurement. Record any additional defects found, false alerts, coverage and overhead.
+
 ## Shared protocol
 
 Freeze the corpus, replies, versions and existing tool configuration. Run the same scenario with and without the integration. For alerts, publish true positives, false alerts and missing measurements. For traces and records, publish join and readback rates, together with errors or missing references. Save the commands, both outputs and the observed limits.
