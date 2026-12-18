@@ -9,7 +9,7 @@ Add signed, independently verifiable measurement to the AI stack you already run
 
 [![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [Evidence levels](#maturity-and-evidence-level)
+[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
 [![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 

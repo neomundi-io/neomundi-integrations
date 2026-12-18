@@ -9,7 +9,7 @@ Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA 
 
 [![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
+[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
 [![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 

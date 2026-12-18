@@ -333,7 +333,7 @@ Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA 
 
 [![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
+[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
 [![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
@@ -399,7 +399,7 @@ Add signed, independently verifiable measurement to the AI stack you already run
 
 [![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
-[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [Evidence levels](#maturity-and-evidence-level)
+[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
 [![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
@@ -868,10 +868,12 @@ def _journey_detail(integration: Integration, *, fr: bool) -> str:
 
 def render_catalog(active: list[Integration], archived: list[Integration], *, fr: bool) -> str:
     other = "CATALOG.md" if fr else "CATALOG_FR.md"
+    value_label = "Apport de chaque connecteur" if fr else "What each connector adds"
+    value_page = "CONNECTOR_VALUE_FR.md" if fr else "CONNECTOR_VALUE.md"
     header = f"""{MARK}
 # {"Catalogue des intégrations NeoMundi" if fr else "NeoMundi integration catalogue"}
 
-[{"English" if fr else "Français"}]({other}) · [{"Index" if fr else "Index"}]({"README_FR.md" if fr else "README.md"})
+[{"English" if fr else "Français"}]({other}) · [{"Index" if fr else "Index"}]({"README_FR.md" if fr else "README.md"}) · [{value_label}]({value_page})
 
 {GUIDE_FR if fr else GUIDE_EN}
 
