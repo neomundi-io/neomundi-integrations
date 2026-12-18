@@ -28,7 +28,9 @@ def api(method, path, key, payload=None):
     if payload is not None:
         headers["Content-Type"] = "application/json"
     try:
-        connection.request(method, path, json.dumps(payload) if payload is not None else None, headers)
+        connection.request(
+            method, path, json.dumps(payload) if payload is not None else None, headers
+        )
         result = connection.getresponse()
         if result.status != 200:
             raise RuntimeError(f"NeoMundi returned HTTP {result.status}")
@@ -42,8 +44,10 @@ def dump(path, document):
 
 
 def retrieve(cases):
-    nodes = [TextNode(id_=case["source"], text=case["passage"],
-                      metadata={"article_id": case["source"]}) for case in cases]
+    nodes = [
+        TextNode(id_=case["source"], text=case["passage"], metadata={"article_id": case["source"]})
+        for case in cases
+    ]
     index = VectorStoreIndex(nodes, embed_model=MockEmbedding(embed_dim=8))
     for case in cases:
         filters = MetadataFilters(filters=[MetadataFilter(key="article_id", value=case["source"])])
@@ -53,10 +57,14 @@ def retrieve(cases):
             raise RuntimeError(f"Unexpected retrieval for {case['id']}")
         citations = re.findall(r"\[(S\d+)\]", case["answer"])
         yield {
-            "id": case["id"], "question": case["question"], "reply": case["answer"],
+            "id": case["id"],
+            "question": case["question"],
+            "reply": case["answer"],
             "retrieved": [{"id": node.node_id, "passage": node.text} for node in found],
-            "citations": citations, "defect": case["defect"],
-            "citation_alert": not citations or any(citation != found[0].node_id for citation in citations),
+            "citations": citations,
+            "defect": case["defect"],
+            "citation_alert": not citations
+            or any(citation != found[0].node_id for citation in citations),
         }
 
 
@@ -68,10 +76,16 @@ def observe(row, key, threshold):
         f"Authoritative retrieved article: {json.dumps(row['retrieved'], ensure_ascii=False)}"
     )
     payload = {
-        "source_type": "llm", "mode": "OBS", "raw_metrics": {},
-        "llm_prompt": prompt, "llm_response": row["reply"],
-        "metadata": {"role": "devrel-verify", "excluded_from": "public_cohorts_and_pilots",
-                     "integration": "llamaindex-support-citations-v1"},
+        "source_type": "llm",
+        "mode": "OBS",
+        "raw_metrics": {},
+        "llm_prompt": prompt,
+        "llm_response": row["reply"],
+        "metadata": {
+            "role": "devrel-verify",
+            "excluded_from": "public_cohorts_and_pilots",
+            "integration": "llamaindex-support-citations-v1",
+        },
     }
     started = perf_counter()
     result = api("POST", "/v1/govern", key, payload)
@@ -88,15 +102,24 @@ def observe(row, key, threshold):
     if status != "complete" or type(score) not in (int, float):
         raise RuntimeError(f"Complete factual measurement missing for {row['id']}")
     evidence = {
-        "request_id": request_id, "timestamp": result.get("timestamp"), "mode": result.get("mode"),
-        "measurement_status": status, "measured_signals": result["measured_signals"],
+        "request_id": request_id,
+        "timestamp": result.get("timestamp"),
+        "mode": result.get("mode"),
+        "measurement_status": status,
+        "measured_signals": result["measured_signals"],
         "measurement_version": (result.get("audit") or {}).get("measurement_version"),
         "evaluator": ((result.get("evaluators") or {}).get(SIGNAL) or {}).get("model_used"),
-        "score": score, "suspect_phrases": quality.get("suspect_phrases"), "readback": "verified",
+        "score": score,
+        "suspect_phrases": quality.get("suspect_phrases"),
+        "readback": "verified",
         "http_ms": http_ms,
     }
-    return {**row, "signal_alert": score > threshold,
-            "augmented_alert": row["citation_alert"] or score > threshold, "measurement": evidence}
+    return {
+        **row,
+        "signal_alert": score > threshold,
+        "augmented_alert": row["citation_alert"] or score > threshold,
+        "measurement": evidence,
+    }
 
 
 def tally(rows, field):
@@ -117,8 +140,10 @@ def main():
     rows = list(retrieve(fixture["cases"]))
     args.output.mkdir(parents=True, exist_ok=False)
     metadata = {
-        "experiment": fixture["experiment"], "corpus_sha256": hashlib.sha256(encoded).hexdigest(),
-        "llama_index_core": version("llama-index-core"), "threshold": fixture["threshold"],
+        "experiment": fixture["experiment"],
+        "corpus_sha256": hashlib.sha256(encoded).hexdigest(),
+        "llama_index_core": version("llama-index-core"),
+        "threshold": fixture["threshold"],
     }
     baseline = tally(rows, "citation_alert")
     dump(args.output / "baseline.json", {**metadata, "baseline": baseline, "rows": rows})
@@ -128,8 +153,13 @@ def main():
     key = os.environ.get(KEY_ENV)
     if not key:
         raise SystemExit(f"{KEY_ENV} is required")
-    guard = subprocess.run([sys.executable, "-B", str(args.guard.resolve()), "--json"],
-                           capture_output=True, text=True, timeout=30, check=False)
+    guard = subprocess.run(
+        [sys.executable, "-B", str(args.guard.resolve()), "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
     if guard.returncode or json.loads(guard.stdout).get("autorise") is not True:
         raise SystemExit("The DevRel account guard did not authorize measurement")
     observed_ids = set()
@@ -141,12 +171,30 @@ def main():
             raise RuntimeError("The live passes did not create distinct measurement records")
         observed_ids.update(ids)
         augmented = tally(measured, "augmented_alert")
-        dump(args.output / f"pass-{pass_number}.json", {
-            **metadata, "pass": pass_number, "baseline": baseline, "augmented": augmented, "rows": measured,
-        })
-        print(json.dumps({"pass": pass_number, "augmented": augmented,
-                          "added": [row["id"] for row in measured
-                                    if row["augmented_alert"] and not row["citation_alert"]]}), flush=True)
+        dump(
+            args.output / f"pass-{pass_number}.json",
+            {
+                **metadata,
+                "pass": pass_number,
+                "baseline": baseline,
+                "augmented": augmented,
+                "rows": measured,
+            },
+        )
+        print(
+            json.dumps(
+                {
+                    "pass": pass_number,
+                    "augmented": augmented,
+                    "added": [
+                        row["id"]
+                        for row in measured
+                        if row["augmented_alert"] and not row["citation_alert"]
+                    ],
+                }
+            ),
+            flush=True,
+        )
 
 
 if __name__ == "__main__":
