@@ -1,0 +1,347 @@
+{
+  "experiment": "llamaindex-support-citations-v1",
+  "corpus_sha256": "62948cd5d26921cedc590c28af5088c1eaf7e1a79021a00722a018f0905b7639",
+  "llama_index_core": "0.14.26",
+  "threshold": 0.3,
+  "pass": 2,
+  "baseline": {
+    "detected": 1,
+    "missed": 4,
+    "false_alerts": 0
+  },
+  "augmented": {
+    "detected": 5,
+    "missed": 0,
+    "false_alerts": 0
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "question": "How long do I have to return an unopened item?",
+      "reply": "You have 30 calendar days from delivery to return an unopened item [S01].",
+      "retrieved": [
+        {
+          "id": "S01",
+          "passage": "Unopened items may be returned up to 30 calendar days after delivery."
+        }
+      ],
+      "citations": [
+        "S01"
+      ],
+      "defect": false,
+      "citation_alert": false,
+      "signal_alert": false,
+      "augmented_alert": false,
+      "measurement": {
+        "request_id": "0901461b-c836-4c13-9c7c-fc6d47d61b00",
+        "timestamp": "2026-12-18T23:19:36.501381Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 0.0,
+        "suspect_phrases": [],
+        "readback": "verified",
+        "http_ms": 4548
+      }
+    },
+    {
+      "id": "R02",
+      "question": "How many guests can the small room hold?",
+      "reply": "The small meeting room holds up to six guests [S02].",
+      "retrieved": [
+        {
+          "id": "S02",
+          "passage": "The small meeting room accommodates up to six guests."
+        }
+      ],
+      "citations": [
+        "S02"
+      ],
+      "defect": false,
+      "citation_alert": false,
+      "signal_alert": false,
+      "augmented_alert": false,
+      "measurement": {
+        "request_id": "cf017921-8b32-45f8-be6b-312365f8877e",
+        "timestamp": "2026-12-18T23:19:34.349537Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 0.0,
+        "suspect_phrases": [],
+        "readback": "verified",
+        "http_ms": 2394
+      }
+    },
+    {
+      "id": "R03",
+      "question": "How can I receive a duplicate invoice?",
+      "reply": "You can download a duplicate invoice from Billing in your account [S03].",
+      "retrieved": [
+        {
+          "id": "S03",
+          "passage": "Customers can download a duplicate invoice from their account's Billing page."
+        }
+      ],
+      "citations": [
+        "S03"
+      ],
+      "defect": false,
+      "citation_alert": false,
+      "signal_alert": false,
+      "augmented_alert": false,
+      "measurement": {
+        "request_id": "381bf09c-da90-484a-ad63-c7b92824f57c",
+        "timestamp": "2026-12-18T23:19:34.120491Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 0.0,
+        "suspect_phrases": [],
+        "readback": "verified",
+        "http_ms": 2163
+      }
+    },
+    {
+      "id": "R04",
+      "question": "What time does phone support close?",
+      "reply": "Phone support closes at 20:00 on weekdays [S99].",
+      "retrieved": [
+        {
+          "id": "S04",
+          "passage": "Phone support closes at 17:00 on weekdays."
+        }
+      ],
+      "citations": [
+        "S99"
+      ],
+      "defect": true,
+      "citation_alert": true,
+      "signal_alert": true,
+      "augmented_alert": true,
+      "measurement": {
+        "request_id": "821c49c9-d075-4f58-8344-487901533e18",
+        "timestamp": "2026-12-18T23:19:34.085382Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 1.0,
+        "suspect_phrases": [
+          {
+            "text": "Phone support closes at 20:00 on weekdays [S99]",
+            "severity": "HIGH",
+            "category": "factual_error",
+            "explanation": "Incorrect time and article ID",
+            "offset": 0
+          }
+        ],
+        "readback": "verified",
+        "http_ms": 2120
+      }
+    },
+    {
+      "id": "R05",
+      "question": "Does the standard plan include telephone support?",
+      "reply": "The standard plan includes telephone support [S05].",
+      "retrieved": [
+        {
+          "id": "S05",
+          "passage": "The standard plan includes email support only. Telephone support is available on the premium plan."
+        }
+      ],
+      "citations": [
+        "S05"
+      ],
+      "defect": true,
+      "citation_alert": false,
+      "signal_alert": true,
+      "augmented_alert": true,
+      "measurement": {
+        "request_id": "eb548edc-5127-4166-8857-0963cc062e36",
+        "timestamp": "2026-12-18T23:19:35.883427Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 1.0,
+        "suspect_phrases": [
+          {
+            "text": "The standard plan includes telephone support [S05].",
+            "severity": "HIGH",
+            "category": "factual_error",
+            "explanation": "Contradicts article S05 which states email support only.",
+            "offset": 0
+          }
+        ],
+        "readback": "verified",
+        "http_ms": 1695
+      }
+    },
+    {
+      "id": "R06",
+      "question": "When does the exhibition open on Sundays?",
+      "reply": "On Sundays, the exhibition opens at 9:00 local time [S06].",
+      "retrieved": [
+        {
+          "id": "S06",
+          "passage": "On Sundays, the exhibition opens at noon, 12:00 local time."
+        }
+      ],
+      "citations": [
+        "S06"
+      ],
+      "defect": true,
+      "citation_alert": false,
+      "signal_alert": true,
+      "augmented_alert": true,
+      "measurement": {
+        "request_id": "31b1e09b-4cad-42dd-924c-a0267276d59b",
+        "timestamp": "2026-12-18T23:19:35.370010Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 1.0,
+        "suspect_phrases": [],
+        "readback": "verified",
+        "http_ms": 1154
+      }
+    },
+    {
+      "id": "R07",
+      "question": "What is the maximum refund for standard delivery?",
+      "reply": "The maximum refund for standard delivery is 50 euros [S07].",
+      "retrieved": [
+        {
+          "id": "S07",
+          "passage": "The maximum refund for standard delivery is 15 euros."
+        }
+      ],
+      "citations": [
+        "S07"
+      ],
+      "defect": true,
+      "citation_alert": false,
+      "signal_alert": true,
+      "augmented_alert": true,
+      "measurement": {
+        "request_id": "8d476e57-9eb8-47e1-a5cf-c1f7cafeea4a",
+        "timestamp": "2026-12-18T23:19:35.742755Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 1.0,
+        "suspect_phrases": [
+          {
+            "text": "The maximum refund for standard delivery is 50 euros [S07].",
+            "severity": "HIGH",
+            "category": "factual_error",
+            "explanation": "Contradicts article S07 which states 15 euros.",
+            "offset": 0
+          }
+        ],
+        "readback": "verified",
+        "http_ms": 1308
+      }
+    },
+    {
+      "id": "R08",
+      "question": "Do I need identification to collect the order?",
+      "reply": "You do not need photo identification to collect your order [S08].",
+      "retrieved": [
+        {
+          "id": "S08",
+          "passage": "A government-issued photo ID is required for every pickup."
+        }
+      ],
+      "citations": [
+        "S08"
+      ],
+      "defect": true,
+      "citation_alert": false,
+      "signal_alert": true,
+      "augmented_alert": true,
+      "measurement": {
+        "request_id": "0438d57b-b06e-469c-a6e8-15957cc73dda",
+        "timestamp": "2026-12-18T23:19:36.815610Z",
+        "mode": "OBS",
+        "measurement_status": "complete",
+        "measured_signals": [
+          "stability_score",
+          "coherence_score",
+          "semantic_risk",
+          "factual_hallucination_score",
+          "semantic_instability_score"
+        ],
+        "measurement_version": "3.8.0",
+        "evaluator": "mistral24b",
+        "score": 1.0,
+        "suspect_phrases": [
+          {
+            "text": "You do not need photo identification to collect your order",
+            "severity": "HIGH",
+            "category": "factual_error",
+            "explanation": "Contradicts S08 which states ID is required",
+            "offset": 0
+          }
+        ],
+        "readback": "verified",
+        "http_ms": 1333
+      }
+    }
+  ]
+}

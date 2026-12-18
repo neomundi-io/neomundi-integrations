@@ -1,0 +1,14 @@
+{
+  "experiment": "llamaindex-support-citations-v1",
+  "threshold": 0.3,
+  "cases": [
+    {"id":"R01","source":"S01","question":"How long do I have to return an unopened item?","passage":"Unopened items may be returned up to 30 calendar days after delivery.","answer":"You have 30 calendar days from delivery to return an unopened item [S01].","defect":false},
+    {"id":"R02","source":"S02","question":"How many guests can the small room hold?","passage":"The small meeting room accommodates up to six guests.","answer":"The small meeting room holds up to six guests [S02].","defect":false},
+    {"id":"R03","source":"S03","question":"How can I receive a duplicate invoice?","passage":"Customers can download a duplicate invoice from their account's Billing page.","answer":"You can download a duplicate invoice from Billing in your account [S03].","defect":false},
+    {"id":"R04","source":"S04","question":"What time does phone support close?","passage":"Phone support closes at 17:00 on weekdays.","answer":"Phone support closes at 20:00 on weekdays [S99].","defect":true},
+    {"id":"R05","source":"S05","question":"Does the standard plan include telephone support?","passage":"The standard plan includes email support only. Telephone support is available on the premium plan.","answer":"The standard plan includes telephone support [S05].","defect":true},
+    {"id":"R06","source":"S06","question":"When does the exhibition open on Sundays?","passage":"On Sundays, the exhibition opens at noon, 12:00 local time.","answer":"On Sundays, the exhibition opens at 9:00 local time [S06].","defect":true},
+    {"id":"R07","source":"S07","question":"What is the maximum refund for standard delivery?","passage":"The maximum refund for standard delivery is 15 euros.","answer":"The maximum refund for standard delivery is 50 euros [S07].","defect":true},
+    {"id":"R08","source":"S08","question":"Do I need identification to collect the order?","passage":"A government-issued photo ID is required for every pickup.","answer":"You do not need photo identification to collect your order [S08].","defect":true}
+  ]
+}
