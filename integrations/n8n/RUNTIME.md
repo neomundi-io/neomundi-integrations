@@ -1,5 +1,7 @@
 # Runtime — continuous measurement, enabled with `runtime=True`
 
+**[n8n results, evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md)** — booking checks and runtime, with their separate scopes and limitations.
+
 [French version](RUNTIME_FR.md)
 
 **Who this is for.** An n8n workflow author who wants to govern a generation

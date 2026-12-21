@@ -166,7 +166,11 @@ value:
     to a fallback treatment and record that action, which is kept as executed
     only when an attesting NeoMundi observation id is supplied -- a declared
     action is not an executed one, and an executed one is still not a
-    demonstrated improvement.
+    demonstrated improvement. See the [n8n evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md)
+    for the separate booking-reply result (four additional detections and
+    one additional false alert on ten synthetic cases, repeated twice),
+    runtime evidence and a pilot protocol. The booking result is not
+    evidence of intervention efficacy during generation.
   complements_not_replaces:
     - n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default
     - Langfuse and the community observability nodes, which trace an interaction rather than measure it
@@ -345,3 +349,4 @@ links:
 # 🔴 `null` until the package is really published -- see `published_on`.
 delivered: null
 last_verified: 2026-12-01
+

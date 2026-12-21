@@ -1,5 +1,7 @@
 # Runtime — la mesure continue, activable par `runtime=True`
 
+**[Résultats n8n, preuves et préparation d’un pilote](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README_FR.md)** — contrôle de réservations et runtime, avec leurs périmètres et limites.
+
 **Pour qui.** Un auteur de workflow n8n qui veut gouverner une génération
 **pendant** qu'elle se produit, au lieu de la juger après.
 
