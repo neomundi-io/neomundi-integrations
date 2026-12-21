@@ -1,5 +1,7 @@
 # n8n-nodes-neomundi
 
+**[n8n results, evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md)** — booking checks and runtime, with their separate scopes and limitations.
+
 [Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [Value](VALUE.md) · [**Enterprise demo**](DEMO.md)
 
 A community node that measures a model call your n8n workflow already made —
