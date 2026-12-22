@@ -213,6 +213,45 @@ the application already set.
 Reaching E2 for either recipe needs an account on the platform, an explicit
 authorisation, and a run whose proof is committed — none of which exists today.
 
+## 12. Pydantic AI recipe: no platform caveat applies, and what its fix does not cover
+
+This recipe carries none of the "not established" caveats above, for a
+reason specific to it: there is no third-party platform on its side to
+doubt. Pydantic AI is the agent framework **making** the measured call, not
+a destination the measurement is sent to — unlike Fiddler, ValidMind or
+Credo AI, nothing here depends on what an external service accepts,
+displays or indexes.
+
+🟢 **Established, offline, on 2026-12-22**: Pydantic AI 2.83.0's own
+instrumentation (`agent.instrument = InstrumentationSettings(...)`) sets
+`gen_ai.operation.name = "chat"` and a provider identity on its model-call
+span exactly as every other supported instrumentation does — no adapter
+code, no new package.
+
+🔴 **What this recipe found, and fixed in this package, not just worked
+around:** a non-tool-calling Pydantic AI run also ends an `invoke_agent`
+wrapper span — carrying `gen_ai.operation.name` but no provider identity —
+around that one model-call span. Before this fix, `_decide()` saw two
+candidate spans inside the interaction and refused as
+`not_submitted_ambiguous_spans`, even though exactly one was a real,
+measurable call. See the Fixed entry in `CHANGELOG.md` (Unreleased) for the
+exact selection rule now in force, and
+`tests/test_measured.py::test_an_agent_wrapper_span_does_not_turn_one_model_call_into_ambiguous`
+for the regression test.
+
+🔴 **Not established:**
+
+- a **tool-calling** run, which makes more than one real model-call span
+  inside a single `agent.run()` — two or more measurable spans in one
+  interaction is still, correctly, `not_submitted_ambiguous_spans`; this
+  recipe only covers the single-call case;
+- any Pydantic AI version other than 2.83.0, and streaming (`agent.run_stream`),
+  neither of which was run;
+- whether Pydantic AI's own first-party backend, Logfire, or any other
+  OpenTelemetry-compatible backend a real deployment also exports to
+  behaves any differently — this recipe runs no exporter at all beyond the
+  in-process span processor.
+
 ## 11. Credo AI recipe: E1 offline only
 
 `examples/05_credoai_recipe.py` runs the real `pycredoai` SDK against an

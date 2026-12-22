@@ -43,6 +43,34 @@ def test_measured_interaction_submits_the_declared_count(pipeline):
     assert outcome.submitted is True
     assert outcome.request_id == load_fixture()["request_id"]
     assert outcome.token_count == 18
+
+
+def test_an_agent_wrapper_span_does_not_turn_one_model_call_into_ambiguous(pipeline):
+    """H9: an agent framework's own run-level span (``invoke_agent``) ends inside
+    the same interaction as the one real model call -- measured against
+    pydantic-ai 2.83.0, whose agent run closes exactly such a span around a
+    single, non-tool-calling ``chat`` span. ``gen_ai.operation.name`` alone,
+    without a provider identity, must not be treated as a second candidate:
+    LIMITATIONS.md Sec.2 already says a wrapper span "is followed down to" the
+    real one, not counted against it.
+    """
+    recorder = Recorder()
+    processor = pipeline.attach(client=make_client(recorder=recorder))
+    tracer = pipeline.provider.get_tracer("pydantic_ai")
+
+    with processor.interaction() as interaction:
+        wrapper = tracer.start_span(
+            "invoke_agent agent",
+            attributes={"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "agent"},
+        )
+        reply = call()
+        wrapper.end()
+        interaction.declare(token_count=declared_total(reply))
+
+    outcome = interaction.outcome
+    assert outcome.status == SUBMITTED, outcome
+    assert outcome.submitted is True
+    assert outcome.request_id == load_fixture()["request_id"]
     assert outcome.token_source == "caller_declared"
     assert outcome.model_name == "test-model-served"
     assert outcome.operation == "chat"

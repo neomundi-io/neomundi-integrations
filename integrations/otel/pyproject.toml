@@ -60,6 +60,8 @@ examples = [
     "opentelemetry-util-genai>=1.1b0,<1.2",
     # The Fiddler recipe exports real OTLP/HTTP protobuf to local stubs.
     "opentelemetry-exporter-otlp-proto-http>=1.45.2,<2.0",
+    # The Pydantic AI recipe: light enough to run in CI, unlike validmind/credoai.
+    "pydantic-ai>=2.0.0",
 ]
 
 notebook = [

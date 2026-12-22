@@ -155,14 +155,18 @@ portent ni prompt, ni réponse, ni clé — seulement des longueurs et des
 identifiants. [`examples/02_refusals.py`](examples/02_refusals.py) montre
 chaque refus sur un vrai span.
 
-## Recettes : Fiddler, ValidMind et Credo AI — E1 hors ligne, aucun nouveau paquet
+## Recettes : Fiddler, ValidMind, Credo AI et Pydantic AI — E1 hors ligne, aucun nouveau paquet
 
 🔴 **E1 hors ligne, et rien de plus.** Chaque recette exécute les vraies
-bibliothèques clientes contre des **bouchons HTTP sur 127.0.0.1**. Ce qui est
-établi, c'est ce que le client **émet** ; ce que Fiddler, ValidMind ou Credo AI
-**acceptent, affichent ou indexent** ne l'est pas — il faudrait un compte chez
-chacun, que cette bibliothèque n'a pas. L'E2 de l'intégration (plus bas) ne dit
-rien des trois.
+bibliothèques clientes contre des **bouchons HTTP sur 127.0.0.1** — ou, pour
+Pydantic AI, contre un modèle qui est lui-même une fonction locale, sans
+aucun réseau. Ce qui est établi, c'est ce que le client **émet** ; ce que
+Fiddler, ValidMind ou Credo AI **acceptent, affichent ou indexent** ne l'est
+pas — il faudrait un compte chez chacun, que cette bibliothèque n'a pas.
+L'E2 de l'intégration (plus bas) ne dit rien des trois. Pydantic AI n'a pas
+besoin de cette réserve : il n'y a aucune plateforme en face pour accepter,
+afficher ou indexer quoi que ce soit — c'est le cadre d'agent qui fait
+l'appel mesuré, pas une destination de la mesure.
 
 ### Fiddler, par son ingestion OTLP
 
@@ -282,6 +286,32 @@ niche et rien ici n'en dépend — donc **la CI saute le test de cette recette**
 elle se rejoue à la main avec la commande ci-dessus. Voir
 [LIMITATIONS §11](LIMITATIONS.md#11-credo-ai-recipe-e1-offline-only).
 
+### Pydantic AI, par sa propre instrumentation — aucun adaptateur
+
+L'instrumentation propre à Pydantic AI suit exactement les conventions
+sémantiques OpenTelemetry pour l'IA générative : `gen_ai.operation.name`
+vaut `"chat"`, la même valeur que ce paquet reconnaît déjà pour toute autre
+instrumentation. Il suffit de poser
+`agent.instrument = InstrumentationSettings(tracer_provider=...)`, d'ajouter
+`NeoMundiSpanProcessor` au même fournisseur, et il lit un span Pydantic AI
+sans aucun code d'adaptation — la seule recette d'ici qui n'en a besoin
+d'aucun.
+
+[`examples/06_pydantic_ai_recipe.py`](examples/06_pydantic_ai_recipe.py)
+exécute deux configurations et imprime la différence qu'une seule ligne
+fait :
+
+| | configuration A, une estimation déclarée comme un compte | B, le compte du fournisseur |
+|---|---|---|
+| Modèle | estimation hors ligne (façon `TestModel`) | rapporte ce qu'une vraie réponse fournisseur porterait |
+| `interaction.declare(token_count=...)` | `None` — rien à déclarer honnêtement | `input_tokens + output_tokens` du fournisseur |
+| Résultat | `not_submitted_no_token_count` — refusé | `submitted`, avec un `request_id` |
+
+```sh
+pip install -e ".[examples]"             # pydantic-ai est déjà dans cet extra
+python examples/06_pydantic_ai_recipe.py # sortie 0 = A refuse honnêtement, B mesure
+```
+
 ## Ce que ça coûte
 
 🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
@@ -294,7 +324,7 @@ dans l'identifiant de trace. **Coupe-circuit :** `processor.sample_rate =
 
 | | |
 |---|---|
-| Suite hors ligne | 106 tests, verts en Python 3.12 / Linux en local (le test de la recette ValidMind est sauté sans `validmind`, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
+| Suite hors ligne | 108 tests, verts en Python 3.12 / Linux en local (les tests des recettes ValidMind et Credo AI sont sautés sans leur SDK, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
 | Exécution réelle | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0`, 0,12 CHF (2026-11-26) |
 | Maturité | beta |
 
