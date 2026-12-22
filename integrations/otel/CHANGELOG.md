@@ -5,10 +5,37 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
-No change to the package's code or public API, and no version bump.
+🔴 **This now includes a real behavior fix** (`_decide`'s GenAI-span selection) in
+addition to the docs-only entries below — the next PyPI version must not stay 0.2.0.
+Version bump and release are the owner's to authorize, same as 0.2.0 was.
+
+### Fixed
+
+- **An agent framework's own wrapper span no longer makes a single real model call
+  "ambiguous".** Measured against `pydantic-ai` 2.83.0 (H9): an agent run closes an
+  `invoke_agent` span — carrying `gen_ai.operation.name` but no provider identity —
+  around the one `chat` span a non-tool-calling run makes. `_decide()` collected
+  both into the same interaction's candidates and, seeing more than one, refused as
+  `not_submitted_ambiguous_spans` — even though exactly one of the two was a real,
+  measurable model call. `_decide()` now prefers the one span whose operation is in
+  `MEASURED_OPERATIONS` when exactly one qualifies, whatever else also ended inside
+  the interaction; true ambiguity (two or more measurable spans, or two or more
+  non-measurable ones with none measurable) is unchanged. New regression test,
+  `tests/test_measured.py::test_an_agent_wrapper_span_does_not_turn_one_model_call_into_ambiguous`;
+  full existing suite re-run, zero regressions. LIMITATIONS.md §2 already documented
+  the intent this restores: "an application span wrapping the model call is
+  followed down to it."
 
 ### Added
 
+- **Pydantic AI recipe**, `examples/06_pydantic_ai_recipe.py`: the simplest of the
+  five recipes in this file, because it needs none of them — Pydantic AI's own
+  instrumentation already follows the GenAI semantic conventions `otel-neomundi`
+  reads, so `NeoMundiSpanProcessor` requires no adapter at all. Two configurations:
+  an offline-estimate model (`TestModel`-shaped) correctly refused for declaring no
+  provider-sourced count, and `pydantic-ai`'s own instrumentation measured as
+  published. `pydantic-ai` added to the `examples` extra — light enough to run in
+  CI, unlike `validmind`/`pycredoai`.
 - **Fiddler recipe**, `examples/03_fiddler_recipe.py`: OTLP/HTTP export to a
   Fiddler-shaped endpoint and to a second backend, with an application-side
   `SpanProcessor` that sets the `fiddler.span.type` Fiddler requires. E1

@@ -756,15 +756,27 @@ class NeoMundiSpanProcessor(SpanProcessor):
                 reason="no GenAI span ended inside the interaction: is the model "
                 "client instrumented, on this tracer provider?",
             )
-        if len(observed) > 1:
+        # An agent framework's own wrapper span (``invoke_agent``, ``execute_tool``) carries
+        # gen_ai.operation.name too, without being a model call: LIMITATIONS.md Sec.2 already
+        # says such a wrapper "is followed down to" the real span, not counted as a second
+        # candidate. Measured against pydantic-ai 2.83.0 (H9): its agent run ends an
+        # ``invoke_agent`` span around the single ``chat`` span of a non-tool-calling run, and
+        # that wrapper has no business turning one real model call into an ambiguity. Exactly
+        # one span with a MEASURED_OPERATIONS operation is unambiguous, however many
+        # non-measurable spans also ended inside the interaction.
+        measurable = [s for s in observed if s.operation in MEASURED_OPERATIONS]
+        if len(measurable) == 1:
+            span = measurable[0]
+        elif len(observed) == 1:
+            span = observed[0]
+        else:
             return Outcome(
                 **base,
                 status=NOT_SUBMITTED_AMBIGUOUS_SPANS,
-                reason=f"{len(observed)} GenAI spans ended inside one interaction; "
-                "which call the declared count belongs to is not guessed",
+                reason=f"{len(observed)} GenAI spans ended inside one interaction "
+                f"({len(measurable)} with a measurable operation); which call the "
+                "declared count belongs to is not guessed",
             )
-
-        span = observed[0]
         base.update(
             trace_id=f"{span.trace_id:032x}",
             span_id=f"{span.span_id:016x}",

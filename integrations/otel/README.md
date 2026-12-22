@@ -148,13 +148,18 @@ No exception from this package reaches your application. Outcomes carry no
 prompt, response or key — only lengths and identifiers.
 [`examples/02_refusals.py`](examples/02_refusals.py) shows each one on a real span.
 
-## Recipes: Fiddler, ValidMind and Credo AI — E1 offline, no new package
+## Recipes: Fiddler, ValidMind, Credo AI and Pydantic AI — E1 offline, no new package
 
 🔴 **E1 offline, and only that.** Each recipe runs the real client libraries
-against **HTTP stubs on 127.0.0.1**. What it establishes is what the client
-**emits**; what Fiddler, ValidMind or Credo AI **accept, display or index** is
-not established — that needs an account on each, which this library does not
-have. The integration's own E2 (below) says nothing about any of the three.
+against **HTTP stubs on 127.0.0.1**, or — for Pydantic AI — against a model
+that is itself a local function, no network at all. What it establishes is
+what the client **emits**; what Fiddler, ValidMind or Credo AI **accept,
+display or index** is not established — that needs an account on each, which
+this library does not have. The integration's own E2 (below) says nothing
+about any of the three. Pydantic AI needs no such caveat: there is no
+platform on its side to accept, display or index anything — it is the
+agent framework making the measured call, not a destination for the
+measurement.
 
 ### Fiddler, through its OTLP ingestion
 
@@ -271,6 +276,29 @@ nothing here depends on it — so **CI skips this recipe's test**; it is
 replayed by hand with the command above. See
 [LIMITATIONS §11](LIMITATIONS.md#11-credo-ai-recipe-e1-offline-only).
 
+### Pydantic AI, through its own instrumentation — no adapter at all
+
+Pydantic AI's own instrumentation follows the OpenTelemetry Semantic
+Conventions for Generative AI exactly: `gen_ai.operation.name` is `"chat"`,
+the same value this package already recognises from every other
+instrumentation it supports. Set `agent.instrument = InstrumentationSettings(tracer_provider=...)`,
+add `NeoMundiSpanProcessor` to the same provider, and it reads a Pydantic AI
+span with zero adaptation code — the only recipe here that needs none.
+
+[`examples/06_pydantic_ai_recipe.py`](examples/06_pydantic_ai_recipe.py) runs
+two configurations and prints the difference a single line makes:
+
+| | configuration A, estimate declared as a count | B, the provider's own count |
+|---|---|---|
+| Model | offline estimate (`TestModel`-shaped) | reports what a real provider's response would carry |
+| `interaction.declare(token_count=...)` | `None` — nothing to declare honestly | the provider's `input_tokens + output_tokens` |
+| Outcome | `not_submitted_no_token_count` — refused | `submitted`, with a `request_id` |
+
+```sh
+pip install -e ".[examples]"             # pydantic-ai is already in this extra
+python examples/06_pydantic_ai_recipe.py # exit 0 = A refuses honestly, B measures
+```
+
 ## What it costs
 
 🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
@@ -282,7 +310,7 @@ count. `sample_rate` (default `1.0`) is deterministic in the trace id.
 
 | | |
 |---|---|
-| Offline test suite | 106 tests, green on Python 3.12 / Linux locally (the ValidMind recipe test skips where `validmind` is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
+| Offline test suite | 108 tests, green on Python 3.12 / Linux locally (the ValidMind and Credo AI recipe tests skip where their SDK is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
 | Real execution | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-11-26) |
 | Maturity | beta |
 

@@ -1,13 +1,17 @@
-"""The Fiddler, ValidMind and Credo AI recipes must run, and show what they claim.
+"""The Fiddler, ValidMind, Credo AI and Pydantic AI recipes must run, and show what they claim.
 
-All three are E1 offline: every backend is an HTTP stub on 127.0.0.1. These
-tests read what the recipes print, the same way ``test_examples.py`` does.
+All four are E1 offline: every backend is an HTTP stub on 127.0.0.1, or in
+the Pydantic AI case, the agent's own model is a local function -- no
+network at all. These tests read what the recipes print, the same way
+``test_examples.py`` does.
 
 ⚠ ``validmind`` and ``pycredoai`` are not in any extra of this package -- both
 are heavy, and nothing here depends on either -- so their recipe tests SKIP
 unless the package is installed. CI does not install either: those recipes
 are replayed by hand (each README names the command), and a skip is reported
-as a skip, never as a pass.
+as a skip, never as a pass. ``pydantic-ai`` IS in the ``examples`` extra --
+light enough, and the whole point of the recipe is that it needs no
+adaptation code from this package -- so its test runs in CI.
 """
 
 from __future__ import annotations
@@ -84,3 +88,21 @@ def test_credoai_recipe_never_prints_the_api_key():
     pytest.importorskip("credoai")
     result = _run("05_credoai_recipe.py")
     assert "cle-fictive" not in result.stdout
+
+
+def test_pydantic_ai_recipe_refuses_an_estimate_then_measures_the_real_call():
+    pytest.importorskip("pydantic_ai")
+    result = _run("06_pydantic_ai_recipe.py")
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout
+    held, measured = out.split("## configuration B")
+    # Configuration A: an offline-estimate model, refused honestly.
+    assert "status        : not_submitted_no_token_count" in held
+    for criterion in ("A1", "A2", "A3"):
+        assert f"PASS  {criterion} " in held, criterion
+    # Configuration B: pydantic-ai's own instrumentation, no adapter, measured.
+    assert "status        : submitted" in measured
+    for criterion in ("B1", "B2", "B3"):
+        assert f"PASS  {criterion} " in measured, criterion
+    assert "FAIL" not in out
+    assert "expected pattern (A refuses honestly, B measures): True" in out
