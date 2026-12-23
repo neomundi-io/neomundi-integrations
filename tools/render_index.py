@@ -61,7 +61,9 @@ def shield(label: str, message: str, colour: str) -> str:
 
 
 def _value_summary(value: dict, *, fr: bool) -> str:
-    return ((value.get("neomundi_adds_fr") if fr else None) or value.get("neomundi_adds", "")).strip()
+    return (
+        (value.get("neomundi_adds_fr") if fr else None) or value.get("neomundi_adds", "")
+    ).strip()
 
 
 def _row(integration: Integration, *, fr: bool) -> str:
