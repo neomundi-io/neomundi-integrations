@@ -1671,7 +1671,7 @@
       "maturity": "beta",
       "evidence": {
         "level": "e2",
-        "offline_tests": 108,
+        "offline_tests": 109,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "cost_chf": 0.12,

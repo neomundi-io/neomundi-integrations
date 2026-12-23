@@ -213,6 +213,44 @@ the application already set.
 Reaching E2 for either recipe needs an account on the platform, an explicit
 authorisation, and a run whose proof is committed — none of which exists today.
 
+## 11. Credo AI recipe: E1 offline only
+
+`examples/05_credoai_recipe.py` runs the real `pycredoai` SDK against an
+**HTTP stub on 127.0.0.1**. Read what that does and does not establish.
+
+🟢 **Established, offline, on 2026-12-08** — what the client emits: the
+API-key-to-JWT exchange on `/auth/token` with a tenant header; a text evidence
+carrying `request_id`, `trace_id`, `measurement_version` and a sha256 of the
+full record, attached to a named use-case control requirement; the full
+record attached, byte-identical, as a `.json` file evidence on the same
+control; the same reference carried separately to a questionnaire-question
+evidence, a use-case custom field, and — checked independently — a model's
+own section evidence and custom field; and a successful read-back of the
+evidence from the control. 13/13 criteria held, `pycredoai` 1.5.1.
+
+🔴 **Not established:**
+
+- whether a real Credo AI tenant accepts, displays or indexes this evidence,
+  or how its backend decides the evidence type (control requirement vs.
+  questionnaire question) — that is a server-side decision this stub does
+  not reproduce;
+- any `pycredoai` version other than 1.5.1, which was not run;
+- the NeoMundi values themselves: the record is the same sanitised fixture
+  `04_validmind_recipe.py` uses (`measurement_version 3.3.1`), not a new
+  observation.
+
+⚠ **A free `metadata=` field is silently dropped, not rejected.** The SDK's
+request models declare `extra="ignore"`, so a caller who reaches for the
+natural `metadata={...}` kwarg loses it with no error and no warning — the
+C9 check in the recipe exists to catch exactly this.
+
+⚠ **`GET /v1/rgc/verify/{request_id}`** — the route the NeoMundi library
+documents to re-verify a `request_id` independently of this recipe — is cited
+but never called here.
+
+Reaching E2 needs a Credo AI tenant, an explicit authorisation, and a run
+whose proof is committed — none of which exists today.
+
 ## 12. Pydantic AI recipe: no platform caveat applies, and what its fix does not cover
 
 This recipe carries none of the "not established" caveats above, for a
@@ -252,40 +290,43 @@ for the regression test.
   behaves any differently — this recipe runs no exporter at all beyond the
   in-process span processor.
 
-## 11. Credo AI recipe: E1 offline only
+## 13. Semantic Kernel recipe: same shape as Pydantic AI, one import-order trap of its own
 
-`examples/05_credoai_recipe.py` runs the real `pycredoai` SDK against an
-**HTTP stub on 127.0.0.1**. Read what that does and does not establish.
+No platform caveat here either, for the same reason as §12: Semantic
+Kernel makes the measured call, it is not a destination for one.
 
-🟢 **Established, offline, on 2026-12-08** — what the client emits: the
-API-key-to-JWT exchange on `/auth/token` with a tenant header; a text evidence
-carrying `request_id`, `trace_id`, `measurement_version` and a sha256 of the
-full record, attached to a named use-case control requirement; the full
-record attached, byte-identical, as a `.json` file evidence on the same
-control; the same reference carried separately to a questionnaire-question
-evidence, a use-case custom field, and — checked independently — a model's
-own section evidence and custom field; and a successful read-back of the
-evidence from the control. 13/13 criteria held, `pycredoai` 1.5.1.
+🟢 **Established, offline, on 2026-12-23**: Semantic Kernel 1.48.0's own
+model-diagnostics instrumentation, enabled by
+`SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS=true`, sets
+`gen_ai.operation.name = "chat"`, `gen_ai.system` and `gen_ai.usage.*` from
+the connector's own `CompletionUsage` — no adapter code, no new package.
+
+🔴 **A real defect found while building this recipe, in the recipe's own
+first draft, not in this package.** Semantic Kernel's tracer
+(`get_tracer(__name__)` in `model_diagnostics/decorators.py`) is a
+module-level constant bound once, at the moment that module is first
+imported, to whichever OpenTelemetry provider is global at that instant.
+The recipe's first version called `trace.set_tracer_provider(...)` inside a
+function invoked *after* the `semantic_kernel` imports at the top of the
+file — every run returned `not_submitted_no_genai_span`, because the bound
+tracer was still the no-op default. Fixed by moving
+`trace.set_tracer_provider(...)` before the `semantic_kernel` diagnostics
+import, module-level, in the recipe itself — nothing in `otel-neomundi`
+needed to change, unlike §12's `invoke_agent` fix.
 
 🔴 **Not established:**
 
-- whether a real Credo AI tenant accepts, displays or indexes this evidence,
-  or how its backend decides the evidence type (control requirement vs.
-  questionnaire question) — that is a server-side decision this stub does
-  not reproduce;
-- any `pycredoai` version other than 1.5.1, which was not run;
-- the NeoMundi values themselves: the record is the same sanitised fixture
-  `04_validmind_recipe.py` uses (`measurement_version 3.3.1`), not a new
-  observation.
-
-⚠ **A free `metadata=` field is silently dropped, not rejected.** The SDK's
-request models declare `extra="ignore"`, so a caller who reaches for the
-natural `metadata={...}` kwarg loses it with no error and no warning — the
-C9 check in the recipe exists to catch exactly this.
-
-⚠ **`GET /v1/rgc/verify/{request_id}`** — the route the NeoMundi library
-documents to re-verify a `request_id` independently of this recipe — is cited
-but never called here.
-
-Reaching E2 needs a Credo AI tenant, an explicit authorisation, and a run
-whose proof is committed — none of which exists today.
+- a **tool-calling** run — Semantic Kernel's function-calling loop was not
+  exercised, so whether it produces the same single-measurable-span shape
+  as a plain chat completion, or more than one, is unknown;
+- the deprecated text-completion path (`TEXT_COMPLETION_OPERATION =
+  "text_completions"`, plural) does **not** match this package's
+  `MEASURED_OPERATIONS` (`"text_completion"`, singular) and would be
+  refused as `not_submitted_unsupported_operation` — not exercised here,
+  and not fixed, because the mismatch is in the host's own legacy naming,
+  not in a span this package misreads;
+- any Semantic Kernel version other than 1.48.0, and streaming
+  (`get_streaming_chat_message_contents`), neither of which was run;
+- Semantic Kernel's Agent-level diagnostics (a separate module,
+  `agent_diagnostics`) — this recipe exercises the service-level chat
+  completion path only.
