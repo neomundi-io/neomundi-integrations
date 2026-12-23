@@ -157,13 +157,11 @@ the signals themselves are fit for a given purpose.
 
 | milestone | what it means | state |
 | --- | --- | --- |
-| **publication** | npm serves the tarball under this name and version | gated behind `release-npm.yml` + a trusted-publisher registration |
-| **submission** | n8n has received a verification request | distinct act; see §12 |
-| **approval** | n8n has granted *verified* status | 🔴 **not ours to grant, and not granted** |
+| **Publication** | The package can be installed from npm | [0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0), tested on self-hosted n8n 2.50.5 |
+| **Submission** | n8n receives a request for community verification | No submission confirmed |
+| **Approval** | n8n grants verified status | Availability on n8n Cloud is unconfirmed |
 
-🔴 Passing `@n8n/scan-community-package` locally is **none of the three**.
-The scanner says so itself: *"the npm provenance and attested source checks
-run after you publish."*
+On 2026-12-23 the published version passed the n8n package scanner, including its provenance and source checks. Community verification requires a separate review by n8n.
 
 ## 11. The licence of this directory is not the licence of the repository
 
