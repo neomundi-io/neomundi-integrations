@@ -28,6 +28,19 @@ Version bump and release are the owner's to authorize, same as 0.2.0 was.
 
 ### Added
 
+- **Semantic Kernel recipe**, `examples/07_semantic_kernel_recipe.py`: same shape
+  as the Pydantic AI recipe — Semantic Kernel's own model-diagnostics
+  instrumentation already sets `gen_ai.operation.name = "chat"`,
+  `gen_ai.system` and `gen_ai.usage.*` from a real `CompletionUsage`, so no
+  adapter is needed. Found and fixed a real defect in the recipe's own
+  first draft, not in this package: Semantic Kernel's tracer binds to the
+  global OpenTelemetry provider at *import time*, so
+  `trace.set_tracer_provider(...)` must run before its diagnostics module
+  is first imported — every run silently went nowhere until that ordering
+  was fixed. Two configurations: a connector that forgets to populate
+  `metadata["usage"]`, correctly refused; one that reports the provider's
+  real usage, measured. `semantic-kernel` added to the `examples` extra —
+  light enough to run in CI.
 - **Pydantic AI recipe**, `examples/06_pydantic_ai_recipe.py`: the simplest of the
   five recipes in this file, because it needs none of them — Pydantic AI's own
   instrumentation already follows the GenAI semantic conventions `otel-neomundi`

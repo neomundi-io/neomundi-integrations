@@ -62,6 +62,8 @@ examples = [
     "opentelemetry-exporter-otlp-proto-http>=1.45.2,<2.0",
     # The Pydantic AI recipe: light enough to run in CI, unlike validmind/credoai.
     "pydantic-ai>=2.0.0",
+    # The Semantic Kernel recipe: light enough to run in CI too.
+    "semantic-kernel>=1.0.0",
 ]
 
 notebook = [
@@ -99,3 +101,6 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/otel_neomundi/__init__.py" = ["E402"]
+# The semantic_kernel imports must follow trace.set_tracer_provider(...) --
+# see the module docstring for why the ordering is deliberate, not an oversight.
+"examples/07_semantic_kernel_recipe.py" = ["E402"]

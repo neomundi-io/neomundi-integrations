@@ -106,3 +106,21 @@ def test_pydantic_ai_recipe_refuses_an_estimate_then_measures_the_real_call():
         assert f"PASS  {criterion} " in measured, criterion
     assert "FAIL" not in out
     assert "expected pattern (A refuses honestly, B measures): True" in out
+
+
+def test_semantic_kernel_recipe_refuses_an_omission_then_measures_the_real_call():
+    pytest.importorskip("semantic_kernel")
+    result = _run("07_semantic_kernel_recipe.py")
+    assert result.returncode == 0, result.stdout + result.stderr
+    out = result.stdout
+    held, measured = out.split("## configuration B")
+    # Configuration A: metadata["usage"] never populated, refused honestly.
+    assert "status        : not_submitted_no_token_count" in held
+    for criterion in ("A1", "A2", "A3"):
+        assert f"PASS  {criterion} " in held, criterion
+    # Configuration B: Semantic Kernel's own instrumentation, no adapter, measured.
+    assert "status        : submitted" in measured
+    for criterion in ("B1", "B2", "B3"):
+        assert f"PASS  {criterion} " in measured, criterion
+    assert "FAIL" not in out
+    assert "expected pattern (A refuses honestly, B measures): True" in out

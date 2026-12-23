@@ -54,7 +54,7 @@ evidence:
   # 104 -> 106 on 2026-12-08 (devrel#300/e35, Credo AI): two more tests in
   # tests/test_recipes.py, counted the same way -- 105 passed, 1 skipped
   # where `validmind` is absent (CI does not install it or `pycredoai`).
-  offline_tests: 108
+  offline_tests: 109
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12

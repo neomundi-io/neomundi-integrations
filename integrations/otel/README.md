@@ -148,7 +148,7 @@ No exception from this package reaches your application. Outcomes carry no
 prompt, response or key — only lengths and identifiers.
 [`examples/02_refusals.py`](examples/02_refusals.py) shows each one on a real span.
 
-## Recipes: Fiddler, ValidMind, Credo AI and Pydantic AI — E1 offline, no new package
+## Recipes: Fiddler, ValidMind, Credo AI, Pydantic AI and Semantic Kernel — E1 offline, no new package
 
 🔴 **E1 offline, and only that.** Each recipe runs the real client libraries
 against **HTTP stubs on 127.0.0.1**, or — for Pydantic AI — against a model
@@ -299,6 +299,33 @@ pip install -e ".[examples]"             # pydantic-ai is already in this extra
 python examples/06_pydantic_ai_recipe.py # exit 0 = A refuses honestly, B measures
 ```
 
+### Microsoft Semantic Kernel, through its own instrumentation — no adapter
+
+Semantic Kernel's own model-diagnostics instrumentation
+(`SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS=true`) follows
+the same conventions: `gen_ai.operation.name` is `"chat"`, `gen_ai.system`
+and `gen_ai.usage.*` are set from the connector's own `CompletionUsage`,
+never estimated. One wiring detail matters here and nowhere else in this
+file: Semantic Kernel's tracer binds to the global OpenTelemetry provider
+at **import time**, so `trace.set_tracer_provider(...)` must run before its
+diagnostics module is first imported — set it after, even one line later,
+and every span silently goes to the no-op default. The recipe measured this
+directly before fixing it; see its docstring.
+
+[`examples/07_semantic_kernel_recipe.py`](examples/07_semantic_kernel_recipe.py)
+runs two configurations:
+
+| | configuration A, usage never populated | B, the provider's own count |
+|---|---|---|
+| Connector | forgets `metadata["usage"]` | sets it to a real-shaped `CompletionUsage` |
+| `interaction.declare(token_count=...)` | `None` — nothing to declare honestly | the provider's `input_tokens + output_tokens` |
+| Outcome | `not_submitted_no_token_count` — refused | `submitted`, with a `request_id` |
+
+```sh
+pip install -e ".[examples]"                # semantic-kernel is already in this extra
+python examples/07_semantic_kernel_recipe.py # exit 0 = A refuses honestly, B measures
+```
+
 ## What it costs
 
 🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
@@ -310,7 +337,7 @@ count. `sample_rate` (default `1.0`) is deterministic in the trace id.
 
 | | |
 |---|---|
-| Offline test suite | 108 tests, green on Python 3.12 / Linux locally (the ValidMind and Credo AI recipe tests skip where their SDK is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
+| Offline test suite | 109 tests, green on Python 3.12 / Linux locally (the ValidMind and Credo AI recipe tests skip where their SDK is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
 | Real execution | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-11-26) |
 | Maturity | beta |
 
