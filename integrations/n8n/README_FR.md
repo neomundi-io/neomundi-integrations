@@ -89,8 +89,9 @@ du fournisseur et à une durée mesurée avant tout envoi.
 Pour envoyer une mesure, créez un identifiant **NeoMundi API** avec votre
 clé NeoMundi et vérifiez l’adresse de destination. L’adresse de production
 est `https://api.neomundi.io`. Laissez **Provider API Key** vide pour une
-mesure. **Submit** transmet les données choisies à NeoMundi et consomme
-des crédits.
+mesure. Le test de connexion utilise votre clé NeoMundi pour lire
+`GET /v1/govern/esi-config` sans consommer d’observation. **Submit**
+transmet les données choisies à NeoMundi et consomme des crédits.
 
 ## 3. L'utiliser
 

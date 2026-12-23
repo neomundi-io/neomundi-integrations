@@ -6,6 +6,8 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ### Package and local trial
 
+- Check the NeoMundi API credential with a read-only Govern request.
+  The reports endpoint on the hosted platform requires a portal session.
 - Ship the declared JavaScript entry, type declarations, node icon and limits.
 - Allow local checks with no saved credential. A submission or generation
   still requires a credential before the first request.

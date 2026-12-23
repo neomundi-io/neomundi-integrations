@@ -33,6 +33,14 @@ try {
   assert.equal(node.description.credentials[0].name, credential.name);
   assert.equal(node.description.credentials[0].required, false);
   assert.equal(credential.properties.find(p => p.name === 'apiKey').typeOptions.password, true);
+  assert.deepEqual(credential.test.request, {
+    baseURL: '={{$credentials.baseUrl}}',
+    method: 'GET',
+    url: '/v1/govern/esi-config',
+  });
+  assert.deepEqual(credential.authenticate.properties.headers, {
+    'X-API-Key': '={{$credentials.apiKey}}',
+  });
   assert.match(node.description.icon, /^file:/);
   const icon = join(dirname(nodePath), node.description.icon.slice(5));
   for (const file of [icon, manifest.types, 'LICENSE', 'NOTICE', 'LIMITATIONS.md']) {

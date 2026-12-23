@@ -88,8 +88,9 @@ latency before turning on submission.
 For a real submission, create a **NeoMundi API** credential and enter the
 NeoMundi key. Check that the selected API base is correct. The production
 address is `https://api.neomundi.io`. Leave **Provider API Key** empty for
-measurements. **Submit** sends the selected data to NeoMundi and consumes
-credits.
+measurements. Testing the credential reads `GET /v1/govern/esi-config`
+with your NeoMundi key. It consumes no observation. **Submit** sends
+the selected data to NeoMundi and consumes credits.
 
 ## 3. Use it
 

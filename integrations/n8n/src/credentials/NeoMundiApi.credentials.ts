@@ -70,17 +70,13 @@ export class NeoMundiApi implements ICredentialType {
     },
   };
 
-  /**
-   * 🟢 Tests the credential on a route that creates NO observation and
-   * consumes no quota -- the same route the internal account guard uses.
-   * A credential test that billed a measurement would be a defect.
-   */
+  // This read-only Govern route accepts the same API key as Submit.
+  // The hosted reports endpoint requires a portal session instead.
   test: ICredentialTestRequest = {
     request: {
       baseURL: '={{$credentials.baseUrl}}',
-      url: '/v1/reports/snapshot',
+      url: '/v1/govern/esi-config',
       method: 'GET',
-      qs: { limit: 1 },
     },
   };
 }
