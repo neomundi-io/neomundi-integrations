@@ -20,10 +20,7 @@ import type {
  * visible dans le workflow, exporte avec lui et journalise avec ses
  * executions.
  *
- * 🔴 `baseUrl` has NO default, deliberately -- the same decision
- * `neomundi-python-sdk-v2` makes (`_validate_base_url` refuses to assume a
- * host). A connector that silently points at a production API is a
- * connector that bills an account the author did not choose.
+ * The default is the production API. Submission and generation are opt-in.
  */
 export class NeoMundiApi implements ICredentialType {
   name = 'neoMundiApi';

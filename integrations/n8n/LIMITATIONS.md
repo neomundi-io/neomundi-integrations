@@ -51,11 +51,11 @@ transport (`dist/core/submit.js`) with the key read from the environment
 in-process. The key was never written to a credential import, a file, or
 n8n's database.
 
-**So what is proved:** the decision and the transport, against production.
-**What is not:** that n8n's `getCredentials` hands the key to the node
-correctly. That path runs for the first time when a human enters the
-credential in the n8n UI. It is the first thing an external pilot
-exercises, and until someone has, it is unverified.
+The E2 run established the decision and transport against production.
+The separate `npm run test:package` check installs the tarball offline and
+uses synthetic credentials and a simulated API to check the header, local
+mode and refusal paths. A complete test of editor entry, encrypted storage
+and retrieval of a real API key remains outstanding.
 
 ## 4. 🔴 These four observations carry no RGC contract
 
@@ -340,10 +340,9 @@ across different parameters, **no single declaration can express "required for
 `submit` OR for `runStream`"**.
 
 **Fix.** One entry, gated on the operation only:
-`show: { operation: ['measure', 'observeStream'] }`. The cost is named: the
-credential field now shows on the dry-run paths too, which never read it.
-Those paths still open no socket and bill nothing — the UI asks earlier, the
-behaviour is unchanged.
+`show: { operation: ['measure', 'observeStream', 'recordAction'] }`.
+The field is optional in the editor so dry runs work without a key. The
+node requires a credential before submitting or running a generation.
 
 🔴 **Why the offline suite could not catch this.** Every node test doubles
 `getCredentials`, so none of them ever reaches the declaration that makes a

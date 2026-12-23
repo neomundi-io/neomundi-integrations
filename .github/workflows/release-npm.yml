@@ -256,7 +256,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
           npm test
-          cp src/nodes/*/*.svg dist/nodes/*/ 2>/dev/null || true
+          npm run test:package --if-present
           # 🔴 n8n's own gate, run BEFORE publication rather than discovered
           # after it. It is the gate that decides whether verification -- and
           # therefore n8n Cloud -- is even possible.
@@ -404,7 +404,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
-          cp src/nodes/*/*.svg dist/nodes/*/ 2>/dev/null || true
 
       # 🟢 No `--provenance`, and no NODE_AUTH_TOKEN. Trusted publishing
       # authenticates over OIDC and attaches provenance by itself. A token

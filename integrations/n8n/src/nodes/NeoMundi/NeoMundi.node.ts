@@ -42,7 +42,7 @@ export class NeoMundi implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
 		description:
-			'Signed, independently verifiable behavioural measurement of a model call -- refusing any count n8n estimated rather than read from the provider',
+			'Check model usage, reject estimated token counts and optionally submit a measurement to NeoMundi',
 		defaults: { name: 'NeoMundi' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
@@ -86,7 +86,9 @@ export class NeoMundi implements INodeType {
 		credentials: [
 			{
 				name: 'neoMundiApi',
-				required: true,
+				// Local checks run without credentials. Both network paths
+				// require a credential before making their first request.
+				required: false,
 				displayOptions: {
 					// 🔴 `recordAction` EST DECLAREE ICI, et elle ne lit AUCUNE
 					// credential.
@@ -567,6 +569,17 @@ export class NeoMundi implements INodeType {
 	}
 }
 
+async function readCredential(ctx: IExecuteFunctions) {
+	const credentials = await ctx.getCredentials('neoMundiApi').catch(() => {
+		throw new Error('Select a working NeoMundi API credential, or turn off Submit and Run Generation.');
+	});
+	const { apiKey, baseUrl } = credentials;
+	if (typeof apiKey !== 'string' || !apiKey.trim() || typeof baseUrl !== 'string' || !baseUrl.trim()) {
+		throw new Error('Set the API Key and Base URL in the NeoMundi API credential.');
+	}
+	return credentials as { apiKey: string; baseUrl: string; providerApiKey?: string };
+}
+
 async function measureOne(
 	ctx: IExecuteFunctions,
 	items: INodeExecutionData[],
@@ -607,10 +620,7 @@ async function measureOne(
 		);
 	}
 
-	const creds = (await ctx.getCredentials('neoMundiApi')) as {
-		apiKey: string;
-		baseUrl: string;
-	};
+	const creds = await readCredential(ctx);
 
 	const llmPrompt = asNonEmptyString(additional.llmPrompt);
 	const llmResponse = asNonEmptyString(additional.llmResponse);
@@ -860,11 +870,7 @@ async function observeOne(
 		];
 	}
 
-	const creds = (await ctx.getCredentials('neoMundiApi')) as {
-		apiKey: string;
-		baseUrl: string;
-		providerApiKey?: string;
-	};
+	const creds = await readCredential(ctx);
 
 	// 🔴 La cle du fournisseur vient de la CREDENTIAL, jamais d un parametre de
 	// nœud : un parametre est visible dans le workflow, exporte avec lui et

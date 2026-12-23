@@ -15,7 +15,7 @@ d'être lu chez le fournisseur**.
 > de bout en bout dans un n8n vierge, et une sonde qui lit la **source
 > livrée** de n8n plutôt que sa documentation. Voir
 > [LIMITATIONS.md](LIMITATIONS.md) pour ce que E2 **ne dit pas** — en
-> particulier, la chaîne d'identifiants de n8n n'est pas encore exercée.
+> particulier, la saisie d’une clé réelle dans l’éditeur n8n reste à vérifier.
 
 ---
 
@@ -47,27 +47,50 @@ tout cela ; c'est gratuit et n'ouvre aucune socket.
 mesure fabriquée. C'est pire qu'une mesure absente, parce que cela
 ressemble à un résultat.
 
-## 2. Installation
+## 2. Installation sur votre propre instance n8n
 
-🔴 **Cette ligne ne marche pas encore : la publication est DIFFÉRÉE.** Elle a
-été autorisée le 2026-12-01, elle est entièrement outillée
-(`release-npm.yml`), et elle n'a **délibérément pas été lancée** — il manque
-un compte npm, un éditeur de confiance, et un environnement GitHub `npm`
-**avec un relecteur humain**. ⚠ *Différée* n'est pas *non autorisée*, et ce
-n'est pas non plus *publiée*.
+La première publication sur npm reste à faire. L’archive locale s’installe
+sur une instance n8n auto-hébergée. La validation pour n8n Cloud reste à obtenir.
 
-Tant que le registre ne le sert pas, installer depuis ce dépôt :
+Depuis la racine du dépôt, préparez l’archive avec Node.js 24 et npm.
 
 ```bash
-npm run build && npm pack      # dans integrations/n8n
-# puis, dans le dossier d'extensions personnalisées de n8n :
+cd integrations/n8n
+npm install --ignore-scripts --no-audit --no-fund
+npm run build
+npm test
+npm run test:package
+npm pack --ignore-scripts
+```
+
+Si vous disposez déjà de l’archive, commencez ici. Dans le dossier des nœuds
+communautaires de l’utilisateur n8n, généralement `~/.n8n/nodes`, indiquez
+le chemin absolu de votre fichier. Redémarrez ensuite n8n.
+
+```bash
 npm install --legacy-peer-deps --ignore-scripts /chemin/vers/n8n-nodes-neomundi-0.1.0.tgz
 ```
 
-Le paquet n'a **aucune dépendance d'exécution** — les règles de
-vérification des nœuds communautaires de n8n les interdisent, et seuls les
-nœuds vérifiés tournent sur n8n Cloud. Il parle directement le contrat
-documenté `POST /v1/govern`.
+L’instance n8n fournit le module `n8n-workflow`. Consultez aussi le
+[guide d’installation manuelle de n8n](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/).
+
+**Vérifiez votre workflow.** HTTP Request peut transmettre le décompte du
+fournisseur dans `usage`. Quand AI Agent rend seulement `output` et masque
+le décompte de son modèle, le résultat est `not_submitted_no_token_count`.
+Rien n’est envoyé. Une mesure ordinaire ne produit pas de contrat signé.
+
+Pour un essai local, ajoutez NeoMundi après un nœud Edit Fields en mode JSON.
+Saisissez `{"usage":{"prompt_tokens":10,"completion_tokens":7,"total_tokens":17}}`.
+Choisissez **Measure Model Interaction**, réglez **Latency (Ms)** sur `125`
+et laissez **Submit** désactivé. Vous devez obtenir `not_submitted_local_only`
+et `tokenCount: 17`. Ces valeurs sont simulées. Passez à la réponse réelle
+du fournisseur et à une durée mesurée avant tout envoi.
+
+Pour envoyer une mesure, créez un identifiant **NeoMundi API** avec votre
+clé NeoMundi et vérifiez l’adresse de destination. L’adresse de production
+est `https://api.neomundi.io`. Laissez **Provider API Key** vide pour une
+mesure. **Submit** transmet les données choisies à NeoMundi et consomme
+des crédits.
 
 ## 3. L'utiliser
 
