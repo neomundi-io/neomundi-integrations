@@ -15,7 +15,7 @@
 | --- | --- |
 | 🟢 **Total qualified compatibilities** | 19 |
 | Autonomous connectors (dedicated package) | 13 |
-| Published packages (PyPI / npm) | 8 |
+| Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 13 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
@@ -39,7 +39,7 @@
 | **[LlamaIndex](#llamaindex)** | ⚠ Any LlamaIndex LLM call -- direct, or inside a query engine, chat engine or agent -- through one instrumentation attached to LlamaIndex's root […] | ⚠ `NeoMundiInstrumentation()` with no client captures and PREPARES, opens no socket, and `summary()` prints what it saw in a few lines. | ⚠ Per call: the model, the token count the provider reported, the latency observed, and `prepared` -- the payload that WOULD be submitted, in lengths […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was reported. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per chat call the middleware sees. | 🟢 A local record of what your agents produce, without touching the agent's code. | 🟢 The signed measurement of every chat call in the orchestration. | 🟢 [no key needed](integrations/agent-framework/README.md#quickstart) |
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
-| **[n8n](#n8n)** | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. | 🟢 A workflow that can branch on its own measurement, with no code. | 🟢 The measurement the node carries: it is its content, not an extra. | ⚠ [no key needed](integrations/n8n/DEMO.md) |
+| **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 
@@ -698,18 +698,18 @@
 
 | | |
 | --- | --- |
-| What you can connect | 🟢 An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write. |
-| What you can do with no API key | ⚠ Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 137 offline tests, evidence level E2, chain exercised through a real socket. From source, the enterprise demo (DEMO.md) runs in a real n8n with no key. |
-| What you will see | 🟢 The measurement result in the node's output, consumable by the rest of the workflow. |
-| What you will get | 🟢 A workflow that can branch on its own measurement, with no code. |
-| What the NeoMundi API unlocks | 🟢 The measurement the node carries: it is its content, not an extra. |
-| Quick Start | ⚠ [runs with no key](integrations/n8n/DEMO.md) |
-| Qualified on | 2026-12-03 |
+| What you can connect | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. Tested with n8n 2.50.5. Availability on n8n Cloud is unconfirmed. |
+| What you can do with no API key | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. The node makes no network requests in this example. |
+| What you will see | 🟢 The output shows 17 tokens and `not_submitted_local_only`. Missing or estimated token counts give distinct refusal reasons. |
+| What you will get | ⚠ Route the workflow by status. If AI Agent returns only text, use an HTTP Request node that preserves the provider’s usage block. |
+| What the NeoMundi API unlocks | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. |
+| Quick Start | 🟢 [runs with no key](integrations/n8n/README.md) |
+| Qualified on | 2026-12-23 |
 
 | | |
 | --- | --- |
 | Package | `n8n-nodes-neomundi` 0.1.0 |
-| Install | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/n8n && npm install && npm run build && npm pack` |
+| Install | `npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0` |
 | Maturity | experimental |
 | Evidence level | **E2** — plus real execution against production, proof committed |
 | Node | 20, 22, 24 |
@@ -720,11 +720,11 @@
 | Offline tests | 137 |
 | Real observations | 4, of which 4 re-read as persisted |
 | Metered | yes |
-| Delivered | None · last verified 2026-12-01 |
+| Delivered | 2026-12-23 · last verified 2026-12-23 |
 
 **What the technology keeps.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
 
-**What NeoMundi adds.** Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement. See the [n8n evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md) for the separate booking-reply result (four additional detections and one additional false alert on ten synthetic cases, repeated twice), runtime evidence and a pilot protocol. The booking result is not evidence of intervention efficacy during generation.
+**What NeoMundi adds.** Check provider token counts without a key, then choose which calls to send for measurement. Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.
 
 **Complements, does not replace:** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
 

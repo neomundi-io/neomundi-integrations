@@ -15,7 +15,7 @@
 | --- | --- |
 | 🟢 **Total de compatibilités qualifiées** | 19 |
 | Connecteurs autonomes (paquet dédié) | 13 |
-| Paquets publiés (PyPI / npm) | 8 |
+| Paquets publiés (PyPI / npm) | 9 |
 | Intégrations avec preuve E2+ | 13 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
@@ -39,7 +39,7 @@
 | **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par appel de chat traversé par le middleware. | 🟢 Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent. | 🟢 La mesure signée de chaque appel de chat de l'orchestration. | 🟢 [sans clé](integrations/agent-framework/README.md#quickstart) |
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
-| **[n8n](#n8n)** | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. | ⚠ [sans clé](integrations/n8n/DEMO.md) |
+| **[n8n](#n8n)** | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. | ⚠ Orientez le workflow selon le statut. | ⚠ Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles. | 🟢 [sans clé](integrations/n8n/README_FR.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
 
@@ -698,18 +698,18 @@
 
 | | |
 | --- | --- |
-| Ce que vous pouvez connecter | 🟢 Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code. |
-| Ce que vous pouvez faire sans clé API | ⚠ Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. 137 épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une vraie socket. Depuis les sources, la démo entreprise (DEMO_FR.md) tourne dans un vrai n8n sans aucune clé. |
-| Ce que vous allez voir | 🟢 Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow. |
-| Ce que vous allez obtenir | 🟢 Un workflow qui peut brancher sur sa propre mesure, sans écrire de code. |
-| Ce que l'API NeoMundi débloque | 🟢 La mesure que le nœud fait circuler : c'est son contenu, pas son supplément. |
-| Quick Start | ⚠ [tourne sans clé](integrations/n8n/DEMO.md) |
-| Qualifié le | 2026-12-03 |
+| Ce que vous pouvez connecter | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. Testé avec n8n 2.50.5. La disponibilité sur n8n Cloud reste à confirmer. |
+| Ce que vous pouvez faire sans clé API | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. Le nœud ne fait aucun appel réseau dans cet exemple. |
+| Ce que vous allez voir | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. Les décomptes absents ou estimés ont chacun leur motif de refus. |
+| Ce que vous allez obtenir | ⚠ Orientez le workflow selon le statut. Si AI Agent renvoie seulement du texte, utilisez un nœud HTTP Request qui conserve le bloc d’usage du fournisseur. |
+| Ce que l'API NeoMundi débloque | ⚠ Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles. |
+| Quick Start | 🟢 [tourne sans clé](integrations/n8n/README_FR.md) |
+| Qualifié le | 2026-12-23 |
 
 | | |
 | --- | --- |
 | Paquet | `n8n-nodes-neomundi` 0.1.0 |
-| Installation | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/n8n && npm install && npm run build && npm pack` |
+| Installation | `npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Node | 20, 22, 24 |
@@ -720,11 +720,11 @@
 | Tests hors ligne | 137 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
-| Livrée | None · dernière vérification 2026-12-01 |
+| Livrée | 2026-12-23 · dernière vérification 2026-12-23 |
 
 **Ce que la technologie garde.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
 
-**Ce que NeoMundi ajoute.** Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement. See the [n8n evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md) for the separate booking-reply result (four additional detections and one additional false alert on ten synthetic cases, repeated twice), runtime evidence and a pilot protocol. The booking result is not evidence of intervention efficacy during generation.
+**Ce que NeoMundi ajoute.** Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
 
 **Complète, ne remplace pas :** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
 

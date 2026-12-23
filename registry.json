@@ -5,7 +5,7 @@
     "active": 13,
     "archived": 0,
     "evidence_e2_or_better": 13,
-    "published": 8,
+    "published": 9,
     "quickstart_without_key": 12,
     "total_qualified_compatibilities": 19,
     "autonomous_connectors": 13,
@@ -1362,25 +1362,17 @@
         "name": "n8n-nodes-neomundi",
         "import_name": "n8n-nodes-neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "npm",
+        "npm_url": "https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0",
         "pypi_url": null
       },
       "publication": {
-        "statut": "differee",
+        "statut": "publiee",
         "autorisee_le": "2026-12-01",
+        "publiee_le": "2026-12-23",
         "outillee_par": ".github/workflows/release-npm.yml",
-        "nom_libre_sur_npm": true,
-        "bloquants_humains": [
-          "aucun compte npm : `npm whoami` rend ENEEDAUTH, et creer un compte demande une adresse verifiee et une 2FA",
-          "aucun editeur de confiance enregistre sur npm (et une configuration neuve doit publier DANS LES 2 JOURS)",
-          "l'environnement GitHub `npm` N'EXISTE PAS -- mesure le 2026-12-01, HTTP 404",
-          "🔴 et il doit nommer un relecteur HUMAIN : l'environnement `pypi` n'avait pour unique relecteur que `Neomundi-Labs`, le compte de l'automate"
-        ],
-        "ce_qui_est_acquis": [
-          "le paquet passe le scanner officiel n8n (@n8n/scan-community-package)",
-          "le tarball a ete installe et execute dans un n8n VIERGE, de bout en bout",
-          "E2 : 4 observations soumises, 4 relues comme persistees, measurement_version 3.5.0"
-        ]
+        "verification_communautaire": "non_confirmee",
+        "n8n_cloud": "non_confirme"
       },
       "licence_note": "MIT for this directory only; the repository is Apache-2.0",
       "maturity": "experimental",
@@ -1419,7 +1411,8 @@
       },
       "value": {
         "host_keeps": "n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.",
-        "neomundi_adds": "Signed behavioural measurement of a model call an n8n workflow already made -- five signals with explicit provenance and an explicit measured / not-measured state -- submitted from a node the author drops into the flow, with the count taken only from a provider-published usage block. It never turns n8n's estimate into a measurement: the refusal is a field name, not a judgement. And, with Runtime switched on, continuous measurement DURING the generation: governance signals arrive before the end, carry a versioned contract and a monotonic sequence, and the workflow can stop reading on a condition it declared itself. What was actually applied always comes back -- refusals included -- so an absence of signals is never ambiguous, and the record of the workflow's own decision states plainly that NeoMundi applied nothing and that no intervention efficacy was measured. A workflow can also go further than stopping: it can reroute to a fallback treatment and record that action, which is kept as executed only when an attesting NeoMundi observation id is supplied -- a declared action is not an executed one, and an executed one is still not a demonstrated improvement. See the [n8n evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md) for the separate booking-reply result (four additional detections and one additional false alert on ten synthetic cases, repeated twice), runtime evidence and a pilot protocol. The booking result is not evidence of intervention efficacy during generation.",
+        "neomundi_adds": "Check provider token counts without a key, then choose which calls to send for measurement. Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.",
+        "neomundi_adds_fr": "Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.",
         "complements_not_replaces": [
           "n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default",
           "Langfuse and the community observability nodes, which trace an interaction rather than measure it",
@@ -1473,36 +1466,37 @@
         "note": "Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing. Submit is OFF by default, and with it off the node needs no credential at all -- which makes \"how much of my workflow is even measurable?\" a free question to answer."
       },
       "developer_journey": {
-        "qualified_on": "2026-12-03",
+        "qualified_on": "2026-12-23",
         "connect": {
-          "text": "An n8n workflow, through a dedicated NeoMundi node: continuous measurement with no code to write.",
-          "text_fr": "Un workflow n8n, par un nœud NeoMundi dédié : la mesure continue sans écrire de code.",
+          "text": "Install `n8n-nodes-neomundi` from npm on self-hosted n8n. Tested with n8n 2.50.5. Availability on n8n Cloud is unconfirmed.",
+          "text_fr": "Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. Testé avec n8n 2.50.5. La disponibilité sur n8n Cloud reste à confirmer.",
           "qualification": "proven"
         },
         "without_key": {
-          "text": "Nothing is testable from PyPI or npm: the node is published on neither, it is built and packed from source. 137 offline tests, evidence level E2, chain exercised through a real socket. From source, the enterprise demo (DEMO.md) runs in a real n8n with no key.",
-          "text_fr": "Rien n'est éprouvable depuis PyPI ni npm : le nœud n'est publié sur aucun des deux, il se construit et s'empaquette depuis les sources. 137 épreuves hors ligne, niveau de preuve E2, chaîne éprouvée par une vraie socket. Depuis les sources, la démo entreprise (DEMO_FR.md) tourne dans un vrai n8n sans aucune clé.",
-          "qualification": "declared"
+          "text": "Keep Submit off and try the manual example with 17 simulated tokens. The node makes no network requests in this example.",
+          "text_fr": "Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. Le nœud ne fait aucun appel réseau dans cet exemple.",
+          "qualification": "proven"
         },
         "you_will_see": {
-          "text": "The measurement result in the node's output, consumable by the rest of the workflow.",
-          "text_fr": "Le résultat de mesure dans la sortie du nœud, consommable par le reste du workflow.",
+          "text": "The output shows 17 tokens and `not_submitted_local_only`. Missing or estimated token counts give distinct refusal reasons.",
+          "text_fr": "La sortie indique 17 jetons et `not_submitted_local_only`. Les décomptes absents ou estimés ont chacun leur motif de refus.",
           "qualification": "proven"
         },
         "you_will_get": {
-          "text": "A workflow that can branch on its own measurement, with no code.",
-          "text_fr": "Un workflow qui peut brancher sur sa propre mesure, sans écrire de code.",
-          "qualification": "proven"
+          "text": "Route the workflow by status. If AI Agent returns only text, use an HTTP Request node that preserves the provider’s usage block.",
+          "text_fr": "Orientez le workflow selon le statut. Si AI Agent renvoie seulement du texte, utilisez un nœud HTTP Request qui conserve le bloc d’usage du fournisseur.",
+          "qualification": "declared"
         },
         "api_unlocks": {
-          "text": "The measurement the node carries: it is its content, not an extra.",
-          "text_fr": "La mesure que le nœud fait circuler : c'est son contenu, pas son supplément.",
-          "qualification": "proven"
+          "text": "With a NeoMundi API key, enable Submit to measure eligible calls.",
+          "text_fr": "Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles.",
+          "qualification": "declared"
         },
         "quickstart": {
-          "path": "DEMO.md",
+          "path": "README.md",
+          "path_fr": "README_FR.md",
           "runs_without_key": true,
-          "qualification": "declared"
+          "qualification": "proven"
         }
       },
       "links": {
@@ -1514,11 +1508,11 @@
         "examples": "examples/",
         "evidence": "evidence/"
       },
-      "delivered": null,
-      "last_verified": "2026-12-01",
+      "delivered": "2026-12-23",
+      "last_verified": "2026-12-23",
       "directory": "integrations/n8n",
       "archived": false,
-      "install": "git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/n8n && npm install && npm run build && npm pack"
+      "install": "npm install n8n-nodes-neomundi"
     },
     {
       "slug": "openai-agents",

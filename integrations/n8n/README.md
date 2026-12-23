@@ -1,96 +1,55 @@
-# n8n-nodes-neomundi
+# NeoMundi for n8n
 
-**[n8n results, evidence and pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md)** — booking checks and runtime, with their separate scopes and limitations.
+Check whether a model provider reported token usage for a call your workflow already made. Try it without an API key, then choose which calls to send to NeoMundi for measurement.
 
-[Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [Value](VALUE.md) · [**Enterprise demo**](DEMO.md)
+**[n8n-nodes-neomundi 0.1.0 on npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0)** · Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.
 
-A community node that measures a model call your n8n workflow already made —
-and **refuses any count n8n estimated rather than read from the provider**.
+## 1. Install on self-hosted n8n
 
-> **Evidence level: E2 — measured against production.** Four real
-> observations submitted through this connector's own transport, four
-> re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF, on
-> 2026-12-01. Verified against n8n **2.50.5**. Beyond that: a workflow run
-> end to end inside a clean n8n, and a probe that reads n8n's shipped
-> source rather than its documentation. See
-> [LIMITATIONS.md](LIMITATIONS.md) for what E2 does **not** say — in
-> particular, entering a real key through the n8n editor remains unverified.
+1. As an instance owner or admin, open **Settings → Community nodes → Install**.
+2. Enter `n8n-nodes-neomundi@0.1.0`, review the community code notice and select **Install**.
+3. Open a workflow and search for **NeoMundi** in the node picker.
 
----
+If you manage n8n from the command line, run the following in the community nodes directory of the account running n8n (usually `~/.n8n/nodes`), then restart n8n. The host supplies `n8n-workflow`.
 
-## 1. The one thing this node is about
-
-n8n's LLM tracer writes a model call's token counts under **one of two
-different field names**, and the difference is the entire measurement
-question:
-
-| n8n writes | what the numbers are | this node |
-| --- | --- | --- |
-| `tokenUsage` | the counts the **provider returned** | 🟢 measures |
-| `tokenUsageEstimate` | n8n's **own** local estimate | 🔴 refuses, by name |
-
-That is not our interpretation. It is read from the shipped source of n8n
-2.50.5, where the discriminator is literally:
-
-```js
-const isUsageReported = tokenUsage.completionTokens > 0;
-if (isUsageReported) { response.tokenUsage = tokenUsage; }
-else                 { response.tokenUsageEstimate = tokenUsageEstimate; }
+```sh
+npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0
 ```
 
-So the refusal is **a field name, not a judgement** — and the two fields
-are mutually exclusive. Run `node probe.mjs <dir-with-n8n>` to re-measure
-this for yourself; it costs nothing and opens no socket.
+[Installation in the editor](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/) · [Manual installation](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/)
 
-🔴 **Why it matters.** An estimated token count submitted as a measurement
-is a fabricated measurement. It is worse than a missing one, because it
-looks like a result.
+## 2. Try it without an API key
 
-## 2. Install on self-hosted n8n
+### Import a workflow with 5 simulated tokens
 
-The package is awaiting its first npm publication. A tarball works with
-self-hosted n8n. The node is not verified for n8n Cloud.
+Open [the example on GitHub](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/examples/00_local_token_usage.json) and select **Download raw file**. In the n8n editor, choose **⋯ → Import from File**, select the JSON file and click **Execute workflow**. Open **NeoMundi** to see 2 input tokens plus 3 output tokens. **Submit** is off. This example runs offline and makes no model or NeoMundi API calls.
 
-From the repository root, build the tarball with Node.js 24 and npm:
+### Build a workflow with 17 simulated tokens
 
-```bash
-cd integrations/n8n
-npm install --ignore-scripts --no-audit --no-fund
-npm run build
-npm test
-npm run test:package
-npm pack --ignore-scripts
+Start a workflow with **Manual Trigger → Edit Fields (Set) → NeoMundi**.
+In **Edit Fields**, select **JSON Output** and paste this sample.
+
+```json
+{"usage":{"prompt_tokens":10,"completion_tokens":7,"total_tokens":17}}
 ```
 
-If you already have the tarball, start here. Run this in the community
-nodes directory of the n8n user, usually `~/.n8n/nodes`. Use the absolute
-path to the file, then restart n8n.
+In **NeoMundi**, choose **Measure Model Interaction**. Keep **Token Count Source** on **Automatic**, set **Latency (Ms)** to `125` and leave **Submit** off. Run the workflow.
 
-```bash
-npm install --legacy-peer-deps --ignore-scripts /path/to/n8n-nodes-neomundi-0.1.0.tgz
-```
+| Input | Expected result |
+| --- | --- |
+| The sample above | `not_submitted_local_only` and `tokenCount: 17` |
+| AI Agent returns only `output` and hides the model's usage | `not_submitted_no_token_count` |
+| n8n provides only `tokenUsageEstimate` | `not_submitted_unverified_token_count` |
 
-The host supplies the `n8n-workflow` peer. See the [n8n manual installation
-guide](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/).
+All three checks run locally. The node sends nothing and uses no NeoMundi credits. The sample values are synthetic. For a live workflow, connect **HTTP Request** with the provider's original `usage` block and supply the measured duration. A plain AI Agent reply cannot tell you the token count.
 
-**Check your workflow first.** HTTP Request can return provider usage
-under `usage`. If AI Agent returns only `output` and hides its Chat Model's
-usage, this node returns `not_submitted_no_token_count`. No observation
-is sent. A standard measurement does not issue a signed contract.
+### Send a measurement
 
-To try the node locally, place it after an Edit Fields node in JSON mode.
-Set the input to `{"usage":{"prompt_tokens":10,"completion_tokens":7,"total_tokens":17}}`.
-Choose **Measure Model Interaction**, set **Latency (Ms)** to `125`, and leave
-**Submit** off. Expect `not_submitted_local_only` with `tokenCount: 17`.
-These are synthetic values. Switch to a real provider response and measured
-latency before turning on submission.
+Create a **NeoMundi API** credential and enter your [NeoMundi key](https://controltower.neomundi.io/welcome). Check the destination before saving. The production API is `https://api.neomundi.io`. Leave **Provider API Key** empty for this operation. Testing the credential reads `GET /v1/govern/esi-config` without using an observation.
 
-For a real submission, create a **NeoMundi API** credential and enter the
-NeoMundi key. Check that the selected API base is correct. The production
-address is `https://api.neomundi.io`. Leave **Provider API Key** empty for
-measurements. Testing the credential reads `GET /v1/govern/esi-config`
-with your NeoMundi key. It consumes no observation. **Submit** sends
-the selected data to NeoMundi and consumes credits.
+Enable **Submit** only for real data you intend to send. A submitted measurement uses credits. This operation does not issue a signed contract.
+
+[Examples](https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/n8n/examples) · [Limitations](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/LIMITATIONS.md) · [Enterprise demo](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/DEMO.md) · [Pilot guide](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/n8n/README.md)
 
 ## 3. Use it
 
@@ -110,7 +69,7 @@ bills nothing — and it still tells you, per call, whether the interaction
 all?" a free question.
 
 A ready workflow is in
-[`examples/01_http_request_provider_usage.json`](examples/01_http_request_provider_usage.json).
+[`examples/01_http_request_provider_usage.json`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/examples/01_http_request_provider_usage.json).
 
 ## 4. What you get back
 
@@ -181,7 +140,7 @@ empty named slot is a statement, an omission is not.
 in that block. NeoMundi measures and says so; **your workflow decides what a
 `FLAG` is worth.** An `IF` node reading
 `{{ $json.signal.governance.decision }}` is the whole mechanism — see
-[`examples/02_two_arms_signal_feedback.json`](examples/02_two_arms_signal_feedback.json).
+[`examples/02_two_arms_signal_feedback.json`](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/examples/02_two_arms_signal_feedback.json).
 
 **Three things to read correctly, each of which bites otherwise:**
 
@@ -357,16 +316,9 @@ billed measurement.
 | Node | ≥ 20.19 |
 | Offline tests | 137 (measured 2026-12-08) |
 | Run-time dependencies | **zero**, by n8n's verification rules |
-| Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](NOTICE)) |
+| Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
-| Real-instance qualification | 🟢 **5/5** in a running n8n (see [LIMITATIONS](LIMITATIONS.md) §20) |
-| Published | 🔴 **DEFERRED** — authorised, tooled, not run (see §2) |
-| n8n verified status | 🔴 **not granted** — submission and approval are separate from publication |
-| RGC contracts on these 4 observations | 🔴 **0** — contract emission is frozen upstream (`EVPACK-040`) |
-
-🔴 **The last row is the one to read twice.** These four observations are
-persisted and re-readable *with a key*. None of them carries a signed RGC
-contract, so **no third party can verify them without one**. That is not a
-defect of this connector — the measurement path emits no contract today —
-but it means no claim of independent verifiability may be built on these
-four.
+| Real-instance qualification | 🟢 **5/5** in a running n8n (see [LIMITATIONS](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/LIMITATIONS.md) §20) |
+| Published | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
+| n8n Cloud | Availability unconfirmed. Community verification is a separate step. |
+| Signed contracts for the four historical observations | None. Re-reading them requires an API key. |

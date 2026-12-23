@@ -1,0 +1,87 @@
+{
+  "name": "Check token usage locally with NeoMundi",
+  "nodes": [
+    {
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Simulated model usage",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        80
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"synthetic\": true,\n  \"usage\": {\n    \"prompt_tokens\": 2,\n    \"completion_tokens\": 3,\n    \"total_tokens\": 5\n  },\n  \"simulatedLatencyMs\": 120\n}",
+        "options": {}
+      }
+    },
+    {
+      "name": "NeoMundi",
+      "type": "n8n-nodes-neomundi.neoMundi",
+      "typeVersion": 1,
+      "position": [
+        512,
+        80
+      ],
+      "parameters": {
+        "operation": "measure",
+        "mode": "auto",
+        "latencyMs": "={{ $json.simulatedLatencyMs }}",
+        "submit": false
+      }
+    },
+    {
+      "name": "About this demo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -160
+      ],
+      "parameters": {
+        "content": "## Check token usage locally\nSelect **Execute workflow**, then open **NeoMundi** to inspect the output.\n\nThis synthetic example uses 2 input tokens, 3 output tokens and a simulated latency of 120 ms. Expect a total of **5** and the status `not_submitted_local_only`.\n\n**Submit** stays off. No API key, model call or paid observation is needed.",
+        "height": 208,
+        "width": 784,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Simulated model usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulated model usage": {
+      "main": [
+        [
+          {
+            "node": "NeoMundi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

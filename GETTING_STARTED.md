@@ -57,9 +57,12 @@ path of this guide:
 | Google ADK | `adk-neomundi` | 🟡 wiring, offline — §6.5 |
 | CrewAI | `crewai-neomundi` — installed from the repository: `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'` | 🟡 with a reachable model (a local stub works) — see its guide |
 
-**n8n** runs as an npm community node inside the n8n editor (`n8n-nodes-neomundi`).
-Its own guide, [`integrations/n8n/README.md`](integrations/n8n/README.md), covers
-installation; §5 and §7 of this guide apply to it as well.
+**Using self-hosted n8n?** Install [`n8n-nodes-neomundi@0.1.0`](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0)
+from **Settings → Community nodes**. [Try it without an API key](integrations/n8n/README.md).
+Import a workflow with 5 simulated tokens or build the 17-token example by hand.
+With **Submit** off, the node sends nothing.
+If AI Agent returns only text, use HTTP Request to preserve the provider's usage data.
+Availability on n8n Cloud is unconfirmed.
 
 ## 2. Your first observation — no key, no provider, nothing leaves the process
 

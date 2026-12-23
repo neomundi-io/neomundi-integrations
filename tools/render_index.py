@@ -60,10 +60,14 @@ def shield(label: str, message: str, colour: str) -> str:
 # --------------------------------------------------------------------- tables
 
 
+def _value_summary(value: dict, *, fr: bool) -> str:
+    return ((value.get("neomundi_adds_fr") if fr else None) or value.get("neomundi_adds", "")).strip()
+
+
 def _row(integration: Integration, *, fr: bool) -> str:
     data = integration.data
     maturity_text, _ = MATURITY_STYLE.get(integration.maturity, (integration.maturity, "9ca3af"))
-    adds = (data.get("value") or {}).get("neomundi_adds", "").strip().replace("\n", " ")
+    adds = _value_summary(data.get("value") or {}, fr=fr).replace("\n", " ")
     package = integration.package_name or "—"
     # A reader who sees a package name wants the index page, not a grep.
     # Link it only where the declared version is actually installable --
@@ -73,6 +77,8 @@ def _row(integration: Integration, *, fr: bool) -> str:
         if integration.published_on == "pypi"
         else f"`{package}`"
     )
+    if integration.published_on == "npm":
+        cell = f"[`{package}`]({data['package']['npm_url']})"
     published = (
         "PyPI"
         if integration.published_on == "pypi"
@@ -320,6 +326,23 @@ _VERIFICATION_FR = "## Vérifiez vous-même un Evidence Pack publié — sans cl
 # --------------------------------------------------------------------- README
 
 
+def _n8n_start(active: list[Integration], *, fr: bool) -> str:
+    node = next((i for i in active if i.slug == "n8n" and i.published_on == "npm"), None)
+    if not node:
+        return ""
+    package = node.data["package"]
+    link = f"[`{node.package_name}@{package['version']}`]({package['npm_url']})"
+    if fr:
+        return (
+            f"**n8n auto-hébergé** · Installez {link} depuis **Settings → Community nodes**. "
+            f"[Essayer sans clé]({node.rel_dir}/README_FR.md)\n\n"
+        )
+    return (
+        f"**Self-hosted n8n** · Install {link} from **Settings → Community nodes**. "
+        f"[Try it without a key]({node.rel_dir}/README.md)\n\n"
+    )
+
+
 def render_readme(active: list[Integration], archived: list[Integration], *, fr: bool) -> str:
     if fr:
         return f"""{MARK}
@@ -331,7 +354,7 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 
 Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA que vous utilisez déjà — {len(active)} intégrations, chacune avec un niveau de preuve calculé par la CI.
 
-[![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
+{_n8n_start(active, fr=True)}[![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
 [Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -397,7 +420,7 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 
 Add signed, independently verifiable measurement to the AI stack you already run — {len(active)} integrations, each with an evidence level computed by CI.
 
-[![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
+{_n8n_start(active, fr=False)}[![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
 [Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
@@ -480,6 +503,25 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
     if not active:
         return ""
     first = _showcase(active)
+    if first.slug == "n8n" and first.published_on == "npm":
+        example = f"{first.rel_dir}/examples/00_local_token_usage.json"
+        if fr:
+            return (
+                "## Essayer n8n sans clé API\n\n"
+                f"1. [Installez NeoMundi]({first.rel_dir}/README_FR.md) sur votre instance n8n.\n"
+                f"2. [Téléchargez le fichier JSON]({example}) et choisissez **Import from File**.\n"
+                "3. Cliquez sur **Execute workflow** et ouvrez **NeoMundi**. "
+                "Vous verrez **5 jetons fictifs** et `not_submitted_local_only`. "
+                "**Submit** reste désactivé.\n"
+            )
+        return (
+            "## Try n8n without an API key\n\n"
+            f"1. [Install NeoMundi]({first.rel_dir}/README.md) on your self-hosted n8n instance.\n"
+            f"2. [Download the JSON file]({example}) and select **Import from File**.\n"
+            "3. Click **Execute workflow** and open **NeoMundi**. "
+            "You should see **5 simulated tokens** and `not_submitted_local_only`. "
+            "**Submit** stays off.\n"
+        )
     snippet = (first.data.get("entrypoint") or {}).get("snippet", "").rstrip()
     title = "## Démarrer en trois lignes" if fr else "## Start in three lines"
     lead = (
@@ -749,6 +791,13 @@ def _journey_cell(integration: Integration, key: str, *, fr: bool, court: bool) 
     return f"{mark} {corps}"
 
 
+def _quickstart_link(integration: Integration, *, fr: bool) -> str | None:
+    quickstart = integration.journey.get("quickstart") or {}
+    if fr and quickstart.get("path_fr"):
+        return f"{integration.rel_dir}/{quickstart['path_fr']}"
+    return integration.quickstart_path
+
+
 def _journey_table(active: list[Integration], *, fr: bool) -> str:
     """Les sept colonnes, pour les dix integrations, en survol.
 
@@ -790,7 +839,7 @@ def _journey_table(active: list[Integration], *, fr: bool) -> str:
     for i in active:
         cellules = [f"**[{i.name}](#{i.name.lower().replace(' ', '-').replace('.', '')})**"]
         cellules += [_journey_cell(i, k, fr=fr, court=True) for k, _, _ in JOURNEY_CELLS]
-        chemin = i.quickstart_path
+        chemin = _quickstart_link(i, fr=fr)
         _, qualification = i.journey_cell("quickstart", fr=fr)
         mark = _JOURNEY_MARK[qualification][0]
         if chemin and i.quickstart_runs_without_key:
@@ -846,7 +895,7 @@ def _journey_detail(integration: Integration, *, fr: bool) -> str:
         lignes.append(
             f"| {fr_label if fr else en_label} | {_journey_cell(integration, key, fr=fr, court=False)} |"
         )
-    chemin = integration.quickstart_path
+    chemin = _quickstart_link(integration, fr=fr)
     _, qualification = integration.journey_cell("quickstart", fr=fr)
     mark = _JOURNEY_MARK[qualification][0]
     if chemin:
@@ -915,6 +964,9 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         if (integration.archived and fr)
         else (" · **ARCHIVED**" if integration.archived else "")
     )
+    install_line = integration.install_line
+    if integration.published_on == "npm":
+        install_line = f"npm install --legacy-peer-deps --ignore-scripts {integration.package_name}@{d['package']['version']}"
     lines = [f"\n## {integration.name}{state}\n"]
     lines.append(f"> {tech.get('what_it_is', '').strip()}\n")
     journey = _journey_detail(integration, fr=fr)
@@ -926,7 +978,7 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append(
             f"| Paquet | `{integration.package_name}` {integration.data.get('package', {}).get('version', '')} |"
         )
-        lines.append(f"| Installation | `{integration.install_line}` |")
+        lines.append(f"| Installation | `{install_line}` |")
         lines.append(f"| Maturité | {integration.maturity} |")
         lines.append(
             f"| Niveau de preuve | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
@@ -954,7 +1006,7 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
             f"| Livrée | {d.get('delivered', '—')} · dernière vérification {d.get('last_verified', '—')} |"
         )
         lines.append("\n**Ce que la technologie garde.** " + value.get("host_keeps", "").strip())
-        lines.append("\n**Ce que NeoMundi ajoute.** " + value.get("neomundi_adds", "").strip())
+        lines.append("\n**Ce que NeoMundi ajoute.** " + _value_summary(value, fr=fr))
         if value.get("complements_not_replaces"):
             lines.append(
                 "\n**Complète, ne remplace pas :** "
@@ -987,7 +1039,7 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append(
             f"| Package | `{integration.package_name}` {integration.data.get('package', {}).get('version', '')} |"
         )
-        lines.append(f"| Install | `{integration.install_line}` |")
+        lines.append(f"| Install | `{install_line}` |")
         lines.append(f"| Maturity | {integration.maturity} |")
         lines.append(
             f"| Evidence level | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
@@ -1015,7 +1067,7 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
             f"| Delivered | {d.get('delivered', '—')} · last verified {d.get('last_verified', '—')} |"
         )
         lines.append("\n**What the technology keeps.** " + value.get("host_keeps", "").strip())
-        lines.append("\n**What NeoMundi adds.** " + value.get("neomundi_adds", "").strip())
+        lines.append("\n**What NeoMundi adds.** " + _value_summary(value, fr=fr))
         if value.get("complements_not_replaces"):
             lines.append(
                 "\n**Complements, does not replace:** "
