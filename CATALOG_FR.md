@@ -13,7 +13,7 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 17 |
+| 🟢 **Total de compatibilités qualifiées** | 19 |
 | Connecteurs autonomes (paquet dédié) | 13 |
 | Paquets publiés (PyPI / npm) | 8 |
 | Intégrations avec preuve E2+ | 13 connecteur(s) + 0 compatibilité(s) |
@@ -58,6 +58,8 @@
 | **[Fiddler](#fiddler-opentelemetry)** | AI observability / model monitoring | Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à la surface d'observabilité OTLP de Fiddler, sans paquet supplémentaire ni seconde […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[ValidMind](#validmind-opentelemetry)** | AI model risk management / model validation | Rattacher les trois références d'une mesure NeoMundi (request_id, trace_id, measurement_version) au dossier de validation du bon modèle, via le cadre […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[Credo AI](#credo-ai-opentelemetry)** | AI governance / GRC (risk, evidence and controls) | Rattacher une mesure NeoMundi comme preuve sur une exigence de contrôle de cas d'usage Credo AI existante -- et, séparément, sur un modèle -- via le […] | Reuse via the official pycredoai SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+| **[Pydantic AI](#pydantic-ai-opentelemetry)** | AI agent framework (Python) | Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce […] | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+| **[Microsoft Semantic Kernel](#microsoft-semantic-kernel-opentelemetry)** | AI agent / orchestration framework | Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions […] | Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 
 ---
 
@@ -131,6 +133,42 @@
 | Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
 
 🔴 E1 hors ligne uniquement : le backend Credo AI est un bouchon HTTP local, pas un tenant réel. Le type de preuve (exigence de contrôle ou question) est décidé côté serveur et n'est pas vérifié ici, et le SDK jette silencieusement un champ metadata= libre plutôt que de le refuser.
+
+
+## Pydantic AI (OpenTelemetry)
+
+> Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce paquet lit, donc NeoMundiSpanProcessor se branche sur le même fournisseur de trace et lit directement le span de chat de l'agent.
+
+| | |
+| --- | --- |
+| Catégorie | AI agent framework (Python) |
+| Type d'intégration | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) |
+| Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all](integrations/otel/README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all) |
+| Démonstration reproductible | [examples/06_pydantic_ai_recipe.py](integrations/otel/examples/06_pydantic_ai_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : les deux configurations tournent contre les substituts hors ligne propres à Pydantic AI (de forme TestModel), jamais contre un compte fournisseur réel. A exigé un vrai correctif dans ce paquet au préalable : le span d'habillage invoke_agent d'un run d'agent rendait ambigu l'unique vrai appel de modèle qu'il entourait (_decide() dans processor.py, corrigé avant que cette recette ne puisse passer).
+
+
+## Microsoft Semantic Kernel (OpenTelemetry)
+
+> Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions OTel GenAI que ce paquet lit, dès que SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS est activé.
+
+| | |
+| --- | --- |
+| Catégorie | AI agent / orchestration framework |
+| Type d'intégration | Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package) |
+| Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#microsoft-semantic-kernel-through-its-own-instrumentation--no-adapter](integrations/otel/README.md#microsoft-semantic-kernel-through-its-own-instrumentation--no-adapter) |
+| Démonstration reproductible | [examples/07_semantic_kernel_recipe.py](integrations/otel/examples/07_semantic_kernel_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E1 hors ligne uniquement : les deux configurations tournent contre un substitut minimal ChatCompletionClientBase, jamais contre un compte fournisseur réel. Un détail de câblage est propre à cet hôte : son traceur se lie au fournisseur OpenTelemetry global au moment de l'import, donc trace.set_tracer_provider(...) doit s'exécuter avant le premier import du module de diagnostic de semantic_kernel -- posé après, chaque span part silencieusement dans le vide. Mesuré directement avant que la recette ne soit corrigée.
 
 
 ## CrewAI

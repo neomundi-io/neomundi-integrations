@@ -7,10 +7,10 @@
     "evidence_e2_or_better": 13,
     "published": 8,
     "quickstart_without_key": 12,
-    "total_qualified_compatibilities": 17,
+    "total_qualified_compatibilities": 19,
     "autonomous_connectors": 13,
-    "compatibilities_via_reuse": 4,
-    "compatibilities_qualified": 4,
+    "compatibilities_via_reuse": 6,
+    "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
     "compatibilities_blocked": 0,
     "compatibilities_evidence_e2_or_better": 0
@@ -1756,13 +1756,42 @@
             "demo": "examples/05_credoai_recipe.py",
             "limits": "E1 offline only: the Credo AI backend is a local HTTP stub, not a real tenant. The evidence type (control requirement vs. question) is decided server-side and not verified here, and the SDK silently drops a free metadata= field rather than rejecting it.",
             "limits_fr": "E1 hors ligne uniquement : le backend Credo AI est un bouchon HTTP local, pas un tenant réel. Le type de preuve (exigence de contrôle ou question) est décidé côté serveur et n'est pas vérifié ici, et le SDK jette silencieusement un champ metadata= libre plutôt que de le refuser."
+          },
+          {
+            "slug": "pydantic-ai",
+            "name": "Pydantic AI",
+            "category": "AI agent framework (Python)",
+            "benefit": "Measure a Pydantic AI agent's model calls with zero adapter code -- its own instrumentation already follows the OpenTelemetry GenAI conventions this package reads, so NeoMundiSpanProcessor attaches to the same tracer provider and reads the agent's chat span directly.",
+            "benefit_fr": "Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce paquet lit, donc NeoMundiSpanProcessor se branche sur le même fournisseur de trace et lit directement le span de chat de l'agent.",
+            "integration_type": "Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package)",
+            "evidence_level": "e1",
+            "status": "qualified",
+            "doc": "README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all",
+            "demo": "examples/06_pydantic_ai_recipe.py",
+            "limits": "E1 offline only: both configurations run against Pydantic AI's own offline stand-ins (TestModel-shaped), never a real provider account. Required a real fix in this package first: an agent run's own invoke_agent wrapper span was making the one real model call inside it look ambiguous (processor.py's _decide(), fixed before this recipe could pass).",
+            "limits_fr": "E1 hors ligne uniquement : les deux configurations tournent contre les substituts hors ligne propres à Pydantic AI (de forme TestModel), jamais contre un compte fournisseur réel. A exigé un vrai correctif dans ce paquet au préalable : le span d'habillage invoke_agent d'un run d'agent rendait ambigu l'unique vrai appel de modèle qu'il entourait (_decide() dans processor.py, corrigé avant que cette recette ne puisse passer)."
+          },
+          {
+            "slug": "semantic-kernel",
+            "name": "Microsoft Semantic Kernel",
+            "category": "AI agent / orchestration framework",
+            "benefit": "Measure a Semantic Kernel chat completion with zero adapter code -- its own model-diagnostics instrumentation already follows the OpenTelemetry GenAI conventions this package reads, once SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS is set.",
+            "benefit_fr": "Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions OTel GenAI que ce paquet lit, dès que SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS est activé.",
+            "integration_type": "Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package)",
+            "evidence_level": "e1",
+            "status": "qualified",
+            "doc": "README.md#microsoft-semantic-kernel-through-its-own-instrumentation--no-adapter",
+            "demo": "examples/07_semantic_kernel_recipe.py",
+            "limits": "E1 offline only: both configurations run against a minimal ChatCompletionClientBase stand-in, never a real provider account. One wiring detail is specific to this host: its tracer binds to the global OpenTelemetry provider at import time, so trace.set_tracer_provider(...) must run before semantic_kernel's diagnostics module is first imported -- set afterwards, every span silently goes nowhere. Measured directly before the recipe was fixed.",
+            "limits_fr": "E1 hors ligne uniquement : les deux configurations tournent contre un substitut minimal ChatCompletionClientBase, jamais contre un compte fournisseur réel. Un détail de câblage est propre à cet hôte : son traceur se lie au fournisseur OpenTelemetry global au moment de l'import, donc trace.set_tracer_provider(...) doit s'exécuter avant le premier import du module de diagnostic de semantic_kernel -- posé après, chaque span part silencieusement dans le vide. Mesuré directement avant que la recette ne soit corrigée."
           }
         ],
         "typical_use": [
           "Measure the model calls of an application that is already traced, without a second timer or a second instrumentation.",
           "Jump from a trace in your backend to its NeoMundi observation, and back, with neomundi.request_id.",
           "Find out, for free, which of your traced calls could be measured, with submit=False.",
-          "Carry the measurement's request_id into Fiddler, a ValidMind model record, or a Credo AI use-case control -- three recipes, E1 offline only (local stubs, no account), README \"Recipes\"."
+          "Carry the measurement's request_id into Fiddler, a ValidMind model record, or a Credo AI use-case control -- three recipes, E1 offline only (local stubs, no account), README \"Recipes\".",
+          "Measure a Pydantic AI agent's or a Semantic Kernel chat completion's model calls with zero adapter code -- their own instrumentation already speaks the conventions this package reads, two more recipes, E1 offline only, README \"Recipes\"."
         ]
       },
       "entrypoint": {
@@ -1895,6 +1924,40 @@
       "demo": "examples/05_credoai_recipe.py",
       "limits": "E1 offline only: the Credo AI backend is a local HTTP stub, not a real tenant. The evidence type (control requirement vs. question) is decided server-side and not verified here, and the SDK silently drops a free metadata= field rather than rejecting it.",
       "limits_fr": "E1 hors ligne uniquement : le backend Credo AI est un bouchon HTTP local, pas un tenant réel. Le type de preuve (exigence de contrôle ou question) est décidé côté serveur et n'est pas vérifié ici, et le SDK jette silencieusement un champ metadata= libre plutôt que de le refuser.",
+      "host_slug": "otel",
+      "host_name": "OpenTelemetry",
+      "host_directory": "integrations/otel"
+    },
+    {
+      "slug": "pydantic-ai",
+      "name": "Pydantic AI",
+      "category": "AI agent framework (Python)",
+      "benefit": "Measure a Pydantic AI agent's model calls with zero adapter code -- its own instrumentation already follows the OpenTelemetry GenAI conventions this package reads, so NeoMundiSpanProcessor attaches to the same tracer provider and reads the agent's chat span directly.",
+      "benefit_fr": "Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce paquet lit, donc NeoMundiSpanProcessor se branche sur le même fournisseur de trace et lit directement le span de chat de l'agent.",
+      "integration_type": "Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package)",
+      "evidence_level": "e1",
+      "status": "qualified",
+      "doc": "README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all",
+      "demo": "examples/06_pydantic_ai_recipe.py",
+      "limits": "E1 offline only: both configurations run against Pydantic AI's own offline stand-ins (TestModel-shaped), never a real provider account. Required a real fix in this package first: an agent run's own invoke_agent wrapper span was making the one real model call inside it look ambiguous (processor.py's _decide(), fixed before this recipe could pass).",
+      "limits_fr": "E1 hors ligne uniquement : les deux configurations tournent contre les substituts hors ligne propres à Pydantic AI (de forme TestModel), jamais contre un compte fournisseur réel. A exigé un vrai correctif dans ce paquet au préalable : le span d'habillage invoke_agent d'un run d'agent rendait ambigu l'unique vrai appel de modèle qu'il entourait (_decide() dans processor.py, corrigé avant que cette recette ne puisse passer).",
+      "host_slug": "otel",
+      "host_name": "OpenTelemetry",
+      "host_directory": "integrations/otel"
+    },
+    {
+      "slug": "semantic-kernel",
+      "name": "Microsoft Semantic Kernel",
+      "category": "AI agent / orchestration framework",
+      "benefit": "Measure a Semantic Kernel chat completion with zero adapter code -- its own model-diagnostics instrumentation already follows the OpenTelemetry GenAI conventions this package reads, once SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS is set.",
+      "benefit_fr": "Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions OTel GenAI que ce paquet lit, dès que SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS est activé.",
+      "integration_type": "Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package)",
+      "evidence_level": "e1",
+      "status": "qualified",
+      "doc": "README.md#microsoft-semantic-kernel-through-its-own-instrumentation--no-adapter",
+      "demo": "examples/07_semantic_kernel_recipe.py",
+      "limits": "E1 offline only: both configurations run against a minimal ChatCompletionClientBase stand-in, never a real provider account. One wiring detail is specific to this host: its tracer binds to the global OpenTelemetry provider at import time, so trace.set_tracer_provider(...) must run before semantic_kernel's diagnostics module is first imported -- set afterwards, every span silently goes nowhere. Measured directly before the recipe was fixed.",
+      "limits_fr": "E1 hors ligne uniquement : les deux configurations tournent contre un substitut minimal ChatCompletionClientBase, jamais contre un compte fournisseur réel. Un détail de câblage est propre à cet hôte : son traceur se lie au fournisseur OpenTelemetry global au moment de l'import, donc trace.set_tracer_provider(...) doit s'exécuter avant le premier import du module de diagnostic de semantic_kernel -- posé après, chaque span part silencieusement dans le vide. Mesuré directement avant que la recette ne soit corrigée.",
       "host_slug": "otel",
       "host_name": "OpenTelemetry",
       "host_directory": "integrations/otel"
