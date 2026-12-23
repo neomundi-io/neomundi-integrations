@@ -1,0 +1,52 @@
+{
+  "name": "otel-neomundi",
+  "version": "0.1.0",
+  "description": "Measure a model call a Node application already traces with OpenTelemetry, with the NeoMundi measurement API -- the Node port of otel-neomundi (Python).",
+  "author": {
+    "name": "Sebastien FAVRE",
+    "email": "sebastien@neomundi.org"
+  },
+  "keywords": [
+    "opentelemetry",
+    "otel",
+    "genai",
+    "neomundi",
+    "ai-governance",
+    "llm-measurement",
+    "observability"
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/otel-node",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neomundi-io/neomundi-integrations.git",
+    "directory": "integrations/otel-node"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
+    "lint": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@opentelemetry/api": ">=1.9.0",
+    "@opentelemetry/sdk-trace-base": ">=1.26.0"
+  },
+  "devDependencies": {
+    "@ai-sdk/otel": "^1.0.209",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/context-async-hooks": "^2.12.2",
+    "@opentelemetry/sdk-trace-base": "^2.12.2",
+    "@opentelemetry/sdk-trace-node": "^2.12.2",
+    "@types/node": "^22.10.0",
+    "ai": "^7.1.18",
+    "typescript": "^5.7.0"
+  }
+}
