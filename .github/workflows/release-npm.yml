@@ -1,4 +1,4 @@
-name: Release to npm (manual, gated)
+name: Stage on npm (manual, gated)
 
 # NEVER triggered by a push, a pull request, a tag or a release.
 #
@@ -11,44 +11,21 @@ name: Release to npm (manual, gated)
 # none needs rotating.
 #
 # ---------------------------------------------------------------------------
-# npm side, to register ONCE per package, BEFORE the first publication
-# (npmjs.com > package or user settings > Trusted Publishers):
-#
-#   Organization or user   neomundi-io
-#   Repository             neomundi-integrations
-#   Workflow filename      release-npm.yml
-#   Environment name       npm
-#
-# 🟢 Provenance is AUTOMATIC with trusted publishing. There is deliberately
-# no `--provenance` flag below: npm generates and publishes the attestation
-# itself, and adding the flag is not how it is switched on.
-#
-# 🔴 THE PyPI TRAP, WHICH APPLIES HERE TOO. On 2026-11-28 `adk-neomundi`
-# 0.1.0 failed AT UPLOAD, AFTER a human approval, because the trusted
-# publisher had never been registered. The name was free and the metadata
-# exact; the registration was missing. npm has the same shape of failure, so
-# `first_publication` below is false by default and the preflight prints the
-# four values to register.
-#
-# 🔴 AND ONE TRAP THAT IS npm's OWN, WITH NO PyPI EQUIVALENT: a newly
-# created trusted-publisher configuration must complete its first
-# successful publish WITHIN 2 DAYS, or it stops being valid. So register and
-# publish in the same session -- do not register "to be ready for later".
-#
-# 🔴 THE SECOND PyPI TRAP, ALSO APPLICABLE: the preflight job checks out the
-# repository AT THE TAG, so it runs the preflight OF THE TAG. A fix present
-# on `main` but absent from the tag does not apply. A tag cut before a
-# preflight change must be recreated on a commit that carries it.
-# ⚠ This workflow file itself comes from `main`, since the dispatch requires
-# `main` -- which is the asymmetry that makes the trap easy to miss.
-# ---------------------------------------------------------------------------
+# Register the npm trusted publisher on the existing package with stage-only
+# permission. Use neomundi-io/neomundi-integrations, release-npm.yml,
+# environment npm. For a new name, first use a distinct bootstrap prerelease
+# in a local npm stage and leave it unapproved (public placeholder 0.0.0-stage).
+# Complete the first trusted publication within two days of registration.
+# The package is built at the reviewed tag. The workflow comes from main.
+# Only a maintainer can approve the staged version with 2FA on npm.
 on:
   workflow_dispatch:
     inputs:
       slug:
-        description: 'Integration slug (must be a node-runtime integration, e.g. n8n)'
+        description: 'Integration slug'
         required: true
-        type: string
+        type: choice
+        options: [n8n]
       tag:
         description: 'Exact reviewed tag, <slug>-v<version> (e.g. n8n-v0.1.0)'
         required: true
@@ -57,15 +34,6 @@ on:
         description: 'Type exactly PUBLISH_TO_NPM'
         required: true
         type: string
-      first_publication:
-        description: >-
-          FIRST publication of this package? Tick ONLY if a trusted publisher
-          is already registered on npm for this exact package name, and you
-          are publishing within 2 days of registering it. Leave unticked
-          otherwise: the preflight will tell you what to register.
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -75,14 +43,18 @@ jobs:
     name: Preflight (refuses before anyone has to click)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
     outputs:
+      revision: ${{ steps.reviewed.outputs.revision }}
       version: ${{ steps.declared.outputs.version }}
       package: ${{ steps.declared.outputs.package }}
     steps:
       - name: The dispatch must come from main
         if: github.ref != 'refs/heads/main'
         run: |
-          echo "REFUSED: dispatch from ${{ github.ref }}; only main may publish." >&2
+          echo "REFUSED: dispatch from $GITHUB_REF; only main may stage." >&2
           exit 1
 
       - name: The confirmation must be typed exactly
@@ -91,12 +63,23 @@ jobs:
           echo "REFUSED: confirmation did not match PUBLISH_TO_NPM." >&2
           exit 1
 
-      # 🔴 AT THE TAG, deliberately: what gets published is the tag, so what
-      # gets checked must be the tag.
+      - name: Validate release coordinates before checkout
+        env:
+          SLUG: ${{ inputs.slug }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$SLUG" == "n8n" && "$TAG" =~ ^n8n-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
+
+      - name: Pin the approved source from main
+        id: reviewed
+        run: |
+          git merge-base --is-ancestor HEAD "$GITHUB_SHA"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         with:
@@ -132,6 +115,8 @@ jobs:
           declared = str((integration.data.get("package") or {}).get("version", ""))
           name = integration.package_name
           pkg = json.loads((d / "package.json").read_text(encoding="utf-8"))
+          if name != "n8n-nodes-neomundi":
+              sys.exit("REFUSED: expected n8n-nodes-neomundi.")
 
           # Three statements of the same version must agree: the manifest, the
           # package.json npm will read, and the tag a human reviewed.
@@ -211,28 +196,9 @@ jobs:
           fi
 
           if [ "$CODE" = "404" ]; then
-            if [ "${{ inputs.first_publication }}" != "true" ]; then
-              cat >&2 <<EOF
-          REFUSED: ${NAME} does not exist on npm, and first_publication is not ticked.
-
-          A trusted publisher must be registered BEFORE the first publish, and
-          the first publish must happen WITHIN 2 DAYS of registering it.
-
-          Register on npmjs.com, then dispatch again with first_publication ticked:
-
-            Organization or user   ${{ github.repository_owner }}
-            Repository             $(echo '${{ github.repository }}' | cut -d/ -f2)
-            Workflow filename      release-npm.yml
-            Environment name       npm
-          EOF
-              exit 1
-            fi
-            echo "first publication, and the publisher is declared registered."
+            echo "REFUSED: reserve the name with a distinct npm stage and register the stage-only publisher first." >&2
+            exit 1
           elif [ "$CODE" = "200" ]; then
-            if [ "${{ inputs.first_publication }}" = "true" ]; then
-              echo "REFUSED: first_publication is ticked but ${NAME} already exists on npm." >&2
-              exit 1
-            fi
             # Republishing the same version is refused by npm anyway; say so early.
             SERVED=$(curl -s "https://registry.npmjs.org/${NAME}" \
               | python -c "import json,sys;print(json.load(sys.stdin).get('dist-tags',{}).get('latest',''))")
@@ -313,55 +279,30 @@ jobs:
             exit 1
           fi
 
-          REVIEWERS=$(echo "$BODY" | python3 -c "
+          # The owner uses this personal account to approve the environment.
+          # The separate npm 2FA decision cannot be made with the Actions token.
+          echo "$BODY" | python3 -c '
           import json, sys
-          body = json.load(sys.stdin)
-          names = []
-          for rule in body.get('protection_rules', []):
-              if rule.get('type') == 'required_reviewers':
-                  for r in rule.get('reviewers', []):
-                      rv = r.get('reviewer') or {}
-                      names.append(rv.get('login') or rv.get('name') or '?')
-          print(','.join(names))
-          ")
-          echo "required reviewers on 'npm': ${REVIEWERS:-<none>}"
+          env = json.load(sys.stdin)
+          reviewers = [
+              item for rule in env["protection_rules"] if rule["type"] == "required_reviewers"
+              for item in rule["reviewers"]
+          ]
+          if len(reviewers) != 1 or reviewers[0]["type"] != "User":
+              sys.exit("REFUSED: expected exactly one user as npm reviewer")
+          user = reviewers[0]["reviewer"]
+          if user["id"] != 241382809 or user["login"] != "Neomundi-Labs":
+              sys.exit("REFUSED: expected the designated personal GitHub account")
+          if not (env.get("deployment_branch_policy") or {}).get("protected_branches"):
+              sys.exit("REFUSED: only protected branches may stage a package")
+          print("GitHub reviewer confirmed. Final release requires separate npm approval.")
+          '
 
-          if [ -z "$REVIEWERS" ]; then
-            echo "REFUSED: the 'npm' environment names no required reviewer." >&2
-            exit 1
-          fi
-          # The automation account approving its own publication is the defect
-          # measured on the `pypi` environment. It must not be repeated here.
-          if [ "$REVIEWERS" = "${{ github.repository_owner }}" ] \
-             || [ "$REVIEWERS" = "Neomundi-Labs" ]; then
-            echo "REFUSED: the only required reviewer is the automation account" >&2
-            echo "(${REVIEWERS}). A gate whose keeper is the automation is not a gate." >&2
-            echo "Name a HUMAN reviewer on the 'npm' environment." >&2
-            exit 1
-          fi
-          echo "the gate exists and names someone other than the automation."
-
-  publish:
-    name: Publish to npm
+  stage:
+    name: Stage for npm maintainer approval
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # 🔴 THE HUMAN GATE -- AND IT IS NOT A GATE UNTIL A HUMAN MAKES IT ONE.
-    #
-    # Measured on 2026-12-01 (found by PR #75, re-measured here against the
-    # GitHub API):
-    #
-    #   * the `pypi` environment of this repository had ONE required
-    #     reviewer, `Neomundi-Labs` -- the automation account itself, with
-    #     `can_admins_bypass: true`. 🔴 A gate whose keeper is the automation
-    #     is not a gate.
-    #   * the `npm` environment DID NOT EXIST at all (HTTP 404).
-    #
-    # ⚠ And that second point is the trap: GitHub AUTO-CREATES an environment
-    # named here on first use, with NO protection rules. So this line alone
-    # buys nothing -- the job would sail straight through a gate that only
-    # looks like one. The preflight below therefore refuses to proceed until
-    # the environment exists with a HUMAN reviewer.
     environment: npm
     permissions:
       contents: read
@@ -371,33 +312,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ needs.preflight.outputs.revision }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: npm must be new enough for trusted publishing
-        run: |
-          # Trusted publishing needs npm >= 11.5.1 and Node >= 22.14.0.
-          # setup-node ships whatever npm came with the Node build, which is
-          # not guaranteed to be new enough, so it is pinned forward here.
-          npm install -g npm@latest
-          node --version
-          npm --version
-          node -e "
-            const [maj,min,pat] = process.versions.node.split('.').map(Number);
-            if (maj < 22 || (maj === 22 && min < 14)) {
-              console.error('REFUSED: Node ' + process.versions.node + ' < 22.14.0');
-              process.exit(1);
-            }
-          "
-          npm --version | node -e "
-            const v = require('fs').readFileSync(0,'utf8').trim().split('.').map(Number);
-            const ok = v[0] > 11 || (v[0] === 11 && (v[1] > 5 || (v[1] === 5 && v[2] >= 1)));
-            if (!ok) { console.error('REFUSED: npm too old for trusted publishing'); process.exit(1); }
-          "
+      - name: Install npm with staged publishing support
+        run: npm install -g npm@11.19.1
 
       - name: Build
         working-directory: integrations/${{ inputs.slug }}
@@ -405,30 +328,8 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      # 🟢 No `--provenance`, and no NODE_AUTH_TOKEN. Trusted publishing
-      # authenticates over OIDC and attaches provenance by itself. A token
-      # here would defeat the point of registering a publisher.
-      - name: Publish
+      - name: Stage with provenance for independent npm approval
         working-directory: integrations/${{ inputs.slug }}
-        run: npm publish --access public
-
-      - name: What npm actually serves now
         run: |
-          NAME='${{ needs.preflight.outputs.package }}'
-          WANT='${{ needs.preflight.outputs.version }}'
-          # 🔴 Read the registry, not the exit code of the publish. The
-          # library's own rule: what is served is read from what serves it.
-          for i in 1 2 3 4 5 6; do
-            sleep 10
-            SERVED=$(curl -s "https://registry.npmjs.org/${NAME}" \
-              | python3 -c "import json,sys;print(json.load(sys.stdin).get('dist-tags',{}).get('latest',''))" \
-              2>/dev/null || echo '')
-            echo "attempt ${i}: npm serves '${SERVED}'"
-            if [ "$SERVED" = "$WANT" ]; then
-              echo "CONFIRMED: ${NAME}@${WANT} is served by npm."
-              exit 0
-            fi
-          done
-          echo "The publish step succeeded but the registry does not serve ${WANT} yet." >&2
-          echo "This is NOT a confirmed publication. Check npmjs.com before claiming one." >&2
-          exit 1
+          npm stage publish --access public --provenance
+          echo "Staged ${{ needs.preflight.outputs.package }}@${{ needs.preflight.outputs.version }}. Awaiting npm approval." >> "$GITHUB_STEP_SUMMARY"
