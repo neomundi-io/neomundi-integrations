@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-neomundi",
   "version": "0.1.0",
-  "description": "Signed, independently verifiable behavioural measurement of the model calls in an n8n workflow -- refusing any count n8n estimated rather than read from the provider.",
+  "description": "Check model usage in n8n, reject estimated token counts and optionally submit a measurement to NeoMundi.",
   "author": {
     "name": "Sebastien FAVRE",
     "email": "contact@neomundi.org"
@@ -24,15 +24,21 @@
   "engines": {
     "node": ">=20.19"
   },
-  "main": "index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/nodes/NeoMundi/neomundi.svg', 'dist/nodes/NeoMundi/neomundi.svg')\"",
+    "prepack": "npm run build",
+    "test:package": "node test/package.mjs",
     "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
     "lint": "tsc --noEmit"
   },
   "files": [
     "dist",
-    "NOTICE"
+    "NOTICE",
+    "README_FR.md",
+    "LIMITATIONS.md",
+    "examples/01_http_request_provider_usage.json"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
@@ -46,8 +52,9 @@
   "devDependencies": {
     "@n8n/node-cli": "^0.23.0",
     "@types/node": "^22.10.0",
-    "n8n-workflow": "*",
-    "typescript": "^5.7.0"
+    "n8n-workflow": "2.50.15",
+    "typescript": "^5.7.0",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "n8n-workflow": "*"

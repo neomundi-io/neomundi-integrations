@@ -14,7 +14,7 @@ and **refuses any count n8n estimated rather than read from the provider**.
 > end to end inside a clean n8n, and a probe that reads n8n's shipped
 > source rather than its documentation. See
 > [LIMITATIONS.md](LIMITATIONS.md) for what E2 does **not** say — in
-> particular, n8n's credential plumbing is not yet exercised.
+> particular, entering a real key through the n8n editor remains unverified.
 
 ---
 
@@ -46,36 +46,51 @@ this for yourself; it costs nothing and opens no socket.
 is a fabricated measurement. It is worse than a missing one, because it
 looks like a result.
 
-## 2. Install
+## 2. Install on self-hosted n8n
+
+The package is awaiting its first npm publication. A tarball works with
+self-hosted n8n. The node is not verified for n8n Cloud.
+
+From the repository root, build the tarball with Node.js 24 and npm:
 
 ```bash
-# Self-hosted n8n: Settings > Community nodes > Install
-n8n-nodes-neomundi
+cd integrations/n8n
+npm install --ignore-scripts --no-audit --no-fund
+npm run build
+npm test
+npm run test:package
+npm pack --ignore-scripts
 ```
 
-🔴 **That line does not work yet: publication is DEFERRED.** It was
-authorised on 2026-12-01, it is fully tooled (`release-npm.yml`), and it has
-deliberately **not been run** — it needs an npm account, a trusted-publisher
-registration, and a GitHub `npm` environment **with a human reviewer**, none
-of which exist yet. *Deferred* is not *unauthorised*, and neither is
-*published*.
-
-Until the registry serves the package, install from this repository:
+If you already have the tarball, start here. Run this in the community
+nodes directory of the n8n user, usually `~/.n8n/nodes`. Use the absolute
+path to the file, then restart n8n.
 
 ```bash
-npm pack                     # in integrations/n8n, after `npm run build`
-# then, in your n8n custom-extensions directory:
 npm install --legacy-peer-deps --ignore-scripts /path/to/n8n-nodes-neomundi-0.1.0.tgz
 ```
 
-The package has **zero run-time dependencies** — n8n's community-node
-verification guidelines forbid them, and only verified nodes run on n8n
-Cloud. It speaks the documented `POST /v1/govern` contract directly.
+The host supplies the `n8n-workflow` peer. See the [n8n manual installation
+guide](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/).
 
-🟢 **It passes n8n's own gate.** `npx @n8n/scan-community-package .` reports
-*passed the security checks that run before publishing*. ⚠ That scanner says
-so itself: the **provenance and attested-source checks run only after
-publication**, so a local pass is not verified status.
+**Check your workflow first.** HTTP Request can return provider usage
+under `usage`. If AI Agent returns only `output` and hides its Chat Model's
+usage, this node returns `not_submitted_no_token_count`. No observation
+is sent. A standard measurement does not issue a signed contract.
+
+To try the node locally, place it after an Edit Fields node in JSON mode.
+Set the input to `{"usage":{"prompt_tokens":10,"completion_tokens":7,"total_tokens":17}}`.
+Choose **Measure Model Interaction**, set **Latency (Ms)** to `125`, and leave
+**Submit** off. Expect `not_submitted_local_only` with `tokenCount: 17`.
+These are synthetic values. Switch to a real provider response and measured
+latency before turning on submission.
+
+For a real submission, create a **NeoMundi API** credential and enter the
+NeoMundi key. Check that the selected API base is correct. The production
+address is `https://api.neomundi.io`. Leave **Provider API Key** empty for
+measurements. Testing the credential reads `GET /v1/govern/esi-config`
+with your NeoMundi key. It consumes no observation. **Submit** sends
+the selected data to NeoMundi and consumes credits.
 
 ## 3. Use it
 

@@ -113,6 +113,10 @@ jobs:
       - name: Tests
         working-directory: integrations/${{ matrix.slug }}
         run: npm test
+      - name: Test the packaged community node offline
+        if: matrix.slug == 'n8n'
+        working-directory: integrations/n8n
+        run: npm run test:package
 
   build:
     name: ${{ matrix.slug }} · distributions

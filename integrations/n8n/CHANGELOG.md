@@ -4,6 +4,17 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ## Unreleased
 
+### Package and local trial
+
+- Check the NeoMundi API credential with a read-only Govern request.
+  The reports endpoint on the hosted platform requires a portal session.
+- Ship the declared JavaScript entry, type declarations, node icon and limits.
+- Allow local checks with no saved credential. A submission or generation
+  still requires a credential before the first request.
+- Exercise the installed tarball offline with synthetic usage, an estimate,
+  an agent response missing usage and a simulated submission.
+- Document installation, first use and the separate signed-contract step.
+
 ### Enterprise demo — one control, one dossier (2026-12-08, mission #289)
 
 - `DEMO.md` / `DEMO_FR.md`: a five-minute demo of ONE control -- *did this

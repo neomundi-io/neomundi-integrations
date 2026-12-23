@@ -20,10 +20,7 @@ import type {
  * visible dans le workflow, exporte avec lui et journalise avec ses
  * executions.
  *
- * 🔴 `baseUrl` has NO default, deliberately -- the same decision
- * `neomundi-python-sdk-v2` makes (`_validate_base_url` refuses to assume a
- * host). A connector that silently points at a production API is a
- * connector that bills an account the author did not choose.
+ * The default is the production API. Submission and generation are opt-in.
  */
 export class NeoMundiApi implements ICredentialType {
   name = 'neoMundiApi';
@@ -73,17 +70,13 @@ export class NeoMundiApi implements ICredentialType {
     },
   };
 
-  /**
-   * 🟢 Tests the credential on a route that creates NO observation and
-   * consumes no quota -- the same route the internal account guard uses.
-   * A credential test that billed a measurement would be a defect.
-   */
+  // This read-only Govern route accepts the same API key as Submit.
+  // The hosted reports endpoint requires a portal session instead.
   test: ICredentialTestRequest = {
     request: {
       baseURL: '={{$credentials.baseUrl}}',
-      url: '/v1/reports/snapshot',
+      url: '/v1/govern/esi-config',
       method: 'GET',
-      qs: { limit: 1 },
     },
   };
 }
