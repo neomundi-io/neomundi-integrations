@@ -2,18 +2,20 @@
 
 Check whether a model provider reported token usage for a call your workflow already made. Try it without an API key, then choose which calls to send to NeoMundi for measurement.
 
-**[n8n-nodes-neomundi 0.1.0 on npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0)** · Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.
+**[Current installation guide](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n)** · [n8n-nodes-neomundi on npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
+
+This directory preserves the historical **0.1.0** release and its tests on self-hosted n8n 2.50.5. New releases come from the dedicated repository linked above. Availability on n8n Cloud is unconfirmed.
 
 ## 1. Install on self-hosted n8n
 
 1. As an instance owner or admin, open **Settings → Community nodes → Install**.
-2. Enter `n8n-nodes-neomundi@0.1.0`, review the community code notice and select **Install**.
+2. Enter `n8n-nodes-neomundi`, review the community code notice and select **Install**.
 3. Open a workflow and search for **NeoMundi** in the node picker.
 
 If you manage n8n from the command line, run the following in the community nodes directory of the account running n8n (usually `~/.n8n/nodes`), then restart n8n. The host supplies `n8n-workflow`.
 
 ```sh
-npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0
+npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi
 ```
 
 [Installation in the editor](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/) · [Manual installation](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/)
@@ -22,7 +24,7 @@ npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0
 
 ### Import a workflow with 5 simulated tokens
 
-Open [the example on GitHub](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/examples/00_local_token_usage.json) and select **Download raw file**. In the n8n editor, choose **⋯ → Import from File**, select the JSON file and click **Execute workflow**. Open **NeoMundi** to see 2 input tokens plus 3 output tokens. **Submit** is off. This example runs offline and makes no model or NeoMundi API calls.
+Open [the example on GitHub](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json) and select **Download raw file**. In the n8n editor, choose **⋯ → Import from File**, select the JSON file and click **Execute workflow**. Open **NeoMundi** to see 2 input tokens plus 3 output tokens. **Submit** is off. This example runs offline and makes no model or NeoMundi API calls.
 
 ### Build a workflow with 17 simulated tokens
 
@@ -319,6 +321,6 @@ billed measurement.
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
 | Real-instance qualification | 🟢 **5/5** in a running n8n (see [LIMITATIONS](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/LIMITATIONS.md) §20) |
-| Published | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
+| Historical release | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
 | n8n Cloud | Availability unconfirmed. Community verification is a separate step. |
 | Signed contracts for the four historical observations | None. Re-reading them requires an API key. |

@@ -708,8 +708,8 @@
 
 | | |
 | --- | --- |
-| Paquet | `n8n-nodes-neomundi` 0.1.0 |
-| Installation | `npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0` |
+| Paquet | `n8n-nodes-neomundi` 0.1.0 (version historique de ce dépôt) |
+| Installation | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Guide actuel](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n) |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Node | 20, 22, 24 |

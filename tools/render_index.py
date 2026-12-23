@@ -44,6 +44,10 @@ MATURITY_STYLE = {
 }
 EVIDENCE_COLOR = {"e0": "9ca3af", "e1": "a16207", "e2": "0f766e", "e3": "0f766e"}
 
+# The registry records the historical n8n release. New installations use the dedicated project.
+N8N_REPO = "https://github.com/neomundi-io/n8n-nodes-neomundi"
+N8N_NPM = "https://www.npmjs.com/package/n8n-nodes-neomundi"
+
 # Two orderings the showcase picker needs. `EVIDENCE_LEVELS` and `MATURITY_ORDER`
 # are the registry's own vocabularies, so neither list is retyped here.
 EVIDENCE_RANK = {level: rank for rank, level in enumerate(sorted(EVIDENCE_LEVELS))}
@@ -80,7 +84,8 @@ def _row(integration: Integration, *, fr: bool) -> str:
         else f"`{package}`"
     )
     if integration.published_on == "npm":
-        cell = f"[`{package}`]({data['package']['npm_url']})"
+        url = N8N_NPM if integration.slug == "n8n" else data["package"]["npm_url"]
+        cell = f"[`{package}`]({url})"
     published = (
         "PyPI"
         if integration.published_on == "pypi"
@@ -332,16 +337,15 @@ def _n8n_start(active: list[Integration], *, fr: bool) -> str:
     node = next((i for i in active if i.slug == "n8n" and i.published_on == "npm"), None)
     if not node:
         return ""
-    package = node.data["package"]
-    link = f"[`{node.package_name}@{package['version']}`]({package['npm_url']})"
+    link = f"[`{node.package_name}`]({N8N_NPM})"
     if fr:
         return (
             f"**n8n auto-hébergé** · Installez {link} depuis **Settings → Community nodes**. "
-            f"[Essayer sans clé]({node.rel_dir}/README_FR.md)\n\n"
+            f"[Essayer sans clé]({N8N_REPO}#first-run-without-a-key)\n\n"
         )
     return (
         f"**Self-hosted n8n** · Install {link} from **Settings → Community nodes**. "
-        f"[Try it without a key]({node.rel_dir}/README.md)\n\n"
+        f"[Try it without a key]({N8N_REPO}#first-run-without-a-key)\n\n"
     )
 
 
@@ -506,11 +510,11 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
         return ""
     first = _showcase(active)
     if first.slug == "n8n" and first.published_on == "npm":
-        example = f"{first.rel_dir}/examples/00_local_token_usage.json"
+        example = f"{N8N_REPO}/blob/main/examples/00_local_token_usage.json"
         if fr:
             return (
                 "## Essayer n8n sans clé API\n\n"
-                f"1. [Installez NeoMundi]({first.rel_dir}/README_FR.md) sur votre instance n8n.\n"
+                f"1. [Installez NeoMundi]({N8N_REPO}#install-on-self-hosted-n8n) sur votre instance n8n.\n"
                 f"2. [Téléchargez le fichier JSON]({example}) et choisissez **Import from File**.\n"
                 "3. Cliquez sur **Execute workflow** et ouvrez **NeoMundi**. "
                 "Vous verrez **5 jetons fictifs** et `not_submitted_local_only`. "
@@ -518,7 +522,7 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
             )
         return (
             "## Try n8n without an API key\n\n"
-            f"1. [Install NeoMundi]({first.rel_dir}/README.md) on your self-hosted n8n instance.\n"
+            f"1. [Install NeoMundi]({N8N_REPO}#install-on-self-hosted-n8n) on your self-hosted n8n instance.\n"
             f"2. [Download the JSON file]({example}) and select **Import from File**.\n"
             "3. Click **Execute workflow** and open **NeoMundi**. "
             "You should see **5 simulated tokens** and `not_submitted_local_only`. "
@@ -966,9 +970,19 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         if (integration.archived and fr)
         else (" · **ARCHIVED**" if integration.archived else "")
     )
-    install_line = integration.install_line
-    if integration.published_on == "npm":
-        install_line = f"npm install --legacy-peer-deps --ignore-scripts {integration.package_name}@{d['package']['version']}"
+    version = d.get("package", {}).get("version", "")
+    package = f"`{integration.package_name}` {version}"
+    install = f"`{integration.install_line}`"
+    if integration.slug == "n8n" and integration.published_on == "npm":
+        package += (
+            " (version historique de ce dépôt)"
+            if fr
+            else " (historical release in this repository)"
+        )
+        guide = "Guide actuel" if fr else "Current guide"
+        install = f"[`{integration.package_name}`]({N8N_NPM}) · [{guide}]({N8N_REPO}#install-on-self-hosted-n8n)"
+    elif integration.published_on == "npm":
+        install = f"`npm install --legacy-peer-deps --ignore-scripts {integration.package_name}@{version}`"
     lines = [f"\n## {integration.name}{state}\n"]
     lines.append(f"> {tech.get('what_it_is', '').strip()}\n")
     journey = _journey_detail(integration, fr=fr)
@@ -977,10 +991,8 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
 
     if fr:
         lines.append("| | |\n| --- | --- |")
-        lines.append(
-            f"| Paquet | `{integration.package_name}` {integration.data.get('package', {}).get('version', '')} |"
-        )
-        lines.append(f"| Installation | `{install_line}` |")
+        lines.append(f"| Paquet | {package} |")
+        lines.append(f"| Installation | {install} |")
         lines.append(f"| Maturité | {integration.maturity} |")
         lines.append(
             f"| Niveau de preuve | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
@@ -1038,10 +1050,8 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append(f"\n{nav}\n")
     else:
         lines.append("| | |\n| --- | --- |")
-        lines.append(
-            f"| Package | `{integration.package_name}` {integration.data.get('package', {}).get('version', '')} |"
-        )
-        lines.append(f"| Install | `{install_line}` |")
+        lines.append(f"| Package | {package} |")
+        lines.append(f"| Install | {install} |")
         lines.append(f"| Maturity | {integration.maturity} |")
         lines.append(
             f"| Evidence level | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
