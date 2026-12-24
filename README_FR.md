@@ -7,7 +7,7 @@
 
 Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA que vous utilisez déjà — 13 intégrations, chacune avec un niveau de preuve calculé par la CI.
 
-**n8n auto-hébergé** · Installez [`n8n-nodes-neomundi@0.1.0`](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) depuis **Settings → Community nodes**. [Essayer sans clé](integrations/n8n/README_FR.md)
+**n8n auto-hébergé** · Installez [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) depuis **Settings → Community nodes**. [Essayer sans clé](https://github.com/neomundi-io/n8n-nodes-neomundi#first-run-without-a-key)
 
 [![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 
@@ -86,7 +86,7 @@ EU AI Act et un horodatage indépendant.
 | **[LlamaIndex](integrations/llamaindex/)** | `llamaindex-neomundi` | dépôt | experimental | **E2** | Signed, independently verifiable behavioural measurement of each LLM call, with the retrieved nodes attached as RAG context -- from one instrumentation on LlamaIndex's dispatcher, without a measurement call per call site. |
 | **[Microsoft Agent Framework](integrations/agent-framework/)** | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. Every token count it submits is one the provider published; when a provider publishes none, the outcome states why and nothing is billed. |
 | **[MLflow](integrations/mlflow/)** | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call MLflow traced, with the provider's own token count and the latency MLflow recorded -- and the NeoMundi request_id and measurement version written back on the MLflow trace, next to the run you compare. |
-| **[n8n](integrations/n8n/)** | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) | npm | experimental | **E2** | Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer. |
+| **[n8n](integrations/n8n/)** | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | npm | experimental | **E2** | Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer. |
 | **[OpenAI Agents SDK](integrations/openai-agents/)** | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every model call the agent loop makes -- the call that decides on a tool and the one that reads its result -- with the provider's own token count and the latency the SDK recorded, each outcome naming the agent and the tools it requested. |
 | **[OpenTelemetry](integrations/otel/)** | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from. |
 
@@ -108,8 +108,8 @@ EU AI Act et un horodatage indépendant.
 
 ## Essayer n8n sans clé API
 
-1. [Installez NeoMundi](integrations/n8n/README_FR.md) sur votre instance n8n.
-2. [Téléchargez le fichier JSON](integrations/n8n/examples/00_local_token_usage.json) et choisissez **Import from File**.
+1. [Installez NeoMundi](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n) sur votre instance n8n.
+2. [Téléchargez le fichier JSON](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json) et choisissez **Import from File**.
 3. Cliquez sur **Execute workflow** et ouvrez **NeoMundi**. Vous verrez **5 jetons fictifs** et `not_submitted_local_only`. **Submit** reste désactivé.
 
 

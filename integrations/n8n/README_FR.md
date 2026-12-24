@@ -2,18 +2,20 @@
 
 Votre fournisseur a-t-il indiqué combien de jetons le modèle a utilisés ? Vérifiez-le sur un appel déjà effectué dans votre workflow. Essayez sans clé, puis choisissez les appels à transmettre à NeoMundi pour les mesurer.
 
-**[n8n-nodes-neomundi 0.1.0 sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0)** · Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
+**[Guide d’installation actuel (en anglais)](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n)** · [n8n-nodes-neomundi sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
+
+Ce dossier conserve la version historique **0.1.0** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. La disponibilité sur n8n Cloud reste à confirmer.
 
 ## 1. Installer le nœud sur votre instance n8n
 
 1. Avec un compte propriétaire ou administrateur, ouvrez **Settings → Community nodes → Install**.
-2. Saisissez `n8n-nodes-neomundi@0.1.0`, lisez l’avertissement sur le code communautaire puis choisissez **Install**.
+2. Saisissez `n8n-nodes-neomundi`, lisez l’avertissement sur le code communautaire puis choisissez **Install**.
 3. Ouvrez un workflow et recherchez **NeoMundi** dans la liste des nœuds.
 
 Si vous administrez n8n en ligne de commande, exécutez la commande suivante dans le dossier des nœuds communautaires du compte qui lance n8n (généralement `~/.n8n/nodes`). Redémarrez ensuite n8n. L’instance fournit le module `n8n-workflow`.
 
 ```sh
-npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0
+npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi
 ```
 
 [Installation dans l’éditeur](https://docs.n8n.io/integrations/community-nodes/installation/gui-install/) · [Installation manuelle](https://docs.n8n.io/integrations/community-nodes/installation/manual-install/)
@@ -22,7 +24,7 @@ npm install --legacy-peer-deps --ignore-scripts n8n-nodes-neomundi@0.1.0
 
 ### Importer un exemple de 5 jetons fictifs
 
-Ouvrez [l’exemple sur GitHub](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/examples/00_local_token_usage.json) et cliquez sur **Download raw file**. Dans l’éditeur n8n, choisissez **⋯ → Import from File**, sélectionnez le fichier JSON puis cliquez sur **Execute workflow**. Ouvrez **NeoMundi** pour voir les 2 jetons d’entrée et les 3 jetons de sortie. **Submit** reste désactivé. L’exemple fonctionne hors ligne, sans appeler de modèle ni l’API NeoMundi.
+Ouvrez [l’exemple sur GitHub](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json) et cliquez sur **Download raw file**. Dans l’éditeur n8n, choisissez **⋯ → Import from File**, sélectionnez le fichier JSON puis cliquez sur **Execute workflow**. Ouvrez **NeoMundi** pour voir les 2 jetons d’entrée et les 3 jetons de sortie. **Submit** reste désactivé. L’exemple fonctionne hors ligne, sans appeler de modèle ni l’API NeoMundi.
 
 ### Construire un exemple de 17 jetons fictifs à la main
 
@@ -126,6 +128,6 @@ une mesure facturée.
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
 | Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
 | Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |
-| Publication | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
+| Version historique | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
 | n8n Cloud | Disponibilité à confirmer. La vérification communautaire est une étape distincte. |
 | Contrats signés pour les quatre observations historiques | Aucun. Leur relecture nécessite une clé API. |
