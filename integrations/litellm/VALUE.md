@@ -66,23 +66,19 @@ It is never presented as measured.
 
 | Item | Amount |
 |---|---|
-| Measurement, TIER_03 | 0.030 CHF per submitted observation |
+| NeoMundi usage | One measurement per submitted observation, under your account terms |
 | This logger | free, Apache-2.0 |
 | Dry run (`submit=False`) | free, no key, no socket |
 
-**At a gateway, sampling is the whole cost story.** A proxy carrying 100 000
-completions a day at `sample_rate=1.0` submits up to 3 000 CHF a day of
-measurement; at `0.01`, about 30 CHF. Refused completions cost nothing:
-they never leave the process.
+**Set the sampling rate at the gateway.** With 100,000 eligible completions
+a day, `sample_rate=1.0` can submit 100,000 observations. At `0.01`,
+expect about 1,000. Refused completions never leave the process.
 
-## 5. ROI arithmetic
+## 5. Planning coverage
 
-The decision is not "measure everything"; it is "measure enough of every
-route to see a behavioural regression latency and cost do not show". For a
-gateway with 20 routes, 50 sampled completions per route per day is 1 000
-observations, 30 CHF a day, one attachment point. Without the gateway, the
-same coverage needs one integration per framework and per service — each
-with its own maintenance.
+For 20 routes, sampling 50 eligible completions per route gives 1,000
+observations a day. One gateway can cover all those routes. Check coverage
+by route, since a common sampling rate can miss low-volume routes.
 
 ## 6. When not to use it
 

@@ -53,11 +53,10 @@ measured = sum(1 for o in handler.outcomes if o.submitted)
 print(f"{measured}/{len(handler.outcomes)} interactions measured")
 ```
 
-## 3. Every measurement is billed
+## 3. Submitted measurements count toward usage
 
-There is no trace-only route. Closing a measurement submits
-`POST /v1/govern`, which is metered (0.030 CHF on TIER_03). With the default
-`sample_rate=1.0`, every LLM call of the host application is metered.
+Closing a measurement submits `POST /v1/govern`. Billing follows your account
+terms. With the default `sample_rate=1.0`, every eligible LLM call is metered.
 
 Account rate limit: **60 requests per minute**, burst 20. A chain bursting
 above that will see `not_submitted_transport_error` on the excess — your

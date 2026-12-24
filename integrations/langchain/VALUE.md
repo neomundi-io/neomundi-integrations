@@ -73,37 +73,22 @@ any wiring at all.
 The last two rows are the ones that matter in production, and they are the
 ones a team is least likely to get right by hand under time pressure.
 
-## 4. Cost, honestly
+## 4. Estimating usage
 
 | Item | Amount |
 |---|---|
-| Measurement, TIER_03 | **0.030 CHF** per submitted observation |
+| NeoMundi usage | One measurement per submitted observation, under your account terms |
 | Rate limit | 60 req/min per account, burst 20 |
 | This package | free, Apache-2.0 |
 | Integration effort | three lines, plus a decision about `sample_rate` |
 
-**Sampling is the whole cost story.** At `sample_rate=1.0` an application
-serving 10 000 LLM calls a day meters 10 000 observations — 300 CHF/day,
-which is almost certainly not what anyone wants. The same application at
-`sample_rate=0.02` meters 200 — 6 CHF/day — and still yields a usable
-series, because detecting a behavioural shift is a statistical question, not
-a census.
+**Choose a sample size before deployment.** For 10,000 eligible calls a day,
+`sample_rate=1.0` can submit 10,000 observations. At `sample_rate=0.02`,
+expect about 200 a day. Use `handler.submitted_count` to check actual volume.
 
-This is why `sample_rate` is a constructor argument rather than a
-configuration file setting, and why `0.0` opens no socket at all.
-
-### A worked figure
-
-A team running 10 000 LLM calls/day, sampling 2%:
-
-- **6 CHF/day**, roughly **180 CHF/month**, for a continuous behavioural
-  series plus signed records.
-- Compare against the cost of one undetected behavioural regression reaching
-  customers, or one audit answered by reconstructing evidence from logs.
-
-Whether that trade is worth it depends entirely on how much the team's
-output is trusted by someone else. **For an internal prototype, it is not.
-For a regulated or customer-facing system, the comparison is not close.**
+Set the rate on the handler. A rate of `0.0` opens no socket. Start there
+for an internal prototype and increase the rate only when the observations
+will help someone investigate a regression or review a decision.
 
 ## 5. What would make this more valuable
 

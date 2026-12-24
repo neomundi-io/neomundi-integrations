@@ -199,11 +199,10 @@ localement sans aucun compte** — `qualify_local.py`,
 
 ## Ce que cela coûte
 
-Le pont **ne facture rien** : il ne contacte jamais NeoMundi. La mesure
-qu'il transporte a été facturée à sa soumission — 0,030 CHF par
-observation — donc le contrôle du coût est là où vous mesurez
-(`sample_rate` de `langchain-neomundi`, ou votre propre appel à
-`client.trace()`).
+Le pont ne contacte jamais NeoMundi. Le transfert d’une mesure ne crée
+aucun frais supplémentaire chez NeoMundi. Seule la soumission initiale est
+décomptée. Réglez le volume à la source avec `sample_rate` dans
+`langchain-neomundi` ou en choisissant quand appeler `client.trace()`.
 
 `dry_run=True` calcule chaque score et ne remet rien à Langfuse : on peut
 brancher le pont et lire ce qu'il écrirait avant de l'activer.
@@ -213,7 +212,7 @@ brancher le pont et lire ce qu'il écrirait avant de l'activer.
 | | |
 |---|---|
 | Suite hors ligne | 56 tests, plus 2 tests de composition exécutés quand `langchain-neomundi` est installé |
-| Exécution réelle | **E2** — 2 observations, 2 relues comme persistées, 6/6 scores relus depuis Langfuse, 0,06 CHF (2026-11-26) |
+| Exécution réelle | **E2** — 2 observations, 2 relues comme persistées, 6/6 scores relus depuis Langfuse (2026-11-26) |
 | Maturité | beta |
 
 Lire [LIMITATIONS.md](LIMITATIONS.md) avant de conclure quoi que ce soit d'un score.

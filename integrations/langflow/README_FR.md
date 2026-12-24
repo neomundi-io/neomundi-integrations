@@ -49,7 +49,8 @@ charge qui *serait* envoyée, et n'envoie rien. Pour une clé :
 - **Measurement** — `status`, `submitted`, `request_id`, `decision`,
   `stability_score`, `token_count`, `latency_ms`, et un résumé d'une ligne.
 
-Chaque mesure soumise est facturée (0,030 CHF au palier minimal). Sans clé,
+Chaque mesure soumise est décomptée selon les conditions de votre offre.
+Sans clé,
 envoi coupé, hors échantillon ou refus : rien n'est envoyé ni facturé.
 
 Voir [LIMITATIONS.md](LIMITATIONS.md).

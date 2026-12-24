@@ -188,7 +188,7 @@ dependency-free and testable without the host. The transport therefore uses
 
 🔴 **The first E2 proof attested a transport that no longer ships**, so it
 was **re-taken in full** rather than carried over: 4 observations, 4 re-read
-as persisted, `measurement_version 3.5.0`, another 0.12 CHF. The superseded
+as persisted, `measurement_version 3.5.0`. The superseded
 file is kept under `evidence/`, because evidence outlives the code it
 attests.
 

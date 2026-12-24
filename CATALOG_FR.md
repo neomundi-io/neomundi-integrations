@@ -479,7 +479,7 @@
 - A measurement that was not submitted writes only a summary saying so, never a signal.
 - A Langfuse or bridge failure is reported as an outcome and never reaches your application.
 
-🔴 The bridge never contacts NeoMundi and bills nothing by itself. The measurement it transports was billed when it was submitted, at 0.030 CHF per observation, by whatever produced it.
+🔴 The bridge never contacts NeoMundi. Only the original submission counts toward NeoMundi usage. Forwarding it adds no NeoMundi charge.
 
 [Guide](integrations/langfuse/README_FR.md) · [Limites](integrations/langfuse/LIMITATIONS.md) · [Valeur et ROI](integrations/langfuse/VALUE.md) · [Notebook](integrations/langfuse/notebooks/quickstart.ipynb) · [Exemples](integrations/langfuse/examples/) · [Rapport de mission](integrations/langfuse/MISSION_REPORT.md) · [Journal](integrations/langfuse/CHANGELOG.md)
 

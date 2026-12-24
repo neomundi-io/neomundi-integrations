@@ -134,7 +134,7 @@ submissions may be lost with the process.
 `Agent`, through the real `Runner` on `OpenAIResponsesModel` against
 `llama3.2:3b` on a local Ollama's `/v1/responses`, from the service
 verification account. Four model calls submitted, re-read by `request_id`:
-4/4 persisted, served `measurement_version` 3.5.0, 0.12 CHF
+4/4 persisted, served `measurement_version` 3.5.0
 ([`evidence/e2_qualification_20261126T140137Z.json`](evidence/e2_qualification_20261126T140137Z.json)).
 
 The two facts this section used to list as unverified are now measured,

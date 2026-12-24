@@ -55,16 +55,16 @@ why.
   cheaper **to adopt**: one line, for every traced call in the process,
   and no change to the code that makes the calls.
 
-## 4. ROI arithmetic
+## 4. Estimating monthly usage
 
-Per observation: 0.030 CHF (TIER_03). One observation per measured model
-call. Aggregate spans (agent, chain, workflow, task) are never billed.
+Each measured model call produces one observation. Aggregate spans
+(agent, chain, workflow, task) are never billed.
 
-| Volume | sample_rate | Observations / month | Cost / month |
-|---|---|---|---|
-| 10 000 calls | 1.0 | 10 000 | 300 CHF |
-| 10 000 calls | 0.1 | ≈ 1 000 | ≈ 30 CHF |
-| 1 000 000 calls | 0.01 | ≈ 10 000 | ≈ 300 CHF |
+| Volume | sample_rate | Observations / month |
+|---|---|---|
+| 10 000 calls | 1.0 | 10 000 |
+| 10 000 calls | 0.1 | ≈ 1 000 |
+| 1 000 000 calls | 0.01 | ≈ 10 000 |
 
 Sampling is per model call, deterministic in the span id.
 

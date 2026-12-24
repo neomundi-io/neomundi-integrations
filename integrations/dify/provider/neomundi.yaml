@@ -18,7 +18,7 @@ credentials_for_provider:
     placeholder:
       en_US: Leave empty to run in free local mode
     help:
-      en_US: "Optional. Without a key the tool prepares the measurement and sends nothing. With a key, each submitted measurement is billed (0.030 CHF on the minimal tier). Request access at neomundi.io."
+      en_US: "Optional. Without a key the tool prepares the measurement and sends nothing. With a key, each submitted measurement counts toward your account usage. Request access at neomundi.io."
     url: https://neomundi.io/contact-us/?utm_source=dify&utm_medium=plugin&utm_campaign=api_key
 tools:
   - tools/measure_llm_call.yaml

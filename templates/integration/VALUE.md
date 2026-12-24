@@ -28,12 +28,12 @@ beside rather than replaces.>
 
 | Item | Amount |
 |---|---|
-| Measurement, TIER_03 | 0.030 CHF per submitted observation |
+| NeoMundi usage | One measurement per submitted observation, under your account terms |
 | This package | free, Apache-2.0 |
 
-**Sampling is the whole cost story.** <Work a real figure: N calls a day at
-a given sample rate, in CHF per month. Then say plainly for whom the trade
-is worth it and for whom it is not.>
+**Estimating usage.** <Show the number of eligible calls and the sampling
+rate, then calculate the expected number of observations. Explain when the
+result is useful. Leave unit prices and currency amounts out of examples.>
 
 ## 5. What would make this more valuable
 

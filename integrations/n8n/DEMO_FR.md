@@ -9,7 +9,7 @@
 
 🟢 **Exécuté le 2026-12-08** dans un n8n **2.50.5** auto-hébergé (image
 officielle), modèle local `qwen2.5:0.5b` servi par Ollama, **données
-synthétiques**, **aucune clé NeoMundi**, **0,00 CHF**. Rejoué deux fois, mêmes
+synthétiques**, **aucune clé NeoMundi**, **sans frais**. Rejoué deux fois, mêmes
 verdicts.
 
 ---
@@ -105,12 +105,12 @@ python3 -I evidence/demo_entreprise_20261208/verify_dossier.py evidence/demo_ent
 
 ### Le chemin complet, et le plus petit pas qui manque
 
-`Submit` à on → observation soumise et facturée (0,030 CHF) → `request_id`
-→ contrat RGC vérifiable sans clé par `GET /v1/rgc/verify/{request_id}`.
-Dans cette fenêtre, **aucune clé de vérification n'était présente** dans
-l'environnement — donc rien n'a été soumis. Le plus petit pas : rejouer la
-branche A **avec Submit à on**, sur le **compte de service**, garde de compte
-passée, ≤ 3 observations (≤ 0,09 CHF).
+Avec **Submit activé**, chaque observation soumise compte dans la consommation
+du compte. Le `request_id` permet de vérifier le contrat RGC sans clé avec
+`GET /v1/rgc/verify/{request_id}`. Aucun envoi n’a eu lieu pendant cet essai,
+faute de clé de vérification. Pour tester ce parcours, vérifiez le compte de
+service et son budget, puis rejouez la branche A avec **Submit activé** pour
+trois observations au maximum.
 
 ## 4. Le script de cinq minutes
 

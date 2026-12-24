@@ -103,7 +103,7 @@ client.
 | | |
 |---|---|
 | Suite hors ligne | 55 tests, verts sur Python 3.11–3.13 en CI ; lancés à la main sur `llama-index-core` 0.12.0 et 0.14.26 |
-| Exécution réelle | E2 : 3 vrais appels (modèle Ollama local via `OpenAILike`), 3/3 relus comme enregistrés, 0,09 CHF |
+| Exécution réelle | E2 : 3 vrais appels (modèle Ollama local via `OpenAILike`), 3/3 relus comme enregistrés |
 | Maturité | expérimentale |
 
 Lire [LIMITATIONS.md](LIMITATIONS.md) avant de conclure quoi que ce soit d'un score.

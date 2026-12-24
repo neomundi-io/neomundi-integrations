@@ -305,7 +305,7 @@ print(f"requests   : {len(REQUESTS)}")
         """
 ## 6. Cost control
 
-**Every submitted observation is billed** (0.030 CHF on TIER_03). There is
+**Submitted observations count toward account usage.** There is
 no trace-only route. With the default `sample_rate=1.0`, every LLM call of
 your application is metered.
 
@@ -321,8 +321,8 @@ for rate in (1.0, 0.5, 0.0):
     handler = NeoMundiCallbackHandler(client, sample_rate=rate)
     for _ in range(20):
         chain.invoke({"question": "Capital of France?"}, config={"callbacks": [handler]})
-    print(f"sample_rate={rate:<4} -> billed {handler.submitted_count:>2}/20   "
-          f"requests sent: {len(REQUESTS):>2}   cost: {handler.submitted_count * 0.030:.2f} CHF")
+    print(f"sample_rate={rate:<4} -> submitted {handler.submitted_count:>2}/20   "
+          f"requests sent: {len(REQUESTS):>2}")
 """
     ),
     md(
@@ -424,7 +424,7 @@ print(f"message        : {str(drift[0].message)[:100]}...")
 ## 9. Optional: a real, billed measurement
 
 Everything above was free. This cell performs **one real measurement**
-against production (0.030 CHF) and is skipped unless `NEOMUNDI_API_KEY` is
+against production under your account terms. It is skipped unless `NEOMUNDI_API_KEY` is
 set in your environment.
 
 The execution proof shipped with this repository — 6 observations
@@ -452,7 +452,7 @@ else:
         print(f"status             : {o.status}")
         print(f"request_id         : {o.request_id}")
         print(f"measurement_version: {o.measurement_version}")
-        print(f"billed             : {real_handler.submitted_count} x 0.030 CHF")
+        print(f"submitted          : {real_handler.submitted_count}")
     finally:
         real_client.close()
 """

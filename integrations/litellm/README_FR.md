@@ -18,7 +18,7 @@
 > compatible OpenAI de LiteLLM vers un modèle Ollama local, ont été
 > mesurées sur le compte de vérification du service le 2026-11-26 et
 > relues depuis l'API comme persistées : 4/4, `measurement_version` 3.5.0
-> servie, 0,12 CHF. Deux autres phases ont été refusées sur des appels
+> servie. Deux autres phases ont été refusées sur des appels
 > réels et n'ont rien facturé : la route native `ollama/` de LiteLLM, dont
 > le compte ne peut pas être prouvé comme celui du fournisseur, et un
 > embedding. Preuve : [`evidence/e2_qualification_20261126T094917Z.json`](evidence/e2_qualification_20261126T094917Z.json). Voir
@@ -212,8 +212,8 @@ pannes d'API distinctes et des entrées malformées.
 
 ## Ce que ça coûte
 
-🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
-TIER_03). `sample_rate` vaut `1.0` par défaut, et une passerelle voit tous
+🔴 **Chaque observation soumise est décomptée selon les conditions de votre offre.**
+`sample_rate` vaut `1.0` par défaut, et une passerelle voit tous
 les appels de toutes les applications derrière elle. Baissez-le avant la
 mise en service ; la décision est déterministe en `litellm_call_id`.
 

@@ -759,7 +759,7 @@
       ],
       "billing": {
         "metered": false,
-        "note": "The bridge never contacts NeoMundi and bills nothing by itself. The measurement it transports was billed when it was submitted, at 0.030 CHF per observation, by whatever produced it."
+        "note": "The bridge never contacts NeoMundi. Only the original submission counts toward NeoMundi usage. Forwarding it adds no NeoMundi charge."
       },
       "developer_journey": {
         "qualified_on": "2026-12-03",
@@ -1433,7 +1433,7 @@
       "entrypoint": {
         "kind": "node",
         "symbol": "n8n-nodes-neomundi.neoMundi",
-        "snippet": "// In the n8n editor: add the \"NeoMundi\" node after the node that made\n// the model call. Nothing is sent until Submit is turned on.\n//\n//   Start Timer (Code)  ->  Call the model  ->  NeoMundi\n//\n// Latency is wired from the workflow, because n8n does not publish a\n// node's duration on the item:\n//   Latency (Ms): {{ Date.now() - $('Start Timer').first().json.startedAt }}\n//\n// Submit: false   <- needs no key, opens no socket, bills nothing\n// Submit: true    <- 0.030 CHF per submitted observation\n"
+        "snippet": "// In the n8n editor: add the \"NeoMundi\" node after the node that made\n// the model call. Nothing is sent until Submit is turned on.\n//\n//   Start Timer (Code)  ->  Call the model  ->  NeoMundi\n//\n// Latency is wired from the workflow, because n8n does not publish a\n// node's duration on the item:\n//   Latency (Ms): {{ Date.now() - $('Start Timer').first().json.startedAt }}\n//\n// Submit: false   <- needs no key, opens no socket, bills nothing\n// Submit: true    <- each submitted observation counts toward account usage\n"
       },
       "signals_surfaced": [
         "decision",

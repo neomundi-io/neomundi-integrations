@@ -120,11 +120,11 @@ Also observed with that pair: on a failed call, util-genai 1.1b0 writes
 logs *"Invalid type <class 'type'> for attribute value"*. Harmless here — a
 failed call is refused on the span **status** — but visible in your logs.
 
-## 7. Every measurement is billed, and submission blocks the block's exit
+## 7. Account usage and submission at block exit
 
-🔴 Each `submitted` outcome is a billed observation (TIER_03, 0.030 CHF).
-There is no trace-only route. Sampling is deterministic in the trace id;
-`processor.sample_rate = 0.0` stops billing immediately.
+🔴 Each `submitted` outcome counts toward your account usage.
+Sampling is deterministic in the trace ID. Set `processor.sample_rate = 0.0`
+to stop submissions immediately.
 
 The SDK is synchronous: leaving a `with processor.interaction()` block
 waits for `POST /v1/govern`. That time is **not** in the measured latency
@@ -153,7 +153,7 @@ interactions through the `openai` client instrumented by
 OpenAI-compatible endpoint, with `NeoMundiSpanProcessor` on the tracer
 provider. All four served `measurement_version 3.5.0` and were **re-read
 from the API as persisted** — an acknowledged submission is not a persisted
-one. 0.12 CHF.
+one.
 
 Two further phases were refused on **real** spans and billed nothing: a
 span carrying the provider's usage where the application declared nothing,

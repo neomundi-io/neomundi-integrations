@@ -152,7 +152,7 @@ entrypoint:
     //   Latency (Ms): {{ Date.now() - $('Start Timer').first().json.startedAt }}
     //
     // Submit: false   <- needs no key, opens no socket, bills nothing
-    // Submit: true    <- 0.030 CHF per submitted observation
+    // Submit: true    <- each submitted observation counts toward account usage
 
 # 🔴 CE QUE CETTE INTEGRATION REND A SON HOTE, et pourquoi le champ existe.
 #

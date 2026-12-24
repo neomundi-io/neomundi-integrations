@@ -107,20 +107,22 @@ l'item. C'est la topologie mesurée de bout en bout le 2026-12-01.
 
 ## 6. Coût
 
-| | |
+| Réglage du flux | Effet sur la consommation |
 | --- | --- |
-| Un refus | **0,00** — aucune socket |
-| Submit à off | **0,00** — aucun identifiant requis |
-| Une observation soumise | **0,030 CHF** |
+| Refus | Aucun envoi |
+| Submit désactivé | Aucun envoi, aucun identifiant requis |
+| Observation soumise | Une mesure décomptée selon les conditions de votre compte NeoMundi |
+| `Observe Governed Generation`, Run Generation désactivé | Aucun appel réseau, aucune clé fournisseur requise |
+| `Observe Governed Generation`, Run Generation activé | Le fournisseur facture la génération séparément de la mesure NeoMundi |
+| Arrêt anticipé selon votre condition | Le fournisseur peut facturer le texte déjà produit. Aucune observation n’est enregistrée pour relecture. |
 
-Il n'existe aucune route « trace seule » : une observation soumise **est**
-une mesure facturée.
+L’API ne propose pas de traçage seul. Vérifiez les conditions de votre compte avant d’activer l’envoi.
 
 ## 7. État
 
 | | |
 | --- | --- |
-| Niveau de preuve | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0`, 0,12 CHF (2026-12-01) |
+| Niveau de preuve | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0` (2026-12-01) |
 | Maturité | experimental |
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |

@@ -78,15 +78,15 @@ kind of evidence an AI-system logging obligation asks for. Whether it is
 sufficient for a given regime is a legal question this package does not
 answer.
 
-## 5. Cost, honestly
+## 5. Estimating usage
 
-| | |
+| Scenario | Observations |
 |---|---|
-| Per submitted interaction | 0.030 CHF (TIER_03) |
-| Per span with nothing declared | **0** — never submitted |
-| 10 000 traced calls / day, `sample_rate=0.05` | 500 observations ≈ **15 CHF / day** |
-| 10 000 traced calls / day, `sample_rate=1.0` | 10 000 observations ≈ **300 CHF / day** |
-| Wiring it up with `submit=False` | **0** — no key, no socket |
+| Submitted interaction | One observation under your account terms |
+| Span with nothing declared | None |
+| 10,000 eligible calls per day, `sample_rate=0.05` | About 500 per day |
+| 10,000 eligible calls per day, `sample_rate=1.0` | 10,000 per day |
+| Setup with `submit=False` | None, no key needed |
 
 Sampling is deterministic in the trace id, so a sampled trace is
 reproducible. Start with `submit=False` to see which of your calls would be

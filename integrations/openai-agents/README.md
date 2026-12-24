@@ -18,7 +18,7 @@
 > the real `Runner` on `OpenAIResponsesModel` against a local Ollama's
 > `/v1/responses`, were measured on the service verification account on
 > 2026-11-26 and re-read from the API as persisted: 4/4, served
-> `measurement_version` 3.5.0, 0.12 CHF. A tool run produced two model
+> `measurement_version` 3.5.0. A tool run produced two model
 > calls and both were measured. Proof: [`evidence/e2_qualification_20261126T140137Z.json`](evidence/e2_qualification_20261126T140137Z.json). See
 > [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e2-on-the-responses-route).
 
@@ -212,9 +212,9 @@ shows each refusal on a real run.
 
 ## What it costs
 
-🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
-TIER_03). **An agent run is billed once per model call**: a run that calls
-one tool makes two calls and costs two observations. `sample_rate`
+🔴 **Submitted observations count toward account usage.** Billing follows your plan.
+**Count submitted model calls separately.** If the agent calls the model
+before and after a tool, submitting both produces two observations. `sample_rate`
 (default `1.0`) is deterministic in the span id. **Kill switch:**
 `processor.sample_rate = 0.0`, immediate. Installing a second processor
 retires the first, so re-running a notebook cell does not bill twice.

@@ -56,17 +56,16 @@ narrower than "all agents", and it is real.
 - **It is not cheaper per call** than measuring the client directly. It is
   cheaper **to adopt**: one line, for every agent in the process.
 
-## 4. ROI arithmetic
+## 4. Estimating monthly usage
 
-Per observation: 0.030 CHF (TIER_03). An agent run costs one observation
-per model call. A three-step tool run costs 0.09 CHF at
-`sample_rate=1.0`.
+Count model calls inside each agent run. A run with three eligible model
+calls produces three observations at `sample_rate=1.0`.
 
-| Volume | sample_rate | Observations / month | Cost / month |
-|---|---|---|---|
-| 1 000 runs × 3 calls | 1.0 | 3 000 | 90 CHF |
-| 1 000 runs × 3 calls | 0.1 | ≈ 300 | ≈ 9 CHF |
-| 100 000 runs × 3 calls | 0.01 | ≈ 3 000 | ≈ 90 CHF |
+| Volume | sample_rate | Observations / month |
+|---|---|---|
+| 1 000 runs × 3 calls | 1.0 | 3 000 |
+| 1 000 runs × 3 calls | 0.1 | ≈ 300 |
+| 100 000 runs × 3 calls | 0.01 | ≈ 3 000 |
 
 Sampling is per **model call** (deterministic in the span id), not per run.
 At `sample_rate=0.1` a run is therefore partially measured, which is the

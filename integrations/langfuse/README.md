@@ -195,10 +195,10 @@ locally with no account** — `qualify_local.py`,
 
 ## What it costs
 
-The bridge **bills nothing**: it never contacts NeoMundi. The measurement
-it carries was billed when it was submitted — 0.030 CHF per observation —
-so the cost control is wherever you measure (`sample_rate` in
-`langchain-neomundi`, or your own decision to call `client.trace()`).
+The bridge never contacts NeoMundi. Forwarding a measurement adds no
+NeoMundi charge. The original submission counts toward your account usage.
+Control volume at the source with `sample_rate` in `langchain-neomundi`
+or by deciding when to call `client.trace()`.
 
 `dry_run=True` computes every score and hands nothing to Langfuse, so you
 can wire the bridge up and read what it would write before enabling it.
@@ -208,7 +208,7 @@ can wire the bridge up and read what it would write before enabling it.
 | | |
 |---|---|
 | Offline test suite | 56 tests, plus 2 composition tests run when `langchain-neomundi` is installed |
-| Real execution | **E2** — 2 observations, 2 re-read as persisted, 6/6 scores read back from Langfuse, 0.06 CHF (2026-11-26) |
+| Real execution | **E2** — 2 observations, 2 re-read as persisted, 6/6 scores read back from Langfuse (2026-11-26) |
 | Maturity | beta |
 
 Read [LIMITATIONS.md](LIMITATIONS.md) before drawing a conclusion from any score.

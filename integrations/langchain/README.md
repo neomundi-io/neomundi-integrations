@@ -172,11 +172,11 @@ for outcome in handler.outcomes:
 
 ## What it costs
 
-🔴 **Every submitted observation is a billed measurement.** There is no trace-only route on the NeoMundi API: closing a measurement submits `POST /v1/govern`.
+🔴 **Each submitted observation counts toward your account usage.** Closing a measurement sends `POST /v1/govern`. There is no trace-only route.
 
-With the default `sample_rate=1.0`, **every LLM call your application makes is metered.** On a TIER_03 account that is 0.030 CHF per call. An application serving 10 000 LLM calls a day would meter all 10 000.
+With the default `sample_rate=1.0`, 10,000 eligible LLM calls can produce 10,000 observations. Billing follows your account terms.
 
-Sampling is therefore a first-class control, not an afterthought:
+To sample about one in twenty calls, set the rate when creating the handler.
 
 ```python
 # Measure one call in twenty.
@@ -185,7 +185,7 @@ handler = NeoMundiCallbackHandler(..., sample_rate=0.05)
 
 The decision is **deterministic in the run id**, so a sampled trace is reproducible rather than a coin flip you cannot replay. `sample_rate=0.0` opens no socket at all, which makes it a usable kill switch.
 
-`handler.submitted_count` tells you how many observations were actually billed.
+`handler.submitted_count` reports the number of submitted observations.
 
 ## Honest status
 

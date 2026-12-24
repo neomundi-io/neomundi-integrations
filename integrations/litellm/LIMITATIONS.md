@@ -109,13 +109,12 @@ actually detach, call
 `litellm.logging_callback_manager.remove_callback_from_all_lists(logger)`.
 Both are pinned by a test.
 
-## 5. Every measurement is billed
+## 5. Sampling and account usage
 
-Every `submitted` outcome is a billed observation (0.030 CHF on TIER_03).
-There is no trace-only route. `sample_rate` defaults to `1.0`. A gateway
-sees every call of every application behind it: at 100 000 completions a
-day, `sample_rate=1.0` is 3 000 CHF a day. Start with `submit=False` (free,
-no key needed), then a small rate.
+Each `submitted` outcome counts toward account usage. A gateway sees calls
+from every application behind it. At the default `sample_rate=1.0`, 100,000
+eligible calls can produce 100,000 observations. Start with `submit=False`
+(no key needed) and then try a small sample.
 
 ## 6. The declared cost is not sent by default
 
@@ -195,7 +194,7 @@ provider response to read.
 **Measured 2026-11-26.** Four completions through LiteLLM's
 OpenAI-compatible route to `llama3.2:3b` on a local Ollama were submitted
 from the service verification account and re-read by `request_id`: 4/4
-persisted, served `measurement_version` 3.5.0, 0.12 CHF
+persisted, served `measurement_version` 3.5.0
 ([`evidence/e2_qualification_20261126T094917Z.json`](evidence/e2_qualification_20261126T094917Z.json)).
 
 What that does **not** cover, and what it means for you:

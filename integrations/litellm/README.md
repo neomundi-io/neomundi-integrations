@@ -17,7 +17,7 @@
 > **Evidence level: E2.** Four real completions, through LiteLLM's
 > OpenAI-compatible route to a local Ollama model, were measured on the
 > service verification account on 2026-11-26 and re-read from the API as
-> persisted: 4/4, served `measurement_version` 3.5.0, 0.12 CHF. Two more
+> persisted: 4/4, served `measurement_version` 3.5.0. Two more
 > phases were refused on real calls and billed nothing: LiteLLM's native
 > `ollama/` route, whose count cannot be proven to be the provider's, and
 > an embedding. Proof: [`evidence/e2_qualification_20261126T094917Z.json`](evidence/e2_qualification_20261126T094917Z.json). See
@@ -209,8 +209,8 @@ eight distinct API failures and malformed inputs.
 
 ## What it costs
 
-🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
-TIER_03). `sample_rate` defaults to `1.0`, and a gateway sees every call of
+🔴 **Submitted observations count toward account usage.** Billing follows your plan.
+`sample_rate` defaults to `1.0`, and a gateway sees every call of
 every application behind it. Lower it before going live; the decision is
 deterministic in `litellm_call_id`.
 
