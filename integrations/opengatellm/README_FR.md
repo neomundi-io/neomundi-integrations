@@ -93,7 +93,7 @@ réels trouvés et corrigés par l'exécution — voir [CHANGELOG.md](CHANGELOG.
 | Exécution réelle | **5 observations réelles**, soumises via le compte de service-vérification NeoMundi, 2026-12-24 — voir [evidence/e2_qualification_20261224T140600Z.json](evidence/e2_qualification_20261224T140600Z.json) |
 | Relecture indépendante | **Établie** — `GET /v1/govern/{request_id}` (non documenté dans le SDK) a relu indépendamment les 5 observations réelles |
 | Qualification approfondie | Tests réels de charge concurrente, d'interruption/reprise, d'application de la lecture seule et de résilience — voir [docs/QUALIFICATION_PLAN.md](docs/QUALIFICATION_PLAN.md) |
-| Expérimentation (plus-value) | Un harnais séparé, sensible au contenu, a trouvé de vraies erreurs factuelles citables dans 6 appels réels identiques sur 8, sur un scénario d'administration publique — voir [docs/EXPERIMENTATION_MATRIX.md](docs/EXPERIMENTATION_MATRIX.md) |
+| Expérimentation (plus-value) | Un harnais séparé, sensible au contenu, a trouvé de vraies erreurs factuelles citables sur **deux** domaines administratifs : 6 appels sur 8 pour un scénario RSA, et une erreur généralisable dans 4 situations sur 5 pour l'assurance chômage (France Travail / ARE), chacune fausse d'une façon différente d'un appel identique à l'autre — voir [docs/EXPERIMENTATION_MATRIX.md](docs/EXPERIMENTATION_MATRIX.md) |
 | Instance OpenGateLLM auto-hébergée | **Déployée** — OVHcloud Public Cloud, GRA11, empreinte d'image `sha256:963c281a…` (voir INTEGRATION.yaml) |
 | Maturité | experimental |
 

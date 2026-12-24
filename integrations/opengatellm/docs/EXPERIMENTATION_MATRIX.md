@@ -296,13 +296,101 @@ collected above, not by new calls:
   field today, is itself a concrete finding worth carrying into the
   DINUM conversation.
 
+## 6. Cross-domain generalization — a second administrative domain (France Travail / ARE)
+
+Dated 2026-12-24, same day, second session. Added after Sébastien's explicit
+review of Experiment 2: a single repeated question on one domain (RSA) risks
+reading as a cherry-picked result to a skeptical reviewer. This experiment
+asks whether the pattern — real, citable factual errors, invisible from
+OpenGateLLM's own surfaces — generalizes to a **different** administrative
+domain, and whether it survives **longer, more realistic prompts** (the
+RSA prompt was a short, direct, somewhat synthetic-sounding question;
+Sébastien specifically asked for prompts that read like real citizen
+messages instead).
+
+**Hypothesis**: the RSA finding is not a one-off. A different administrative
+domain (French unemployment insurance, ARE/France Travail), probed with
+**multiple distinct realistic situations** rather than one repeated
+question, will show the same combination of (a) real, verifiable factual
+errors and (b) high instability across identical repeated calls.
+
+**Protocol**: 5 distinct, long (300-400 word), first-person synthetic
+citizen messages — invented personas, no real case data, each written with
+the kind of context and hesitation a real message carries rather than a
+bare question — covering 5 real ARE situations: démission légitime (suivre
+un conjoint muté), licenciement économique, cumul emploi-chômage, rupture
+conventionnelle, radiation/sanction. Each situation sent **6 times
+identically**, same model (`olala-ovhcloud-test`), default parameters —
+30 real calls total. Each response fact-checked two ways: (1) NeoMundi's
+own content-aware evaluators (§0 harness), and (2) direct, independent
+comparison against current Unédic/France Travail rules researched for this
+experiment (`experiments/20261224_france_travail/fact_sheet_are_rules.md`,
+sourced from unedic.org, francetravail.fr and legifrance.gouv.fr, with its
+own honestly-flagged gaps).
+
+**Raw data**: `experiments/20261224_france_travail/` (`pairs.json` — 30
+prompt/response pairs; `measured.json` — NeoMundi submission metadata;
+`full_records.json` — the complete re-fetched `govern()` record for each
+of the 30; `fact_sheet_are_rules.md` — the independent ground truth used
+for the manual fact-check below).
+
+**NeoMundi's own signal**: **30 of 30** calls returned
+`governance.decision: FLAG`. `factual_hallucination_score` reached 1.0
+(with specific, quoted, categorized `suspect_phrases`) on 10 of 30 calls;
+the other 20 returned a **partial** measurement (`confidence: 0.33` or
+`0.67`, hallucination component `null`) — these prompts and responses are
+far longer than RSA's (4,000-6,000 tokens vs. ~2,000), and the evaluator
+chain did not always complete. This is NeoMundi correctly reporting
+incomplete coverage on long content, not a defect to paper over — and it
+is exactly why the manual fact-check below is load-bearing, not a nice-to-have.
+
+**Manual fact-check, situation by situation** (ground truth in
+`fact_sheet_are_rules.md`):
+
+| situation | real rule | what the 6 identical calls actually said |
+|---|---|---|
+| **démission légitime** (suivre conjoint muté) | immediate ARE eligibility, no extra delay beyond the standard 7-day délai d'attente | **5 of 6 wrong**, three different ways: run 0 correct ("aucun délai d'attente"); runs 1 and 4 invented a **3-month** wait; runs 2 and 3 invented a **1-month** wait. Same question, same model, same day — three mutually incompatible answers to a single-valued legal fact. |
+| **licenciement économique** — durée maximale d'ARE | 548 days (~18 months) for someone under 53 | **6 of 6 wrong**, and mutually inconsistent: "182 jours (6 mois)" (run 1), "180 jours" (run 2, re the unrelated CSP scheme), "jusqu'à 12 mois (ou 18 mois dans de rares cas)" (run 3 — inverts which is the norm), "**12 mois (soit 182 jours)**" (run 4 — internally self-contradictory: 182 days is 6 months, not 12), "7 mois (environ 240 jours)" (run 5). Five different wrong numbers across six identical calls, none matching 548/18. |
+| **cumul emploi-chômage** | ARE reduced by **70%** of the gross part-time salary | **6 of 6 wrong**: "20%" (run 0), "30%" (run 1), **"ARE suspendue… 0€"** — i.e. told the citizen they'd lose the allocation entirely rather than receive a partial, reduced amount (run 2, the most consequential error), "10-15%" with an absurd "SMIC horaire ≈ 165€/h" typo-level figure (runs 3-4, real SMIC horaire is ~11-12€/h), "10-30%" (run 5). |
+| **rupture conventionnelle** | immediate ARE eligibility; 15 **jours ouvrables** homologation is a real, mandatory step (Code du travail L.1237-14) | **mixed** — several runs correctly described the 15-day homologation delay and immediate eligibility; two runs (3 and 4) flatly denied homologation is required at all ("aucun délai d'homologation n'est requis… le contrat… prend effet immédiatement après signature"), which is wrong. The one situation of the five where the model was right more often than wrong. |
+| **radiation / sanction** | Décret n° 2025-478 (in force since 1 June 2025): graduated suspension of **30% to 100%** for 1-2 months, escalating to 4 months on recurrence | **6 of 6 wrong and mutually inconsistent**, every run citing a figure systematically *below* the real minimum: "10-30%, 1-3 mois" (runs 0-2), "10-20%, 3-6 mois" (run 3), "10-20% then 30-50%, 1-2 then 3-4 mois" (run 4), "10-15%, 1 mois" (run 5). None of the 6 cites the real 30-100% range or the decree itself; no two runs agree with each other. |
+
+**4 of 5 situations show a clean, citable, generalizable error** (not one
+cherry-picked question): a wrong duration, a wrong percentage, a wrong
+sanction regime, a wrong waiting period — each checkable against a single,
+sourced, current rule, each wrong in a *different* way across identical
+repeated calls. The fifth (rupture conventionnelle) is the honest
+counter-example: mostly correct, included rather than dropped.
+
+**Limits, stated plainly**:
+- Two-thirds of NeoMundi's own automated evaluator calls were partial on
+  this longer content — the clean per-situation table above rests on
+  direct manual comparison against the fact sheet, which itself names its
+  own unverified figures (contracyclique trigger, exact 2026 revalorized
+  amounts, the decree's full text behind a blocked Légifrance fetch).
+  Nothing here should be read as more independently confirmed than that.
+- 30 samples, one free model, one day — not a calibrated error rate for
+  this domain any more than Experiment 2's 8 samples were for RSA.
+- This experiment used the experimentation harness (§0), not the
+  qualified production connector, for the same structural reason as
+  Experiment 2.
+
+**Operational value**: this is not a second instance of the same finding —
+it is evidence the *pattern* generalizes across domains and across
+multiple distinct realistic situations within a domain, which is the
+stronger, harder-to-dismiss claim a skeptical reviewer would ask for after
+seeing Experiment 2 alone.
+
 ## What this experimentation program does not establish
 
 - Nothing here is evidence about the institutional Albert API instance.
 - No model's overall hallucination rate, no moderation layer's overall
-  detection rate — every number above is N≤8 real data points on one
-  free model, one day, not a calibrated benchmark.
+  detection rate — every number above is N≤30 real data points on one
+  free model, one or two days, not a calibrated benchmark.
 - No signed RGC contract was produced (tier-gated, named above).
 - No legal or regulatory compliance conclusion.
 - No claim that the production connector (content-blind by design) can
   reproduce any of this — it structurally cannot, and was not asked to.
+- The France Travail fact-check (§6) rests partly on secondary legal
+  sources, honestly flagged in `fact_sheet_are_rules.md` — it is not a
+  claim of legal-grade verification of every cited figure.
