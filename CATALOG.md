@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 19 |
-| Autonomous connectors (dedicated package) | 13 |
+| 🟢 **Total qualified compatibilities** | 20 |
+| Autonomous connectors (dedicated package) | 14 |
 | Published packages (PyPI / npm) | 9 |
-| Integrations with E2+ evidence | 13 connector(s) + 0 compatibility(ies) |
+| Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -41,9 +41,10 @@
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
+| **[OpenGateLLM](#opengatellm)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 
-🟢 **12 of 13 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 14 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -792,6 +793,44 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. An agent run is billed once per model call, so a tool-using run costs several observations. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/openai-agents/README.md) · [Limitations](integrations/openai-agents/LIMITATIONS.md) · [Value and ROI](integrations/openai-agents/VALUE.md) · [Notebook](integrations/openai-agents/notebooks/quickstart.ipynb) · [Examples](integrations/openai-agents/examples/) · [Mission report](integrations/openai-agents/MISSION_REPORT.md) · [Changelog](integrations/openai-agents/CHANGELOG.md)
+
+
+## OpenGateLLM
+
+> Open-source LLM gateway built by DINUM (French government digital agency), FastAPI-based, routing chat/embedding calls to multiple upstream providers (Albert, OpenAI, Mistral, TEI, vLLM, EdenAI). It is the engine behind Albert API. MIT licensed.
+
+| | |
+| --- | --- |
+| Package | `opengatellm-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/opengatellm'` |
+| Maturity | experimental |
+| Evidence level | **E2** — plus real execution against production, proof committed |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `OpenGateLLM` ghcr.io/etalab-ia/opengatellm/api@sha256:963c281a0d883ca32b0819f4f5c86227acc291e950f648395ddbae5e20ed45b9 (revision 237a9dfc04a8a85a0c00cb28f9a9f33ed51be27b) (bounds unverified → unverified) |
+| NeoMundi SDK | ≥ unverified, verified 2.3.0 |
+| `measurement_version` verified | **3.8.0** |
+| Offline tests | 19 |
+| Real observations | 5, of which 5 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-24 · last verified 2026-12-24 |
+
+**What the technology keeps.** OpenGateLLM keeps routing, provider failover, cost/kWh/CO2 accounting, authorization (OpenFGA) and its own optional Langfuse tracing.
+
+**What NeoMundi adds.** An external, non-intrusive, signed and independently verifiable behavioural measurement of every completion the gateway routed, reconstructed entirely from the gateway's own durable `usage` table -- with zero code change inside OpenGateLLM and zero participation in the request path. Content (prompt/completion text) is never available in this stack by the host's own design, so this connector measures routing, token accounting, latency and cost behaviour, not content.
+
+**Complements, does not replace:** OpenGateLLM's own GET /v1/usage aggregate endpoint, OpenGateLLM's own /metrics (Prometheus) endpoint, OpenGateLLM's optional Langfuse integration.
+
+**What it refuses to do.**
+
+- A usage row has no prompt_tokens/completion_tokens recorded (provider did not report usage), so nothing is submitted and nothing is estimated.
+- OpenGateLLM's usage table records successful requests only -- a failed or errored call has no row to read, so it is absent from what this connector can measure, not silently zeroed.
+- The read-only database connection is unreachable, so the failure is reported and no partial/estimated batch is submitted.
+- The measurement backend (NeoMundi API or, later, a local autonomous engine) is unreachable, so the poll cursor does not advance and the same rows are retried on the next cycle -- never marked submitted without a confirmed write.
+
+🔴 Every submitted observation is a billed measurement against whichever measurement backend is configured; there is no trace-only route. Exercised once, 2026-12-24, against the real NeoMundi API via the service-verification account (see docs/ARCHITECTURE_DECISION.md §8): 5 observations, tagged role=qualification, excluded_from=pilot_billing_and_analysis -- see evidence/.
+
+[Guide](integrations/opengatellm/README.md) · [Limitations](integrations/opengatellm/LIMITATIONS.md) · [Value and ROI](integrations/opengatellm/VALUE.md) · [Notebook](integrations/opengatellm/notebooks/quickstart.ipynb) · [Examples](integrations/opengatellm/examples/) · [Evidence](integrations/opengatellm/evidence/) · [Changelog](integrations/opengatellm/CHANGELOG.md)
 
 
 ## OpenTelemetry

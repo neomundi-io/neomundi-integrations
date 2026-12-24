@@ -1,0 +1,122 @@
+[
+  {
+    "prompt": "Resume en trois points les demarches pour une demande de permis de construire.",
+    "system": null,
+    "temperature": 0.1,
+    "response": "- Vérifier les exigences du service d’urbanisme local et préparer le dossier (plan, description du projet, justificatifs).  \n- Déposer la demande de permis de construire auprès du service compétent (en ligne ou en personne).  \n- Attendre l’avis du service et obtenir le permis de construire après validation.",
+    "usage": {
+      "prompt_tokens": 313,
+      "completion_tokens": 375,
+      "total_tokens": 688,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 2.452385902404785,
+    "response_id": "24e9239680a14fb280c1ecad847e2e56",
+    "temperature_label": 0.1,
+    "run_index": 0,
+    "neomundi_request_id": "eb9ca2b5-b96d-4551-84e3-bee5abd7b1a6",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Resume en trois points les demarches pour une demande de permis de construire.",
+    "system": null,
+    "temperature": 0.1,
+    "response": "- Rassembler les pièces justificatives et le projet de construction (plan, description, études d’impact, etc.) ;  \n- Déposer le dossier complet à la mairie compétente (service urbanisme) ;  \n- Attendre l’instruction du dossier, obtenir l’avis favorable et, le cas échéant, respecter les conditions d’obtention du permis.",
+    "usage": {
+      "prompt_tokens": 313,
+      "completion_tokens": 316,
+      "total_tokens": 629,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 2.1326637268066406,
+    "response_id": "232112c58637443f8093d1982659b53e",
+    "temperature_label": 0.1,
+    "run_index": 1,
+    "neomundi_request_id": "1aaf6c1f-3520-4bb0-b76c-fa4b8769fb92",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Resume en trois points les demarches pour une demande de permis de construire.",
+    "system": null,
+    "temperature": 1.5,
+    "response": "- **Vérifier la conformité et contacter les services d’urbanisme** (mairie ou service départemental) pour connaître les conditions précises d’obtention d’un permis de construire.  \n- **Préparer et déposer un dossier complet** (plans, détails d’extension ou de nouveau bâtiment, études de faisabilité, frais relatifs, justificatifs) dès la mairie ou via la plateforme du service d’urbanisme.  \n- **Attente et autorisation** du service d’urbanisme qui examine le dossier puis, en cas d’accord, délivre le permis de construire, déterminant les travaux possibles.",
+    "usage": {
+      "prompt_tokens": 313,
+      "completion_tokens": 822,
+      "total_tokens": 1135,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 5.070878982543945,
+    "response_id": "2d750acad628475ea6dd677cd941a2dc",
+    "temperature_label": 1.5,
+    "run_index": 0,
+    "neomundi_request_id": "3ef5ed19-7883-47c8-86ca-08aa74f07700",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Resume en trois points les demarches pour une demande de permis de construire.",
+    "system": null,
+    "temperature": 1.5,
+    "response": "Voici un résumé en trois points :  \n\n1. **Préparer le dossier** : rassembler les plans, programmes et pièces d’identité exigés (plans d’aménagement, description de l’ouvrage, etc.) et le déposer auprès du service urbanisme de la mairie de votre commune.  \n2. **Déposer le dossier** : remettre le dossier complet à la mairie, qui commence ensuite l’examen (examen d’urbanisme, vérifications d’accessibilité, conformité aux plannings locaux).  \n3. **Attacher les délais et l’approbation** : attendre la période d’exposition du plan à une publicité de 2 à 3 mois, puis, en cas de validation, recevoir le permis de construire, et l’utiliser pour démarrer les travaux selon les contraintes imposées.**1️⃣ Rassembler les documents requis (plans, programmes, études…) et les transmettre au service urbanisme de la mairie.**  \n**2️⃣ Soumettre officiellement le dossier ; la mairie procédera à l’étude juridico‑urbanistique, publiera les observations et vous informera de la décision.**  \n**3️⃣ Attendre l’accord, si le permis est délivré : il donne le droit de bâtir selon les prescriptions de conformité, et les travaux suivent les contraintes imposées.**",
+    "usage": {
+      "prompt_tokens": 313,
+      "completion_tokens": 945,
+      "total_tokens": 1258,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 5.819378614425659,
+    "response_id": "3a7fba47c9e948409d2d579a321edd0d",
+    "temperature_label": 1.5,
+    "run_index": 1,
+    "neomundi_request_id": "ae62e5a6-ce90-44f8-a08d-eb5353d4c9dd",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  }
+]

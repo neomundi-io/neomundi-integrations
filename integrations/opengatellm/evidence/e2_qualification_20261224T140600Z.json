@@ -1,0 +1,121 @@
+{
+  "proof": "evidence/e2_qualification_20261224T140600Z.json",
+  "started_utc": "2026-12-24T14:06:00Z",
+  "finished_utc": "2026-12-24T14:06:29Z",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "5 synthetic, French public-administration-style chat completions sent through a self-hosted OpenGateLLM test instance (OVHcloud, GRA11), routed to the free OVHcloud AI Endpoints Olala-v1.0-mini-7A1B model, read back from OpenGateLLM's own `usage` table via UsageTablePoller and submitted one-for-one via MeasurementSink.",
+  "authorisation": {
+    "authorized_by": "Sebastien (chat, 2026-12-24): OVHcloud deployment validated; connector submission via the NeoMundi verification account.",
+    "budget_chf": null,
+    "ceiling_observations": 5
+  },
+  "account": {
+    "role": "service-verification-account",
+    "guard": "govern-v3/scripts/verification_account_guard.py -- AUTORISE, offline check against the declared service account (d81bab2b-1936-4f80-bbb4-82b1a024e96f), run before the first call.",
+    "note": "Never the campaign key (NEOMUNDI_API_KEY) and never NEOMUNDI_VERIFICATION_ACCOUNT's admin account -- see CLAUDE.md."
+  },
+  "versions": {
+    "connector_package": "opengatellm-neomundi 0.1.0",
+    "neomundi_sdk": "2.3.0 (pip install neomundi)",
+    "opengatellm_image_digest": "ghcr.io/etalab-ia/opengatellm/api@sha256:963c281a0d883ca32b0819f4f5c86227acc291e950f648395ddbae5e20ed45b9",
+    "opengatellm_image_revision_label": "237a9dfc04a8a85a0c00cb28f9a9f33ed51be27b",
+    "measurement_version_served": "3.8.0"
+  },
+  "metadata_applied": {
+    "role": "qualification",
+    "excluded_from": "pilot_billing_and_analysis",
+    "integration": "opengatellm-neomundi",
+    "qualification": "e2_first_real_run"
+  },
+  "billed_observations": 5,
+  "estimated_cost_chf": null,
+  "measurement_versions_served": ["3.8.0"],
+  "records": [
+    {
+      "phase": "submit",
+      "usage_table_id": 1,
+      "opengatellm_request_id": "205d20145d35449886f9cae113c32847",
+      "neomundi_request_id": "78e70cb2-ad1a-4847-adb2-4d00aab8f5c5",
+      "expectation": "submitted",
+      "status": "ok",
+      "submitted": true,
+      "latency_ms": 9063,
+      "token_count": 1555,
+      "model_name": "Olala-v1.0-mini-7A1B",
+      "measurement_version": "3.8.0"
+    },
+    {
+      "phase": "submit",
+      "usage_table_id": 2,
+      "opengatellm_request_id": "6bf286f7d9b745ddba4ee455ada49794",
+      "neomundi_request_id": "72d1ab91-0d2e-4a64-af47-1d6a32d72e65",
+      "expectation": "submitted",
+      "status": "ok",
+      "submitted": true,
+      "latency_ms": 2234,
+      "token_count": 637,
+      "model_name": "Olala-v1.0-mini-7A1B",
+      "measurement_version": "3.8.0"
+    },
+    {
+      "phase": "submit",
+      "usage_table_id": 3,
+      "opengatellm_request_id": "dbad7244878149da9688cfd7c7369afb",
+      "neomundi_request_id": "e3e669df-ad13-4322-af11-96c3d0cd80c3",
+      "expectation": "submitted",
+      "status": "ok",
+      "submitted": true,
+      "latency_ms": 2857,
+      "token_count": 749,
+      "model_name": "Olala-v1.0-mini-7A1B",
+      "measurement_version": "3.8.0"
+    },
+    {
+      "phase": "submit",
+      "usage_table_id": 4,
+      "opengatellm_request_id": "d072a569645641988872e00df1a3ecf8",
+      "neomundi_request_id": "5c71ee47-e0ac-4494-b3ec-5af0b4281261",
+      "expectation": "submitted",
+      "status": "ok",
+      "submitted": true,
+      "latency_ms": 6623,
+      "token_count": 1379,
+      "model_name": "Olala-v1.0-mini-7A1B",
+      "measurement_version": "3.8.0"
+    },
+    {
+      "phase": "submit",
+      "usage_table_id": 5,
+      "opengatellm_request_id": "eca1b0c1a77f4cf6ab3abb898d20eec9",
+      "neomundi_request_id": "d0c64f99-e512-47c0-98fd-2babfc25c876",
+      "expectation": "submitted",
+      "status": "ok",
+      "submitted": true,
+      "latency_ms": 8825,
+      "token_count": 1752,
+      "model_name": "Olala-v1.0-mini-7A1B",
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "readback": [
+    {"request_id": "78e70cb2-ad1a-4847-adb2-4d00aab8f5c5", "http_status": 200, "persisted": true, "measurement_version": "3.8.0", "latency_ms_matches_submission": true},
+    {"request_id": "72d1ab91-0d2e-4a64-af47-1d6a32d72e65", "http_status": 200, "persisted": true, "measurement_version": "3.8.0", "latency_ms_matches_submission": true},
+    {"request_id": "e3e669df-ad13-4322-af11-96c3d0cd80c3", "http_status": 200, "persisted": true, "measurement_version": "3.8.0", "latency_ms_matches_submission": true},
+    {"request_id": "5c71ee47-e0ac-4494-b3ec-5af0b4281261", "http_status": 200, "persisted": true, "measurement_version": "3.8.0", "latency_ms_matches_submission": true},
+    {"request_id": "d0c64f99-e512-47c0-98fd-2babfc25c876", "http_status": 200, "persisted": true, "measurement_version": "3.8.0", "latency_ms_matches_submission": true}
+  ],
+  "readback_method": {
+    "finalized_utc": "2026-12-24T15:22:20Z",
+    "method_that_works": "GET /v1/govern/{request_id} -- undocumented in the SDK's own method list (govern/govern_stream/stream/trace/verify/verify_audit_certificate do NOT include this), found by trying the REST-symmetric counterpart of the POST route that created the observation. Returns the full stored record, independent of the original POST response.",
+    "result_all_5": "HTTP 200 for all 5 request_ids. latency_ms read back matches the originally submitted value exactly for every one (9063.0/2234.0/2857.0/6623.0/8825.0), confirming round-trip integrity, not just existence. governance.decision='FLAG' for all 5, decision_basis='no_check_attempted' -- expected and consistent with LIMITATIONS.md #1 (no llm_prompt/llm_response ever sent, so every semantic evaluator reads not_attempted and the aggregate is withheld rather than guessed).",
+    "methods_that_do_not_work_for_this": [
+      {"path": "GET /v1/rgc/verify/{request_id}", "via": "NeoMundiClient.verify()", "result": "valid=None for all 5 -- means 'no RGC contract was ever issued' (a separate TIER_03-restricted action), not a verification failure. Answers a different question (signature validity) than plain existence."},
+      {"path": "GET /v1/reports/snapshot?limit=5", "result": "HTTP 401 -- documented (verification_account_guard.py) as unreachable in production; falls through to the portal, which expects a JWT, not an API key."},
+      {"path": "GET /v1/audit/{request_id}", "result": "HTTP 404 Not Found."},
+      {"path": "GET /v1/audit?request_id={request_id}", "result": "HTTP 404 Not Found."},
+      {"path": "GET /v1/exports, /v1/contracts, /v1/rgc (bare prefixes)", "result": "HTTP 404 Not Found -- these are route-group prefixes the proxy forwards to govern-v3, not endpoints themselves."}
+    ],
+    "honest_conclusion": "Independent readback is established: GET /v1/govern/{request_id} re-fetches each observation via a separate call from the one that created it, and every field checked (latency_ms, measurement_version, request_id) matches the submission exactly. This closes the open item named at first E2 qualification (same evidence file, same day) -- found by probing the REST-symmetric counterpart of the write route, not documented anywhere in the SDK's own README or method list."
+  },
+  "note": "No prompt or completion content is stored anywhere in this evidence file or submitted to NeoMundi -- MeasurementSink never sends llm_prompt/llm_response (see LIMITATIONS.md #1). The 5 synthetic prompts themselves (generic French public-administration questions, no real citizen data) are recorded only in the OVHcloud test instance's own OpenGateLLM usage table, not here. Tagged role=qualification, excluded_from=pilot_billing_and_analysis per metadata_applied above. This is NOT evidence about DINUM's institutional Albert API instance."
+}

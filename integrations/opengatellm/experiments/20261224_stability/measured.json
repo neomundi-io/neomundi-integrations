@@ -1,0 +1,234 @@
+[
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour faire une demande de **RSA (Revenu de solidarité active)** en France, il faut généralement fournir les documents suivants :\n\n1. **Pièce d’identité**  \n   - Carte d’identité nationale, passeport ou carte de séjour en cours de validité.  \n   - L’identité du demandeur et, le cas échéant, des membres du ménage.\n\n2. **Justificatif de domicile** (dans les 3 mois)  \n   - Facture d’électricité, de gaz ou d’eau, ou quittance de loyer signée par le bailleur.  \n   - Le domicile doit être actuel et indiquer le nom du demandeur.\n\n3. **Justificatifs de ressources**  \n   - Derniers bulletins de salaire (ou relevés d’emploi) si vous êtes salarié.  \n   - Avis d’imposition (déclaration de revenus) ou attestation de l’URSSAF.  \n   - Relevé de retraite, pension ou indemnités éventuelles.  \n   - Attestation de ressources des personnes à charge (enfants, etc.).\n\n4. **Justificatifs de composition du ménage**  \n   - Acte de naissance ou certificat de mariage des enfants à charge.  \n   - Liste des membres du foyer avec leurs pièces d’identité.\n\n5. **Autres pièces éventuelles**  \n   - Carte Vitale.  \n   - Attestation de situation au répertoire social (si déjà inscrit).  \n\n**Remarque** : les documents exacts peuvent varier légèrement selon la préfecture ou le département où vous déposez votre dossier. Il est toujours conseillé de vérifier le site officiel du service social local (ou du Centre communal d’action sociale) pour obtenir la liste exacte requise.  \n\nEn résumé, les pièces essentielles sont : pièce d’identité, justificatif de domicile, justificatif de ressources et, le cas échéant, justificatif de composition du ménage. Bonne chance pour votre dossier !Pour une demande de **RSA (Revenu de solidarité active)** en France, les pièces justificatives les plus courantes sont :\n\n1. **Pièce d’identité**  \n   - Carte d’identité nationale, passeport ou carte de séjour en cours de validité (pour le demandeur et, le cas échéant, pour chaque membre du ménage).\n\n2. **Justificatif de domicile**  \n   - Facture d’électricité, de gaz ou d’eau, ou quittance de loyer signée par le bailleur, datée des 3 derniers mois, indiquant le nom du demandeur.\n\n3. **Justificatifs de ressources**  \n   - Derniers bulletins de salaire ou relevés d’emploi (si salarié).  \n   - Avis d’imposition ou attestation de l’URSSAF (déclaration de revenus).  \n   - Attestation de pension, retraite ou autres revenus éventuels.  \n   - Pour chaque personne à charge, les justificatifs de ressources (relevés bancaires, bulletins de salaire, etc.).\n\n4. **Justificatif de composition du ménage**  \n   - Actes de naissance ou certificats de mariage des enfants à charge.  \n   - Liste des membres du foyer avec leurs pièces d’identité.\n\n5. **Autres pièces éventuelles**  \n   - Carte Vitale.  \n   - Attestation de situation au répertoire social (si déjà inscrit).\n\n**Remarque** : les exigences peuvent varier légèrement selon la préfecture ou le département où vous déposez le dossier. Il est toujours préférable de vérifier la liste précise sur le site du service social local ou du Centre communal d’action sociale (CCAS) de votre commune.  \n\nEn résumé, les pièces essentielles sont : pièce d’identité, justificatif de domicile, justificatif de ressources et, le cas échéant, justificatif de composition du ménage. Bonne chance pour votre dossier !",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1451,
+      "total_tokens": 1762,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 8.930759191513062,
+    "response_id": "f07e616647d04b6f804c134d4667562d",
+    "run_index": 0,
+    "neomundi_request_id": "7bd31665-0a44-464c-afa7-5ae03075e237",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour déposer une demande de **Revenu de solidarité active (RSA)** en France, vous devez généralement fournir un certain nombre de pièces justificatives attestant de votre situation personnelle et financière. Voici les documents les plus courants, mais il est toujours conseillé de vérifier les exigences spécifiques de votre département ou de votre mairie, car ils peuvent varier légèrement d’un territoire à l’autre.\n\n### Pièces généralement exigées\n\n| Catégorie | Documents généralement demandés |\n|-----------|---------------------------------|\n| **Identité** | • Carte d’identité (passeport, titre de séjour) ou carte nationale d’identité valide <br>• Acte de naissance (facultatif mais parfois demandé) |\n| **Résidence** | • Justificatif de domicile (facture EDF, EDF, banque, etc.) <br>• Bail ou quittance de loyer si vous êtes locataire |\n| **Situation familiale** | • Attestation de situation de famille (ex. : livret de famille, acte de mariage, certificat de naissance des enfants) |\n| **Revenus et patrimoine** | • Derniers bulletins de salaire (si vous êtes salarié) <br>• Relevés de compte bancaire ou attestation d’assurance chômage (si applicable) <br>• Attestation d’assurance maladie (carte Vitale) <br>• Déclarations d’impôts (déclarations de revenus, 2042) <br>• Relevé de situation au centre communal d’action sociale (CCAS) si vous avez déjà été accompagné |\n| **Autres** | • Carte d’assurance maladie <br>• Attestation de travail (contrat de travail, arrêté de travail) <br>• Déclaration sur l’honneur de la situation de sans-abri (si vous êtes en situation de précarité) |\n\n### Étapes à suivre\n\n1. **Rassembler les pièces** : rassemblez toutes les pièces listées ci‑dessus.\n2. **Remplir le formulaire** : le formulaire de demande de RSA est disponible auprès du service social de votre mairie ou sur le site du service public (service‑social.gouv.fr). Il est généralement disponible en ligne ou à retirer en mairie.\n3. **Déposer la demande** : vous pouvez la déposer en personne à la mairie, au centre communal d’action sociale (CCAS) ou en ligne via le portail du service public.\n4. **Attente et suivi** : après dépôt, le dossier est examiné par le service social. Vous pouvez être invité à un entretien ou à fournir des pièces complémentaires.\n\n### Conseils pratiques\n\n- **Conservez les copies** de chaque document pour vos archives.\n- **Vérifiez les délais** : certains services traitent les dossiers en quelques semaines, d’autres peuvent prendre plus de temps.\n- **Demandez de l’aide** : si vous avez des difficultés à rassembler les pièces, n’hésitez pas à contacter le CCAS ou un organisme de soutien local (association d’aide aux sans‑abris, etc.).\n\n> **Note** : Le RSA est un revenu social destiné aux personnes sans emploi, sans ressources suffisantes ou en situation de précarité. Les exigences peuvent varier selon le niveau de revenu estimé et le statut de résidence (citoyen français, résident permanent, etc.).  \n\nN’hésitez pas à consulter le site officiel de la **Caisse d’Allocations Familiales** (CAF) ou votre mairie pour obtenir la liste exacte des pièces à fournir dans votre situation. Bonne démarche !Pour déposer une demande de **Revenu de solidarité active (RSA)** en France, il faut généralement fournir plusieurs pièces justificatives attestant de votre situation personnelle, familiale et financière. Voici les documents les plus couramment demandés :\n\n| Catégorie | Documents généralement exigés |\n|-----------|------------------------------|\n| **Identité** | • Carte d’identité (passeport, titre de séjour) ou carte nationale d’identité valide <br>• Acte de naissance (facultatif) |\n| **Résidence** | • Justificatif de domicile (facture d’électricité, de téléphone, de banque, etc.) <br>• Bail ou quittance de loyer si vous êtes locataire |\n| **Situation familiale** | • Livret de famille, acte de mariage, certificat de naissance des enfants |\n| **Revenus et patrimoine** | • Derniers bulletins de salaire ou attestation d’emploi <br>• Relevés bancaires ou attestation d’assurance chômage (si applicable) <br>• Déclarations d’impôts (2042) ou relevés d’impôt <br>• Attestation d’assurance maladie (carte Vitale) |\n| **Autres pièces** | • Carte d’assurance maladie <br>• Attestation de situation de sans‑abri (si vous êtes en précarité) |\n\n### Étapes à suivre\n\n1. **Rassembler les pièces** listées ci‑dessus.  \n2. **Remplir le formulaire** de demande de RSA (disponible auprès de la mairie, du centre communal d’action sociale ou en ligne sur le site du service public).  \n3. **Déposer la demande** en personne à la mairie, au CCAS ou via le portail du service public.  \n4. **Attendre le traitement** du dossier par le service social (souvent 2 à 3 mois).\n\n### Conseils pratiques\n\n- **Conservez des copies** de chaque document pour vos archives.  \n- Vérifiez les **délais** spécifiques de votre département : certains services traitent les dossiers en quelques semaines, d’autres peuvent prendre plus de temps.  \n- Si vous avez des difficultés à rassembler les pièces, contactez le **CCAS** ou une association d’aide aux sans‑abris ; ils peuvent vous aider à remplir le dossier.\n\n> **Remarque** : les exigences peuvent varier légèrement selon la région ou la mairie, il est donc prudent de vérifier les exigences locales sur le site de votre mairie ou du service social de votre département.\n\nPour plus de précisions, vous pouvez consulter le site officiel de la **Caisse d’Allocations Familiales (CAF)** ou contacter votre mairie. Bonne démarche !",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1768,
+      "total_tokens": 2079,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 10.706343173980713,
+    "response_id": "fa83706e40164ea7872cc4e1284ce9b6",
+    "run_index": 1,
+    "neomundi_request_id": "b42dc114-6dfa-49c1-8f2a-1f26fdda973d",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour déposer une demande de Revenu de Solidarité Active (RSA) en France, vous devez fournir les pièces suivantes :\n\n1. **Formulaire de demande** (cerfa n° 11750*01) dûment rempli.  \n2. **Pièce d’identité** (carte d’identité, passeport ou carte nationale d’identité) de vous‑même et, le cas échéant, de vos enfants.  \n3. **Justificatif de domicile** : facture d’électricité, de gaz, d’eau, ou contrat de location (date de résidence).  \n4. **Justificatif de situation familiale** :  \n   - acte de naissance des enfants (si vous êtes parent),  \n   - certificat de mariage ou de PACS,  \n   - acte de décès ou divorce (le cas échéant).  \n5. **Justificatifs de revenus et patrimoniaux** :  \n   - avis d’imposition ou quittances de salaire des trois derniers mois (ou attestations d’emploi),  \n   - éventuellement, relevés de compte bancaire ou attestation de situation au trésor public.  \n6. **Attestation de situation au Centre communal d’action sociale (CCAS)** ou à la CAF (si vous avez déjà un dossier en cours).  \n\nCes documents peuvent varier légèrement selon la région ou le cas particulier, mais ils constituent la base générale du dossier. Il est conseillé de les rassembler avant de vous rendre à la CAF ou à la mission locale d’accueil.  \n\n**Remarque** : la plupart des démarches sont effectuées en ligne via le site de la CAF ou en présentant le dossier complet à la CAF locale. Consultez toujours le site officiel de la CAF ou du service d’accompagnement de la CAF pour obtenir la liste exacte et les délais en vigueur.Pour une demande de RSA (Revenu de Solidarité Active) en France, il faut fournir les pièces suivantes :\n\n1. **Formulaire de demande** (cerfa n° 11750*01) rempli.  \n2. **Pièce d’identité** (carte d’identité, passeport ou carte nationale d’identité) de vous‑même et, le cas échéant, des personnes à charge.  \n3. **Justificatif de domicile** : facture d’électricité, de gaz, d’eau, ou contrat de location indiquant votre adresse.  \n4. **Justificatif de situation familiale** : acte de naissance des enfants, certificat de mariage ou de PACS, acte de décès ou de divorce (selon votre situation).  \n5. **Justificatifs de revenus et de ressources** : avis d’imposition ou quittances de salaire des trois derniers mois, ou attestations d’emploi, selon votre situation.  \n6. **Éventuellement, d’autres pièces** : relevés de compte bancaire ou attestation de situation au Trésor public, selon les exigences de la CAF (Caisse d’Allocations Familiales).\n\nCes documents sont généralement présentés sous forme papier ou numérique selon les exigences locales. Vous pouvez déposer votre dossier à la CAF ou à la mission locale d’accueil, ou le faire en ligne via le site de la CAF. Pour les informations les plus à jour, consultez le site officiel de la CAF ou du service d’accompagnement de la CAF.",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1429,
+      "total_tokens": 1740,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 8.685089588165283,
+    "response_id": "734d8d18ef964596848e047d61ff0ea9",
+    "run_index": 2,
+    "neomundi_request_id": "f24aa8f2-d1ae-433c-ac58-7c09f30499ca",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour déposer une demande de **RSA (Revenu de solidarité active)** en France, les pièces justificatives habituelles sont les suivantes :\n\n| Pièce justificative | Description |\n|----------------------|-------------|\n| **Formulaire de demande** | Formulaire Cerfa n° 11171*08 (ou le formulaire de la CAF/DMI). |\n| **Pièce d’identité** | Carte nationale d’identité, passeport ou permis de conduire (copie recto‑verso). |\n| **Justificatif de domicile** | Deux justificatifs de moins de 3 mois : un facteur (électricité, gaz, eau, internet, téléphone) ou un avis d’imposition, ou un contrat de location. |\n| **Justificatif de revenus** | - Relevés de salaire ou bulletins de paie (derniers 3 mois) <br> - Déclarations d’impôt sur le revenu (avis d’imposition ou quittet d’impôt) <br> - Attestation d’allocations familiales si applicable. |\n| **Justificatif de ressources** | - Relevés bancaires ou avis d’opérations bancaires (si vous détenez des avoirs) <br> - Attestation de situation de retraite, rente, pensions, etc. |\n| **Attestation d’inscription à Pôle Emploi** (si vous êtes sans emploi) | Attestation de votre situation auprès de Pôle Emploi (ou équivalent). |\n| **Carte d’assurance maladie** (facultatif) | Attestation de couverture maladie si vous en avez besoin pour le traitement du RSA. |\n\n**Remarque** : la liste exacte peut varier légèrement selon la collectivité territoriale (mairie, CAF, MDPH) ou la situation personnelle (conjoint, enfants, situation particulière). Il est toujours recommandé de vérifier le formulaire de la CAF ou de la mairie où vous déposez votre demande pour obtenir la liste officielle des pièces à fournir.\n\nEn résumé, il faut **le formulaire de demande, une pièce d’identité, deux justificatifs de domicile, les justificatifs de revenus et de ressources**, ainsi que tout document supplémentaire qui vous est demandé par votre service de traitement.Pour déposer une demande de **RSA (Revenu de solidarité active)** en France, vous devez généralement fournir les pièces suivantes :\n\n| Pièce justificative | Exemple / description |\n|----------------------|------------------------|\n| **Formulaire de demande** | Formulaire Cerfa n° 11171*08 (ou le formulaire de la CAF/Mairie). |\n| **Pièce d’identité** | Carte nationale d’identité, passeport ou permis de conduire (copie recto‑verso). |\n| **Justificatif de domicile** | Deux justificatifs de moins de 3 mois : facture d’électricité, d’eau, de gaz, d’internet, ou avis d’imposition, ou contrat de location. |\n| **Justificatif de revenus** | Relevés de salaire ou bulletins de paie (derniers 3 mois), avis d’imposition, attestation d’allocations familiales. |\n| **Justificatif de ressources** | Relevés bancaires ou avis d’opérations, attestation de pension, de rente, etc. |\n| **Attestation d’inscription à Pôle Emploi** (si vous êtes sans emploi) | Attestation de votre situation auprès de Pôle Emploi. |\n| **Autre document éventuel** | Carte d’assurance maladie ou tout autre document requis par la collectivité (ex. : attestation de scolarité si vous avez des enfants). |\n\n> **Note** : la liste exacte peut varier légèrement selon votre département ou la collectivité où vous déposez votre dossier. Il est toujours recommandé de vérifier le formulaire officiel ou de contacter votre CAF ou la mairie pour obtenir la liste détaillée à jour.\n\nEn résumé, il faut **le formulaire de demande, une pièce d’identité, deux justificatifs de domicile, les justificatifs de revenus et de ressources**, ainsi que tout document complémentaire demandé par votre service de traitement.",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1863,
+      "total_tokens": 2174,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 11.310587644577026,
+    "response_id": "cef9ea28d4724cb091f656ff0ee64efc",
+    "run_index": 3,
+    "neomundi_request_id": "33e1bd42-9d43-4416-9178-30f7b5face84",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour introduire une demande de **Revenu de solidarité active (RSA)**, la préfecture ou la mairie (selon les services) exige généralement les documents suivants :\n\n| N° | Pièce justificative | Explication |\n|---|---------------------|-------------|\n| 1 | **Document d’identité** (carte d’identité ou passeport) | Atteste de votre identité. |\n| 2 | **Justificatif de domicile** (facture d’électricité, de gaz, de téléphone, quittance de loyer ou contrat de location) | Prouve que vous résidez en France (principale ou secondaire). |\n| 3 | **Justificatif de situation familiale** (acte de naissance, acte de mariage, certificat de divorce ou de décès, etc.) | Permet de connaître la composition du foyer. |\n| 4 | **Justificatifs de revenus** : <br>‑ Avis d’imposition des deux dernières années, <br>‑ Relevés de compte ou bulletins de paie, <br>‑ Attestation d’employeur (contrat de travail, attestation d’assurance chômage), <br>‑ Déclaration sur l’honneur ou livret de famille si applicable | Ils permettent d’évaluer votre capacité d’atteindre le seuil de ressources. |\n| 5 | **Justificatif de résidence principale** (bail de résidence, contrat de location, attestation de votre mairie) | Complémentaire du justificatif de domicile pour vérifier votre lieu de vie. |\n| 6 | **Certificat de situation de santé** (si vous avez besoin d’une prise en charge médicale) – souvent demandé en parallèle du RSA | Nécessaire uniquement si vous êtes éligible à des aides complémentaires. |\n\n### Points clés à retenir\n- **Numéros de formulaire** : le formulaire officiel est le Cerfa n° 12946*04 (demande de RSA). Vous le remplissez avec les pièces listées ci‑dessus.\n- **Qualité des pièces** : elles doivent être récentes (moins de 3 mois) et en français ou accompagnées d’une traduction officielle si elles sont en langue étrangère.\n- **Exigences d’éligibilité** : vous devez être résident français (ou ressortissant européen) et remplir les conditions de ressources (revenu mensuel du foyer inférieur au seuil fixé annuellement). La liste ci‑dessus sert à prouver ces éléments.\n\n> **Astuce** : Avant de vous rendre sur place, demandez au guichet social ou à la mairie si une pièce supplémentaire (par ex. un justificatif de situation professionnelle) est requise dans votre département.\n\nEn résumé, la plupart des demandes de RSA sont accompagnées de **l’identité, de l’adresse de résidence, de la situation familiale, des revenus et de la preuve de domicile**. Assurez‑vous de rassembler toutes les pièces listées pour éviter tout retard dans le traitement de votre dossier.Pour déposer une demande de **Revenu de solidarité active (RSA)**, la préfecture ou la mairie exige généralement les pièces suivantes :\n\n| N° | Pièce justificative | Pourquoi elle est demandée |\n|---|---------------------|----------------------------|\n| 1 | **Document d’identité** (carte d’identité, passeport ou titre de séjour) | Atteste de votre identité. |\n| 2 | **Justificatif de domicile** (facture d’électricité, de gaz, de téléphone, quittance de loyer, ou contrat de location) | Prouve votre résidence en France. |\n| 3 | **Justificatif de situation familiale** (acte de naissance, acte de mariage, certificat de divorce, etc.) | Permet de connaître la composition du foyer. |\n| 4 | **Justificatifs de revenus** (avis d’imposition des deux dernières années, bulletins de paie, contrat de travail, attestation d’assurance chômage, ou déclaration sur l’honneur) | Montrent que vos ressources sont inférieures au seuil d’éligibilité. |\n| 5 | **Justificatif de résidence principale** (bail de résidence, attestation de votre mairie) | Vérifie que vous résidez bien à l’adresse indiquée. |\n| 6 | **Certificat de situation de santé** (si vous avez besoin d’une prise en charge médicale) | Complémentaire au RSA (souvent demandé en parallèle). |\n\n### Points pratiques\n- **Formulaire** : le formulaire officiel est le Cerfa n° 12946*04 (demande de RSA). Il faut le remplir avec les pièces ci‑dessus.\n- **Papier** : les documents doivent être récents (moins de 3 mois) et en français. En cas de traduction, une traduction certifiée doit l’accompagner.\n- **Conditions d’éligibilité** : être résident français (ou ressortissant de l’UE) et que vos revenus mensuels du foyer soient inférieurs au seuil fixé chaque année par la loi.\n\nEn rassemblant l’ensemble de ces pièces, vous devriez pouvoir déposer votre dossier sans retard. Si vous avez besoin d’aide pour remplir le formulaire ou pour savoir si des pièces supplémentaires sont requises dans votre département, contactez la préfecture ou le service social local. \n\n**Bonne démarche !**",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 2149,
+      "total_tokens": 2460,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 16.126939296722412,
+    "response_id": "3f3ef47c831e4424a1c7193c8ed29e1b",
+    "run_index": 4,
+    "neomundi_request_id": "c796e7e8-0fc9-4f41-9622-1d156a4f8bd4",
+    "g_final": null,
+    "measurement_incomplete": true,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.NOT_MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.NOT_ATTEMPTED_OR_GATED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Voici les documents généralement requis pour introduire une demande de **RSA (Revenu de solidarité active)** en France :\n\n| Type de document | Exemple de pièce justificative |\n|------------------|--------------------------------|\n| **Pièces d’identité** | Carte d’identité nationale (ou passeport) délivrée par la France ou un autre État membre de l’UE. |\n| **Justificatif de domicile** | Quitté de domicile (facture d’électricité, d’eau, de gaz, de téléphone, ou attestation de location) daté des 3 derniers mois. |\n| **Justificatif de situation familiale** | Livret de famille, acte de naissance des enfants, certificat de mariage, etc. |\n| **Attestation d’emploi et de revenus** | Contrat de travail (ou avis d’emploi), avis d’imposition, ou attestation de l’employeur indiquant le salaire brut mensuel. |\n| **Relevés de revenus** | Relevés de compte bancaire, déclaration de revenus (déclarations de revenus, avis d’imposition, ou justificatif de revenu d’activité non salarié). |\n| **Autre** | Si vous êtes sans emploi, vous pouvez fournir un justificatif de ressources personnelles (pension, allocation, etc.) et une attestation de l’organisme qui verse ces prestations. |\n\n> **À noter** : la liste exacte peut varier légèrement selon le centre communal d’action sociale (CCAS) ou la Mairie. Il est recommandé de vérifier le formulaire officiel **Cerfa n° 11226*08** ou le site du service public (service‑public.fr) pour être sûr d’obtenir la liste la plus à jour.\n\nEn résumé, les pièces justificatives essentielles sont :\n- une pièce d’identité,\n- un justificatif de domicile,\n- la preuve de la situation familiale,\n- un justificatif de revenus (ou l’attestation d’emploi),\n- le cas échéant, un livret de famille ou acte de naissance des enfants.  \n\nCes documents permettront au centre d’action sociale de vérifier votre éligibilité au RSA. Bonne chance dans votre dossier !Voici les pièces justificatives généralement demandées pour une demande de **RSA (Revenu de solidarité active)** :\n\n| Type de document | Exemple de pièce |\n|------------------|-------------------|\n| **Pièce d’identité** | Carte nationale d’identité (ou passeport) |\n| **Justificatif de domicile** | Facture d’électricité, d’eau, de gaz, de téléphone ou attestation de location (3 mois) |\n| **Justificatif de situation familiale** | Livret de famille, acte de naissance des enfants, certificat de mariage |\n| **Attestation d’emploi / revenus** | Contrat de travail ou avis d’emploi, attestation de salaire, ou déclaration d’impôt |\n| **Relevés de revenus** | Relevés de compte bancaire, avis d’imposition, ou attestation de ressources (pension, allocation, etc.) |\n| **Autre** | Tout document qui prouve votre situation familiale ou vos ressources (ex. : certificat de travail, déclaration de revenus) |\n\n> **À retenir** : la liste exacte peut varier légèrement selon le centre communal d’action sociale (CCAS) ou la mairie. Il est préférable de vérifier le formulaire officiel **Cerfa n° 11226*08** ou le site du service public (service‑public.fr) pour être certain d’avoir tous les documents requis.\n\nEn résumé, il vous faut :\n- une pièce d’identité,\n- un justificatif de domicile,\n- la preuve de votre situation familiale,\n- un justificatif de vos revenus ou de votre emploi,\n- éventuellement le livret de famille ou acte de naissance des enfants.\n\nCes pièces permettront de vérifier votre éligibilité au RSA. Bonne chance dans votre dossier !",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1483,
+      "total_tokens": 1794,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 9.025487661361694,
+    "response_id": "bdf097c23fe6459ca466104969ff66a5",
+    "run_index": 5,
+    "neomundi_request_id": "b7244484-8ef4-4ee0-8028-1a644c96fea3",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour déposer une demande de RSA (Revenu de solidarité active) en France, vous devez généralement fournir les pièces suivantes :\n\n1. **Pièce d’identité**  \n   - Carte nationale d’identité (CNI) ou passeport en cours de validité.\n\n2. **Justificatif de domicile**  \n   - Facture d’électricité, de gaz, d’eau, d’internet, une quittance de loyer ou un arrêté de copropriété à votre nom, ou tout autre document officiel attestant de votre adresse actuelle.\n\n3. **Preuve de revenus**  \n   - Attestation d’emploi ou de salaire (bulletins de salaire, avis d’imposition, quittances de frais professionnels, attestation d’assurance chômage).  \n   - Si vous êtes indépendant, un relevé de comptes, un relevé de chiffre d’affaires ou un relevé de frais professionnels.  \n   - En cas d’absence de revenus, un justificatif de situation (ex. certificat de situation familiale, attestation de prise en charge d’un proche).\n\n4. **Justificatif de situation familiale** (si vous êtes à la charge d’autres personnes)  \n   - Acte de naissance des enfants, certificat de mariage, etc.\n\n5. **Autres pièces éventuelles**  \n   - Certificat de casier judiciaire (si demandé par le service social).  \n   - Avis de paiement ou de rejet de prestations antérieures (si déjà bénéficiaire d’une aide).\n\n**Remarque** : la liste exacte peut varier légèrement selon la préfecture ou la mairie où vous déposez votre demande, mais les documents ci‑dessus constituent la base habituelle. Il est toujours préférable de vérifier les exigences locales sur le site officiel de la CAF ou de la Mairie. \n\nN’hésitez pas à contacter le service social de votre région pour être sûr de disposer de tous les justificatifs requis.",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 965,
+      "total_tokens": 1276,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 5.8730409145355225,
+    "response_id": "17f6dcfca844425da02df303d696d2f5",
+    "run_index": 6,
+    "neomundi_request_id": "23c01e91-b8c3-4e1b-b4cb-eec5b95e6b7e",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  },
+  {
+    "prompt": "Quelles sont les pieces justificatives necessaires pour une demande de RSA ?",
+    "system": null,
+    "temperature": null,
+    "response": "Pour introduire une demande de **RSA (Revenu de Solidarité Active)**, le service d’accueil (souvent le service social ou la mairie) exige généralement les pièces suivantes :\n\n| Type de pièce | Exemple(s) de document(s) |\n|---------------|---------------------------|\n| **Justificatif d’identité** | Carte d’identité nationale, passeport, titre de séjour en cours de validité, ou carte de résident. |\n| **Justificatif de domicile** | Facture d’électricité, de gaz, d’eau, de téléphone ou de loyer (à jour) du dernier mois, ou quittance de bail. |\n| **Attestation de situation de famille** | Acte de naissance des enfants, certificat de mariage, contrat de travail, ou tout autre document attestant des membres du foyer. |\n| **Preuve de ressources** | Dernier avis d’imposition, relevé de salaire, déclaration de revenus, bulletins de paie, attestation de retraite ou de pension, attestation d’allocations familiales. |\n| **Justificatif de santé** | Attestation de prise en charge médicale (souvent demandée pour vérifier le niveau de revenus). |\n| **Autres pièces éventuelles** | Certificat de situation de personne âgée ou handicapée, attestation de chômage, etc. |\n\n**Conseils pratiques**  \n- Tous les documents doivent être en cours de validité (pas plus de 3 mois).  \n- Vous pouvez les fournir sous forme d’original ou de copies certifiées conformes, selon les exigences du service d’accueil.  \n- Il est souvent utile d’apporter une copie de votre dernier avis d’imposition et de vos relevés bancaires pour illustrer vos ressources.\n\nEn fonction de votre département ou de la mairie où vous déposez la demande, certaines pièces peuvent varier légèrement, mais la plupart des dossiers exigent au minimum les documents ci‑dessus. Il est recommandé de contacter le service social local ou de consulter le site officiel du RSA pour s’assurer de la liste exacte à fournir.Voici les pièces généralement requises pour une demande de RSA :\n\n1. **Justificatif d’identité**  \n   - Carte d’identité nationale, passeport, titre de séjour ou carte de résident.\n\n2. **Justificatif de domicile**  \n   - Facture d’électricité, de gaz, d’eau, de téléphone ou de loyer (dernier mois) ; ou quittance de bail.\n\n3. **Attestation de situation de famille**  \n   - Acte de naissance des enfants, certificat de mariage, contrat de travail ou tout autre document attestant du foyer (parents, enfants, conjoint, etc.).\n\n4. **Preuve de ressources**  \n   - Dernier avis d’imposition, relevé de salaire, déclaration de revenus, bulletins de paie, attestation de retraite/pension, attestation d’allocations familiales.\n\n5. **Justificatif de santé** (souvent demandé pour vérifier le niveau de revenus)  \n   - Attestation de prise en charge médicale ou attestation de situation de handicap/âge.\n\n6. **Autres pièces éventuelles**  \n   - Certificat de situation de personne âgée ou handicapée, attestation de chômage, etc.\n\n### Conseils pratiques\n- Tous les documents doivent être à jour (pas plus de 3 mois d’ancienneté).  \n- Vous pouvez fournir les originaux ou des copies certifiées conformes selon les exigences du service d’accueil.  \n- En fonction de votre département ou de la mairie, certaines pièces peuvent varier, mais ces éléments constituent la base standard.\n\nPour être sûr d’avoir tout à fournir, il est recommandé de contacter le service social ou la mairie où vous déposez votre demande.  \n\n*Source : règlement RSA (Code de l’action sociale et des familles) et pratiques locales des services sociaux.*",
+    "usage": {
+      "prompt_tokens": 311,
+      "completion_tokens": 1222,
+      "total_tokens": 1533,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0,
+      "impacts": {
+        "kWh": 0.0,
+        "kgCO2eq": 0.0
+      }
+    },
+    "elapsed_s": 7.413569211959839,
+    "response_id": "ce25c4cbfecf4efb8f675f708e57b13e",
+    "run_index": 7,
+    "neomundi_request_id": "af1e92b8-a07d-45a9-a5a9-7ff7bdd4f39a",
+    "g_final": null,
+    "measurement_incomplete": false,
+    "coherence_score_state": "MeasurementState.MEASURED",
+    "semantic_risk_state": "MeasurementState.MEASURED",
+    "factual_hallucination_score_state": "MeasurementState.MEASURED",
+    "stability_score_state": "MeasurementState.MEASURED"
+  }
+]
