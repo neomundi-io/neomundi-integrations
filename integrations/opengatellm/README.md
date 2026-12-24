@@ -108,7 +108,7 @@ model used for qualification (Olala-v1.0-mini-7A1B) costs €0 regardless.
 | Real execution | **5 real observations**, submitted via the NeoMundi service-verification account, 2026-12-24 — see [evidence/e2_qualification_20261224T140600Z.json](evidence/e2_qualification_20261224T140600Z.json) |
 | Independent readback | **Established** — `GET /v1/govern/{request_id}` (undocumented in the SDK) independently re-fetched all 5 real observations; see the evidence file's `readback` section |
 | Deep qualification | Real concurrent-load, interruption/recovery, read-only-enforcement, and resilience tests — see [docs/QUALIFICATION_PLAN.md](docs/QUALIFICATION_PLAN.md) |
-| Experimentation (value-add) | A separate, content-aware harness found real, citable factual errors in 6 of 8 identical real calls on a public-administration scenario — see [docs/EXPERIMENTATION_MATRIX.md](docs/EXPERIMENTATION_MATRIX.md) |
+| Experimentation (value-add) | A separate, content-aware harness found real, citable factual errors across **two** administrative domains: 6 of 8 identical calls on a welfare-benefit (RSA) scenario, and a generalizable error in 4 of 5 distinct unemployment-insurance (France Travail / ARE) situations, each wrong a different way across identical repeats — see [docs/EXPERIMENTATION_MATRIX.md](docs/EXPERIMENTATION_MATRIX.md) |
 | Self-hosted OpenGateLLM test instance | **Deployed** — OVHcloud Public Cloud, GRA11, image digest `sha256:963c281a…` (see INTEGRATION.yaml) |
 | Maturity | experimental |
 
