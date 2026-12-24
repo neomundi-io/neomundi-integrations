@@ -59,12 +59,16 @@ class MeasurementSink:
         self._api_key = api_key
         self._timeout_s = timeout_s
         if client_factory is None:
+
             def client_factory() -> AbstractContextManager[_NeoMundiClientLike]:
                 from neomundi import (
                     NeoMundiClient,  # imported lazily: tests inject a fake factory instead
                 )
 
-                return NeoMundiClient(api_key=self._api_key, base_url=self._base_url, timeout=self._timeout_s)
+                return NeoMundiClient(
+                    api_key=self._api_key, base_url=self._base_url, timeout=self._timeout_s
+                )
+
         self._client_factory = client_factory
 
     def submit(self, row: UsageRow) -> SubmissionResult:

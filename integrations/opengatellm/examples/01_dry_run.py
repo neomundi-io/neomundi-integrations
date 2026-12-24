@@ -64,17 +64,47 @@ def main() -> None:
     # auto-increment integer, latency/ttft are integer milliseconds.
     fake_rows = [
         (
-            1, datetime(2026, 12, 24, 10, 0, 0), 1, 1,
-            1, 1, "my-router", "albert-large", "req-1",
-            "/v1/chat/completions", 500, 100, 200, 100, 28, 128, 0.002,
-            0.0001, 0.00004,
+            1,
+            datetime(2026, 12, 24, 10, 0, 0),
+            1,
+            1,
+            1,
+            1,
+            "my-router",
+            "albert-large",
+            "req-1",
+            "/v1/chat/completions",
+            500,
+            100,
+            200,
+            100,
+            28,
+            128,
+            0.002,
+            0.0001,
+            0.00004,
         ),
         (
             # No token usage reported -- this row will be refused, not estimated.
-            2, datetime(2026, 12, 24, 10, 0, 5), 1, 1,
-            1, 1, "my-router", "albert-large", "req-2",
-            "/v1/chat/completions", 300, None, 200, None, None, None, None,
-            None, None,
+            2,
+            datetime(2026, 12, 24, 10, 0, 5),
+            1,
+            1,
+            1,
+            1,
+            "my-router",
+            "albert-large",
+            "req-2",
+            "/v1/chat/completions",
+            300,
+            None,
+            200,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
         ),
     ]
 
@@ -90,7 +120,9 @@ def main() -> None:
     )
 
     result = poller.run_once()
-    print(f"rows_read={result.rows_read} submitted={len(result.submitted)} refused={len(result.refused)}")
+    print(
+        f"rows_read={result.rows_read} submitted={len(result.submitted)} refused={len(result.refused)}"
+    )
     for refusal in result.refused:
         print(f"  refused row {refusal.row_id}: {refusal.reason}")
 

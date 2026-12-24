@@ -11,14 +11,46 @@ from opengatellm_neomundi.sink import SubmissionResult
 # confirmed 2026-12-24 (\d usage against a running instance): id is a
 # plain auto-increment integer, latency/ttft are integer milliseconds.
 _ROW_1 = (
-    1, datetime(2026, 12, 24, 10, 0, 0), 1, 1, 1,
-    1, "my-router", "albert-large", "req-1", "/v1/chat/completions",
-    500, 100, 200, 100, 28, 128, 0.002, 0.0001, 0.00004,
+    1,
+    datetime(2026, 12, 24, 10, 0, 0),
+    1,
+    1,
+    1,
+    1,
+    "my-router",
+    "albert-large",
+    "req-1",
+    "/v1/chat/completions",
+    500,
+    100,
+    200,
+    100,
+    28,
+    128,
+    0.002,
+    0.0001,
+    0.00004,
 )
 _ROW_2 = (
-    2, datetime(2026, 12, 24, 10, 0, 5), 1, 1, 1,
-    1, "my-router", "albert-large", "req-2", "/v1/chat/completions",
-    600, 100, 200, 90, 30, 120, 0.0019, 0.0001, 0.00004,
+    2,
+    datetime(2026, 12, 24, 10, 0, 5),
+    1,
+    1,
+    1,
+    1,
+    "my-router",
+    "albert-large",
+    "req-2",
+    "/v1/chat/completions",
+    600,
+    100,
+    200,
+    90,
+    30,
+    120,
+    0.0019,
+    0.0001,
+    0.00004,
 )
 
 
@@ -57,7 +89,9 @@ class _FakeSink:
         if row.id == self._raise_on_row_id:
             raise ConnectionError("measurement backend unreachable (simulated)")
         self.submitted_rows.append(row.id)
-        return SubmissionResult(row_id=row.id, submitted=True, request_id=f"req-{row.id}", reason=None)
+        return SubmissionResult(
+            row_id=row.id, submitted=True, request_id=f"req-{row.id}", reason=None
+        )
 
 
 def test_run_once_reads_rows_submits_and_advances_cursor():
@@ -93,7 +127,12 @@ def test_refused_row_still_advances_the_cursor():
     # handled, not lost -- it must not be retried forever.
     fake_conn = _FakeConnection([_ROW_1])
     sink = _FakeSink()
-    sink.submit = lambda row: SubmissionResult(row_id=row.id, submitted=False, request_id=None, reason="no_token_usage_reported_by_provider")
+    sink.submit = lambda row: SubmissionResult(
+        row_id=row.id,
+        submitted=False,
+        request_id=None,
+        reason="no_token_usage_reported_by_provider",
+    )
     poller = UsageTablePoller(dsn=None, sink=sink, connect=lambda _dsn: fake_conn)
 
     result = poller.run_once()
