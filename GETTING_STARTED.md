@@ -1,10 +1,9 @@
 # Getting Started — From Integration to Verifiable Evidence
 
-> **Single source of truth, version `1.0.1`, measured 2026-12-01, re-qualified 2026-12-13.**
-> Every command below was run in a **clean virtual environment**, and every output
-> is the transcript it produced.
-> The versions this guide cites are checked against the index by
-> [`tools/check_getting_started.py`](tools/check_getting_started.py).
+> **Getting started, version `1.0.2` · 2026-12-24.**
+> Sections 1–3 cover the packages installed from PyPI in a clean Python 3.12 environment.
+> The live receipt in §6.1 and the published evidence in §7 are historical examples.
+> [The version check](tools/check_getting_started.py) compares §8 against PyPI.
 
 **[Get an API key — 500 free observations](https://controltower.neomundi.io/welcome)**
 
@@ -25,15 +24,20 @@ Steps 1, 2 and 4 need no account and cost nothing.
 
 ---
 
-## 1. Install — exact versions, measured
+## 1. Install the tested versions
+
+These are the published wheels used below. The LiteLLM integration on
+`main` may be ahead of the version available from PyPI.
 
 ```sh
-pip install litellm-neomundi
+python -m pip install "litellm-neomundi==0.1.1" "neomundi==2.3.1" "litellm==1.113.4"
 ```
+
+Installed versions in the clean environment
 
 ```
 litellm-neomundi 0.1.1
-neomundi         2.2.1
+neomundi         2.3.1
 litellm          1.113.4
 site-packages    True
 ```
@@ -66,8 +70,14 @@ Availability on n8n Cloud is unconfirmed.
 
 ## 2. Your first observation — no key, no provider, nothing leaves the process
 
+Run this example in a fresh Python process. Set LiteLLM's offline mode before
+importing it so its model catalogue and tokenizer stay local.
+
 ```python
+import os
 import time
+
+os.environ["LITELLM_OFFLINE_MODE"] = "true"
 
 import litellm
 
@@ -92,7 +102,7 @@ print("traced to a provider :", logger.last_outcome.status)
 print("why                  :", logger.last_outcome.reason)
 ```
 
-It prints exactly this:
+Observed with the versions in §1
 
 ```
 LiteLLM reports      : 30 tokens
@@ -100,16 +110,13 @@ traced to a provider : not_submitted_unverified_token_count
 why                  : the provider's raw payload is not JSON
 ```
 
-🟢 **NeoMundi records only what a provider attests.** LiteLLM shows 30 tokens; the
-mock provider declared none, so NeoMundi keeps them out of the measurement and
-tells you why. Every number you bill, budget or report on is one a provider
-actually published.
-
-`submit=False` sends nothing: no key, no socket, no cost.
+LiteLLM reports a token count, but the simulated response contains no
+provider-reported usage. The logger keeps that count out of the measurement.
+`submit=False` prevents submission to NeoMundi.
 
 ## 3. What the SDK gives you
 
-Measured on `neomundi` **2.2.1**, installed from the index:
+Public interface checked on `neomundi` **2.3.1** from PyPI on 2026-12-24.
 
 ```
 NeoMundiClient : base_url, build_request_body, close, govern, govern_stream,
@@ -125,10 +132,17 @@ EVIDENCE_COMMAND : neomundi-evidence
 
 ## 4. Submitting a real measurement
 
+The following step is optional. Creating a client does not submit a measurement.
+For a complete example that uses one observation, follow the
+[Python SDK quickstart](https://github.com/neomundi-io/neomundi-python-sdk#make-your-first-measurement).
+
 ```python
+from getpass import getpass
 from neomundi import NeoMundiClient
 
-client = NeoMundiClient(api_key="ct_live_...", base_url="https://api.neomundi.io")
+client = NeoMundiClient(
+    api_key=getpass("Control Tower API key: "), base_url="https://api.neomundi.io"
+)
 ```
 
 | | |
@@ -139,21 +153,23 @@ client = NeoMundiClient(api_key="ct_live_...", base_url="https://api.neomundi.io
 
 ## 5. What a measurement contains
 
-Each observation carries the signals NeoMundi measured, each with its
-provenance and an explicit measured / not-measured state, and a `request_id`
-that links your trace to the signed record. Each integration's
+Each observation carries the signals NeoMundi measured, their provenance
+and their measured or unavailable state. Keep the `request_id`. Public
+verification requires a signed contract issued for that ID. Each integration's
 `LIMITATIONS.md` documents its exact scope.
 
 ## 6. Common errors, and how to fix them
 
 ### 6.1 `HTTP 403` when calling the verification route
 
-The CDN expects a `User-Agent` header, which a bare `urllib.request.urlopen`
-does not send. `curl` works as is:
+If an intermediary rejects a request, check the `User-Agent` header.
+Replace `REQUEST_ID` with the ID of an issued contract.
 
 ```sh
-curl https://api.neomundi.io/v1/rgc/verify/<request_id>
+curl "https://api.neomundi.io/v1/rgc/verify/REQUEST_ID"
 ```
+
+Example receipt from 2026-12-01, shown here as an excerpt.
 
 ```json
 {"valid":true,"request_id":"187e3c40-9535-4382-9846-a018caf04f2a",
@@ -167,22 +183,23 @@ From Python, send any user agent:
 import json, urllib.request
 
 req = urllib.request.Request(
-    "https://api.neomundi.io/v1/rgc/verify/<request_id>",
+    "https://api.neomundi.io/v1/rgc/verify/REQUEST_ID",
     headers={"User-Agent": "my-application/1.0"},
 )
 with urllib.request.urlopen(req, timeout=20) as r:
     print(json.load(r))
 ```
 
-A `403` is about the request headers; a contract with no record answers `404`.
+A `403` alone does not establish whether the contract exists. A `404` can
+indicate that no signed contract is on record for this ID.
 
 ### 6.2 `AttributeError` on `client.verify`, or `RGC_VERIFY_PATH` missing
 
-You are on `neomundi` **2.0.0**, which predates the verification surface.
-Upgrade:
+Check the installed SDK version. For example, `neomundi` **2.0.0** predates
+these verification helpers. To reproduce this guide, install the tested SDK.
 
 ```sh
-pip install --upgrade neomundi    # 2.2.1 or newer
+python -m pip install --upgrade "neomundi==2.3.1"
 ```
 
 ### 6.3 `pip` fails with `OSError: [Errno 2]` or an `AssertionError` on Windows
@@ -249,8 +266,14 @@ pip install neomundi-evidence-verify cryptography opentimestamps
 neomundi-evidence doctor
 ```
 
+Selected output from the local setup check on 2026-12-24
+
 ```
-neomundi-evidence 0.4.2 (protocole 1.0.0-rc.1, corpus 1.3.0)
+neomundi-evidence 0.4.2
+  protocole  : evidence-protocol/1, revision 1.0.0-rc.1
+  corpus     : 1.3.0 (les verificateurs en sont issus)
+  python     : 3.12.10
+  ...
     OK      attest      verify_attestation.py
     OK      submission  adapters\ingest.py
     OK      timestamp   timestamp.py
@@ -262,26 +285,30 @@ neomundi-evidence 0.4.2 (protocole 1.0.0-rc.1, corpus 1.3.0)
   Aucun appel reseau, aucune cle d API, aucun acces a un depot prive.
 ```
 
-`rc=0`. **No network call, no API key, no private repository access.**
+`doctor` returned exit code 0. This checks local dependencies. To check a
+specific archive, replace `archive.zip` with its local path.
 
 ```sh
-neomundi-evidence verify <archive>      # 0 pass · 1 fail · 2 strict unmet
+neomundi-evidence verify archive.zip    # 0 pass · 1 fail · 2 strict unmet
                                         # 3 verifier missing · 4 misuse
 ```
 
-A full worked example — a published Evidence Pack of 248 observations, verified
-end to end — is on the [README](README.md).
+The [verification walkthrough](CATALOG.md#verification) documents a published
+Evidence Pack of 248 observations and the checks run on 2026-11-30.
 
 ## 8. Exact versions this guide was measured against
 
 | | |
 |---|---|
-| date | **2026-12-01**, re-qualified **2026-12-13** |
-| `neomundi` | **2.2.1** |
+| Local package checks | **2026-12-24** |
+| `neomundi` | **2.3.1** |
 | `litellm-neomundi` · `litellm` | **0.1.1** · **1.113.4** |
 | `neomundi-evidence-verify` | **0.4.2** (protocol `1.0.0-rc.1`, corpus `1.3.0`) |
 | verification route | `GET /v1/rgc/verify/{request_id}` — keyless |
 | Python | **3.12** (every package requires ≥ 3.11) |
+
+The 2026-12-01 and 2026-12-13 checks used SDK 2.2.1. The 2026-12-24
+checks did not submit a live measurement or repeat a public verification.
 
 🟢 **Drift is machine-checked.** `python tools/check_getting_started.py` compares
 every NeoMundi version above against the index and **fails** if one has moved — so
