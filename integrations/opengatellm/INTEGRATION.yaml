@@ -1,0 +1,150 @@
+# The single source of truth for this integration.
+#
+# Built and qualified first in a dedicated private repository
+# (neomundi-io/neomundi-opengatellm-connector, kept as the canonical
+# history of the E2 run and the deep-qualification/experimentation work),
+# then ported here unchanged once the decision was made to publish --
+# see docs/ARCHITECTURE_DECISION.md §7. Edit this copy going forward.
+
+slug: opengatellm
+name: OpenGateLLM
+
+technology:
+  name: OpenGateLLM
+  homepage: https://github.com/etalab-ia/OpenGateLLM
+  what_it_is: >-
+    Open-source LLM gateway built by DINUM (French government digital
+    agency), FastAPI-based, routing chat/embedding calls to multiple
+    upstream providers (Albert, OpenAI, Mistral, TEI, vLLM, EdenAI). It is
+    the engine behind Albert API. MIT licensed.
+
+package:
+  name: opengatellm-neomundi
+  import_name: opengatellm_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/opengatellm-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-24: CI run 51533576341 green on all 6 matrix legs
+  # (ubuntu/windows/macos x Python 3.12/3.13) -- see
+  # https://github.com/neomundi-io/neomundi-opengatellm-connector/actions/runs/51533576341
+  #
+  # e2 reached 2026-12-24: a real self-hosted OpenGateLLM test instance
+  # (OVHcloud GRA11) produced 5 real usage rows from 5 synthetic
+  # requests, read by UsageTablePoller and submitted by MeasurementSink
+  # to the real NeoMundi API (service-verification account, guard
+  # passed) -- 5/5 submitted, 5/5 returned a real server request_id.
+  # observations_verified_persisted is now 5/5: GET /v1/govern/{request_id}
+  # (undocumented in the SDK's own method list, found by trying the
+  # REST-symmetric counterpart of the write route) independently
+  # re-fetched every one, latency_ms matching the submission exactly --
+  # see evidence/ readback section for the full method search, including
+  # what does NOT work (verify(), /v1/reports/snapshot, /v1/audit/*).
+  level: e2
+  offline_tests: 19
+  real_observations: 5
+  observations_verified_persisted: 5
+  proof: evidence/e2_qualification_20261224T140600Z.json
+  cost_chf: 0.0
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: OpenGateLLM
+    min: "unverified"
+    max: "unverified"
+    # Confirmed 2026-12-24 against the exact deployed image -- never a
+    # tag, per CLAUDE.md: tags are reused, image revision labels are not.
+    verified: "ghcr.io/etalab-ia/opengatellm/api@sha256:963c281a0d883ca32b0819f4f5c86227acc291e950f648395ddbae5e20ed45b9 (revision 237a9dfc04a8a85a0c00cb28f9a9f33ed51be27b)"
+  neomundi_sdk:
+    min: "unverified"
+    verified: "2.3.0"
+  measurement_version_verified: "3.8.0"
+
+value:
+  host_keeps: >-
+    OpenGateLLM keeps routing, provider failover, cost/kWh/CO2 accounting,
+    authorization (OpenFGA) and its own optional Langfuse tracing.
+  neomundi_adds: >-
+    An external, non-intrusive, signed and independently verifiable
+    behavioural measurement of every completion the gateway routed,
+    reconstructed entirely from the gateway's own durable `usage` table --
+    with zero code change inside OpenGateLLM and zero participation in the
+    request path. Content (prompt/completion text) is never available in
+    this stack by the host's own design, so this connector measures
+    routing, token accounting, latency and cost behaviour, not content.
+  complements_not_replaces:
+    - OpenGateLLM's own GET /v1/usage aggregate endpoint
+    - OpenGateLLM's own /metrics (Prometheus) endpoint
+    - OpenGateLLM's optional Langfuse integration
+  typical_use:
+    - Give a public-sector operator a signed, third-party-verifiable record
+      of gateway behaviour alongside the gateway's own self-reported usage.
+    - Produce the kind of evidence an EU AI Act / public-procurement
+      technical dossier can cite without re-deriving it from raw logs.
+    - Detect a routing or cost-accounting regression across a provider
+      failover that neither /metrics nor /v1/usage shows at per-request
+      granularity (both are aggregate or label-only).
+
+entrypoint:
+  kind: external_poller
+  symbol: opengatellm_neomundi.UsageTablePoller
+  # External and read-only by construction: OpenGateLLM's own code is never
+  # imported, patched or modified. See docs/ARCHITECTURE_DECISION.md.
+  snippet: |
+    # "postgres" is OpenGateLLM's own default database name (confirmed
+    # 2026-12-24 against compose.example.yml) -- not a placeholder.
+    poller = UsageTablePoller(
+        dsn="postgresql://ro_user:***@host:5432/postgres",   # read-only role
+        sink=MeasurementSink(base_url="https://api.neomundi.io", api_key=...),
+        cursor_store=FileCursorStore("poller_cursor.json"),  # survives a restart
+    )
+    poller.run_once()   # call again on a schedule for continuous polling
+
+refusals:
+  - "A usage row has no prompt_tokens/completion_tokens recorded (provider\
+    \ did not report usage), so nothing is submitted and nothing is estimated."
+  - "OpenGateLLM's usage table records successful requests only -- a failed\
+    \ or errored call has no row to read, so it is absent from what this\
+    \ connector can measure, not silently zeroed."
+  - "The read-only database connection is unreachable, so the failure is\
+    \ reported and no partial/estimated batch is submitted."
+  - "The measurement backend (NeoMundi API or, later, a local autonomous\
+    \ engine) is unreachable, so the poll cursor does not advance and the\
+    \ same rows are retried on the next cycle -- never marked submitted\
+    \ without a confirmed write."
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement against whichever
+    measurement backend is configured; there is no trace-only route.
+    Exercised once, 2026-12-24, against the real NeoMundi API via the
+    service-verification account (see docs/ARCHITECTURE_DECISION.md §8):
+    5 observations, tagged role=qualification,
+    excluded_from=pilot_billing_and_analysis -- see evidence/.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  architecture_decision: docs/ARCHITECTURE_DECISION.md
+  experimentation_matrix: docs/EXPERIMENTATION_MATRIX.md
+  qualification_plan: docs/QUALIFICATION_PLAN.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+  evidence: evidence/
+  experiments: experiments/
+
+delivered: "2026-12-24"
+last_verified: "2026-12-24"

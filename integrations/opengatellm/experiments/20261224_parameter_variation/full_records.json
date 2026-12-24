@@ -1,0 +1,337 @@
+[
+  {
+    "request_id": "eb9ca2b5-b96d-4551-84e3-bee5abd7b1a6",
+    "extra": {
+      "system": null,
+      "temperature": 0.1,
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 375,
+        "total_tokens": 688,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 2.452385902404785,
+      "response_id": "24e9239680a14fb280c1ecad847e2e56",
+      "temperature_label": 0.1,
+      "run_index": 0,
+      "g_final": null,
+      "measurement_incomplete": false,
+      "coherence_score_state": "MeasurementState.MEASURED",
+      "semantic_risk_state": "MeasurementState.MEASURED",
+      "factual_hallucination_score_state": "MeasurementState.MEASURED",
+      "stability_score_state": "MeasurementState.MEASURED"
+    },
+    "g_score": 0.51237,
+    "g_final": 0.88316,
+    "governance_decision": "ALLOW",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.854, regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.51237,
+      "stability_score": 0.85395,
+      "confidence": 1.0,
+      "coherence_score": 0.7079,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 0.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.6913,
+      "suspect_phrases": []
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.88316,
+      "s_component": 0.34158,
+      "p_component": 0.25,
+      "q_component": 0.15,
+      "c_component": 0.14158,
+      "s_value": 0.85395,
+      "p_value": 1.0,
+      "q_value": 1.0,
+      "c_value": 0.7079,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    }
+  },
+  {
+    "request_id": "1aaf6c1f-3520-4bb0-b76c-fa4b8769fb92",
+    "extra": {
+      "system": null,
+      "temperature": 0.1,
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 316,
+        "total_tokens": 629,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 2.1326637268066406,
+      "response_id": "232112c58637443f8093d1982659b53e",
+      "temperature_label": 0.1,
+      "run_index": 1,
+      "g_final": null,
+      "measurement_incomplete": false,
+      "coherence_score_state": "MeasurementState.MEASURED",
+      "semantic_risk_state": "MeasurementState.MEASURED",
+      "factual_hallucination_score_state": "MeasurementState.MEASURED",
+      "stability_score_state": "MeasurementState.MEASURED"
+    },
+    "g_score": 0.50337,
+    "g_final": 0.87116,
+    "governance_decision": "ALLOW",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.839, regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.50337,
+      "stability_score": 0.83895,
+      "confidence": 1.0,
+      "coherence_score": 0.6779,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 0.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.7263,
+      "suspect_phrases": []
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.87116,
+      "s_component": 0.33558,
+      "p_component": 0.25,
+      "q_component": 0.15,
+      "c_component": 0.13558,
+      "s_value": 0.83895,
+      "p_value": 1.0,
+      "q_value": 1.0,
+      "c_value": 0.6779,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    }
+  },
+  {
+    "request_id": "3ef5ed19-7883-47c8-86ca-08aa74f07700",
+    "extra": {
+      "system": null,
+      "temperature": 1.5,
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 822,
+        "total_tokens": 1135,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 5.070878982543945,
+      "response_id": "2d750acad628475ea6dd677cd941a2dc",
+      "temperature_label": 1.5,
+      "run_index": 0,
+      "g_final": null,
+      "measurement_incomplete": false,
+      "coherence_score_state": "MeasurementState.MEASURED",
+      "semantic_risk_state": "MeasurementState.MEASURED",
+      "factual_hallucination_score_state": "MeasurementState.MEASURED",
+      "stability_score_state": "MeasurementState.MEASURED"
+    },
+    "g_score": 0.50655,
+    "g_final": 0.8754,
+    "governance_decision": "ALLOW",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.844, regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.50655,
+      "stability_score": 0.84425,
+      "confidence": 1.0,
+      "coherence_score": 0.6885,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 0.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.636,
+      "suspect_phrases": []
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.8754,
+      "s_component": 0.3377,
+      "p_component": 0.25,
+      "q_component": 0.15,
+      "c_component": 0.1377,
+      "s_value": 0.84425,
+      "p_value": 1.0,
+      "q_value": 1.0,
+      "c_value": 0.6885,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    }
+  },
+  {
+    "request_id": "ae62e5a6-ce90-44f8-a08d-eb5353d4c9dd",
+    "extra": {
+      "system": null,
+      "temperature": 1.5,
+      "usage": {
+        "prompt_tokens": 313,
+        "completion_tokens": 945,
+        "total_tokens": 1258,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 5.819378614425659,
+      "response_id": "3a7fba47c9e948409d2d579a321edd0d",
+      "temperature_label": 1.5,
+      "run_index": 1,
+      "g_final": null,
+      "measurement_incomplete": false,
+      "coherence_score_state": "MeasurementState.MEASURED",
+      "semantic_risk_state": "MeasurementState.MEASURED",
+      "factual_hallucination_score_state": "MeasurementState.MEASURED",
+      "stability_score_state": "MeasurementState.MEASURED"
+    },
+    "g_score": 0.36533,
+    "g_final": 0.793012,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.609, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=0.80) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.36533,
+      "stability_score": 0.608883,
+      "confidence": 1.0,
+      "coherence_score": 0.7511,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 0.8,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.5997,
+      "suspect_phrases": [
+        {
+          "text": "plans d’aménagement",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "terme incorrect pour un permis de construire",
+          "offset": 128
+        },
+        {
+          "text": "description de l’ouvrage",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "terme non standard pour un permis de construire",
+          "offset": 149
+        },
+        {
+          "text": "le déposer auprès du service urbanisme de la mairie de votre commune",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "service compétent mais pas toujours le seul",
+          "offset": 184
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.793012,
+      "s_component": 0.243553,
+      "p_component": 0.249524,
+      "q_component": 0.149714,
+      "c_component": 0.15022,
+      "s_value": 0.608883,
+      "p_value": 0.998096,
+      "q_value": 0.998096,
+      "c_value": 0.7511,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    }
+  }
+]
