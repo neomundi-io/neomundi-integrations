@@ -5,166 +5,69 @@
 
 # NeoMundi Integrations
 
-Add signed, independently verifiable measurement to the AI stack you already run — 13 integrations, each with an evidence level computed by CI.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 13 connectors or start with an offline example.
 
-**Self-hosted n8n** · Install [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) from **Settings → Community nodes**. [Try it without a key](https://github.com/neomundi-io/n8n-nodes-neomundi#first-run-without-a-key)
+[Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
 [![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
-
-[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
-
-[![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
+[![Continuous integration](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
 </div>
 
----
+## Try n8n without an API key
 
-## Verify a published Evidence Pack yourself — no key, no account, no cost
+1. On self-hosted n8n, open **Settings → Community nodes → Install** and install [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi).
+2. [Open the example JSON](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json), choose **Download raw file**, then **Import from File** in n8n.
+3. Leave **Submit** off. Click **Execute workflow** and open **NeoMundi**.
 
-Four public inputs, one command, a signed verdict. **Measured 2026-11-30 with the
-version the index serves (`0.4.2`), in a fresh virtual environment.** The same four
-steps run on the
-[demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
+Expect **5 simulated tokens** (2 input, 3 output) and `not_submitted_local_only`. The example sends nothing to the API and creates no signed evidence. [n8n guide](https://github.com/neomundi-io/n8n-nodes-neomundi#first-run-without-a-key)
 
-```sh
-pip install "neomundi-evidence-verify[attestations]"
-
-# the four inputs, all public -- the trust store and the key ring come from outside the pack
-curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
-curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
-curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
-curl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks
-
-neomundi-evidence verify evidence-pack-248-original.zip \
-  --strict \
-  --jwks jwks.json \
-  --attestation evidence-pack-248-original.zip.jws \
-  --trust-store trust-store.json
-
-# 15 PASS, 0 FAIL, 2 NOT TESTED        exit 0
-# "all required guarantees are demonstrated"
-```
-
-How to get the most out of it:
-
-- **Install the `[attestations]` extra.** It brings `cryptography`, which every
-  signature check uses. `neomundi-evidence doctor` confirms your setup.
-- **Run with `--strict` and all four inputs.** The exit code then matches the
-  report exactly, ready for CI.
-- **Take the trust store and the key ring from their public sources.** The pack
-  is checked against keys obtained independently of it.
-
-### What the 15 PASS prove
-
-- **Integrity** — the bytes are the published bytes.
-- **Composition** — this exact set of 248 observations, no more and no fewer.
-- **Origin** — 248/248 item signatures verified with a key obtained outside the archive.
-
-Composition is where the detached attestation earns its place: it signs the
-collection as a whole, so removing even one observation turns the verdict to
-**1 FAIL, exit 1**, while each remaining item signature still passes on its own.
-
-The two `NOT TESTED` lines are reported openly: they cover what lies outside a
-signature's reach, such as the legal reading of the EU AI Act mappings and an
-independent timestamp.
-
----
+Each measurement sent to the API uses one observation. The [getting started guide](GETTING_STARTED.md) documents the tests, the steps that need a key and their limits.
 
 ## Available integrations — autonomous connectors
 
-| Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |
-| --- | --- | --- | --- | --- | --- |
-| **[CrewAI](integrations/crewai/)** | `crewai-neomundi` | repo | experimental | **E2** | The GenAI span itself, in the application's own OpenTelemetry pipeline -- which CrewAI does not provide there -- plus a signed, independently verifiable behavioural measurement of each model call, with the token count taken from the provider's usage payload rather than from any span. |
-| **[Dify](integrations/dify/)** | `dify-neomundi` | repo | experimental | **E2** | Signed, independently verifiable behavioural measurement of each LLM call a workflow makes, returned as workflow variables (request_id, decision, stability score) that the workflow can branch on with no code. |
-| **[Google ADK](integrations/adk/)** | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the model calls your agent already traces, with the NeoMundi request_id written into the same trace -- plus the tool result the model call consumed, joined from the trace rather than guessed. |
-| **[LangChain](integrations/langchain/)** | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each LLM interaction -- five signals with explicit provenance and an explicit measured / not-measured state -- without writing a measurement call per call site. |
-| **[LangFlow](integrations/langflow/)** | `langflow-neomundi` | repo | experimental | **E2** | Signed, independently verifiable behavioural measurement of a model call in a flow, returned beside the answer (request_id, decision, stability score) so the flow can branch on it. |
-| **[Langfuse](integrations/langfuse/)** | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of the same interaction, written onto that Langfuse trace as scores -- one per signal the server declared measured -- with the NeoMundi request_id attached so the trace links to the signed record. |
-| **[LiteLLM](integrations/litellm/)** | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every chat completion the gateway routes, to any provider, from one attachment point -- with the latency LiteLLM observed, and only token counts the provider itself published. |
-| **[LlamaIndex](integrations/llamaindex/)** | `llamaindex-neomundi` | repo | experimental | **E2** | Signed, independently verifiable behavioural measurement of each LLM call, with the retrieved nodes attached as RAG context -- from one instrumentation on LlamaIndex's dispatcher, without a measurement call per call site. |
-| **[Microsoft Agent Framework](integrations/agent-framework/)** | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call the framework makes -- five signals with explicit provenance and an explicit measured / not-measured state -- attached at the framework's own middleware layer, with the latency measured around the call rather than read off a span. Every token count it submits is one the provider published; when a provider publishes none, the outcome states why and nothing is billed. |
-| **[MLflow](integrations/mlflow/)** | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of each model call MLflow traced, with the provider's own token count and the latency MLflow recorded -- and the NeoMundi request_id and measurement version written back on the MLflow trace, next to the run you compare. |
-| **[n8n](integrations/n8n/)** | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | npm | experimental | **E2** | Check provider token counts without a key, then choose which calls to send for measurement. Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed. |
-| **[OpenAI Agents SDK](integrations/openai-agents/)** | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of every model call the agent loop makes -- the call that decides on a tool and the one that reads its result -- with the provider's own token count and the latency the SDK recorded, each outcome naming the agent and the tools it requested. |
-| **[OpenTelemetry](integrations/otel/)** | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | PyPI | beta | **E2** | Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from. |
+Open your tool’s guide for an example, the data it needs and the limits of the connector.
+
+| Guide | Install from | Maturity | Evidence |
+| --- | --- | --- | --- |
+| [CrewAI](integrations/crewai/README.md) | Repository | experimental | **E2** |
+| [Dify](integrations/dify/README.md) | Repository | experimental | **E2** |
+| [Google ADK](integrations/adk/README.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | beta | **E2** |
+| [LangChain](integrations/langchain/README.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | beta | **E2** |
+| [LangFlow](integrations/langflow/README.md) | Repository | experimental | **E2** |
+| [Langfuse](integrations/langfuse/README.md) | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | beta | **E2** |
+| [LiteLLM](integrations/litellm/README.md) | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | beta | **E2** |
+| [LlamaIndex](integrations/llamaindex/README.md) | Repository | experimental | **E2** |
+| [Microsoft Agent Framework](integrations/agent-framework/README.md) | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | beta | **E2** |
+| [MLflow](integrations/mlflow/README.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | beta | **E2** |
+| [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
+| [OpenAI Agents SDK](integrations/openai-agents/README.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | beta | **E2** |
+| [OpenTelemetry](integrations/otel/README.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | beta | **E2** |
 
 ## Compatibilities obtained by reuse — individually visible
 
-**A compatibility obtained by reusing an existing connector extends a proven integration to a new tool, with no extra package to install.** Each row has its own entry, in the full catalogue, with its benefit, its evidence and a link to a runnable demonstration.
+| Tool | Via | Evidence | Status |
+| --- | --- | --- | --- |
+| [OVHcloud AI Endpoints](CATALOG.md#ovhcloud-ai-endpoints-litellm) | [LiteLLM](CATALOG.md#litellm) | **E1** | 🟢 qualified |
+| [Fiddler](CATALOG.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [ValidMind](CATALOG.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [Credo AI](CATALOG.md#credo-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [Microsoft Semantic Kernel](CATALOG.md#microsoft-semantic-kernel-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 
-| Tool / Platform | Category | Benefit | Integration type | Evidence | Status | Via |
-| --- | --- | --- | --- | --- | --- | --- |
-| **[OVHcloud AI Endpoints](CATALOG.md#ovhcloud-ai-endpoints-litellm)** | Sovereign / EU cloud LLM hosting | Measure every chat completion routed to OVHcloud's hosted models -- LiteLLM's native route or its OpenAI-compatible endpoint -- from the same single […] | Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package) | **E1** | 🟢 qualified | [LiteLLM](CATALOG.md#litellm) |
-| **[Fiddler](CATALOG.md#fiddler-opentelemetry)** | AI observability / model monitoring | Carry NeoMundi's signed measurement (request_id, trace_id) into Fiddler's existing OTLP-based observability surface, with no new package to install […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
-| **[ValidMind](CATALOG.md#validmind-opentelemetry)** | AI model risk management / model validation | Attach a NeoMundi measurement's three references (request_id, trace_id, measurement_version) to the right model's validation record, through […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
-| **[Credo AI](CATALOG.md#credo-ai-opentelemetry)** | AI governance / GRC (risk, evidence and controls) | Attach a NeoMundi measurement as evidence on an existing Credo AI use-case control requirement -- and, separately, on a model record -- through Credo […] | Reuse via the official pycredoai SDK (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
-| **[Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry)** | AI agent framework (Python) | Measure a Pydantic AI agent's model calls with zero adapter code -- its own instrumentation already follows the OpenTelemetry GenAI conventions this […] | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
-| **[Microsoft Semantic Kernel](CATALOG.md#microsoft-semantic-kernel-opentelemetry)** | AI agent / orchestration framework | Measure a Semantic Kernel chat completion with zero adapter code -- its own model-diagnostics instrumentation already follows the OpenTelemetry GenAI […] | Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package) | **E1** | 🟢 qualified | [OpenTelemetry](CATALOG.md#opentelemetry) |
-
----
-
-
-## Try n8n without an API key
-
-1. [Install NeoMundi](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n) on your self-hosted n8n instance.
-2. [Download the JSON file](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json) and select **Import from File**.
-3. Click **Execute workflow** and open **NeoMundi**. You should see **5 simulated tokens** and `not_submitted_local_only`. **Submit** stays off.
-
+These tools use an existing connector. Follow each link for the method and test results.
 
 ## Maturity and evidence level
 
-Two separate axes, because they answer two different questions.
+Maturity describes the package lifecycle. The evidence level records what was tested. Assess suitability for your production environment separately.
 
-**Maturity** is the package lifecycle: `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
+- **E0** · Connector scaffold with no evidence yet.
+- **E1** · Offline tests passed across platforms.
+- **E2** · A real execution with evidence committed to the repository and checked by CI.
+- **E3** · Independent reproduction with a citable reference.
 
-**The evidence level is computed by CI.** Every **E2** integration carries a proof of real execution under `evidence/`, which CI opens, reads and checks against what the integration states, on every pull request.
-
-| Level | What it requires |
-| --- | --- |
-| **E0** | Integration scaffolded |
-| **E1** | Offline tests, green across platforms |
-| **E2** | Plus real execution against production, proof committed |
-| **E3** | Plus independently reproduced by a third party, citable reference |
-
-The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), shared across the NeoMundi ecosystem.
-
-## What every integration promises
-
-The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, a documented scope (`LIMITATIONS.md`), a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
-
-**Every submitted observation is one measurement**, counted against your allowance — 500 free observations with every new key. Each integration's cost section helps you size it for a busy application.
-
-## Future integrations — candidates under study
-
-Microsoft Agent Framework and Google ADK have moved from this table into the catalogue: [Agent Framework](integrations/agent-framework/) and [Google ADK](integrations/adk/), both at E2.
-
-The hosts below are the next **candidates**: their official name, Python surface and tracing hook were verified on 2026-11-27 against vendor documentation. A candidate joins the catalogue with a mission, a proof under `evidence/` and a package.
-
-| Candidate | Vendor | Python surface | Tracing | Why it is a candidate |
-| --- | --- | --- | --- | --- |
-| **[Strands Agents](https://strandsagents.com/latest/)** | AWS | `strands-agents` | **native OpenTelemetry** | Open-source agent toolkit with a documented `[otel]` extra -- the shortest path of the lot. |
-| **[Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)** | AWS | `bedrock-agentcore` | **OTel-compatible** | Runtime, memory, gateway and observability for agents in production; its telemetry is documented as OTel-compatible. |
-| **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)** | Anthropic | `claude-agent-sdk` | OpenTelemetry, traces in beta | Renamed from the Claude Code SDK. Tracing is opt-in and still beta, which bounds what a measurement could claim. |
-| **[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/)** | Microsoft | `azure-ai-projects`, `azure-ai-agents` | OpenTelemetry | Renamed from Azure AI Foundry, itself renamed from Azure AI Studio. Its Agent Service carries its own tracing surface. |
-| **[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)** | Google Cloud | no single package -- built with ADK | partial | Renamed from Vertex AI: Agent Builder became Agent Platform, Agent Engine became Agent Runtime. The platform changed name, not the kit. |
-| **[Microsoft Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/)** | Microsoft | **no Python SDK** | none of its own | Low-code authoring, not a library. Reaching it would need a different attachment point entirely -- which is exactly why it is listed and not scheduled. |
-
-**Four of these six emit OpenTelemetry**, and [`otel-neomundi`](integrations/otel/) already measures OpenTelemetry GenAI spans: for these hosts the work is qualification on the existing mechanism.
-
-Names are the **vendor's current** names.
-
-
-## Archived
-
-Nothing is ever deleted: **evidence has to outlive the code it attests.** Archived integrations keep their proofs and their limitations.
-
-_All integrations are active._
-
-
-## Machine-readable index
-
-[`registry.json`](registry.json) carries the whole catalogue, assembled from the `INTEGRATION.yaml` files. It is the source for the badges and for any future site.
+[Verify sample evidence](CATALOG.md#verification) · [Use cases](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md) · [Candidates and archives](CATALOG.md#candidates) · [JSON registry](registry.json)
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE) applies to the repository. The [n8n connector](integrations/n8n/LICENSE) uses MIT.

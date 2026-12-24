@@ -73,7 +73,15 @@ def _value_summary(value: dict, *, fr: bool) -> str:
 def _row(integration: Integration, *, fr: bool) -> str:
     data = integration.data
     maturity_text, _ = MATURITY_STYLE.get(integration.maturity, (integration.maturity, "9ca3af"))
-    adds = _value_summary(data.get("value") or {}, fr=fr).replace("\n", " ")
+    if fr:
+        maturity_text = {
+            "experimental": "expérimental",
+            "beta": "bêta",
+            "maintained": "maintenu",
+            "deprecated": "obsolète",
+            "archived": "archivé",
+        }.get(integration.maturity, maturity_text)
+    guide = "README_FR.md" if fr else "README.md"
     package = integration.package_name or "—"
     # A reader who sees a package name wants the index page, not a grep.
     # Link it only where the declared version is actually installable --
@@ -86,18 +94,11 @@ def _row(integration: Integration, *, fr: bool) -> str:
     if integration.published_on == "npm":
         url = N8N_NPM if integration.slug == "n8n" else data["package"]["npm_url"]
         cell = f"[`{package}`]({url})"
-    published = (
-        "PyPI"
-        if integration.published_on == "pypi"
-        else ("npm" if integration.published_on == "npm" else ("dépôt" if fr else "repo"))
-    )
+    if not integration.is_published:
+        cell = "Dépôt" if fr else "Repository"
     return (
-        f"| **[{integration.name}]({integration.rel_dir}/)** "
-        f"| {cell} "
-        f"| {published} "
-        f"| {maturity_text} "
-        f"| **{integration.evidence_level.upper()}** "
-        f"| {adds} |"
+        f"| [{integration.name}]({integration.rel_dir}/{guide}) "
+        f"| {cell} | {maturity_text} | **{integration.evidence_level.upper()}** |"
     )
 
 
@@ -105,13 +106,11 @@ def _table(integrations: list[Integration], *, fr: bool) -> str:
     if not integrations:
         return "_Aucune pour l'instant._" if fr else "_None yet._"
     head = (
-        "| Intégration | Paquet | Distribué par | Maturité | Preuve | Ce que NeoMundi ajoute |"
+        "| Guide | Installation | Maturité | Preuve |"
         if fr
-        else "| Integration | Package | Distributed via | Maturity | Evidence | What NeoMundi adds |"
+        else "| Guide | Install from | Maturity | Evidence |"
     )
-    return "\n".join(
-        [head, "| --- | --- | --- | --- | --- | --- |"] + [_row(i, fr=fr) for i in integrations]
-    )
+    return "\n".join([head, "| --- | --- | --- | --- |"] + [_row(i, fr=fr) for i in integrations])
 
 
 # -------------------------------------------------------- compatibilities
@@ -150,6 +149,12 @@ def _compat_row(host: Integration, compat: dict, *, fr: bool, anchor_prefix: str
     benefit = _first_sentence(str(compat.get("benefit_fr" if fr else "benefit", "")))
     anchor = _compat_anchor(f"{compat['name']} ({host.name})")
     host_anchor = host.name.lower().replace(" ", "-").replace(".", "")
+    if anchor_prefix:
+        return (
+            f"| [{compat['name']}]({anchor_prefix}#{anchor}) "
+            f"| [{host.name}]({anchor_prefix}#{host_anchor}) "
+            f"| **{compat['evidence_level'].upper()}** | {status_text} |"
+        )
     return (
         f"| **[{compat['name']}]({anchor_prefix}#{anchor})** "
         f"| {compat['category']} "
@@ -228,17 +233,13 @@ def _compat_table(active: list[Integration], *, fr: bool, anchor_prefix: str = "
     if not pairs:
         body = "_Aucune pour l'instant._" if fr else "_None yet._"
         return f"{title}\n\n{body}\n\n---\n"
-    # 🔴 "further down" / "plus bas" is only true on the catalogue's OWN page:
-    # embedded in README, the detail entry lives in another file entirely.
-    entry_location = (
-        "dans le catalogue détaillé"
-        if (fr and anchor_prefix)
-        else "plus bas"
-        if fr
-        else "in the full catalogue"
-        if anchor_prefix
-        else "further down"
-    )
+    if anchor_prefix:
+        head = "| Outil | Via | Preuve | Statut |" if fr else "| Tool | Via | Evidence | Status |"
+        return "\n".join(
+            [title, "", head, "| --- | --- | --- | --- |"]
+            + [_compat_row(i, c, fr=fr, anchor_prefix=anchor_prefix) for i, c in pairs]
+        )
+    entry_location = "plus bas" if fr else "further down"
     intro = (
         "**Une compatibilité obtenue en réutilisant un connecteur existant étend "
         "une intégration éprouvée à un nouvel outil, sans paquet supplémentaire à "
@@ -333,22 +334,6 @@ _VERIFICATION_FR = "## Vérifiez vous-même un Evidence Pack publié — sans cl
 # --------------------------------------------------------------------- README
 
 
-def _n8n_start(active: list[Integration], *, fr: bool) -> str:
-    node = next((i for i in active if i.slug == "n8n" and i.published_on == "npm"), None)
-    if not node:
-        return ""
-    link = f"[`{node.package_name}`]({N8N_NPM})"
-    if fr:
-        return (
-            f"**n8n auto-hébergé** · Installez {link} depuis **Settings → Community nodes**. "
-            f"[Essayer sans clé]({N8N_REPO}#first-run-without-a-key)\n\n"
-        )
-    return (
-        f"**Self-hosted n8n** · Install {link} from **Settings → Community nodes**. "
-        f"[Try it without a key]({N8N_REPO}#first-run-without-a-key)\n\n"
-    )
-
-
 def render_readme(active: list[Integration], archived: list[Integration], *, fr: bool) -> str:
     if fr:
         return f"""{MARK}
@@ -358,63 +343,42 @@ def render_readme(active: list[Integration], archived: list[Integration], *, fr:
 
 # NeoMundi Integrations
 
-Ajoutez une mesure signée et vérifiable de façon indépendante aux outils IA que vous utilisez déjà — {len(active)} intégrations, chacune avec un niveau de preuve calculé par la CI.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi {len(active)} connecteurs ou essayez un exemple hors ligne.
 
-{_n8n_start(active, fr=True)}[![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
+[Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
-[Guide de démarrage](GETTING_STARTED.md) · [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
-
+[![Créer une clé API — 500 observations offertes](https://img.shields.io/static/v1?label=API&message=500%20observations%20offertes&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
 [![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
 </div>
 
----
-
-{_VERIFICATION_FR}
----
+{_render_quickstart(active, fr=True)}
+Une mesure envoyée à l’API consomme une observation. Le [guide de démarrage (en anglais)](GETTING_STARTED.md) détaille les essais réalisés, les étapes qui nécessitent une clé et leurs limites.
 
 ## Intégrations disponibles — connecteurs autonomes
+
+Ouvrez le guide de votre outil pour trouver un exemple, les données requises et les limites du connecteur.
 
 {_table(active, fr=True)}
 
 {_compat_table(active, fr=True, anchor_prefix="CATALOG_FR.md")}
 
-{_render_quickstart(active, fr=True)}
+Ces outils utilisent un connecteur existant. Chaque lien précise la méthode et les essais réalisés.
 
 ## Maturité et niveau de preuve
 
-Deux axes distincts, parce qu'ils répondent à deux questions différentes.
+La maturité décrit le cycle de vie du paquet. Le niveau de preuve indique ce qui a été testé, sans garantir l’adéquation à votre production.
 
-**Maturité** est le cycle de vie du paquet : `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
+- **E0** · Connecteur initial sans résultat probant.
+- **E1** · Tests hors ligne réussis sur plusieurs plateformes.
+- **E2** · Exécution réelle documentée dans le dépôt et contrôlée en intégration continue.
+- **E3** · Reproduction indépendante par un tiers, avec référence.
 
-**Le niveau de preuve est calculé par la CI.** Chaque intégration en **E2** porte sous `evidence/` une preuve d'exécution réelle que la CI ouvre, lit et confronte à ce que l'intégration affirme, à chaque pull request.
-
-| Niveau | Ce qu'il exige |
-| --- | --- |
-| **E0** | Intégration amorcée |
-| **E1** | Tests hors ligne verts, sur plusieurs plateformes |
-| **E2** | + exécution réelle contre la production, preuve versionnée |
-| **E3** | + reproduite par un tiers indépendant, référence citable |
-
-L'échelle est celle de [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG_FR.md), partagée par tout l'écosystème NeoMundi.
-
-## Ce que chaque intégration promet
-
-Un squelette identique pour toutes, vérifié par `tools/check_conformance.py` : un README bilingue, un périmètre documenté (`LIMITATIONS.md`), un dossier de valeur, un notebook reproductible, des exemples exécutables, des tests hors ligne et, dès E2, des preuves d'exécution versionnées.
-
-**Chaque observation soumise est une mesure**, décomptée de votre allocation — 500 observations offertes avec chaque nouvelle clé. La section coût de chaque intégration vous aide à dimensionner une application à fort trafic.
-
-{_render_roadmap(fr=True)}
-
-{_render_archived(archived, fr=True)}
-
-## Index lisible par machine
-
-[`registry.json`](registry.json) porte le catalogue complet, assemblé depuis les fichiers `INTEGRATION.yaml`. C'est la source des badges et de toute vitrine future.
+[Vérifier un exemple de preuve](CATALOG_FR.md#verification) · [Cas d’usage](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md) · [Candidats et archives](CATALOG_FR.md#candidates) · [Registre JSON](registry.json)
 
 ## Licence
 
-Apache-2.0. Voir [LICENSE](LICENSE).
+[Apache-2.0](LICENSE) pour le dépôt. Le [connecteur n8n](integrations/n8n/LICENSE) est sous licence MIT.
 """
 
     return f"""{MARK}
@@ -424,63 +388,42 @@ Apache-2.0. Voir [LICENSE](LICENSE).
 
 # NeoMundi Integrations
 
-Add signed, independently verifiable measurement to the AI stack you already run — {len(active)} integrations, each with an evidence level computed by CI.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from {len(active)} connectors or start with an offline example.
 
-{_n8n_start(active, fr=False)}[![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
+[Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
-[Getting started](GETTING_STARTED.md) · [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
-
-[![Intégration continue / CI](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
+[![Get an API key — 500 free observations](https://img.shields.io/static/v1?label=API&message=500%20free%20observations&color=1d4ed8&style=flat)](https://controltower.neomundi.io/welcome)
+[![Continuous integration](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml/badge.svg)](https://github.com/neomundi-io/neomundi-integrations/actions/workflows/ci.yml)
 
 </div>
 
----
-
-{_VERIFICATION_EN}
----
+{_render_quickstart(active, fr=False)}
+Each measurement sent to the API uses one observation. The [getting started guide](GETTING_STARTED.md) documents the tests, the steps that need a key and their limits.
 
 ## Available integrations — autonomous connectors
+
+Open your tool’s guide for an example, the data it needs and the limits of the connector.
 
 {_table(active, fr=False)}
 
 {_compat_table(active, fr=False, anchor_prefix="CATALOG.md")}
 
-{_render_quickstart(active, fr=False)}
+These tools use an existing connector. Follow each link for the method and test results.
 
 ## Maturity and evidence level
 
-Two separate axes, because they answer two different questions.
+Maturity describes the package lifecycle. The evidence level records what was tested. Assess suitability for your production environment separately.
 
-**Maturity** is the package lifecycle: `experimental` → `beta` → `stable` → `maintained` → `deprecated` → `archived`.
+- **E0** · Connector scaffold with no evidence yet.
+- **E1** · Offline tests passed across platforms.
+- **E2** · A real execution with evidence committed to the repository and checked by CI.
+- **E3** · Independent reproduction with a citable reference.
 
-**The evidence level is computed by CI.** Every **E2** integration carries a proof of real execution under `evidence/`, which CI opens, reads and checks against what the integration states, on every pull request.
-
-| Level | What it requires |
-| --- | --- |
-| **E0** | Integration scaffolded |
-| **E1** | Offline tests, green across platforms |
-| **E2** | Plus real execution against production, proof committed |
-| **E3** | Plus independently reproduced by a third party, citable reference |
-
-The scale is the one from [`neomundi-use-cases`](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md), shared across the NeoMundi ecosystem.
-
-## What every integration promises
-
-The same skeleton throughout, enforced by `tools/check_conformance.py`: a bilingual README, a documented scope (`LIMITATIONS.md`), a value and ROI note, a reproducible notebook, runnable examples, offline tests, and — from E2 — committed execution proofs.
-
-**Every submitted observation is one measurement**, counted against your allowance — 500 free observations with every new key. Each integration's cost section helps you size it for a busy application.
-
-{_render_roadmap(fr=False)}
-
-{_render_archived(archived, fr=False)}
-
-## Machine-readable index
-
-[`registry.json`](registry.json) carries the whole catalogue, assembled from the `INTEGRATION.yaml` files. It is the source for the badges and for any future site.
+[Verify sample evidence](CATALOG.md#verification) · [Use cases](https://github.com/neomundi-io/neomundi-use-cases/blob/main/CATALOG.md) · [Candidates and archives](CATALOG.md#candidates) · [JSON registry](registry.json)
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE) applies to the repository. The [n8n connector](integrations/n8n/LICENSE) uses MIT.
 """
 
 
@@ -514,19 +457,26 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
         if fr:
             return (
                 "## Essayer n8n sans clé API\n\n"
-                f"1. [Installez NeoMundi]({N8N_REPO}#install-on-self-hosted-n8n) sur votre instance n8n.\n"
-                f"2. [Téléchargez le fichier JSON]({example}) et choisissez **Import from File**.\n"
-                "3. Cliquez sur **Execute workflow** et ouvrez **NeoMundi**. "
-                "Vous verrez **5 jetons fictifs** et `not_submitted_local_only`. "
-                "**Submit** reste désactivé.\n"
+                "1. Sur n8n auto-hébergé, ouvrez **Settings → Community nodes → Install** "
+                f"et installez [`{first.package_name}`]({N8N_NPM}).\n"
+                f"2. [Ouvrez l’exemple JSON]({example}), choisissez **Download raw file** "
+                "puis **Import from File** dans n8n.\n"
+                "3. Laissez **Submit** désactivé. Cliquez sur **Execute workflow** puis ouvrez "
+                "**NeoMundi**.\n\n"
+                "Vous obtenez **5 jetons fictifs** (2 en entrée, 3 en sortie) et "
+                "`not_submitted_local_only`. Cet exemple ne transmet aucune donnée à l’API "
+                f"et ne crée aucune preuve signée. [Guide n8n]({N8N_REPO}/blob/main/README_FR.md#premier-essai-sans-clé)\n"
             )
         return (
             "## Try n8n without an API key\n\n"
-            f"1. [Install NeoMundi]({N8N_REPO}#install-on-self-hosted-n8n) on your self-hosted n8n instance.\n"
-            f"2. [Download the JSON file]({example}) and select **Import from File**.\n"
-            "3. Click **Execute workflow** and open **NeoMundi**. "
-            "You should see **5 simulated tokens** and `not_submitted_local_only`. "
-            "**Submit** stays off.\n"
+            "1. On self-hosted n8n, open **Settings → Community nodes → Install** and install "
+            f"[`{first.package_name}`]({N8N_NPM}).\n"
+            f"2. [Open the example JSON]({example}), choose **Download raw file**, then "
+            "**Import from File** in n8n.\n"
+            "3. Leave **Submit** off. Click **Execute workflow** and open **NeoMundi**.\n\n"
+            "Expect **5 simulated tokens** (2 input, 3 output) and `not_submitted_local_only`. "
+            "The example sends nothing to the API and creates no signed evidence. "
+            f"[n8n guide]({N8N_REPO}#first-run-without-a-key)\n"
         )
     snippet = (first.data.get("entrypoint") or {}).get("snippet", "").rstrip()
     title = "## Démarrer en trois lignes" if fr else "## Start in three lines"
@@ -932,7 +882,7 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
 
 {GUIDE_FR if fr else GUIDE_EN}
 
-{"**Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n est pas une recommandation générale de la technologie hôte, ni une garantie de production." if fr else "**Technical register.** Every row is bounded to what was actually verified, on the date given. An evidence level is not a general endorsement of the host technology, nor a production-readiness guarantee."}
+{"**Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n’est pas une recommandation générale de la technologie hôte, ni une garantie de production." if fr else "**Technical register.** Every row is bounded to what was actually verified, on the date given. An evidence level is not a general endorsement of the host technology, nor a production-readiness guarantee."}
 
 ---
 """
@@ -947,10 +897,27 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
     for integration in active + archived:
         sections.append(_catalog_entry(integration, fr=fr))
 
+    levels_fr = {
+        "e0": "aucun résultat probant à ce stade",
+        "e1": "tests hors ligne réussis sur plusieurs plateformes",
+        "e2": "exécution réelle en production et preuve versionnée",
+        "e3": "reproduction indépendante par un tiers",
+    }
     sections.append(
         f"\n## {'Niveaux de preuve' if fr else 'Evidence levels'}\n\n"
-        + "\n".join(f"- **{k.upper()}** — {v}" for k, v in EVIDENCE_LEVELS.items())
+        + "\n".join(
+            f"- **{k.upper()}** — {levels_fr[k] if fr else v}" for k, v in EVIDENCE_LEVELS.items()
+        )
         + "\n"
+    )
+    sections.extend(
+        [
+            '\n<a id="verification"></a>\n',
+            _VERIFICATION_FR if fr else _VERIFICATION_EN,
+            '\n<a id="candidates"></a>\n',
+            _render_roadmap(fr=fr),
+            _render_archived(archived, fr=fr),
+        ]
     )
     return "\n".join(sections)
 
@@ -980,7 +947,12 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
             else " (historical release in this repository)"
         )
         guide = "Guide actuel" if fr else "Current guide"
-        install = f"[`{integration.package_name}`]({N8N_NPM}) · [{guide}]({N8N_REPO}#install-on-self-hosted-n8n)"
+        destination = (
+            f"{N8N_REPO}/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé"
+            if fr
+            else f"{N8N_REPO}#install-on-self-hosted-n8n"
+        )
+        install = f"[`{integration.package_name}`]({N8N_NPM}) · [{guide}]({destination})"
     elif integration.published_on == "npm":
         install = f"`npm install --legacy-peer-deps --ignore-scripts {integration.package_name}@{version}`"
     lines = [f"\n## {integration.name}{state}\n"]
