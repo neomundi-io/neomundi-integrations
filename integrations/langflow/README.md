@@ -89,8 +89,8 @@ not self-service today.
 
 ## What it costs
 
-**Every submitted measurement is billed** (0.030 CHF on the minimal tier). There
-is no trace-only route. No key, Send off, a run outside the sample, or a refusal:
+**Submitted measurements count toward your account usage.**
+Billing follows your plan. There is no trace-only route. No key, Send off, a run outside the sample, or a refusal:
 nothing is sent and nothing is billed.
 
 ## Privacy

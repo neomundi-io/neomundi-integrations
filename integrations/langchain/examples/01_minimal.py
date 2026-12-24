@@ -5,7 +5,7 @@ Run it for free first -- `submit=False` opens no socket:
 
     python examples/01_minimal.py --dry-run
 
-Then, with a real key, measure for real (0.030 CHF per observation):
+With a key, submitted observations count toward your account usage.
 
     export NEOMUNDI_API_KEY=ct_live_...
     python examples/01_minimal.py

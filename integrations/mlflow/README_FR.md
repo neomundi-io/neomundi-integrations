@@ -18,7 +18,7 @@
 > vrai `mlflow.openai.autolog()` contre le `/v1` compatible OpenAI d'un
 > Ollama local, ont été mesurés sur le compte de vérification du service
 > le 2026-11-26 et relus depuis l'API comme persistés : 4/4,
-> `measurement_version` 3.5.0 servie, 0,12 CHF. Deux autres phases ont été
+> `measurement_version` 3.5.0 servie. Deux autres phases ont été
 > refusées sur des spans réels et n'ont rien facturé : un flux sans usage,
 > et un span portant un compte d'origine inconnue. Preuve :
 > [`evidence/e2_qualification_20261126T165539Z.json`](evidence/e2_qualification_20261126T165539Z.json). Voir [LIMITATIONS.md §8](LIMITATIONS.md#8-evidence-level-e2-one-writer-one-provider).
@@ -225,8 +225,8 @@ sur un vrai span MLflow.
 
 ## Ce que ça coûte
 
-🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
-TIER_03). Une observation par appel de modèle mesuré. Les spans agrégats
+🔴 **Chaque observation soumise est décomptée selon les conditions de votre offre.**
+Une observation par appel de modèle mesuré. Les spans agrégats
 ne sont jamais facturés, donc un run d'agent sous `mlflow.openai.autolog()`
 n'est pas compté deux fois. `sample_rate` (par défaut `1.0`) est
 déterministe dans l'identifiant de span. **Coupe-circuit :**

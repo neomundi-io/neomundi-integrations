@@ -27,7 +27,8 @@ n'a été envoyé.
 
 ## Ce que ça coûte
 
-Chaque mesure soumise est facturée (0,030 CHF au palier minimal). Sans clé, avec
+Chaque mesure soumise est décomptée selon les conditions de votre offre.
+Sans clé, avec
 *Submit* éteint, hors échantillon, ou quand un décompte manque, rien n'est envoyé
 ni facturé. Le décompte n'est **jamais estimé** par le plugin — mais Dify peut,
 lui, transmettre une estimation : voir [LIMITATIONS.md](LIMITATIONS.md), point 2.

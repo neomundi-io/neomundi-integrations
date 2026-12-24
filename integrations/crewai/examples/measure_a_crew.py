@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mesurer un equipage CrewAI -- **sans cle, sans socket, 0,00 CHF**.
+"""Mesurer un equipage CrewAI -- **sans cle, sans socket, sans frais**.
 
 🔴 `submit=False` : chaque controle tourne localement et **aucun socket n'est
 ouvert**. Le statut rendu sera `not_submitted_local_only`, ce qui est le

@@ -125,7 +125,7 @@ latency stay.
 verification account: two Chat Completions inside an application span, one
 Responses API call, and one stream with `stream_options.include_usage`.
 Re-read by `request_id`: 4/4 persisted, served `measurement_version`
-3.5.0, 0.12 CHF ([`evidence/e2_qualification_20261126T165539Z.json`](evidence/e2_qualification_20261126T165539Z.json)).
+3.5.0 ([`evidence/e2_qualification_20261126T165539Z.json`](evidence/e2_qualification_20261126T165539Z.json)).
 
 The assumption this section used to list as unverified is now measured:
 Ollama honours `stream_options.include_usage`. The stream with it produced

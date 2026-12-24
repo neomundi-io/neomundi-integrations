@@ -18,7 +18,7 @@
 > `mlflow.openai.autolog()` against a local Ollama's OpenAI-compatible
 > `/v1` were measured on the service verification account on 2026-11-26
 > and re-read from the API as persisted: 4/4, served
-> `measurement_version` 3.5.0, 0.12 CHF. Two more phases were refused on
+> `measurement_version` 3.5.0. Two more phases were refused on
 > real spans and billed nothing: a stream without usage, and a span
 > carrying a count of unknown origin. Proof: [`evidence/e2_qualification_20261126T165539Z.json`](evidence/e2_qualification_20261126T165539Z.json). See
 > [LIMITATIONS.md §8](LIMITATIONS.md#8-evidence-level-e2-one-writer-one-provider).
@@ -220,8 +220,8 @@ shows each refusal on a real MLflow span.
 
 ## What it costs
 
-🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
-TIER_03). One observation per measured model call. Aggregate spans are
+🔴 **Submitted observations count toward account usage.** Billing follows your plan.
+One observation per measured model call. Aggregate spans are
 never billed, so an agent run under `mlflow.openai.autolog()` is not
 counted twice. `sample_rate` (default `1.0`) is deterministic in the span
 id. **Kill switch:** `processor.sample_rate = 0.0`, immediate. Installing a

@@ -32,8 +32,7 @@ classes d'événements sont **injectés**.
 La chaîne a par ailleurs tourné **de bout en bout** contre `crewai 1.15.45`,
 avec un **bouchon local** et de **vrais appels HTTP**.
 
-> 🔴 **Un bouchon n'est pas un fournisseur.** `real_observations: 0`,
-> `cost_chf: 0.0`.
+> 🔴 **Un bouchon n'est pas un fournisseur.** `real_observations: 0`.
 
 ## 2. Les six choses que ce paquet n'établit pas
 

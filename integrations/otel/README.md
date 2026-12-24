@@ -328,8 +328,8 @@ python examples/07_semantic_kernel_recipe.py # exit 0 = A refuses honestly, B me
 
 ## What it costs
 
-🔴 **Every submitted observation is a billed measurement** (0.030 CHF on
-TIER_03). A span alone is never billed; only an interaction with a declared
+🔴 **Submitted observations count toward account usage.** Billing follows your plan.
+A span alone is never billed; only an interaction with a declared
 count. `sample_rate` (default `1.0`) is deterministic in the trace id.
 **Kill switch:** `processor.sample_rate = 0.0`, immediate.
 
@@ -338,7 +338,7 @@ count. `sample_rate` (default `1.0`) is deterministic in the trace id.
 | | |
 |---|---|
 | Offline test suite | 109 tests, green on Python 3.12 / Linux locally (the ValidMind and Credo AI recipe tests skip where their SDK is absent, CI included); CI runs 3.11–3.13 on Linux, macOS, Windows |
-| Real execution | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-11-26) |
+| Real execution | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0` (2026-11-26) |
 | Maturity | beta |
 
 Read [LIMITATIONS.md](LIMITATIONS.md) before drawing a conclusion from any score.

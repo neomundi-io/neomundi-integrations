@@ -18,7 +18,7 @@
 > d'`Agent`, par le vrai `Runner` sur `OpenAIResponsesModel` contre le
 > `/v1/responses` d'un Ollama local, ont été mesurés sur le compte de
 > vérification du service le 2026-11-26 et relus depuis l'API comme
-> persistés : 4/4, `measurement_version` 3.5.0 servie, 0,12 CHF. Une
+> persistés : 4/4, `measurement_version` 3.5.0 servie. Une
 > exécution avec outil a produit deux appels de modèle, mesurés tous les
 > deux. Preuve : [`evidence/e2_qualification_20261126T140137Z.json`](evidence/e2_qualification_20261126T140137Z.json). Voir
 > [LIMITATIONS.md §9](LIMITATIONS.md#9-evidence-level-e2-on-the-responses-route).
@@ -220,10 +220,10 @@ sur une exécution réelle.
 
 ## Ce que ça coûte
 
-🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
-TIER_03). **Une exécution d'agent est facturée une fois par appel de
-modèle** : une exécution qui appelle un outil fait deux appels et coûte
-deux observations. `sample_rate` (par défaut `1.0`) est déterministe sur
+🔴 **Chaque observation soumise est décomptée selon les conditions de votre offre.**
+**Chaque appel de modèle soumis compte séparément.** Si l’agent appelle
+le modèle avant et après un outil, soumettre les deux appels produit deux
+observations. `sample_rate` (par défaut `1.0`) est déterministe sur
 l'identifiant du span. **Coupe-circuit :** `processor.sample_rate = 0.0`,
 immédiat. Installer un second processeur retire le premier : relancer une
 cellule de notebook ne facture pas deux fois.

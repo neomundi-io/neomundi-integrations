@@ -9,7 +9,7 @@
 
 🟢 **Executed 2026-12-08** in a self-hosted n8n **2.50.5** (official image),
 local model `qwen2.5:0.5b` served by Ollama, **synthetic data**, **no
-NeoMundi key**, **CHF 0.00**. Replayed twice, identical verdicts.
+NeoMundi key**, **no charge**. Replayed twice, identical verdicts.
 
 ## 1. The control
 
@@ -59,9 +59,9 @@ no `request_id`, no RGC contract, no signature — the demo stops at the
 **signal** stage, by design. The manifest travels with the files and proves
 internal consistency only; the external anchor is the public git commit. The
 tarball build is **not** byte-reproducible (two builds, two digests); the source
-is identified by the commit. The smallest step to the full path: replay
-branch A with **Submit on**, on the service account, ≤ 3 observations
-(≤ CHF 0.09).
+is identified by the commit. To test the full path, verify the service
+account and its budget first. Then replay branch A with **Submit on**
+for at most three observations.
 
 ## 4. Five-minute script and first-meeting comparison
 

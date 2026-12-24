@@ -110,7 +110,7 @@ halves were proven:
 
 - two real measurements through `client.trace()`, each inside a real
   Langfuse observation, both serving `measurement_version 3.5.0` and both
-  **re-read from the NeoMundi API** as persisted — 0.06 CHF;
+  **re-read from the NeoMundi API** as persisted.
 - **all six scores re-read from the Langfuse server** on both traces: the
   five numeric signals and the categorical summary.
 

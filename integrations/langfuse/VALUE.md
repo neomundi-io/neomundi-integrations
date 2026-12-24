@@ -52,14 +52,13 @@ NeoMundi does — it makes them findable from the tool engineers use.
 
 | Item | Amount |
 |---|---|
-| Measurement, TIER_03 | 0.030 CHF per submitted observation |
+| NeoMundi usage | One measurement per submitted observation, under your account terms |
 | This bridge | free, Apache-2.0, bills nothing itself |
 | Langfuse scores | whatever your Langfuse plan charges for ingestion; six scores per measurement |
 
-**Sampling is the whole cost story, and it happens upstream.** An
-application making 10 000 LLM calls a day and measuring 1 in 20 submits
-500 observations, 15 CHF a day, about 450 CHF a month. The bridge adds six
-Langfuse scores to each of those 500 traces, and nothing to the other 9 500.
+**Set the sampling rate upstream.** For 10,000 eligible calls a day,
+measuring one in twenty gives about 500 observations. The bridge adds six
+Langfuse scores to each measured trace and none to the remaining traces.
 
 Worth it for a team that already decided to measure and wants the result
 where it works. Not worth it on its own: without a NeoMundi measurement

@@ -296,23 +296,22 @@ declares a stop condition, both lanes isolated by `measurementContextId`, and
 
 ## 7. Cost
 
-| | |
+| Workflow setting | Effect on usage |
 | --- | --- |
-| A refusal | **0.00** — no socket opens |
-| Submit off | **0.00** — no credential needed |
-| A submitted observation | **0.030 CHF** |
-| `Observe Governed Generation`, Run Generation **off** | **0.00** — no socket, and no provider key needed |
-| `Observe Governed Generation`, Run Generation **on** | your provider's generation **plus** 0.030 CHF |
-| …stopped early by your condition | your provider still bills what it generated; **no observation is persisted**, so there is nothing to re-read |
+| A refusal | No submission |
+| Submit off | No submission or credential required |
+| A submitted observation | One measurement under your NeoMundi account terms |
+| `Observe Governed Generation`, Run Generation **off** | No network request or provider key required |
+| `Observe Governed Generation`, Run Generation **on** | The provider bills generation separately from the NeoMundi measurement |
+| Early stop triggered by your condition | The provider may charge for generated output. No observation is persisted for later review. |
 
-There is no trace-only route on the API: a submitted observation *is* a
-billed measurement.
+The API has no trace-only route. Check your account terms before enabling submission.
 
 ## 8. Status
 
 | | |
 | --- | --- |
-| Evidence level | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0`, 0.12 CHF (2026-12-01) |
+| Evidence level | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0` (2026-12-01) |
 | Maturity | experimental |
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
 | Node | ≥ 20.19 |

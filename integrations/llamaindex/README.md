@@ -98,7 +98,7 @@ span of the call, so every LLM call of one query is in or out together.
 | | |
 |---|---|
 | Offline test suite | 55 tests, green on Python 3.11–3.13 in CI; run by hand on `llama-index-core` 0.12.0 and 0.14.26 |
-| Real execution | E2: 3 real calls (local Ollama model through `OpenAILike`), 3/3 re-read as persisted, 0.09 CHF |
+| Real execution | E2: 3 real calls (local Ollama model through `OpenAILike`), 3/3 re-read as persisted |
 | Maturity | experimental |
 
 Read [LIMITATIONS.md](LIMITATIONS.md) before drawing a conclusion from any score.

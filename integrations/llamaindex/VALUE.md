@@ -40,14 +40,12 @@ make a system compliant; they are the part that cannot be produced afterwards.
 
 | Item | Amount |
 |---|---|
-| Measurement, TIER_03 | 0.030 CHF per submitted observation |
+| NeoMundi usage | One measurement per submitted observation, under your account terms |
 | This package | free, Apache-2.0 |
 
-**Sampling is the whole cost story.** 5,000 queries a day, one LLM call each,
-at `sample_rate=0.1`: 500 measurements a day, 15 CHF a day, about 450 CHF a
-month. At `1.0` it would be ten times that. Worth it where a behavioural
-regression or an unanswerable audit costs more; not worth it for a prototype
-— use it with no client, free, until then.
+For 5,000 queries a day with one eligible model call each, expect about
+500 observations at `sample_rate=0.1` and 5,000 at `1.0`. Run the integration
+without a client first to check the workflow without submitting measurements.
 
 ## 5. What would make this more valuable
 

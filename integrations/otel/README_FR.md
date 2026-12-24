@@ -342,8 +342,8 @@ python examples/07_semantic_kernel_recipe.py # sortie 0 = A refuse honnêtement,
 
 ## Ce que ça coûte
 
-🔴 **Chaque observation soumise est une mesure facturée** (0,030 CHF en
-TIER_03). Un span seul n'est jamais facturé ; seule une interaction avec un
+🔴 **Chaque observation soumise est décomptée selon les conditions de votre offre.**
+Un span seul n'est jamais facturé ; seule une interaction avec un
 décompte déclaré l'est. `sample_rate` (par défaut `1.0`) est déterministe
 dans l'identifiant de trace. **Coupe-circuit :** `processor.sample_rate =
 0.0`, immédiat.
@@ -353,7 +353,7 @@ dans l'identifiant de trace. **Coupe-circuit :** `processor.sample_rate =
 | | |
 |---|---|
 | Suite hors ligne | 109 tests, verts en Python 3.12 / Linux en local (les tests des recettes ValidMind et Credo AI sont sautés sans leur SDK, CI comprise) ; la CI couvre 3.11–3.13 sur Linux, macOS, Windows |
-| Exécution réelle | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0`, 0,12 CHF (2026-11-26) |
+| Exécution réelle | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0` (2026-11-26) |
 | Maturité | beta |
 
 Lire [LIMITATIONS.md](LIMITATIONS.md) avant de tirer une conclusion d'un score.

@@ -163,7 +163,7 @@ alone — which is all this integration needs — avoids it.
 
 ## 10. Evidence level: E2 — and what it does not cover
 
-**E2 at 0.1.0**, established 2026-11-27 for **0.06 CHF**:
+**E2 at 0.1.0**, established 2026-11-27.
 
 | | |
 |---|---|

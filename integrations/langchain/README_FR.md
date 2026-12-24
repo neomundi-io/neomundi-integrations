@@ -170,11 +170,11 @@ for resultat in handler.outcomes:
 
 ## Ce que cela coûte
 
-🔴 **Chaque observation soumise est une mesure facturée.** Il n'existe aucune route de traçage seul : refermer une mesure émet `POST /v1/govern`.
+🔴 **Chaque observation soumise est décomptée selon les conditions de votre offre.** Clore une mesure envoie `POST /v1/govern`. Il n’existe aucune route de traçage seul.
 
-Avec `sample_rate=1.0` par défaut, **chaque appel LLM de votre application est facturé.** Sur un compte TIER_03, cela représente 0,030 CHF par appel. Une application servant 10 000 appels par jour en facturerait 10 000.
+Avec la valeur par défaut `sample_rate=1.0`, 10 000 appels admissibles peuvent produire 10 000 observations.
 
-L'échantillonnage est donc un contrôle de premier plan, pas un détail :
+Pour mesurer environ un appel sur vingt, choisissez le taux à la création du gestionnaire.
 
 ```python
 # Mesurer un appel sur vingt.
@@ -183,7 +183,7 @@ handler = NeoMundiCallbackHandler(..., sample_rate=0.05)
 
 La décision est **déterministe selon l'identifiant d'exécution** : un échantillon est reproductible, et non un tirage que l'on ne peut pas rejouer. `sample_rate=0.0` n'ouvre aucune socket, ce qui en fait un véritable coupe-circuit.
 
-`handler.submitted_count` dit combien d'observations ont réellement été facturées.
+`handler.submitted_count` indique combien d’observations ont été soumises.
 
 ## État réel, sans enjolivure
 

@@ -65,8 +65,9 @@ one-line text summary.
 
 ## What it costs
 
-**Every submitted measurement is billed** (0.030 CHF on the minimal tier). There
-is no trace-only route. Three controls keep the cost yours:
+**Submitted measurements count toward your account usage.**
+Billing follows your plan. There is no trace-only route. The following
+settings control what you submit.
 
 - **No key, or Submit off** → nothing leaves Dify, nothing is billed.
 - **Sample rate** → measure a share of runs. The choice is deterministic in the

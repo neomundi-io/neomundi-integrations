@@ -101,9 +101,8 @@ refusals:
 billing:
   metered: false
   note: >-
-    The bridge never contacts NeoMundi and bills nothing by itself. The
-    measurement it transports was billed when it was submitted, at 0.030
-    CHF per observation, by whatever produced it.
+    The bridge never contacts NeoMundi. Only the original submission
+    counts toward NeoMundi usage. Forwarding it adds no NeoMundi charge.
 
 
 # The developer journey, cell by cell, each with its qualification.

@@ -6,8 +6,8 @@
 and check that LangFlow's own folder loader builds it. On 2026-12-11, three
 real model calls (`ChatOpenAI` on a local Ollama server, `llama3.2:3b`) were
 made, timed and measured by the component, submitted through its own
-transport, and re-read as persisted at measurement version 3.8.0 (0.09 CHF,
-`evidence/`).
+transport, and re-read as persisted at measurement version 3.8.0
+(`evidence/`).
 
 **Not exercised: a LangFlow server.** The component ran in-process; no flow
 has yet run it inside LangFlow's server or desktop app.

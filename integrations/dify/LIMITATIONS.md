@@ -10,7 +10,7 @@ Each item was measured rather than assumed, on `dify_plugin` 0.11.1, on
 33 offline tests, and on 2026-12-11 three real model calls (local Ollama,
 `llama3.2:3b`, provider usage block) measured through the plugin's own tool
 class and transport, submitted to production and re-read as persisted at
-measurement version 3.8.0 (0.09 CHF, `evidence/`).
+measurement version 3.8.0 (`evidence/`).
 
 **Not exercised: a Dify server.** The tool class ran in its own process with
 `dify_plugin` 0.11.1's runtime objects, and the packaged plugin starts and

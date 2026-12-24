@@ -9,8 +9,8 @@ un releve de qualification, pas un echantillon.**
 
 **Le 2026-11-30**, un vrai `LlmAgent` ADK sur un vrai `InMemoryRunner`, a
 travers `LiteLlm` vers un Ollama local : **4 observations soumises, 4/4 relues
-comme persistees**, `measurement_version` 3.5.0, 0,12 CHF sur un plafond de
-1,20. Deux tours simples, puis un tour ou le modele a **demande un outil** et
+comme persistees**, `measurement_version` 3.5.0.
+Deux tours simples, puis un tour ou le modele a **demande un outil** et
 lu son resultat -- deux appels de modele, deux observations. `mailbox.refused`
 valait **0** : aucun tour n'a tourne non mesure.
 Preuve : [`evidence/e2_qualification_20261130T113205Z.json`](evidence/e2_qualification_20261130T113205Z.json).

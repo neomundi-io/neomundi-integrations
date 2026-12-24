@@ -46,15 +46,14 @@ pilot to run first.
 
 ## Cost
 
-| | |
+| Action | NeoMundi usage |
 | --- | --- |
-| A refusal | **0.00** — no socket opens |
-| Submit off | **0.00** — no credential required |
-| A submitted observation | **0.030 CHF** |
+| A refusal | No submission |
+| Submit off | No submission or credential required |
+| A submitted observation | One measurement under your account terms |
 
-There is no trace-only route: a submitted observation *is* a billed
-measurement. A workflow with several model calls bills once per measured
-call, so wire it where the answer matters rather than everywhere.
+A workflow can submit one observation per measured model call. Select the
+calls you want to monitor before enabling submission.
 
 ## What it is not worth, honestly
 
