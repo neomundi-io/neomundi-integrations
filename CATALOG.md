@@ -851,3 +851,83 @@
 - **E1** — offline tests, green across platforms
 - **E2** — plus real execution against production, proof committed
 - **E3** — plus independently reproduced by a third party
+
+
+<a id="verification"></a>
+
+## Verify a published Evidence Pack yourself — no key, no account, no cost
+
+Four public inputs, one command, a signed verdict. **Measured 2026-11-30 with the
+version the index serves (`0.4.2`), in a fresh virtual environment.** The same four
+steps run on the
+[demonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
+
+```sh
+pip install "neomundi-evidence-verify[attestations]"
+
+# the four inputs, all public -- the trust store and the key ring come from outside the pack
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
+curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
+curl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks
+
+neomundi-evidence verify evidence-pack-248-original.zip \
+  --strict \
+  --jwks jwks.json \
+  --attestation evidence-pack-248-original.zip.jws \
+  --trust-store trust-store.json
+
+# 15 PASS, 0 FAIL, 2 NOT TESTED        exit 0
+# "all required guarantees are demonstrated"
+```
+
+How to get the most out of it:
+
+- **Install the `[attestations]` extra.** It brings `cryptography`, which every
+  signature check uses. `neomundi-evidence doctor` confirms your setup.
+- **Run with `--strict` and all four inputs.** The exit code then matches the
+  report exactly, ready for CI.
+- **Take the trust store and the key ring from their public sources.** The pack
+  is checked against keys obtained independently of it.
+
+### What the 15 PASS prove
+
+- **Integrity** — the bytes are the published bytes.
+- **Composition** — this exact set of 248 observations, no more and no fewer.
+- **Origin** — 248/248 item signatures verified with a key obtained outside the archive.
+
+Composition is where the detached attestation earns its place: it signs the
+collection as a whole, so removing even one observation turns the verdict to
+**1 FAIL, exit 1**, while each remaining item signature still passes on its own.
+
+The two `NOT TESTED` lines are reported openly: they cover what lies outside a
+signature's reach, such as the legal reading of the EU AI Act mappings and an
+independent timestamp.
+
+
+<a id="candidates"></a>
+
+## Future integrations — candidates under study
+
+Microsoft Agent Framework and Google ADK have moved from this table into the catalogue: [Agent Framework](integrations/agent-framework/) and [Google ADK](integrations/adk/), both at E2.
+
+The hosts below are the next **candidates**: their official name, Python surface and tracing hook were verified on 2026-11-27 against vendor documentation. A candidate joins the catalogue with a mission, a proof under `evidence/` and a package.
+
+| Candidate | Vendor | Python surface | Tracing | Why it is a candidate |
+| --- | --- | --- | --- | --- |
+| **[Strands Agents](https://strandsagents.com/latest/)** | AWS | `strands-agents` | **native OpenTelemetry** | Open-source agent toolkit with a documented `[otel]` extra -- the shortest path of the lot. |
+| **[Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)** | AWS | `bedrock-agentcore` | **OTel-compatible** | Runtime, memory, gateway and observability for agents in production; its telemetry is documented as OTel-compatible. |
+| **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)** | Anthropic | `claude-agent-sdk` | OpenTelemetry, traces in beta | Renamed from the Claude Code SDK. Tracing is opt-in and still beta, which bounds what a measurement could claim. |
+| **[Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/)** | Microsoft | `azure-ai-projects`, `azure-ai-agents` | OpenTelemetry | Renamed from Azure AI Foundry, itself renamed from Azure AI Studio. Its Agent Service carries its own tracing surface. |
+| **[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)** | Google Cloud | no single package -- built with ADK | partial | Renamed from Vertex AI: Agent Builder became Agent Platform, Agent Engine became Agent Runtime. The platform changed name, not the kit. |
+| **[Microsoft Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/)** | Microsoft | **no Python SDK** | none of its own | Low-code authoring, not a library. Reaching it would need a different attachment point entirely -- which is exactly why it is listed and not scheduled. |
+
+**Four of these six emit OpenTelemetry**, and [`otel-neomundi`](integrations/otel/) already measures OpenTelemetry GenAI spans: for these hosts the work is qualification on the existing mechanism.
+
+Names are the **vendor's current** names.
+
+## Archived
+
+Nothing is ever deleted: **evidence has to outlive the code it attests.** Archived integrations keep their proofs and their limitations.
+
+_All integrations are active._

@@ -2,7 +2,7 @@
 
 Votre fournisseur a-t-il indiqué combien de jetons le modèle a utilisés ? Vérifiez-le sur un appel déjà effectué dans votre workflow. Essayez sans clé, puis choisissez les appels à transmettre à NeoMundi pour les mesurer.
 
-**[Guide d’installation actuel (en anglais)](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n)** · [n8n-nodes-neomundi sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
+**[Guide d’installation actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé)** · [n8n-nodes-neomundi sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
 
 Ce dossier conserve la version historique **0.1.0** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. La disponibilité sur n8n Cloud reste à confirmer.
 

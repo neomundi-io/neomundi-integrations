@@ -5,7 +5,7 @@
 
 > 🟢 **Avant de choisir, lisez [Getting Started — From Integration to Verifiable Evidence](https://github.com/neomundi-io/neomundi-integrations/blob/main/GETTING_STARTED.md).** C'est la **source de vérité unique** du parcours : versions exactes, commandes exécutables, sorties mesurées — et 🔴 **quelles étapes restent bloquées, et pourquoi**.
 
-**Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n est pas une recommandation générale de la technologie hôte, ni une garantie de production.
+**Registre technique.** Chaque ligne est bornée à ce qui a été réellement vérifié, à la date indiquée. Un niveau de preuve n’est pas une recommandation générale de la technologie hôte, ni une garantie de production.
 
 ---
 
@@ -709,7 +709,7 @@
 | | |
 | --- | --- |
 | Paquet | `n8n-nodes-neomundi` 0.1.0 (version historique de ce dépôt) |
-| Installation | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Guide actuel](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n) |
+| Installation | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Guide actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé) |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Node | 20, 22, 24 |
@@ -847,7 +847,89 @@
 
 ## Niveaux de preuve
 
-- **E0** — nothing probative yet
-- **E1** — offline tests, green across platforms
-- **E2** — plus real execution against production, proof committed
-- **E3** — plus independently reproduced by a third party
+- **E0** — aucun résultat probant à ce stade
+- **E1** — tests hors ligne réussis sur plusieurs plateformes
+- **E2** — exécution réelle en production et preuve versionnée
+- **E3** — reproduction indépendante par un tiers
+
+
+<a id="verification"></a>
+
+## Vérifiez vous-même un Evidence Pack publié — sans clé, sans compte, sans coût
+
+Quatre entrées publiques, une commande, un verdict signé. **Mesuré le 2026-11-30
+avec la version que l'index sert (`0.4.2`), dans un environnement virtuel vierge.**
+Les mêmes quatre étapes tournent sur la
+[démonstration](https://neomundi-io.github.io/neomundi-evidence-gateway/demo/).
+
+```sh
+pip install "neomundi-evidence-verify[attestations]"
+
+# les quatre entrees, toutes publiques -- le magasin de confiance et le trousseau viennent de l'exterieur du pack
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip
+curl -O https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/docs/demo/artifacts/evidence-pack-248-original.zip.jws
+curl -o trust-store.json https://raw.githubusercontent.com/neomundi-io/neomundi-evidence-gateway/main/trust/trust-store.json
+curl -o jwks.json        https://api.neomundi.io/v1/rgc/jwks
+
+neomundi-evidence verify evidence-pack-248-original.zip \
+  --strict \
+  --jwks jwks.json \
+  --attestation evidence-pack-248-original.zip.jws \
+  --trust-store trust-store.json
+
+# 15 PASS, 0 FAIL, 2 NOT TESTED        code de sortie 0
+# toutes les garanties requises sont demontrees
+```
+
+Pour en tirer le meilleur :
+
+- **Installez l'extra `[attestations]`.** Il apporte `cryptography`, qu'utilise
+  chaque contrôle de signature. `neomundi-evidence doctor` confirme votre
+  installation.
+- **Lancez avec `--strict` et les quatre entrées.** Le code de sortie reflète
+  alors exactement le rapport, prêt pour la CI.
+- **Prenez le magasin de confiance et le trousseau à leurs sources publiques.**
+  Le pack est contrôlé avec des clés obtenues indépendamment de lui.
+
+### Ce que prouvent les 15 PASS
+
+- **L'intégrité** — les octets sont les octets publiés.
+- **La composition** — cet ensemble exact de 248 observations, ni une de plus ni une de moins.
+- **L'origine** — 248/248 signatures d'items vérifiées avec une clé obtenue hors de l'archive.
+
+C'est sur la composition que l'attestation détachée fait la différence : elle
+signe la collection entière, si bien que retirer une seule observation fait
+passer le verdict à **1 FAIL, sortie 1**, alors que chaque signature d'item
+restante passe toujours.
+
+Les deux lignes `NOT TESTED` sont rapportées en clair : elles couvrent ce qui
+sort de la portée d'une signature, comme la lecture juridique des correspondances
+EU AI Act et un horodatage indépendant.
+
+
+<a id="candidates"></a>
+
+## Intégrations futures — candidates à l'étude
+
+Microsoft Agent Framework et Google ADK sont passés de ce tableau au catalogue : [Agent Framework](integrations/agent-framework/) et [Google ADK](integrations/adk/), tous deux en E2.
+
+Les hôtes ci-dessous sont les prochaines **candidates** : leur nom officiel, leur surface Python et leur point de traçage ont été vérifiés le 2026-11-27 dans la documentation de l'éditeur. Une candidate rejoint le catalogue avec une mission, une preuve sous `evidence/` et un paquet.
+
+| Candidate | Éditeur | Surface Python | Traçage | Pourquoi elle est candidate |
+| --- | --- | --- | --- | --- |
+| **[Strands Agents](https://strandsagents.com/latest/)** | AWS | `strands-agents` | **OpenTelemetry natif** | Boîte à outils ouverte, avec un extra `[otel]` documenté : le chemin le plus court du lot. |
+| **[Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)** | AWS | `bedrock-agentcore` | **compatible OTel** | Exécution, mémoire, passerelle et observabilité pour des agents en production ; sa télémétrie est documentée comme compatible OTel. |
+| **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)** | Anthropic | `claude-agent-sdk` | OpenTelemetry, traces en bêta | Renommé depuis Claude Code SDK. Le traçage est optionnel et encore en bêta, ce qui borne ce qu'une mesure pourrait affirmer. |
+| **[Microsoft Foundry](https://learn.microsoft.com/fr-fr/azure/foundry/)** | Microsoft | `azure-ai-projects`, `azure-ai-agents` | OpenTelemetry | Renommé depuis Azure AI Foundry, lui-même renommé depuis Azure AI Studio. Son Agent Service porte sa propre surface de traçage. |
+| **[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview)** | Google Cloud | aucun paquet unique -- construite avec ADK | partielle | Renommée depuis Vertex AI : Agent Builder est devenu Agent Platform, Agent Engine est devenu Agent Runtime. C'est la plateforme qui a changé de nom, pas la boîte à outils. |
+| **[Microsoft Copilot Studio](https://learn.microsoft.com/fr-fr/microsoft-copilot-studio/)** | Microsoft | **aucun SDK Python** | aucune en propre | Atelier à faible code, pas une bibliothèque. L'atteindre demanderait un tout autre point d'attache -- raison précise pour laquelle elle est listée et non planifiée. |
+
+**Quatre de ces six émettent de l'OpenTelemetry**, et [`otel-neomundi`](integrations/otel/) mesure déjà les spans GenAI OpenTelemetry : pour ces hôtes, le travail est une qualification sur le mécanisme existant.
+
+Les dénominations sont celles **en vigueur chez l'éditeur**.
+
+## Archivées
+
+Rien n'est jamais supprimé : **une preuve doit survivre au code qu'elle atteste.** Les intégrations archivées conservent leurs preuves et leurs limites.
+
+_Toutes les intégrations sont actives._
