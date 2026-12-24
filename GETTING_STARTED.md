@@ -140,7 +140,9 @@ For a complete example that uses one observation, follow the
 from getpass import getpass
 from neomundi import NeoMundiClient
 
-client = NeoMundiClient(api_key=getpass("Control Tower API key: "), base_url="https://api.neomundi.io")
+client = NeoMundiClient(
+    api_key=getpass("Control Tower API key: "), base_url="https://api.neomundi.io"
+)
 ```
 
 | | |
