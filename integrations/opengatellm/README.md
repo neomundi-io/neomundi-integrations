@@ -53,7 +53,7 @@ aggregate-only) and `GET /v1/usage` (REST, daily-aggregated) alternatives.
 
 ## Install
 
-Not yet on PyPI. Install from this repository's subdirectory (evidence
+Read it from the repository until the first release lands (evidence
 level **E2** — see [Honest status](#honest-status)):
 
 ```bash

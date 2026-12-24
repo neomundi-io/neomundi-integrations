@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import datetime
 
 import pytest
-
 from opengatellm_neomundi.cursor_store import FileCursorStore
 from opengatellm_neomundi.poller import UsageTablePoller
 from opengatellm_neomundi.sink import SubmissionResult

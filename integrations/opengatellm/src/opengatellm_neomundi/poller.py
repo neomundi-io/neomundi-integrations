@@ -18,8 +18,9 @@ grows -- see docs/QUALIFICATION_PLAN.md §5.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Protocol
+from typing import Protocol
 
 from opengatellm_neomundi.cursor_store import CursorStore, InMemoryCursorStore
 from opengatellm_neomundi.models import UsageRow

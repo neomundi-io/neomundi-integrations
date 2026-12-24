@@ -13,8 +13,10 @@ with no default, by design, so retargeting is a configuration change.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
-from typing import Callable, ContextManager, Protocol
+from typing import Protocol
 
 from opengatellm_neomundi.models import UsageRow
 
@@ -51,14 +53,16 @@ class MeasurementSink:
         base_url: str,
         api_key: str,
         timeout_s: float = 30.0,
-        client_factory: Callable[[], ContextManager[_NeoMundiClientLike]] | None = None,
+        client_factory: Callable[[], AbstractContextManager[_NeoMundiClientLike]] | None = None,
     ) -> None:
         self._base_url = base_url
         self._api_key = api_key
         self._timeout_s = timeout_s
         if client_factory is None:
-            def client_factory() -> ContextManager[_NeoMundiClientLike]:
-                from neomundi import NeoMundiClient  # imported lazily: tests inject a fake factory instead
+            def client_factory() -> AbstractContextManager[_NeoMundiClientLike]:
+                from neomundi import (
+                    NeoMundiClient,  # imported lazily: tests inject a fake factory instead
+                )
 
                 return NeoMundiClient(api_key=self._api_key, base_url=self._base_url, timeout=self._timeout_s)
         self._client_factory = client_factory

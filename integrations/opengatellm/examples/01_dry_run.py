@@ -13,9 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from opengatellm_neomundi.models import UsageRow
 from opengatellm_neomundi.poller import UsageTablePoller
-from opengatellm_neomundi.sink import MeasurementSink, SubmissionResult
+from opengatellm_neomundi.sink import MeasurementSink
 
 
 class _InMemoryCursor:

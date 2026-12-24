@@ -7,8 +7,8 @@ code: it is a read-only client of OpenGateLLM's `usage` Postgres table.
 
 from opengatellm_neomundi.cursor_store import CursorStore, FileCursorStore, InMemoryCursorStore
 from opengatellm_neomundi.models import UsageRow
+from opengatellm_neomundi.poller import PollResult, UsageTablePoller
 from opengatellm_neomundi.sink import MeasurementSink, SubmissionResult
-from opengatellm_neomundi.poller import UsageTablePoller, PollResult
 
 __all__ = [
     "UsageRow",

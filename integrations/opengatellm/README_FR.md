@@ -58,7 +58,7 @@ Prometheus, agrégé uniquement ; `GET /v1/usage`, REST, agrégé par jour).
 
 ## Installation
 
-Pas encore sur PyPI. Installation depuis le sous-dossier de ce dépôt
+Depuis le dépôt, jusqu'à la première version publiée
 (niveau de preuve **E2** — voir [État honnête](#état-honnête)) :
 
 ```bash

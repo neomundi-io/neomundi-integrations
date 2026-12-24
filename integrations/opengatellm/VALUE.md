@@ -55,7 +55,7 @@ something this repository can establish on its own.
 | Item | Amount |
 |---|---|
 | Measurement | not yet priced for this connector — depends on the sampling policy, not yet decided (see LIMITATIONS.md §3) |
-| This connector | free, Apache-2.0, not yet on PyPI — install from this repository's subdirectory |
+| This connector | free, Apache-2.0 — read it from the repository until the first release lands on the index |
 
 **Sampling is the whole cost story**, same as every other connector in the
 catalogue — and it has not been worked out yet for this one, because no
