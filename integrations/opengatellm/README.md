@@ -4,6 +4,10 @@
 
 # OpenGateLLM × NeoMundi
 
+**Experimental connector · E2 qualification on a self-hosted instance.** [Connector repository](https://github.com/neomundi-io/neomundi-opengatellm-connector) · [Four use cases and results](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/opengatellm/README.md)
+
+The connector reads usage metadata through a read-only connection. Separate content tests compared answers on RSA, France Travail, income tax and health reimbursement. On one France Travail answer, adding a source document made ten claims flagged by the evaluator reviewable.
+
 **An external, non-intrusive connector that turns OpenGateLLM's own `usage` table into signed, independently verifiable behavioural measurements — zero changes to OpenGateLLM's core.**
 
 **[What this is](#what-this-is)** · **[What it is not](#what-it-is-not)** · **[Architecture decision](docs/ARCHITECTURE_DECISION.md)** · **[Limitations](LIMITATIONS.md)** · **[Experimentation matrix](docs/EXPERIMENTATION_MATRIX.md)** · **[Status](#honest-status)**

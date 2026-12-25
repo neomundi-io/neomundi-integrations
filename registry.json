@@ -2037,7 +2037,7 @@
       },
       "value": {
         "host_keeps": "OpenGateLLM keeps routing, provider failover, cost/kWh/CO2 accounting, authorization (OpenFGA) and its own optional Langfuse tracing.",
-        "neomundi_adds": "An external, non-intrusive, signed and independently verifiable behavioural measurement of every completion the gateway routed, reconstructed entirely from the gateway's own durable `usage` table -- with zero code change inside OpenGateLLM and zero participation in the request path. Content (prompt/completion text) is never available in this stack by the host's own design, so this connector measures routing, token accounting, latency and cost behaviour, not content.",
+        "neomundi_adds": "An external, non-intrusive, signed and independently verifiable behavioural measurement of every completion the gateway routed, reconstructed entirely from the gateway's own durable `usage` table -- with zero code change inside OpenGateLLM and zero participation in the request path. Content (prompt/completion text) is never available in this stack by the host's own design, so this connector measures routing, token accounting, latency and cost behaviour, not content. A separate content test harness documents four administrative use cases (RSA, France Travail, income tax and health reimbursement). In one France Travail case, an explicit source document made ten unsupported claims reviewable. The institutional Albert API was outside the scope.",
         "complements_not_replaces": [
           "OpenGateLLM's own GET /v1/usage aggregate endpoint",
           "OpenGateLLM's own /metrics (Prometheus) endpoint",
@@ -2076,6 +2076,7 @@
         "notebook": "notebooks/quickstart.ipynb",
         "examples": "examples/",
         "evidence": "evidence/",
+        "mission_report": "docs/EXPERIMENTATION_MATRIX.md",
         "experiments": "experiments/"
       },
       "delivered": "2026-12-24",
