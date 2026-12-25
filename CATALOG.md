@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 23 |
-| Autonomous connectors (dedicated package) | 17 |
+| 🟢 **Total qualified compatibilities** | 24 |
+| Autonomous connectors (dedicated package) | 18 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -44,10 +44,11 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
+| **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[Squid](#squid)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **12 of 17 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 18 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -924,6 +925,44 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. Nothing is billed for a span alone: only an interaction with a declared count is submitted. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/otel/README.md) · [Limitations](integrations/otel/LIMITATIONS.md) · [Value and ROI](integrations/otel/VALUE.md) · [Notebook](integrations/otel/notebooks/quickstart.ipynb) · [Examples](integrations/otel/examples/) · [Mission report](integrations/otel/MISSION_REPORT.md) · [Changelog](integrations/otel/CHANGELOG.md)
+
+
+## Palo Alto AI Access Security
+
+> Part of Palo Alto's Prisma SASE: inline discovery, classification and DLP for generative-AI application traffic, logged to Strata Logging Service as a dedicated "AI Conversation Log" (one row per prompt/ response turn). This connector reads that log's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why the two content-bearing fields the real schema carries are deliberately never read.
+
+| | |
+| --- | --- |
+| Package | `palo-alto-ai-access-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Palo Alto Strata Logging Service (AI Conversation Log)` field schema per docs.paloaltonetworks.com/strata-logging-service/log-reference/ai-access-logs/ai-access-ai-conversation-log-log, read 2026-12-25 -- not exercised against a real export this session (see LIMITATIONS.md) (bounds unverified → unverified) |
+| NeoMundi SDK | ≥ ?, verified ? |
+| `measurement_version` verified | **—** |
+| Offline tests | 42 |
+| Real observations | —, of which — re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-25 · last verified 2026-12-25 |
+
+**What the technology keeps.** Palo Alto keeps its own detection, DLP scanning, app classification and Strata Logging Service pipeline. This connector changes nothing about Palo Alto's own configuration -- it is an external reader of a batch file Palo Alto's own platform already produced.
+
+**What NeoMundi adds.** An independently configured access policy, cross-checked against Palo Alto's own Sanctioned/Unsanctioned/Tolerated verdict and DLP match count -- surfacing exactly the rows where the two disagree. A genuine capability this catalogue's other Shadow AI connectors (squid, cloudflare-one) cannot offer, since neither of their sources carries any governance verdict of its own. Explicitly never a measurement of an AI interaction's content -- see LIMITATIONS.md #1-2.
+
+**Complements, does not replace:** Palo Alto's own AI Access Security dashboard and DLP enforcement, A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Netskope -- named alongside Palo Alto in the backlog this connector comes from, both audited, neither built here).
+
+**What it refuses to do.**
+
+- A line carries content/content_extracted: never read, never surfaced anywhere -- not a filter applied to output, a field this module never parses at all, even when present in the input.
+- A line is not valid JSON, or is missing time_generated/action.value: collected in ScanResult.unparseable and skipped, never crashes the caller.
+- A destination domain matches no entry in the reference list: not an event, not an error.
+- A row cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema never reports, and the content fields that might otherwise inform one are refused on principle -- so no submission is ever attempted, at any evidence level.
+
+🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the AI Conversation Log export it reads requires a Strata Logging Service subscription plus an AI Access Security license or equivalent bundle -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
+
+[Guide](integrations/palo-alto-ai-access/README.md) · [Limitations](integrations/palo-alto-ai-access/LIMITATIONS.md) · [Value and ROI](integrations/palo-alto-ai-access/VALUE.md) · [Notebook](integrations/palo-alto-ai-access/notebooks/quickstart.ipynb) · [Examples](integrations/palo-alto-ai-access/examples/) · [Changelog](integrations/palo-alto-ai-access/CHANGELOG.md)
 
 
 ## Squid

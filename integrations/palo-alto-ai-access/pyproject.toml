@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "palo-alto-ai-access-neomundi"
+version = "0.1.0"
+description = "Shadow AI network-discovery connector for Palo Alto Networks AI Access Security: classifies Strata Logging Service AI Conversation Log records, metadata only, with no NeoMundi API call. Never reads content/content_extracted."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/palo_alto_ai_access_neomundi"]
