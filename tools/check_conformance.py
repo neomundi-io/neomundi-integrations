@@ -94,6 +94,19 @@ def _required_dirs(integration: Integration) -> tuple[str, ...]:
     return REQUIRED_DIRS + REQUIRED_DIRS_BY_RUNTIME.get(integration.runtime, ())
 
 
+def _is_editor_node(integration: Integration) -> bool:
+    """A node a developer drops into a visual editor (n8n), as opposed to a
+    Node library imported from code (otel-node).
+
+    🔴 Both are `runtime: node`, and the rules that follow -- an importable
+    `.json` workflow, the host's `<slug>-nodes-*` naming -- belong to the
+    editor, not to the runtime. Read from `entrypoint.kind`, which n8n
+    already declares as `node`.
+    """
+    entrypoint = integration.data.get("entrypoint") or {}
+    return integration.runtime == "node" and str(entrypoint.get("kind", "")).lower() == "node"
+
+
 def check_skeleton(integration: Integration) -> list[str]:
     problems: list[str] = []
     for name in _required_files(integration):
@@ -117,7 +130,7 @@ def check_skeleton(integration: Integration) -> list[str]:
 
     # The runnable artefact of a visual-editor node is an importable
     # workflow, and it must really be one rather than a prose snippet.
-    if integration.runtime == "node":
+    if _is_editor_node(integration):
         workflows = list((integration.path / "examples").glob("*.json"))
         if not workflows:
             problems.append(
@@ -217,7 +230,8 @@ def check_package_name(integration: Integration) -> list[str]:
     # would satisfy this library's convention and be uninstallable as a
     # community node -- so the host's rule wins, and the accepted spelling
     # is pinned here rather than left to a per-integration exemption.
-    if integration.runtime == "node":
+    # A Node LIBRARY has no such host rule and keeps `<slug>-neomundi`.
+    if _is_editor_node(integration):
         accepted = (
             f"{integration.slug}-nodes-neomundi",
             f"@neomundi/{integration.slug}-nodes-neomundi",

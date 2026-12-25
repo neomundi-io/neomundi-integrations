@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 20 |
-| Autonomous connectors (dedicated package) | 14 |
+| 🟢 **Total qualified compatibilities** | 21 |
+| Autonomous connectors (dedicated package) | 15 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -43,8 +43,9 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
+| **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **12 of 14 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 15 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -882,6 +883,45 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. Nothing is billed for a span alone: only an interaction with a declared count is submitted. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/otel/README.md) · [Limitations](integrations/otel/LIMITATIONS.md) · [Value and ROI](integrations/otel/VALUE.md) · [Notebook](integrations/otel/notebooks/quickstart.ipynb) · [Examples](integrations/otel/examples/) · [Mission report](integrations/otel/MISSION_REPORT.md) · [Changelog](integrations/otel/CHANGELOG.md)
+
+
+## Vercel AI SDK
+
+> The TypeScript toolkit for building AI applications on Node.js (`generateText`, `streamText`, agents, tools). Its telemetry lives in the stable `@ai-sdk/otel` package, registered with `registerTelemetry()` from `ai`, and emits OpenTelemetry GenAI spans: `gen_ai.operation.name`, `gen_ai.provider.name` and `gen_ai.usage.input_tokens` / `output_tokens` -- read from a real span by a probe, not from the documentation. `generateText()` wraps each model call in an `invoke_agent` span around the `chat` span.
+
+| | |
+| --- | --- |
+| Package | `otel-node-neomundi` 0.1.0 |
+| Install | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/otel-node && npm install && npm run build && npm pack` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Node | 22, 24 |
+| Platforms | linux, macos, windows |
+| Target verified | `ai` 7.1.18 (bounds 7.1.18 → <8.0) |
+| NeoMundi SDK | ≥ none -- the /v1/govern wire contract, taken field for field from n8n-nodes-neomundi, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
+| `measurement_version` verified | **none yet (E1)** |
+| Offline tests | 8 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | yes |
+| Delivered | None · last verified 2026-12-25 |
+
+**What the technology keeps.** Vercel AI SDK keeps the model call, the providers, streaming, tools and its own OpenTelemetry telemetry; your tracer provider and exporters keep every span. Nothing is replaced, wrapped or rewritten: the processor is one more entry in `spanProcessors`.
+
+**What NeoMundi adds.** Signed, independently verifiable behavioural measurement of a model call the application already traces -- five signals with explicit provenance and an explicit measured / not-measured state -- taken only from the count the provider published, with a named reason for every call that was not measured.
+
+**Complements, does not replace:** Vercel AI SDK's @ai-sdk/otel telemetry, your OpenTelemetry backend (Langfuse, Honeycomb, Datadog, Jaeger...), otel-neomundi, the Python processor this one ports.
+
+**What it refuses to do.**
+
+- The provider published no usage, so nothing is submitted and nothing is estimated -- a span's count is never a substitute for a declared one.
+- Several measurable GenAI spans ended inside one interaction, so the call is ambiguous and refused rather than guessed.
+- The model call failed (span status ERROR), so there is no complete interaction to measure.
+- The measurement API is unreachable or refuses the submission, so the failure is reported and the application is untouched.
+- Sampling excluded the trace, so no socket opens and nothing is billed.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit: false` needs no key and opens no socket; `sampleRate` (default 1.0) is deterministic in the trace id.
+
+[Guide](integrations/otel-node/README.md) · [Limitations](integrations/otel-node/LIMITATIONS.md) · [Value and ROI](integrations/otel-node/VALUE.md) · [Examples](integrations/otel-node/examples/) · [Evidence](integrations/otel-node/evidence/) · [Changelog](integrations/otel-node/CHANGELOG.md)
 
 
 ## Evidence levels

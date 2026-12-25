@@ -1,0 +1,131 @@
+slug: otel-node
+name: Vercel AI SDK
+
+# 🔴 The second integration of this library that is not Python, and the first
+# that is a Node LIBRARY rather than a visual-editor node. Python's
+# otel-neomundi cannot attach to a Node process's OpenTelemetry SDK, so this
+# is its port, verified first against Vercel AI SDK. `entrypoint.kind` below
+# is what tells the conformance checker it is not an n8n node.
+runtime: node
+
+technology:
+  name: Vercel AI SDK (through its own OpenTelemetry instrumentation)
+  homepage: https://ai-sdk.dev/
+  what_it_is: >-
+    The TypeScript toolkit for building AI applications on Node.js
+    (`generateText`, `streamText`, agents, tools). Its telemetry lives in the
+    stable `@ai-sdk/otel` package, registered with `registerTelemetry()` from
+    `ai`, and emits OpenTelemetry GenAI spans: `gen_ai.operation.name`,
+    `gen_ai.provider.name` and `gen_ai.usage.input_tokens` /
+    `output_tokens` -- read from a real span by a probe, not from the
+    documentation. `generateText()` wraps each model call in an
+    `invoke_agent` span around the `chat` span.
+
+package:
+  name: otel-node-neomundi
+  import_name: otel-node-neomundi
+  version: 0.1.0
+  # 🔴 `none`: built from source, published on no registry. npm publication
+  # is a separate act and has not been authorised for this package.
+  published_on: none
+  pypi_url: null
+
+maturity: experimental
+
+evidence:
+  # E0 nothing yet, E1 offline tests, E2 + real execution against
+  # production, E3 + independently reproduced.
+  level: e1
+  offline_tests: 8
+  real_observations: 0
+  observations_verified_persisted: 0
+  cost_chf: 0.0
+  proof: null
+  reason: >-
+    Eight offline tests, no key and no socket, each driving a REAL Vercel AI
+    SDK `generateText()` call through `@ai-sdk/otel`'s own instrumentation,
+    with `ai/test`'s MockLanguageModelV4 as the provider: a measured call
+    (14 tokens, operation chat, provider read from the span); a provider
+    that publishes no usage, refused by name; a full submitted round trip
+    against a stubbed /v1/govern with the request body asserted; four
+    distinct API failures (network, HTTP 500, HTTP 401, non-JSON 2xx) that
+    never reach the host and never leak the key; and sampleRate 0 opening
+    no socket. The runnable example runs as part of `npm test`. No
+    observation has been submitted to production yet: that is E2.
+
+compatibility:
+  # The CI matrix runs the last entry on linux, macos and windows.
+  node: ["22", "24"]
+  platforms: [linux, macos, windows]
+  target:
+    name: ai
+    min: "7.1.18"
+    max: "<8.0"
+    verified: "7.1.18"
+  neomundi_sdk:
+    # Speaks the wire contract directly, as n8n-nodes-neomundi does: there is
+    # no NeoMundi SDK for Node.
+    min: "none -- the /v1/govern wire contract, taken field for field from n8n-nodes-neomundi"
+    verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
+  requires: ["@opentelemetry/api >=1.9.0", "@opentelemetry/sdk-trace-base >=1.26.0"]
+  measurement_version_verified: "none yet (E1)"
+
+value:
+  host_keeps: >-
+    Vercel AI SDK keeps the model call, the providers, streaming, tools and
+    its own OpenTelemetry telemetry; your tracer provider and exporters keep
+    every span. Nothing is replaced, wrapped or rewritten: the processor is
+    one more entry in `spanProcessors`.
+  neomundi_adds: >-
+    Signed, independently verifiable behavioural measurement of a model call
+    the application already traces -- five signals with explicit provenance
+    and an explicit measured / not-measured state -- taken only from the
+    count the provider published, with a named reason for every call that
+    was not measured.
+  complements_not_replaces:
+    - Vercel AI SDK's @ai-sdk/otel telemetry
+    - your OpenTelemetry backend (Langfuse, Honeycomb, Datadog, Jaeger...)
+    - otel-neomundi, the Python processor this one ports
+  typical_use:
+    - Measure the model calls of a Node application built on Vercel AI SDK, without touching the call sites.
+    - Find out for free, with submit false, which calls are measurable at all.
+    - Get a named, auditable reason for every call that was not measured, instead of a silent zero.
+
+entrypoint:
+  kind: span_processor
+  symbol: otel-node-neomundi.NeoMundiSpanProcessor
+  snippet: |
+    const neomundi = new NeoMundiSpanProcessor({ submit: false }); // no key, no socket
+    const provider = new NodeTracerProvider({ spanProcessors: [neomundi] });
+    neomundi.tracerProvider = provider;
+    registerTelemetry(new OpenTelemetry({ tracer: provider.getTracer('ai') }));
+    await neomundi.interaction(async (i) => {
+      const r = await generateText({ model, prompt });
+      i.declare({ tokenCount: r.usage.totalTokens });
+    });
+
+refusals:
+  - The provider published no usage, so nothing is submitted and nothing is estimated -- a span's count is never a substitute for a declared one.
+  - Several measurable GenAI spans ended inside one interaction, so the call is ambiguous and refused rather than guessed.
+  - The model call failed (span status ERROR), so there is no complete interaction to measure.
+  - The measurement API is unreachable or refuses the submission, so the failure is reported and the application is untouched.
+  - Sampling excluded the trace, so no socket opens and nothing is billed.
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no
+    trace-only route. `submit: false` needs no key and opens no socket;
+    `sampleRate` (default 1.0) is deterministic in the trace id.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  examples: examples/
+  evidence: evidence/
+
+delivered: null
+last_verified: 2026-12-25
