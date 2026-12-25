@@ -66,9 +66,7 @@ def test_unparseable_line_is_reported_not_raised(tmp_path, connect_line_factory)
     assert result.unparseable == ("this is not a squid log line",)
 
 
-def test_rotation_by_truncate_is_detected_and_restarts_from_top(
-    tmp_path, connect_line_factory
-):
+def test_rotation_by_truncate_is_detected_and_restarts_from_top(tmp_path, connect_line_factory):
     log = tmp_path / "access.log"
     cursor_path = tmp_path / "cursor.json"
     _write(log, [connect_line_factory(), connect_line_factory(client="10.0.0.7")])
@@ -86,7 +84,9 @@ def test_rotation_by_truncate_is_detected_and_restarts_from_top(
 def test_partial_trailing_line_is_not_consumed(tmp_path, connect_line_factory):
     log = tmp_path / "access.log"
     cursor_path = tmp_path / "cursor.json"
-    log.write_text(connect_line_factory() + "\n" + "CONNECT in progress, no newline yet", encoding="utf-8")
+    log.write_text(
+        connect_line_factory() + "\n" + "CONNECT in progress, no newline yet", encoding="utf-8"
+    )
 
     store = FileCursorStore(cursor_path)
     result = AccessLogTailer(log, cursor_store=store).read_new_lines()

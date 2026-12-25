@@ -89,8 +89,10 @@ result = scan_once(
 )
 
 for row in result.report.unauthorized:
-    print(f"{row.vendor:24s} {row.domain:35s} {row.event_count:4d} évènements, "
-          f"{row.distinct_clients} client(s), vu pour la première fois {row.first_seen}")
+    print(
+        f"{row.vendor:24s} {row.domain:35s} {row.event_count:4d} évènements, "
+        f"{row.distinct_clients} client(s), vu pour la première fois {row.first_seen}"
+    )
 ```
 
 🟢 **S'exécute sans clé, sans ouvrir de connexion réseau, sur un journal

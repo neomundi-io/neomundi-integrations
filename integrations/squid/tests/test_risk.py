@@ -81,10 +81,9 @@ def test_different_vendors_or_domains_stay_separate_rows():
 
 
 def test_unauthorized_sorted_by_event_count_descending():
-    events = (
-        [_event(vendor="Rare", domain="rare.example")]
-        + [_event(vendor="Common", domain="common.example") for _ in range(5)]
-    )
+    events = [_event(vendor="Rare", domain="rare.example")] + [
+        _event(vendor="Common", domain="common.example") for _ in range(5)
+    ]
     report = RiskQualifier(AccessPolicy()).qualify(events)
     assert [s.vendor for s in report.unauthorized] == ["Common", "Rare"]
 

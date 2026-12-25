@@ -35,8 +35,7 @@ class AccessPolicy:
     def permits(self, domain: str) -> bool:
         domain = domain.lower().rstrip(".")
         return any(
-            domain == allowed or domain.endswith("." + allowed)
-            for allowed in self.allowed_domains
+            domain == allowed or domain.endswith("." + allowed) for allowed in self.allowed_domains
         )
 
 

@@ -99,13 +99,11 @@ def load_rules(yaml_text: str) -> tuple[DomainRule, ...]:
         pattern = raw.get("domain_pattern")
         if not vendor or kind not in {"api", "web"} or not source:
             raise ReferenceListError(
-                f"domains[{i}] ({vendor!r}) must carry vendor, kind in "
-                f"{{'api','web'}}, and source"
+                f"domains[{i}] ({vendor!r}) must carry vendor, kind in {{'api','web'}}, and source"
             )
         if bool(domain) == bool(pattern):
             raise ReferenceListError(
-                f"domains[{i}] ({vendor!r}) must carry exactly one of "
-                f"domain / domain_pattern"
+                f"domains[{i}] ({vendor!r}) must carry exactly one of domain / domain_pattern"
             )
         if domain:
             key = str(domain).lower()
