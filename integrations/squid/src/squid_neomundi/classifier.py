@@ -58,12 +58,12 @@ class AIdomainClassifier:
         self._rules = rules
 
     @classmethod
-    def from_default_list(cls) -> "AIdomainClassifier":
+    def from_default_list(cls) -> AIdomainClassifier:
         text = resources.files(_DATA_PACKAGE).joinpath(_DATA_FILE).read_text(encoding="utf-8")
         return cls(load_rules(text))
 
     @classmethod
-    def from_file(cls, path: str | Path) -> "AIdomainClassifier":
+    def from_file(cls, path: str | Path) -> AIdomainClassifier:
         text = Path(path).read_text(encoding="utf-8")
         return cls(load_rules(text))
 

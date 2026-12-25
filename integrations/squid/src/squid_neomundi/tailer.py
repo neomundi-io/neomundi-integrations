@@ -13,8 +13,7 @@ one structural difference that follows from that.
 
 from __future__ import annotations
 
-import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from squid_neomundi.cursor_store import CursorStore, InMemoryCursorStore, TailCursor

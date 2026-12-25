@@ -1,17 +1,16 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from squid_neomundi.parser import ParseError, extract_domain, parse_line
 
 
 def test_parses_a_connect_line(connect_line_factory):
     entry = parse_line(connect_line_factory())
 
-    assert entry.timestamp == datetime.fromtimestamp(1735084800.123, tz=timezone.utc)
-    assert entry.timestamp.tzinfo is timezone.utc
+    assert entry.timestamp == datetime.fromtimestamp(1735084800.123, tz=UTC)
+    assert entry.timestamp.tzinfo is UTC
     assert entry.elapsed_ms == 245
     assert entry.client_address == "10.0.0.5"
     assert entry.squid_result == "TCP_TUNNEL"

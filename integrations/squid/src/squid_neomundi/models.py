@@ -14,7 +14,7 @@ a path.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,4 +85,4 @@ def utc_from_squid_timestamp(raw: str) -> datetime:
     own) -- so this never guesses a timezone.
     """
     seconds = float(raw)
-    return datetime.fromtimestamp(seconds, tz=timezone.utc)
+    return datetime.fromtimestamp(seconds, tz=UTC)

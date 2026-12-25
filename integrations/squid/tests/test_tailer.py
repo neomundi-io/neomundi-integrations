@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from squid_neomundi.cursor_store import FileCursorStore
 from squid_neomundi.tailer import AccessLogTailer
 

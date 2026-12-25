@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from squid_neomundi.classifier import AIdomainClassifier, load_rules
-from squid_neomundi.risk import AccessPolicy
 from squid_neomundi.pipeline import scan_once
+from squid_neomundi.risk import AccessPolicy
 
 _LIST = """
 domains:

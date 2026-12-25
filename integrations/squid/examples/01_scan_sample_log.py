@@ -15,8 +15,7 @@ import socket
 from pathlib import Path
 
 import yaml
-
-from squid_neomundi import AIdomainClassifier, AccessPolicy, scan_once
+from squid_neomundi import AccessPolicy, AIdomainClassifier, scan_once
 
 _HERE = Path(__file__).resolve().parent
 

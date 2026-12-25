@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from squid_neomundi.models import NetworkAIAccessEvent
 from squid_neomundi.risk import AccessPolicy, RiskQualifier
@@ -8,7 +8,7 @@ from squid_neomundi.risk import AccessPolicy, RiskQualifier
 
 def _event(**overrides) -> NetworkAIAccessEvent:
     defaults = dict(
-        timestamp=datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc),
+        timestamp=datetime(2026, 12, 25, 9, 0, tzinfo=UTC),
         client_address="10.0.0.5",
         vendor="OpenAI",
         domain="api.openai.com",
@@ -61,14 +61,14 @@ def test_groups_by_vendor_and_domain_counts_and_bytes():
 
 def test_first_and_last_seen_span_the_group():
     events = [
-        _event(timestamp=datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)),
-        _event(timestamp=datetime(2026, 12, 25, 11, 30, tzinfo=timezone.utc)),
-        _event(timestamp=datetime(2026, 12, 25, 10, 0, tzinfo=timezone.utc)),
+        _event(timestamp=datetime(2026, 12, 25, 9, 0, tzinfo=UTC)),
+        _event(timestamp=datetime(2026, 12, 25, 11, 30, tzinfo=UTC)),
+        _event(timestamp=datetime(2026, 12, 25, 10, 0, tzinfo=UTC)),
     ]
     report = RiskQualifier(AccessPolicy()).qualify(events)
     summary = report.unauthorized[0]
-    assert summary.first_seen == datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
-    assert summary.last_seen == datetime(2026, 12, 25, 11, 30, tzinfo=timezone.utc)
+    assert summary.first_seen == datetime(2026, 12, 25, 9, 0, tzinfo=UTC)
+    assert summary.last_seen == datetime(2026, 12, 25, 11, 30, tzinfo=UTC)
 
 
 def test_different_vendors_or_domains_stay_separate_rows():

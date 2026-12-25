@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from squid_neomundi.classifier import AIdomainClassifier, ReferenceListError, load_rules
 
 _MINIMAL_LIST = """
