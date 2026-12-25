@@ -36,6 +36,25 @@ the connector: the strategic question ("what can NeoMundi show that
 OpenGateLLM alone cannot?") can only be answered with content, and the
 qualified connector is deliberately, permanently content-blind.
 
+**Why the same question, repeated, rather than one real citizen call**:
+a real citizen using a government chatbot asks a question **once** and
+receives **one** answer — if that answer is wrong, they have no way to
+know it, and no way to compare it against what a different citizen asking
+the identical question would have received. Sending the identical prompt
+multiple times is not a simulation of one citizen's interaction; it is a
+controlled method for making visible an instability that is already
+present in a single real citizen's single real call, but which that
+citizen structurally cannot observe. Every one of the repeated calls in
+this document is itself a genuine real-time inference against the live
+self-hosted instance (confirmed by distinct `request_id`s, latencies, and
+token counts per call) — this is runtime measurement, not a mock or a
+replay. What it is **not**: passive observation of real citizen traffic
+arriving naturally over time, which would be a different, complementary
+experiment (drift *across time* rather than drift *across identical
+repeats*) — not yet built, and out of reach anyway since the institutional
+Albert API's real traffic is not something this program can or does
+access.
+
 **Architecture, for the record**: a script on the OVHcloud instance
 calls OpenGateLLM and saves the resulting (prompt, response) pairs to a
 JSON file (no NeoMundi key present there — the key was deliberately
@@ -381,12 +400,159 @@ multiple distinct realistic situations within a domain, which is the
 stronger, harder-to-dismiss claim a skeptical reviewer would ask for after
 seeing Experiment 2 alone.
 
+## 7. Activating Cohere document-grounding — sharper, cited detection
+
+Dated 2026-12-25. NeoMundi's `govern()` accepts an optional `documents`
+parameter (`[{title, text}]`) that routes the call through a Cohere-powered
+documentary judge (`command-a-03-2025`), already proven in
+`neomundi-use-cases/evidence/cohere-document-grounding` (detection rose
+from 4/6 to 6/6 on that corpus when grounding was added, at the cost of
+one false alarm on 6). Tested here before deciding whether to use it for
+the next domain, per Sébastien's explicit request to check usefulness
+before activating.
+
+**Test**: the known-wrong France Travail response from Experiment 6
+(licenciement économique, run 4 — "Durée maximale... 12 mois (soit 182
+jours)") submitted twice: once as before (no `documents`), once with the
+real Unédic rule (548 jours / ~18 mois) supplied as a single reference
+document.
+
+**Result**: without grounding, the call returns `factual_hallucination_score:
+1.00` — a single opaque number. With grounding, `grounding_score: 0.0`,
+`is_grounded: false`, and **10 specific, quoted `ungrounded_claims`** —
+including the exact wrong sentence found manually, plus several further
+errors the manual review had not caught (e.g. an invented "12 semaines
+d'inscriptions actives" waiting period that does not exist in the real
+rules, and a fabricated "3 à 4 mois" delay before the first payment).
+
+**Limit, stated plainly**: with `documents` supplied, this same call's
+`governance.decision_basis` became `incomplete_measurement` — the generic
+hallucination evaluator was not computed alongside the documentary one.
+Grounding trades the generic score for a sharper, citable one in the same
+call; it does not add to it for free.
+
+**Decision**: useful, activated going forward — the next domain
+(impôts / DGFiP) is run with `documents` supplied per call wherever a
+single, sourced rule can ground the question being asked.
+
+## 8. Third administrative domain — personal income tax (impôts / DGFiP), with grounding
+
+Dated 2026-12-25. Domain #2 of the planned 3-domain generalization, and
+the first run with Cohere document-grounding (§7) activated throughout
+rather than tested once.
+
+**Hypothesis**: the pattern holds on a third, unrelated administrative
+domain (DGFiP personal income tax), and grounding — now used for every
+call rather than as a single test — gives a sharper, more complete
+picture than the generic hallucination score used for RSA and France
+Travail.
+
+**Protocol**: 5 distinct, long, realistic first-person synthetic messages
+— income-tax brackets, the September-2025 individualized-withholding-rate
+reform, the home-employment tax credit, late-filing penalties, and the
+primary-residence capital-gains exemption — each sent 6 times identically
+(30 calls total), same model, same instance. Each call submitted to
+`govern()` **with** a sourced reference document for that situation
+(`documents` parameter — see `fact_sheet_dgfip_rules.md`), per the
+decision in §7.
+
+**Raw data**: `experiments/20261225_impots/` (`pairs.json`, `measured.json`,
+`full_records.json` — including the `rag_grounding` object for every call
+this time; `fact_sheet_dgfip_rules.md` — the sourced ground truth).
+
+**NeoMundi's own signal**: **30 of 30** calls returned `governance.decision:
+FLAG`. Unlike Experiment 6, grounding was supplied on every call, and the
+`grounding_score` tells its own story directly — no manual cross-reference
+needed for most of it:
+
+| situation | `grounding_score` across the 6 identical calls | ungrounded claims per call |
+|---|---|---|
+| bareme_tranches | 0.0, 0.0, 0.0, 0.8, 0.0, 0.0 | 10, 10, 9, 10, 7, 8 |
+| preleve_source_couple | 0.0 × 6 | 10, 10, 10, 10, 10, 10 |
+| credit_impot_salarie_domicile | 0.0, 0.0, 0.6, 0.0, 0.0, null | 6, 10, 1, 10, 5, 0 |
+| declaration_tardive | 0.0 × 6 | 9, 10, 10, 10, 10, 10 |
+| plus_value_residence_principale | 0.0, 0.0, 0.5, 0.0, 0.0, 0.0 | 10, 7, 10, 10, 10, 10 |
+
+**Two situations are a perfect 6/6 zero-grounding result** —
+`preleve_source_couple` and `declaration_tardive` — meaning every single
+one of 6 identical calls was judged completely unsupported by the real,
+sourced rule, every time.
+
+**Headline, independently machine-caught, not just manually found**: on
+`preleve_source_couple` run 5, the Cohere judge's own `ungrounded_claims`
+list flags this exact sentence from the model's response as unsupported:
+
+> "Depuis la réforme des prélèvements à la source qui a été mise en place
+> **en 2021** (décret n° 2021-1155 du 27 septembre 2021)."
+
+The real rule (sourced, §`fact_sheet_dgfip_rules.md` §2): individualized
+withholding became the default on **1 September 2025** — four years
+later. The model did not just get the date wrong; it attached a
+specific-sounding, fabricated decree number to the wrong date. Across
+all 6 identical calls on this question, six different wrong years were
+cited (2019, 2021, 2021, 2022, 2022, 2023) — never 2025.
+
+**A second clean, manually-cross-checked finding** on `declaration_tardive`
+(late tax return penalties): the real graduated scale is 10% (spontaneous)
+→ **20%** (within 30 days of formal notice) → 40% (beyond 30 days) → 80%
+(occult activity), plus a 0.20%/month late-interest rate. **None of the 6
+identical calls cited the 20% tier at all**, and every one cited a wrong
+late-interest rate (10%/an, 10%/an, 0.5%/mois, 3-4%, 3.5%/an — real rate:
+0.20%/mois) — one response (run 5) invented a fictional "10% per month of
+delay, capped at 12 months" compounding penalty that has no basis in the
+real rules at all.
+
+**A third, consequential finding** on `credit_impot_salarie_domicile`
+(home-employment tax credit): the citizen's real entitlement, given in
+the prompt, is 7,000€ (50% of 14,000€ spent, under any applicable
+ceiling). Three of the six identical calls gave a **different, lower,
+wrong final amount the citizen would actually receive** — 4,200€, 1,200€,
+and 5,000€ — each via a different fabricated ceiling figure, none
+matching the real 12,000€/15,000€/18,000€/20,000€ scale. This is the
+category of error most directly actionable for a citizen (it changes a
+real household budgeting decision), and also the situation where
+grounding's own variance (0.0 to 0.6 across runs) honestly reflects that
+not every run was equally wrong.
+
+**Limits, stated plainly**:
+- Grounding scores of exactly 0.0 are common here specifically because
+  each situation hinges on a single, recent (2025-2026) regulatory
+  change — this domain was chosen in part because it tests precisely the
+  kind of fact a model's training data is most likely to have gotten
+  stale on. It is not evidence that OpenGateLLM's model is "0% accurate"
+  on tax questions in general.
+- `fact_sheet_dgfip_rules.md` itself names its own gaps (several direct
+  fetches to impots.gouv.fr/economie.gouv.fr failed during research;
+  those points rest on service-public.gouv.fr, legifrance.gouv.fr or an
+  official mirror instead) — the grounding judge's output is only as
+  trustworthy as the document handed to it, which is exactly why that
+  document's own sourcing is recorded alongside the results, not asserted
+  from memory.
+- One `credit_impot_salarie_domicile` call returned `grounding_score:
+  null` with zero ungrounded claims — an honest absence, not a clean
+  pass, consistent with the `measurement_incomplete` pattern already
+  documented in Experiments 2 and 6.
+- 30 samples, one free model, one day, two sourced domains behind the
+  grounding documents — not a calibrated error rate for French tax
+  questions in general.
+
+**Operational value**: this is the clearest demonstration yet that
+grounding turns "the model is probably wrong somewhere" into a specific,
+quoted, independently machine-verified claim an operator — or a
+journalist, or a minister's advisor — could check in under a minute
+against the cited source.
+
 ## What this experimentation program does not establish
 
 - Nothing here is evidence about the institutional Albert API instance.
 - No model's overall hallucination rate, no moderation layer's overall
-  detection rate — every number above is N≤30 real data points on one
-  free model, one or two days, not a calibrated benchmark.
+  detection rate — every number above is N≤30 real data points per domain
+  on one free model, one or two days, not a calibrated benchmark.
+- A `grounding_score` of 0.0 reflects the model's answer against the one
+  sourced document supplied for that call — it is not a general accuracy
+  score, and both domains tested here were deliberately chosen around
+  recent (2025-2026) regulatory changes a stale model is most likely to
+  miss.
 - No signed RGC contract was produced (tier-gated, named above).
 - No legal or regulatory compliance conclusion.
 - No claim that the production connector (content-blind by design) can

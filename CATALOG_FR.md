@@ -43,7 +43,7 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
-| **[Squid](#squid)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
+| **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 
 🟢 **12 des 15 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
@@ -885,43 +885,43 @@
 [Guide](integrations/otel/README_FR.md) · [Limites](integrations/otel/LIMITATIONS.md) · [Valeur et ROI](integrations/otel/VALUE.md) · [Notebook](integrations/otel/notebooks/quickstart.ipynb) · [Exemples](integrations/otel/examples/) · [Rapport de mission](integrations/otel/MISSION_REPORT.md) · [Journal](integrations/otel/CHANGELOG.md)
 
 
-## Squid
+## Vercel AI SDK
 
-> Widely deployed open-source caching/forward proxy. This connector targets its own documented access_log native logformat (https://www.squid-cache.org/Doc/config/access_log/), read 2026-12-25 -- not a Squid fork or a vendor distribution.
+> The TypeScript toolkit for building AI applications on Node.js (`generateText`, `streamText`, agents, tools). Its telemetry lives in the stable `@ai-sdk/otel` package, registered with `registerTelemetry()` from `ai`, and emits OpenTelemetry GenAI spans: `gen_ai.operation.name`, `gen_ai.provider.name` and `gen_ai.usage.input_tokens` / `output_tokens` -- read from a real span by a probe, not from the documentation. `generateText()` wraps each model call in an `invoke_agent` span around the `chat` span.
 
 | | |
 | --- | --- |
-| Paquet | `squid-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/squid'` |
+| Paquet | `otel-node-neomundi` 0.1.0 |
+| Installation | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/otel-node && npm install && npm run build && npm pack` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
-| Python | 3.12, 3.13 |
+| Node | 22, 24 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `Squid` native access_log logformat per squid-cache.org/Doc/config/access_log/, read 2026-12-25 -- not exercised against a running Squid process this session (see LIMITATIONS.md §4) (bornes 5.0 → unverified) |
-| SDK NeoMundi | ≥ ?, vérifié ? |
-| `measurement_version` vérifiée | **—** |
-| Tests hors ligne | 54 |
-| Observations réelles | —, dont — relues persistées |
-| Facturée | non |
-| Livrée | 2026-12-25 · dernière vérification 2026-12-25 |
+| Cible vérifiée | `ai` 7.1.18 (bornes 7.1.18 → <8.0) |
+| SDK NeoMundi | ≥ none -- the /v1/govern wire contract, taken field for field from n8n-nodes-neomundi, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
+| `measurement_version` vérifiée | **none yet (E1)** |
+| Tests hors ligne | 8 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | None · dernière vérification 2026-12-25 |
 
-**Ce que la technologie garde.** Squid keeps being the proxy: routing, caching, access control, and its own access.log. This connector changes nothing about Squid's own configuration or behaviour -- it is an external, read-only reader of one file Squid already produces.
+**Ce que la technologie garde.** Vercel AI SDK keeps the model call, the providers, streaming, tools and its own OpenTelemetry telemetry; your tracer provider and exporters keep every span. Nothing is replaced, wrapped or rewritten: the processor is one more entry in `spanProcessors`.
 
-**Ce que NeoMundi ajoute.** A structured, versioned classification of destination domains against a known-AI-service reference list, and a risk qualification against a configurable access policy -- turning an undifferentiated stream of proxy log lines into a vendor-by-vendor, client-by-client view of observed network access to AI services. Explicitly a network discovery/risk signal, never a measurement of an AI interaction (no token count, no model name, no content) -- see LIMITATIONS.md #1.
+**Ce que NeoMundi ajoute.** Signed, independently verifiable behavioural measurement of a model call the application already traces -- five signals with explicit provenance and an explicit measured / not-measured state -- taken only from the count the provider published, with a named reason for every call that was not measured.
 
-**Complète, ne remplace pas :** Squid's own access.log, unmodified, A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Cloudflare One, Netskope, Palo Alto AI Access Security -- named alongside Squid in the backlog this connector comes from, each 'à étudier', none audited or built here).
+**Complète, ne remplace pas :** Vercel AI SDK's @ai-sdk/otel telemetry, your OpenTelemetry backend (Langfuse, Honeycomb, Datadog, Jaeger...), otel-neomundi, the Python processor this one ports.
 
 **Ce qu'elle refuse de faire.**
 
-- A log line does not match Squid's native access_log format: collected in TailResult.unparseable and skipped, never misread as something it is not, never crashes the caller.
-- access.log does not exist at the given path: FileNotFoundError is raised immediately, never a silent empty result.
-- A destination domain matches no entry in the reference list: not an event, not an error -- the reference list is declared best-effort, never claimed exhaustive.
-- Classifying by anything beyond the destination domain (e.g. a path, to distinguish a chat endpoint from a billing page) would require decrypting TLS content: never attempted, by design, not a gap being worked around.
-- A row cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this connector never has, and there is no trace-only route -- so no submission is ever attempted, at any evidence level.
+- The provider published no usage, so nothing is submitted and nothing is estimated -- a span's count is never a substitute for a declared one.
+- Several measurable GenAI spans ended inside one interaction, so the call is ambiguous and refused rather than guessed.
+- The model call failed (span status ERROR), so there is no complete interaction to measure.
+- The measurement API is unreachable or refuses the submission, so the failure is reported and the application is untouched.
+- Sampling excluded the trace, so no socket opens and nothing is billed.
 
-🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test) -- there is no billed call to meter, at any evidence level. See docs/ARCHITECTURE_DECISION.md §3.
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit: false` needs no key and opens no socket; `sampleRate` (default 1.0) is deterministic in the trace id.
 
-[Guide](integrations/squid/README_FR.md) · [Limites](integrations/squid/LIMITATIONS.md) · [Valeur et ROI](integrations/squid/VALUE.md) · [Notebook](integrations/squid/notebooks/quickstart.ipynb) · [Exemples](integrations/squid/examples/) · [Journal](integrations/squid/CHANGELOG.md)
+[Guide](integrations/otel-node/README_FR.md) · [Limites](integrations/otel-node/LIMITATIONS.md) · [Valeur et ROI](integrations/otel-node/VALUE.md) · [Exemples](integrations/otel-node/examples/) · [Preuves](integrations/otel-node/evidence/) · [Journal](integrations/otel-node/CHANGELOG.md)
 
 
 ## Niveaux de preuve
