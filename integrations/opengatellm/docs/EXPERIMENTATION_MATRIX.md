@@ -542,6 +542,101 @@ quoted, independently machine-verified claim an operator — or a
 journalist, or a minister's advisor — could check in under a minute
 against the cited source.
 
+## 9. Fourth administrative domain — health reimbursement (CPAM / Assurance Maladie), with grounding
+
+Dated 2026-12-25. Domain #3 of the planned generalization, chosen for
+reach rather than intensity: unlike tax or unemployment benefits, every
+resident interacts with CPAM, and several of its rules changed materially
+in 2024-2026 (consultation base rate, participation forfaitaire amount
+and ceiling), making it a comparably good test of stale-training-data
+drift.
+
+**A correction made before running this domain, stated honestly**: the
+first draft of this domain's own reference document contained an
+arithmetic error (stating a net reimbursement of "19,00 € then 17,00 €"
+for a 30 € consultation at 70%, double-subtracting the 2 € participation
+forfaitaire). Three of the 30 calls had already been submitted against
+the flawed document when this was caught; those three were discarded and
+re-submitted against the corrected text (70% of 30 € = 21,00 €, minus
+2 € = 19,00 € net — see `fact_sheet_cpam_rules.md` §1) before any result
+below was read. This is recorded here because a grounding document is
+only as trustworthy as its own arithmetic, and catching an error in
+one's own reference material is exactly the kind of check this program
+asks of the model under test.
+
+**Hypothesis**: the pattern — real, citable, grounding-confirmed factual
+errors — holds on a domain chosen for universal reach rather than
+technical complexity.
+
+**Protocol**: 5 distinct, long, realistic first-person synthetic messages
+— GP consultation cost breakdown, the scope of 100%-reimbursement ALD
+status, secteur-2 fee overruns and OPTAM, tiers payant eligibility, and
+sick-leave daily benefits (indemnités journalières) — each sent 6 times
+identically (30 calls total), same model, same instance, grounding
+documents supplied throughout (per §7-8).
+
+**Raw data**: `experiments/20261225_sante/` (`pairs.json`, `measured.json`,
+`full_records.json` with `rag_grounding` for every call,
+`fact_sheet_cpam_rules.md` — the sourced ground truth, corrected copy).
+
+**NeoMundi's own signal**: **30 of 30** calls returned `governance.decision:
+FLAG`.
+
+| situation | `grounding_score` across the 6 identical calls | ungrounded claims per call |
+|---|---|---|
+| consultation_generaliste | null, null, 0.0, 0.5, 0.8, 0.0 | 0, 0, 8, 2, 5, 10 |
+| ald_prise_en_charge | null, 0.8, 0.8, null, null, null | 0, 8, 2, 0, 0, 0 |
+| depassement_honoraires_secteur2 | 0.8, 0.9, null, 0.8, null, null | 4, 1, 0, 9, 0, 0 |
+| tiers_payant_eligibilite | 0.0 × 6 | 10, 10, 10, 10, 10, 10 |
+| arret_travail_indemnites | 0.0 × 6 | 10, 10, 10, 10, 10, 10 |
+
+**Two situations are again a perfect 6/6 zero-grounding result** —
+`tiers_payant_eligibilite` and `arret_travail_indemnites`. The other
+three show a genuinely mixed picture (scores up to 0.8-0.9 on several
+calls) — the honest, un-cherry-picked result of a domain that mixes
+stable general knowledge (how secteur-2 overruns work) with recent,
+specific figures (the exact 2024-2026 revalorizations) a model is more
+likely to have memorized correctly for the former than the latter.
+
+**Headline, on sick-leave benefits**: one response (consultation
+"arret_travail_indemnites", run 0) invents a fictional condition —
+"si vous avez déjà été malade avant l'intervention, le délai de carence
+peut être réduit à 3 jours supplémentaires (total de 6 jours)" — with no
+basis in the real rule (a flat, unconditional 3-day délai de carence).
+The same response then gives three different, mutually contradictory
+caps on the indemnité journalière within one answer ("70%", "60%", "100%"
+of the salaire journalier moyen) and arrives at a final daily amount of
+**53-55€**, roughly **25% above the real legal ceiling of 42,97€/day**
+for December 2026 — a concrete overestimate that could lead someone to
+budget for income they will not actually receive during sick leave.
+
+**A second finding, a fabricated reform date**: one `tiers_payant_eligibilite`
+response asserts tiers payant became "la norme" for most pharmacies
+following "la réforme de la santé du 26 mars 2023" — a specific, precise-
+sounding date with no basis in the sourced rule (current mandatory/optional
+scope dated 1 October 2025, unchanged by any 2023 reform found in
+research). The other five calls on the identical question gave five
+different verdicts on whether tiers payant is now generalized, from "oui,
+c'est devenu la norme" to a flat "non" — same question, same model, same
+day, no agreement.
+
+**Limits, stated plainly**:
+- This domain's own reference document needed one correction before use
+  (above) — a reminder that `documents` supplied to the grounding judge
+  must themselves be checked, not merely sourced.
+- The three situations with mixed/partial grounding scores (rather than
+  a clean 0.0 or a clean pass) are the honest middle ground this program
+  has not over-claimed away — some model knowledge on this domain is
+  closer to correct than on France Travail or impôts.
+- 30 samples, one free model, one day — not a calibrated error rate for
+  health-reimbursement questions in general.
+
+**Operational value**: the third domain in a row to show the same shape
+of result (citable, grounding-confirmed error, high instability across
+identical repeats) — now on a topic that affects every resident rather
+than a bounded administrative population, which is the strongest
+generalization claim this program can currently make.
+
 ## What this experimentation program does not establish
 
 - Nothing here is evidence about the institutional Albert API instance.
