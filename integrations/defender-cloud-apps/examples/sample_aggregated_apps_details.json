@@ -1,0 +1,62 @@
+{
+  "@odata.context": "https://graph.microsoft.com/beta/$metadata#Collection(microsoft.graph.security.discoveredCloudAppDetail)",
+  "value": [
+    {
+      "@odata.type": "#microsoft.graph.security.discoveredCloudAppDetail",
+      "id": "11001",
+      "displayName": "ChatGPT",
+      "tags": ["Sanctioned"],
+      "riskScore": 8,
+      "transactionCount": 1540,
+      "ipAddressCount": 12,
+      "userCount": 23,
+      "lastSeenDateTime": "2026-12-20T00:00:00Z",
+      "domains": ["chatgpt.com", "api.openai.com"],
+      "category": "Generative AI",
+      "uploadNetworkTrafficInBytes": 5242880,
+      "downloadNetworkTrafficInBytes": 18874368
+    },
+    {
+      "@odata.type": "#microsoft.graph.security.discoveredCloudAppDetail",
+      "id": "11002",
+      "displayName": "Claude",
+      "tags": [],
+      "riskScore": 6,
+      "transactionCount": 340,
+      "ipAddressCount": 5,
+      "userCount": 7,
+      "lastSeenDateTime": "2026-12-19T00:00:00Z",
+      "domains": ["claude.ai"],
+      "category": "Generative AI",
+      "uploadNetworkTrafficInBytes": 1048576,
+      "downloadNetworkTrafficInBytes": 4194304
+    },
+    {
+      "@odata.type": "#microsoft.graph.security.discoveredCloudAppDetail",
+      "id": "11003",
+      "displayName": "Corp Intranet",
+      "tags": ["Sanctioned"],
+      "riskScore": 2,
+      "transactionCount": 980,
+      "ipAddressCount": 40,
+      "userCount": 120,
+      "lastSeenDateTime": "2026-12-20T00:00:00Z",
+      "domains": ["intranet.corp.example"],
+      "category": "Enterprise Applications",
+      "uploadNetworkTrafficInBytes": 2097152,
+      "downloadNetworkTrafficInBytes": 8388608
+    },
+    {
+      "@odata.type": "#microsoft.graph.security.discoveredCloudAppDetail",
+      "id": "11004",
+      "displayName": "A broken row -- deliberately missing riskScore",
+      "tags": [],
+      "transactionCount": 5,
+      "ipAddressCount": 1,
+      "userCount": 1,
+      "lastSeenDateTime": "2026-12-18T00:00:00Z",
+      "domains": ["unknown-ai-tool.example"],
+      "category": "Generative AI"
+    }
+  ]
+}
