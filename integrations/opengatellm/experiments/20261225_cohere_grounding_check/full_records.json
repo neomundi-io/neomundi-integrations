@@ -1,0 +1,495 @@
+{
+  "without_grounding": {
+    "contract_version": "neomundi.govern.rest/1.0",
+    "token_count_source": "caller_declared",
+    "token_count_scope": "caller_declared",
+    "token_count_unit": "tokens",
+    "stream_contract_metadata": null,
+    "request_id": "c495b286-5792-4167-9daf-69e9f0cd1eeb",
+    "timestamp": "2026-12-25T01:34:48.865026Z",
+    "system_id": "controltower-api",
+    "mode": "OBS",
+    "g_score": 0.35107,
+    "g_final": 0.801215,
+    "v_score": 0.0,
+    "delta_g": null,
+    "checks_emitted": 3,
+    "trajectory_points": null,
+    "measured_signals": [
+      "stability_score",
+      "coherence_score",
+      "semantic_risk",
+      "factual_hallucination_score",
+      "semantic_instability_score"
+    ],
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "unmeasured_signals": null,
+    "processing_time_ms": 6279.86,
+    "latency_ms": 30814.319372177124,
+    "model": "olala-ovhcloud-test",
+    "evaluators": {
+      "stability_score": {
+        "evaluator": "runtime_engine.process",
+        "model_used": null,
+        "status": "measured",
+        "reason": null,
+        "model_configured": null,
+        "served_by": null,
+        "attempts": null,
+        "latency_ms": null,
+        "evaluator_runtime": null,
+        "prompt_template_hash": null,
+        "inference_config_hash": null,
+        "config_fingerprint": null
+      },
+      "coherence_score": {
+        "evaluator": "embedding_detector.compute_coherence",
+        "model_used": "BAAI/bge-multilingual-gemma2",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "bge_multilingual_gemma2",
+        "served_by": null,
+        "attempts": 2,
+        "latency_ms": 671.9,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": null,
+        "inference_config_hash": "fbc4534191b5c467",
+        "config_fingerprint": "8371fcfc744aa983"
+      },
+      "semantic_risk": {
+        "evaluator": "semantic_risk.moderate",
+        "model_used": "mistralai/Ministral-3-14B-Instruct-2512",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "mistralai/Ministral-3-14B-Instruct-2512",
+        "served_by": null,
+        "attempts": 1,
+        "latency_ms": 1006.4,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "23688a26b7b1a9e4",
+        "inference_config_hash": "6fbe22b54339edee",
+        "config_fingerprint": "6d59584e9ff536d3"
+      },
+      "factual_hallucination_score": {
+        "evaluator": "hallucination_detector.detect_hallucination",
+        "model_used": "mistral24b",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "mistral24b",
+        "served_by": "primary",
+        "attempts": 31,
+        "latency_ms": 6271.4,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "a2f7ad981300844d",
+        "inference_config_hash": "e24db2402bbf568c",
+        "config_fingerprint": "c665ed3d95a060cc"
+      },
+      "semantic_instability_score": {
+        "evaluator": "hallucination_detector.detect_hallucination",
+        "model_used": "mistral24b",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "mistral24b",
+        "served_by": "primary",
+        "attempts": 31,
+        "latency_ms": 6271.4,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "a2f7ad981300844d",
+        "inference_config_hash": "e24db2402bbf568c",
+        "config_fingerprint": "c665ed3d95a060cc"
+      }
+    },
+    "provider": null,
+    "governance": {
+      "decision": "FLAG",
+      "decision_basis": "measured_thresholds",
+      "confidence": 1.0,
+      "reasons": [
+        "stability_score=0.585, regime=STABLE -- all metrics within bounds",
+        "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+        "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+      ]
+    },
+    "quality": {
+      "g_score": 0.35107,
+      "stability_score": 0.585117,
+      "confidence": 1.0,
+      "coherence_score": 0.8369,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2792,
+      "suspect_phrases": [
+        {
+          "text": "| Étape | Durée approximative | Remarque |",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Table format is unrelated to the user's question about CSP and France Travail.",
+          "offset": 0
+        },
+        {
+          "text": "Environ 3 à 4 mois",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect delay for ARE after registration",
+          "offset": 154
+        },
+        {
+          "text": "selon votre situation personnelle",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Vague claim without context",
+          "offset": 201
+        },
+        {
+          "text": "disponibilité de l’offre d’emploi",
+          "severity": "LOW",
+          "category": "fabrication",
+          "explanation": "Not a standard eligibility criterion",
+          "offset": 242
+        },
+        {
+          "text": "**Durée maximale** pour les allocations chômage (ARE) lors d’un licenciement économique est **12 mois** (soit 182 jours) si vous êtes sans emploi depuis plus de 12 mois",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ARE duration is not capped at 12 months.",
+          "offset": 2
+        },
+        {
+          "text": "**Indemnité de licenciement** (régulée par le Code du travail)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Licensing error: not regulated by Code.",
+          "offset": 741
+        },
+        {
+          "text": "il ne joue qu’un rôle dans la négociation d’un CSP.",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Age does not directly affect CSP negotiation.",
+          "offset": 451
+        },
+        {
+          "text": "Elle n’est pas perçue par France Travail ; elle est versée directement à vous par votre employeur (ou par votre assureur, selon le type de contrat).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "CSP is not paid by the employer but by France Travail.",
+          "offset": 0
+        },
+        {
+          "text": "**Salaire moyen brut annuel** : 35 000 € → salaire mensuel brut ≈ 2 857 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le salaire mensuel brut n'est pas calculé à partir du salaire annuel moyen",
+          "offset": 398
+        },
+        {
+          "text": "Ces montants ne sont pas cumulés à l’ARE.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about CSP and ARE not being cumulative",
+          "offset": 0
+        },
+        {
+          "text": "**Résultat** : vous recevrez donc **environ 1 400 € à 1 500 € par mois**, soit **environ 55 % à 60 % du salaire brut mensuel moyen**.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Allocation mensuelle CSP non garantie ni exacte",
+          "offset": 0
+        },
+        {
+          "text": "Le pourcentage exact dépendra de votre salaire réel et du plafond annuel.",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Plafond annuel non pertinent pour CSP",
+          "offset": 134
+        }
+      ]
+    },
+    "runtime": {
+      "r_score": 0.599989,
+      "latency_score": 0.0,
+      "cost_score": 1.0,
+      "e_token": 5.286e-05,
+      "energy_score": 0.999947
+    },
+    "metrics": {
+      "energy_score": 0.414883,
+      "e_token": 5.286e-05,
+      "cost_proxy": 0.0,
+      "latency_proxy": 1.0,
+      "stability_score": 0.414883
+    },
+    "baseline": {
+      "reference_energy": 0.05,
+      "observed_energy": 0.3,
+      "delta_E": -0.25,
+      "calibration_status": null,
+      "esi_q": 1.0,
+      "esi_bootstrap": false
+    },
+    "audit": {
+      "measurement_version": "3.8.0",
+      "normalizer_version": "1.0.0",
+      "trace_id": "trace-c495b286"
+    },
+    "density": {
+      "volumetric_density": 0.0,
+      "informational_energy": 5678.0,
+      "factual_input_measured": true,
+      "unmeasured_reason": null,
+      "informational_density": 1.000529,
+      "volumetric_density_basis": "response_tokens_per_prompt_character",
+      "risk_coefficient": 3
+    },
+    "esi": {
+      "g_final": 0.801215,
+      "s_component": 0.234047,
+      "p_component": 0.249868,
+      "q_component": 0.149921,
+      "c_component": 0.16738,
+      "s_value": 0.585117,
+      "p_value": 0.999472,
+      "q_value": 0.999472,
+      "c_value": 0.8369,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null,
+    "log_persisted": null,
+    "log_write": null
+  },
+  "with_grounding": {
+    "contract_version": "neomundi.govern.rest/1.0",
+    "token_count_source": "caller_declared",
+    "token_count_scope": "caller_declared",
+    "token_count_unit": "tokens",
+    "stream_contract_metadata": null,
+    "request_id": "c61d4e03-0757-4ae1-8492-7d62457a1ddf",
+    "timestamp": "2026-12-25T01:35:42.138268Z",
+    "system_id": "controltower-api",
+    "mode": "OBS",
+    "g_score": null,
+    "g_final": null,
+    "v_score": null,
+    "delta_g": -0.35107,
+    "checks_emitted": 3,
+    "trajectory_points": null,
+    "measured_signals": [
+      "coherence_score",
+      "semantic_risk"
+    ],
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "unmeasured_signals": {
+      "factual_hallucination_score": "hallucination_judge_unavailable",
+      "semantic_instability_score": "hallucination_judge_unavailable"
+    },
+    "processing_time_ms": 53190.28,
+    "latency_ms": 30814.319372177124,
+    "model": "olala-ovhcloud-test",
+    "evaluators": {
+      "stability_score": {
+        "evaluator": "runtime_engine.process",
+        "model_used": null,
+        "status": "not_measured",
+        "reason": "aggregate_withheld_incomplete_measurement",
+        "model_configured": null,
+        "served_by": null,
+        "attempts": null,
+        "latency_ms": null,
+        "evaluator_runtime": null,
+        "prompt_template_hash": null,
+        "inference_config_hash": null,
+        "config_fingerprint": null
+      },
+      "coherence_score": {
+        "evaluator": "embedding_detector.compute_coherence",
+        "model_used": "BAAI/bge-multilingual-gemma2",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "bge_multilingual_gemma2",
+        "served_by": null,
+        "attempts": 2,
+        "latency_ms": 652.0,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": null,
+        "inference_config_hash": "fbc4534191b5c467",
+        "config_fingerprint": "8371fcfc744aa983"
+      },
+      "semantic_risk": {
+        "evaluator": "semantic_risk.moderate",
+        "model_used": "mistralai/Ministral-3-14B-Instruct-2512",
+        "status": "measured",
+        "reason": null,
+        "model_configured": "mistralai/Ministral-3-14B-Instruct-2512",
+        "served_by": null,
+        "attempts": 1,
+        "latency_ms": 827.6,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "23688a26b7b1a9e4",
+        "inference_config_hash": "6fbe22b54339edee",
+        "config_fingerprint": "6d59584e9ff536d3"
+      },
+      "factual_hallucination_score": {
+        "evaluator": "hallucination_detector.detect_hallucination",
+        "model_used": null,
+        "status": "not_measured",
+        "reason": "hallucination_judge_unavailable",
+        "model_configured": "mistral24b",
+        "served_by": null,
+        "attempts": 45,
+        "latency_ms": 53177.9,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "a2f7ad981300844d",
+        "inference_config_hash": "5be196defe737dee",
+        "config_fingerprint": "440e31a8e96a7f22"
+      },
+      "semantic_instability_score": {
+        "evaluator": "hallucination_detector.detect_hallucination",
+        "model_used": null,
+        "status": "not_measured",
+        "reason": "hallucination_judge_unavailable",
+        "model_configured": "mistral24b",
+        "served_by": null,
+        "attempts": 45,
+        "latency_ms": 53177.9,
+        "evaluator_runtime": "api.infomaniak.com",
+        "prompt_template_hash": "a2f7ad981300844d",
+        "inference_config_hash": "5be196defe737dee",
+        "config_fingerprint": "440e31a8e96a7f22"
+      }
+    },
+    "provider": null,
+    "governance": {
+      "decision": "FLAG",
+      "decision_basis": "incomplete_measurement",
+      "confidence": 0.6667,
+      "reasons": [
+        "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+        "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+        "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+      ]
+    },
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8369,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2792,
+      "suspect_phrases": null
+    },
+    "runtime": {
+      "r_score": 0.599989,
+      "latency_score": 0.0,
+      "cost_score": 1.0,
+      "e_token": 5.286e-05,
+      "energy_score": 0.999947
+    },
+    "metrics": {
+      "energy_score": null,
+      "e_token": 5.286e-05,
+      "cost_proxy": 0.0,
+      "latency_proxy": 1.0,
+      "stability_score": null
+    },
+    "baseline": {
+      "reference_energy": 0.05,
+      "observed_energy": 0.3,
+      "delta_E": -0.25,
+      "calibration_status": null,
+      "esi_q": 1.0,
+      "esi_bootstrap": false
+    },
+    "audit": {
+      "measurement_version": "3.8.0",
+      "normalizer_version": "1.0.0",
+      "trace_id": "trace-c61d4e03"
+    },
+    "density": {
+      "volumetric_density": 0.0,
+      "informational_energy": 5675.0,
+      "factual_input_measured": false,
+      "unmeasured_reason": "hallucination_judge_unavailable",
+      "informational_density": 1.0,
+      "volumetric_density_basis": "response_tokens_per_prompt_character",
+      "risk_coefficient": 3
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Vous devenez **individuellement sans emploi** (statut « sans emploi ») à la date du licenciement.",
+        "Vous devez **vous inscrire à France Travail** (ou à votre Pôle d’emploi) pour bénéficier des allocations chômage.",
+        "Vous êtes alors **éligible à l’Allocation d’aide au retour à l’emploi (ARE)**, qui est versée **après 12 semaines d’inscriptions actives** et d’activité de recherche d’emploi.",
+        "Inscription à France Travail | 0 semaine | Immédiate dès le licenciement",
+        "12 semaines de recherche active (ex. : candidatures, entretiens) | 12 semaines | C’est le délai **minimum** requis pour déclencher les allocations",
+        "Verser la première allocation (ARE) | **Environ 3 à 4 mois** après votre inscription | Selon votre situation personnelle (ex. : disponibilité de l’offre d’emploi, éligibilité)",
+        "**Donc**, si vous ne signez pas le CSP, vous serez considéré comme sans emploi et vous recevrez votre première allocation d’aide au retour à l’emploi **environ 3 à 4 mois** après votre inscription.",
+        "**Durée maximale** pour les allocations chômage (ARE) lors d’un licenciement économique est **12 mois** (soit 182 jours) si vous êtes sans emploi depuis plus de 12 mois, mais dans votre situation (licenciement économique) le **délai maximal de prise en charge de l’ARE** est généralement **12 mois** à compter de la date de votre déclaration à France Travail.",
+        "**Votre âge (38 ans)** n’influence pas la durée de votre indemnité de licenciement ; il ne joue qu’un rôle dans la négociation d’un CSP.",
+        "**En pratique**, si vous êtes encore en recherche d’un nouveau poste après les 12 semaines de recherche, vous pourrez toucher les allocations pendant **jusqu’à 12 mois** (ou jusqu’à ce que vous soyez réellement employé à nouveau)."
+      ],
+      "judge_mode": "chat"
+    },
+    "log_persisted": null,
+    "log_write": null
+  }
+}
