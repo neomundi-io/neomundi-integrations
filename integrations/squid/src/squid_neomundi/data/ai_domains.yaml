@@ -1,0 +1,126 @@
+# Reference list of known AI-service domains, used to classify Squid
+# access-log entries by destination domain only (never by path or content
+# -- see ../../docs/ARCHITECTURE_DECISION.md for why that boundary is
+# structural, not a choice made here).
+#
+# Provenance: compiled 2026-12-25 from each vendor's own publicly
+# documented API base URL or, for a product column, its own web client
+# domain. This is NOT independently re-verified against a live fetch of
+# every vendor's current documentation in this session -- it is curated
+# from stable, well-established public facts, not invented. Treat it as a
+# versioned, best-effort reference, not an exhaustive or authoritative
+# one: a vendor can add a region-specific or white-labelled domain this
+# list does not carry, and a domain can be retired. Re-check before relying
+# on this list for a real deployment -- see LIMITATIONS.md #3.
+#
+# `kind` says what was captured: "api" (a programmatic endpoint a Shadow-AI
+# risk review usually cares about most) or "web" (a browser product -- also
+# relevant to Shadow AI, since an employee pasting data into a chat UI is
+# the single most common real-world Shadow AI exposure, not just API
+# traffic).
+#
+# Each entry carries exactly one of `domain` (matched exactly, or as a
+# suffix: `sub.example.com` matches an entry `example.com`) or
+# `domain_pattern` (an fnmatch glob, for a vendor whose hostname is not a
+# clean subdomain suffix -- e.g. AWS Bedrock's region-qualified
+# `bedrock-runtime.<region>.amazonaws.com`, where a bare `amazonaws.com`
+# suffix entry would over-match every AWS service, not just Bedrock).
+#
+# version: bump this and update `last_reviewed` on any edit, so a consumer
+# of this file can tell whether their copy is current.
+version: "2026-12-25.1"
+last_reviewed: "2026-12-25"
+
+domains:
+  - vendor: OpenAI
+    domain: api.openai.com
+    kind: api
+    source: https://platform.openai.com/docs/api-reference
+  - vendor: OpenAI
+    domain: chatgpt.com
+    kind: web
+    source: https://openai.com/chatgpt
+  - vendor: OpenAI
+    domain: chat.openai.com
+    kind: web
+    source: https://openai.com/chatgpt
+  - vendor: Anthropic
+    domain: api.anthropic.com
+    kind: api
+    source: https://docs.anthropic.com/en/api/overview
+  - vendor: Anthropic
+    domain: claude.ai
+    kind: web
+    source: https://claude.ai
+  - vendor: Google
+    domain: generativelanguage.googleapis.com
+    kind: api
+    source: https://ai.google.dev/gemini-api/docs
+  - vendor: Google
+    domain: gemini.google.com
+    kind: web
+    source: https://gemini.google.com
+  - vendor: Mistral AI
+    domain: api.mistral.ai
+    kind: api
+    source: https://docs.mistral.ai/api/
+  - vendor: Mistral AI
+    domain: chat.mistral.ai
+    kind: web
+    source: https://chat.mistral.ai
+  - vendor: Cohere
+    domain: api.cohere.com
+    kind: api
+    source: https://docs.cohere.com/reference/about
+  - vendor: Cohere
+    domain: api.cohere.ai
+    kind: api
+    source: https://docs.cohere.com/reference/about
+  - vendor: Together AI
+    domain: api.together.xyz
+    kind: api
+    source: https://docs.together.ai/reference
+  - vendor: Groq
+    domain: api.groq.com
+    kind: api
+    source: https://console.groq.com/docs/quickstart
+  - vendor: Perplexity
+    domain: api.perplexity.ai
+    kind: api
+    source: https://docs.perplexity.ai/
+  - vendor: Perplexity
+    domain: perplexity.ai
+    kind: web
+    source: https://perplexity.ai
+  - vendor: OpenRouter
+    domain: openrouter.ai
+    kind: api
+    source: https://openrouter.ai/docs
+  - vendor: Hugging Face
+    domain: api-inference.huggingface.co
+    kind: api
+    source: https://huggingface.co/docs/api-inference
+  - vendor: AWS Bedrock
+    domain_pattern: "bedrock-runtime.*.amazonaws.com"
+    kind: api
+    source: https://docs.aws.amazon.com/bedrock/latest/APIReference/
+  - vendor: Microsoft Azure OpenAI
+    domain: openai.azure.com
+    kind: api
+    source: https://learn.microsoft.com/azure/ai-services/openai/
+  - vendor: Microsoft Copilot
+    domain: copilot.microsoft.com
+    kind: web
+    source: https://copilot.microsoft.com
+  - vendor: Microsoft GitHub Copilot
+    domain: api.githubcopilot.com
+    kind: api
+    source: https://docs.github.com/copilot
+  - vendor: DeepSeek
+    domain: api.deepseek.com
+    kind: api
+    source: https://api-docs.deepseek.com/
+  - vendor: xAI
+    domain: api.x.ai
+    kind: api
+    source: https://docs.x.ai/
