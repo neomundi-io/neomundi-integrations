@@ -182,7 +182,9 @@ export interface NeoMundiSpanProcessorOptions {
  * nothing:
  *
  * ```ts
- * provider.addSpanProcessor(new NeoMundiSpanProcessor({ apiKey, baseUrl }));
+ * const neomundi = new NeoMundiSpanProcessor({ apiKey, baseUrl });
+ * const provider = new NodeTracerProvider({ spanProcessors: [neomundi] });
+ * neomundi.tracerProvider = provider;
  * ```
  *
  * It does nothing on its own: a span's token count cannot be traced to the
