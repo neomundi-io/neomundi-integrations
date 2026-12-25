@@ -1,0 +1,3 @@
+{"Datetime": "2026-12-25T09:10:00Z", "Email": "dave@example.com", "UserID": "user-dave", "DeviceID": "device-004", "Action": "Allow", "SNI": "api.anthropic.com", "ResolvedFQDN": "api.anthropic.com", "TransportProtocol": "tcp", "SessionID": "sess-0010"}
+{"Datetime": "2026-12-25T09:12:00Z", "Email": "alice@example.com", "UserID": "user-alice", "DeviceID": "device-001", "Action": "Allow", "SNI": "api.anthropic.com", "ResolvedFQDN": "api.anthropic.com", "TransportProtocol": "tcp", "SessionID": "sess-0011"}
+{"Datetime": "2026-12-25T09:14:00Z", "Email": "dave@example.com", "UserID": "user-dave", "DeviceID": "device-004", "Action": "Allow", "SNI": "api.mistral.ai", "ResolvedFQDN": "api.mistral.ai", "TransportProtocol": "tcp", "SessionID": "sess-0012"}

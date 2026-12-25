@@ -1,0 +1,144 @@
+# The single source of truth for this integration.
+#
+# Adapted from templates/integration/INTEGRATION.yaml.example, and from
+# this catalogue's squid/INTEGRATION.yaml (same Shadow AI backlog, same
+# evidence ceiling, ported pattern not imported code).
+
+slug: cloudflare-one
+name: Cloudflare One
+
+technology:
+  name: Cloudflare One
+  homepage: https://www.cloudflare.com/zero-trust/
+  what_it_is: >-
+    Cloudflare's Zero Trust network security suite (Gateway, DLP, Access).
+    This connector targets two of Cloudflare's own documented Logpush
+    datasets -- gateway_http and gateway_network -- read directly from
+    Cloudflare's field-reference pages (read 2026-12-25). Not Cloudflare's
+    separate "AI Gateway" product (a universal LLM proxy); that product is
+    not named by the backlog this connector comes from and is not audited
+    or built here.
+
+package:
+  name: cloudflare-one-neomundi
+  import_name: cloudflare_one_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/cloudflare-one-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-25: 55 offline tests, green, no key, no cost, no
+  # network socket opened at any point (asserted directly --
+  # tests/test_pipeline.py::test_scan_file_never_opens_a_network_socket).
+  #
+  # Same structural limit as this catalogue's squid connector, re-derived
+  # independently rather than assumed to transfer: neither gateway_http
+  # nor gateway_network carries a token_count or model_name, confirmed by
+  # reading Cloudflare's own field-reference pages directly -- see
+  # docs/ARCHITECTURE_DECISION.md §2-3. E2 would additionally require
+  # costing a paid Cloudflare Zero Trust plan tier first, per
+  # neomundi-team#20's explicit rule -- not done in this mission.
+  level: e1
+  offline_tests: 55
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: Cloudflare One (Logpush gateway_http / gateway_network)
+    min: "unverified"
+    max: "unverified"
+    verified: "field schema per developers.cloudflare.com/logs/reference/log-fields/account/{gateway_http,gateway_network}/, read 2026-12-25 -- not exercised against a real Logpush export this session (see LIMITATIONS.md)"
+
+value:
+  host_keeps: >-
+    Cloudflare One keeps its own detection, policy enforcement, DLP
+    matching, Zero Trust identity enrollment and Logpush delivery
+    pipeline. This connector changes nothing about Cloudflare's own
+    configuration -- it is an external, read-only reader of batch files
+    Cloudflare's own Logpush job already produced.
+  neomundi_adds: >-
+    A structured, versioned classification of destination domains against
+    a known-AI-service reference list (the same list this catalogue's
+    squid connector uses), qualified against a configurable access
+    policy, with real per-record user attribution (Email/UserID/DeviceID)
+    carried through to the report -- a capability squid's access-log
+    source structurally cannot offer. Explicitly a network
+    discovery/risk signal, never a measurement of an AI interaction (no
+    token count, no model name, no content, no byte volume -- see
+    LIMITATIONS.md #1-#2).
+  complements_not_replaces:
+    - "Cloudflare's own Shadow IT dashboard and CASB integrations"
+    - "A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Netskope, Palo Alto AI Access Security -- named alongside Cloudflare One in the backlog this connector comes from, each audited or 'a etudier', none built here)"
+  typical_use:
+    - "A Shadow AI answer with real identity attached -- 'which specific person or device reached which AI service', not just an IP address."
+    - "A policy baseline attributable to a person or device, not just a domain count."
+    - "One documented input to a Shadow AI governance program -- not the program itself, see LIMITATIONS.md for what it does not establish."
+
+entrypoint:
+  kind: external_poller
+  symbol: cloudflare_one_neomundi.scan_file
+  # External and read-only by construction: this connector does not
+  # fetch batches from R2/S3 itself, and touches no Cloudflare
+  # configuration. See docs/ARCHITECTURE_DECISION.md.
+  snippet: |
+    from cloudflare_one_neomundi import AIdomainClassifier, AccessPolicy, scan_file
+    from cloudflare_one_neomundi.dedup_store import FileDedupStore
+
+    classifier = AIdomainClassifier.from_default_list()
+    policy = AccessPolicy(allowed_domains=frozenset({"api.openai.com"}))
+
+    result = scan_file(
+        "gateway_http_20261225T0900Z.log.gz",  # a downloaded Logpush batch
+        dataset="http",
+        classifier=classifier,
+        policy=policy,
+        dedup_store=FileDedupStore("cloudflare_one_neomundi_dedup.json"),
+    )
+    for row in result.report.unauthorized:
+        print(row.vendor, row.domain, row.event_count, row.distinct_users)
+
+refusals:
+  - "A line is not valid JSON, or is missing Datetime/Action/HTTPMethod:\
+    \ collected in ScanResult.unparseable and skipped, never misread as\
+    \ something it is not, never crashes the caller."
+  - "A batch file does not exist at the given path: FileNotFoundError is\
+    \ raised immediately, never a silent empty result."
+  - "A destination domain matches no entry in the reference list: not an\
+    \ event, not an error -- the reference list is declared best-effort,\
+    \ never claimed exhaustive."
+  - "The same RequestID/SessionID is seen twice (a redelivered batch):\
+    \ skipped and counted in duplicates_skipped, never double-counted in\
+    \ the risk report."
+  - "A row cannot be submitted to the NeoMundi measurement API: govern()\
+    \ requires a real token_count this connector never has, and there is\
+    \ no trace-only route -- so no submission is ever attempted, at any\
+    \ evidence level."
+
+billing:
+  metered: false
+  note: >-
+    This connector never calls the NeoMundi API and never opens a network
+    socket (asserted by a dedicated test) -- there is no billed call to
+    meter, at any evidence level. Obtaining the Logpush batch files it
+    reads may itself require a paid Cloudflare Zero Trust plan -- see
+    docs/ARCHITECTURE_DECISION.md §2 and LIMITATIONS.md.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  architecture_decision: docs/ARCHITECTURE_DECISION.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+
+delivered: "2026-12-25"
+last_verified: "2026-12-25"
