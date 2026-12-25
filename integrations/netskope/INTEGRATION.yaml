@@ -107,6 +107,68 @@ billing:
     Events/Alerts REST API v2 enabled -- see
     docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Netskope's own general REST API v2 cloud-app visibility events
+      (`page`/`application`), read from an already-flattened export --
+      never Netskope's own AI-API Security feature, whose export shape
+      was not independently confirmed this session.
+    text_fr: >-
+      Les propres événements généraux de visibilité applicative de
+      l'API REST v2 de Netskope (`page`/`application`), lus depuis un
+      export déjà aplati -- jamais la fonctionnalité AI-API Security
+      propre de Netskope, dont la forme d'export n'a pas été confirmée
+      indépendamment dans cette session.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole pipeline with no key and no network socket -- 39 offline
+      tests, including a dedicated test that asserts no socket is ever
+      opened.
+    text_fr: >-
+      Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 39
+      épreuves hors ligne, dont une qui vérifie directement qu'aucun
+      socket n'est jamais ouvert.
+    qualification: declared
+  you_will_see:
+    text: >-
+      A `RiskReport` grouped by vendor and domain, with real per-event
+      byte volume (`numbytes`/`client_bytes`/`server_bytes`) and
+      distinct user/device counts.
+    text_fr: >-
+      Un `RiskReport` regroupé par fournisseur et domaine, avec un
+      véritable volume en octets par événement (`numbytes`/
+      `client_bytes`/`server_bytes`) et des comptes distincts
+      d'utilisateurs et d'appareils.
+    qualification: declared
+  you_will_get:
+    text: >-
+      Per-event byte volume tied to a specific user and device -- the
+      same genuine signal Microsoft Defender for Cloud Apps has, but at
+      event granularity instead of a whole-period aggregate.
+    text_fr: >-
+      Un volume en octets par événement, lié à un utilisateur et un
+      appareil précis -- le même signal réel que Microsoft Defender for
+      Cloud Apps, mais au niveau de l'événement plutôt qu'en agrégat sur
+      toute une période.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      Nothing. Same structural ceiling as the rest of this backlog:
+      `govern()` requires a real token count this schema does not
+      report anywhere.
+    text_fr: >-
+      Rien. Même plafond structurel que le reste de ce backlog :
+      `govern()` exige un véritable nombre de jetons que ce schéma ne
+      rapporte nulle part.
+    qualification: declared
+  quickstart:
+    path: examples/01_scan_sample_log.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

@@ -6,7 +6,7 @@
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
-    "quickstart_without_key": 12,
+    "quickstart_without_key": 17,
     "total_qualified_compatibilities": 26,
     "autonomous_connectors": 20,
     "compatibilities_via_reuse": 6,
@@ -100,6 +100,39 @@
       "billing": {
         "metered": false,
         "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test) -- there is no billed call to meter, at any evidence level. Obtaining the Logpush batch files it reads may itself require a paid Cloudflare Zero Trust plan -- see docs/ARCHITECTURE_DECISION.md §2 and LIMITATIONS.md."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Cloudflare Gateway's own `gateway_http`/`gateway_network` Logpush datasets, read locally from an exported batch file -- never fetched from R2/S3 by this connector itself.",
+          "text_fr": "Les jeux de données Logpush `gateway_http`/`gateway_network` de Cloudflare Gateway, lus en local depuis un fichier de lot exporté -- jamais récupérés depuis R2/S3 par ce connecteur lui-même.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "The whole pipeline with no key and no network socket -- 55 offline tests, including a dedicated test that asserts no socket is ever opened.",
+          "text_fr": "Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 55 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "A `RiskReport` grouping observed AI-domain access by vendor and domain, with real per-record user and device identity (`Email`/`UserID`/`DeviceID`) and authorization status.",
+          "text_fr": "Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec une véritable identité utilisateur et appareil par enregistrement (`Email`/`UserID`/ `DeviceID`) et un statut d'autorisation.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "A policy baseline with real user attribution -- which AI vendors are reached, by whom, and whether each is authorized -- a genuine advantage over Squid, whose access log carries no identity field at all.",
+          "text_fr": "Une base de politique avec une véritable attribution utilisateur -- quels fournisseurs IA sont atteints, par qui, et si chacun est autorisé -- un avantage réel sur Squid, dont l'access log ne porte aucun champ d'identité.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "Nothing. Same structural ceiling as Squid: `govern()` requires a real token count, and neither Logpush dataset reports one anywhere in its documented schema.",
+          "text_fr": "Rien. Même plafond structurel que Squid : `govern()` exige un véritable nombre de jetons, qu'aucun des deux jeux de données Logpush ne rapporte dans son schéma documenté.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_scan_sample_logs.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -1361,6 +1394,39 @@
         "metered": false,
         "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the aggregatedAppsDetails export it reads requires a Microsoft Defender for Cloud Apps license plus CloudApp-Discovery.Read.All Graph permission -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Microsoft Defender for Cloud Apps' own `aggregatedAppsDetails` report, one row per discovered app over a 7/30/90-day reporting window -- read from a saved response, never fetched from Microsoft Graph by this connector itself.",
+          "text_fr": "Le propre rapport `aggregatedAppsDetails` de Microsoft Defender for Cloud Apps, une ligne par application découverte sur une fenêtre de 7/30/90 jours -- lu depuis une réponse sauvegardée, jamais récupéré depuis Microsoft Graph par ce connecteur lui-même.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "The whole pipeline with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket is ever opened.",
+          "text_fr": "Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "A `RiskReport` grouped by vendor, with real byte-volume totals (`uploadNetworkTrafficInBytes`/`downloadNetworkTrafficInBytes`) and a one-directional cross-check against Microsoft's own `\"Sanctioned\"` tag -- the first connector in this backlog with a byte-volume signal.",
+          "text_fr": "Un `RiskReport` regroupé par fournisseur, avec de vrais totaux de volume en octets (`uploadNetworkTrafficInBytes`/ `downloadNetworkTrafficInBytes`) et un rapprochement à sens unique contre le propre marqueur `\"Sanctioned\"` de Microsoft -- le premier connecteur de ce backlog à porter un signal de volume.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "A whole-period aggregate view of Shadow AI vendor exposure, with real traffic volume -- trading per-event granularity (this source has none) for a signal none of the other four connectors can offer.",
+          "text_fr": "Une vue agrégée sur toute une période de l'exposition aux fournisseurs Shadow AI, avec un volume de trafic réel -- contre la granularité par événement (cette source n'en a aucune), un signal qu'aucun des quatre autres connecteurs ne peut offrir.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "Nothing. `govern()` requires a real token count, and this schema has no concept of a single prompt/response turn to begin with -- so there is nothing a token count could even describe.",
+          "text_fr": "Rien. `govern()` exige un véritable nombre de jetons, et ce schéma n'a aucun concept d'un seul échange prompt/réponse à la base -- il n'y a donc rien qu'un nombre de jetons pourrait même décrire.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_scan_sample_report.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -1740,6 +1806,39 @@
       "billing": {
         "metered": false,
         "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Netskope's own general REST API v2 cloud-app visibility events (`page`/`application`), read from an already-flattened export -- never Netskope's own AI-API Security feature, whose export shape was not independently confirmed this session.",
+          "text_fr": "Les propres événements généraux de visibilité applicative de l'API REST v2 de Netskope (`page`/`application`), lus depuis un export déjà aplati -- jamais la fonctionnalité AI-API Security propre de Netskope, dont la forme d'export n'a pas été confirmée indépendamment dans cette session.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "The whole pipeline with no key and no network socket -- 39 offline tests, including a dedicated test that asserts no socket is ever opened.",
+          "text_fr": "Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 39 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "A `RiskReport` grouped by vendor and domain, with real per-event byte volume (`numbytes`/`client_bytes`/`server_bytes`) and distinct user/device counts.",
+          "text_fr": "Un `RiskReport` regroupé par fournisseur et domaine, avec un véritable volume en octets par événement (`numbytes`/ `client_bytes`/`server_bytes`) et des comptes distincts d'utilisateurs et d'appareils.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "Per-event byte volume tied to a specific user and device -- the same genuine signal Microsoft Defender for Cloud Apps has, but at event granularity instead of a whole-period aggregate.",
+          "text_fr": "Un volume en octets par événement, lié à un utilisateur et un appareil précis -- le même signal réel que Microsoft Defender for Cloud Apps, mais au niveau de l'événement plutôt qu'en agrégat sur toute une période.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "Nothing. Same structural ceiling as the rest of this backlog: `govern()` requires a real token count this schema does not report anywhere.",
+          "text_fr": "Rien. Même plafond structurel que le reste de ce backlog : `govern()` exige un véritable nombre de jetons que ce schéma ne rapporte nulle part.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_scan_sample_log.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
       },
       "links": {
         "readme": "README.md",
@@ -2255,6 +2354,39 @@
         "metered": false,
         "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the AI Conversation Log export it reads requires a Strata Logging Service subscription plus an AI Access Security license or equivalent bundle -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
       },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Palo Alto's own Strata Logging Service \"AI Conversation Log\" export, metadata fields only -- read from a batch file, never fetched from Cortex Data Lake by this connector itself.",
+          "text_fr": "L'export « AI Conversation Log » du Strata Logging Service de Palo Alto, métadonnées uniquement -- lu depuis un fichier de lot, jamais récupéré depuis Cortex Data Lake par ce connecteur lui-même.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "The whole pipeline with no key and no network socket -- 42 offline tests, including one that proves `content`/`content_extracted` are never read even when present in the raw input.",
+          "text_fr": "Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 42 épreuves hors ligne, dont une qui prouve que `content`/ `content_extracted` ne sont jamais lus, même présents dans l'entrée brute.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "A `RiskReport` cross-checked against Palo Alto's own Sanctioned/ Unsanctioned/Tolerated verdict and DLP match flag -- a capability neither Squid nor Cloudflare One can offer.",
+          "text_fr": "Un `RiskReport` confronté au propre verdict Sanctioned/Unsanctioned/ Tolerated de Palo Alto et à son drapeau de correspondance DLP -- une capacité qu'aucun des deux connecteurs précédents n'offre.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "The richest per-conversation attribution and timestamp precision of this backlog's five connectors, with the one field that could carry real content deliberately never read, by design.",
+          "text_fr": "L'attribution par conversation et la précision d'horodatage les plus riches des cinq connecteurs de ce backlog, avec le seul champ qui pourrait porter du contenu réel délibérément jamais lu, par conception.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "Nothing. Two independent reasons: content is refused on principle, and `govern()` still requires a real token count this schema never reports anywhere, regardless.",
+          "text_fr": "Rien. Deux raisons indépendantes : le contenu est refusé par principe, et `govern()` exige toujours un véritable nombre de jetons que ce schéma ne rapporte nulle part, de toute façon.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_scan_sample_log.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
+      },
       "links": {
         "readme": "README.md",
         "readme_fr": "README_FR.md",
@@ -2336,6 +2468,39 @@
       "billing": {
         "metered": false,
         "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test) -- there is no billed call to meter, at any evidence level. See docs/ARCHITECTURE_DECISION.md §3."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed.",
+          "text_fr": "Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket is ever opened.",
+          "text_fr": "Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert.",
+          "qualification": "declared"
+        },
+        "you_will_see": {
+          "text": "A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured policy.",
+          "text_fr": "Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation selon votre politique configurée.",
+          "qualification": "declared"
+        },
+        "you_will_get": {
+          "text": "A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what was said.",
+          "text_fr": "Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure de ce qui a été dit.",
+          "qualification": "declared"
+        },
+        "api_unlocks": {
+          "text": "Nothing. This connector never calls the NeoMundi API, at any evidence level -- `govern()` requires a real token count Squid's access log structurally never carries, asserted directly by a dedicated test, not merely stated.",
+          "text_fr": "Rien. Ce connecteur n'appelle jamais l'API NeoMundi, à aucun niveau de preuve -- `govern()` exige un véritable nombre de jetons que l'access log de Squid ne porte structurellement jamais, vérifié directement par une épreuve dédiée, pas seulement affirmé.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_scan_sample_log.py",
+          "runs_without_key": true,
+          "qualification": "declared"
+        }
       },
       "links": {
         "readme": "README.md",

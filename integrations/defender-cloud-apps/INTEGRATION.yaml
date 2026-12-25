@@ -113,6 +113,71 @@ billing:
     for Cloud Apps license plus CloudApp-Discovery.Read.All Graph
     permission -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Microsoft Defender for Cloud Apps' own `aggregatedAppsDetails`
+      report, one row per discovered app over a 7/30/90-day reporting
+      window -- read from a saved response, never fetched from Microsoft
+      Graph by this connector itself.
+    text_fr: >-
+      Le propre rapport `aggregatedAppsDetails` de Microsoft Defender for
+      Cloud Apps, une ligne par application découverte sur une fenêtre de
+      7/30/90 jours -- lu depuis une réponse sauvegardée, jamais récupéré
+      depuis Microsoft Graph par ce connecteur lui-même.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole pipeline with no key and no network socket -- 54 offline
+      tests, including a dedicated test that asserts no socket is ever
+      opened.
+    text_fr: >-
+      Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 54
+      épreuves hors ligne, dont une qui vérifie directement qu'aucun
+      socket n'est jamais ouvert.
+    qualification: declared
+  you_will_see:
+    text: >-
+      A `RiskReport` grouped by vendor, with real byte-volume totals
+      (`uploadNetworkTrafficInBytes`/`downloadNetworkTrafficInBytes`) and
+      a one-directional cross-check against Microsoft's own
+      `"Sanctioned"` tag -- the first connector in this backlog with a
+      byte-volume signal.
+    text_fr: >-
+      Un `RiskReport` regroupé par fournisseur, avec de vrais totaux de
+      volume en octets (`uploadNetworkTrafficInBytes`/
+      `downloadNetworkTrafficInBytes`) et un rapprochement à sens unique
+      contre le propre marqueur `"Sanctioned"` de Microsoft -- le premier
+      connecteur de ce backlog à porter un signal de volume.
+    qualification: declared
+  you_will_get:
+    text: >-
+      A whole-period aggregate view of Shadow AI vendor exposure, with
+      real traffic volume -- trading per-event granularity (this source
+      has none) for a signal none of the other four connectors can
+      offer.
+    text_fr: >-
+      Une vue agrégée sur toute une période de l'exposition aux
+      fournisseurs Shadow AI, avec un volume de trafic réel -- contre la
+      granularité par événement (cette source n'en a aucune), un signal
+      qu'aucun des quatre autres connecteurs ne peut offrir.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      Nothing. `govern()` requires a real token count, and this schema
+      has no concept of a single prompt/response turn to begin with --
+      so there is nothing a token count could even describe.
+    text_fr: >-
+      Rien. `govern()` exige un véritable nombre de jetons, et ce schéma
+      n'a aucun concept d'un seul échange prompt/réponse à la base -- il
+      n'y a donc rien qu'un nombre de jetons pourrait même décrire.
+    qualification: declared
+  quickstart:
+    path: examples/01_scan_sample_report.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

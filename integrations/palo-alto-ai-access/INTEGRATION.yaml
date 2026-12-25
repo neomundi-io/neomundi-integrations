@@ -116,6 +116,65 @@ billing:
     plus an AI Access Security license or equivalent bundle -- see
     docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Palo Alto's own Strata Logging Service "AI Conversation Log" export,
+      metadata fields only -- read from a batch file, never fetched from
+      Cortex Data Lake by this connector itself.
+    text_fr: >-
+      L'export « AI Conversation Log » du Strata Logging Service de Palo
+      Alto, métadonnées uniquement -- lu depuis un fichier de lot, jamais
+      récupéré depuis Cortex Data Lake par ce connecteur lui-même.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole pipeline with no key and no network socket -- 42 offline
+      tests, including one that proves `content`/`content_extracted` are
+      never read even when present in the raw input.
+    text_fr: >-
+      Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 42
+      épreuves hors ligne, dont une qui prouve que `content`/
+      `content_extracted` ne sont jamais lus, même présents dans l'entrée
+      brute.
+    qualification: declared
+  you_will_see:
+    text: >-
+      A `RiskReport` cross-checked against Palo Alto's own Sanctioned/
+      Unsanctioned/Tolerated verdict and DLP match flag -- a capability
+      neither Squid nor Cloudflare One can offer.
+    text_fr: >-
+      Un `RiskReport` confronté au propre verdict Sanctioned/Unsanctioned/
+      Tolerated de Palo Alto et à son drapeau de correspondance DLP -- une
+      capacité qu'aucun des deux connecteurs précédents n'offre.
+    qualification: declared
+  you_will_get:
+    text: >-
+      The richest per-conversation attribution and timestamp precision of
+      this backlog's five connectors, with the one field that could carry
+      real content deliberately never read, by design.
+    text_fr: >-
+      L'attribution par conversation et la précision d'horodatage les plus
+      riches des cinq connecteurs de ce backlog, avec le seul champ qui
+      pourrait porter du contenu réel délibérément jamais lu, par
+      conception.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      Nothing. Two independent reasons: content is refused on principle,
+      and `govern()` still requires a real token count this schema never
+      reports anywhere, regardless.
+    text_fr: >-
+      Rien. Deux raisons indépendantes : le contenu est refusé par
+      principe, et `govern()` exige toujours un véritable nombre de
+      jetons que ce schéma ne rapporte nulle part, de toute façon.
+    qualification: declared
+  quickstart:
+    path: examples/01_scan_sample_log.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md

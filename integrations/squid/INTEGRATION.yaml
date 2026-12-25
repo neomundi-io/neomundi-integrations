@@ -121,6 +121,63 @@ billing:
     socket (asserted by a dedicated test) -- there is no billed call to
     meter, at any evidence level. See docs/ARCHITECTURE_DECISION.md §3.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Squid's own `access.log`, read locally via its native logformat --
+      no Squid fork, no vendor distribution, no agent installed.
+    text_fr: >-
+      Le propre `access.log` de Squid, lu en local via son format natif --
+      aucun fork, aucune distribution propriétaire, aucun agent installé.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole pipeline (tail, classify, qualify) with no key and no
+      network socket -- 54 offline tests, including a dedicated test that
+      asserts no socket is ever opened.
+    text_fr: >-
+      Le pipeline entier (lecture, classification, qualification) sans
+      clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne,
+      dont une qui vérifie directement qu'aucun socket n'est jamais ouvert.
+    qualification: declared
+  you_will_see:
+    text: >-
+      A `RiskReport` grouping observed AI-domain access by vendor and
+      domain, with per-vendor event counts and authorization status
+      against your configured policy.
+    text_fr: >-
+      Un `RiskReport` qui regroupe les accès à des domaines IA observés
+      par fournisseur et domaine, avec un compte d'événements et un
+      statut d'autorisation selon votre politique configurée.
+    qualification: declared
+  you_will_get:
+    text: >-
+      A policy baseline: which AI vendors are reached from this network,
+      and whether each is on your configured allow-list -- never a
+      measurement of what was said.
+    text_fr: >-
+      Une base de politique : quels fournisseurs IA sont atteints depuis
+      ce réseau, et si chacun figure sur votre liste d'autorisation --
+      jamais une mesure de ce qui a été dit.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      Nothing. This connector never calls the NeoMundi API, at any
+      evidence level -- `govern()` requires a real token count Squid's
+      access log structurally never carries, asserted directly by a
+      dedicated test, not merely stated.
+    text_fr: >-
+      Rien. Ce connecteur n'appelle jamais l'API NeoMundi, à aucun niveau
+      de preuve -- `govern()` exige un véritable nombre de jetons que
+      l'access log de Squid ne porte structurellement jamais, vérifié
+      directement par une épreuve dédiée, pas seulement affirmé.
+    qualification: declared
+  quickstart:
+    path: examples/01_scan_sample_log.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md
