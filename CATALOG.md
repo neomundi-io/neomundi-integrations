@@ -48,9 +48,9 @@
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 | **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | ⚠ Palo Alto's own Strata Logging Service "AI Conversation Log" export, metadata fields only -- read from a batch file, never fetched from Cortex Data […] | ⚠ The whole pipeline with no key and no network socket -- 42 offline tests, including one that proves `content`/`content_extracted` are never read even […] | ⚠ A `RiskReport` cross-checked against Palo Alto's own Sanctioned/ Unsanctioned/Tolerated verdict and DLP match flag -- a capability neither Squid nor […] | ⚠ The richest per-conversation attribution and timestamp precision of this backlog's five connectors, with the one field that could carry real content […] | ⚠ Nothing. | ⚠ [no key needed](integrations/palo-alto-ai-access/examples/01_scan_sample_log.py) |
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
-| **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
+| **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **17 of 20 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **18 of 20 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -1150,6 +1150,19 @@
 ## Vercel AI SDK
 
 > The TypeScript toolkit for building AI applications on Node.js (`generateText`, `streamText`, agents, tools). Its telemetry lives in the stable `@ai-sdk/otel` package, registered with `registerTelemetry()` from `ai`, and emits OpenTelemetry GenAI spans: `gen_ai.operation.name`, `gen_ai.provider.name` and `gen_ai.usage.input_tokens` / `output_tokens` -- read from a real span by a probe, not from the documentation. `generateText()` wraps each model call in an `invoke_agent` span around the `chat` span.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, providers, streaming and tools stay untouched. |
+| What you can do with no API key | ⚠ The whole capture path with `submit: false` -- no key, no socket. 8 offline tests, each driving a REAL Vercel AI SDK `generateText()` call through `@ai-sdk/otel`'s own instrumentation, with `MockLanguageModelV4` as the provider. |
+| What you will see | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was not measured (no usage published, ambiguous spans, model error). |
+| What you will get | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. |
+| What the NeoMundi API unlocks | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated here against a stubbed endpoint with the request body asserted. No real observation has reached production yet; that is E2. |
+| Quick Start | ⚠ [runs with no key](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
+| Qualified on | 2026-12-25 |
 
 | | |
 | --- | --- |
