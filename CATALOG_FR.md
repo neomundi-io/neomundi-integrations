@@ -29,7 +29,7 @@
 
 | SDK / Connecteur | Ce que vous pouvez connecter | Ce que vous pouvez faire sans clé API | Ce que vous allez voir | Ce que vous allez obtenir | Ce que l'API NeoMundi débloque | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
-| **[Cloudflare One](#cloudflare-one)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
+| **[Cloudflare One](#cloudflare-one)** | ⚠ Les jeux de données Logpush `gateway_http`/`gateway_network` de Cloudflare Gateway, lus en local depuis un fichier de lot exporté -- jamais récupérés […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 55 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec une véritable identité utilisateur et appareil par […] | ⚠ Une base de politique avec une véritable attribution utilisateur -- quels fournisseurs IA sont atteints, par qui, et si chacun est autorisé -- un […] | ⚠ Rien. | ⚠ [sans clé](integrations/cloudflare-one/examples/01_scan_sample_logs.py) |
 | **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. | 🔴 [clé requise](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | ⚠ Google ADK, par ses `before_model_callback` / `after_model_callback` : deux callbacks qui rendent `None`, donc l'appel de modèle s'exécute inchangé, […] | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | ⚠ Un `Outcome` par tour de modèle mesuré dans `processor.outcomes`, côté application, et `mailbox.refused` qui compte les tours exécutés sans mesure. | ⚠ Un agent ADK dont les tours de modèle sont mesurés sans être modifiés, avec le décompte de jetons pris dans la réponse du fournisseur et jamais […] | ⚠ La soumission avec `submit=True` : chaque tour devient une observation sur l'API NeoMundi. | ⚠ [sans clé](integrations/adk/README.md#use) |
@@ -39,18 +39,18 @@
 | **[LiteLLM](#litellm)** | 🟢 Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache. | ⚠ La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. | 🟢 Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié. | 🟢 La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en […] | 🟢 La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache. | 🟢 [sans clé](integrations/litellm/README.md#quickstart) |
 | **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par appel de chat traversé par le middleware. | 🟢 Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent. | 🟢 La mesure signée de chaque appel de chat de l'orchestration. | 🟢 [sans clé](integrations/agent-framework/README.md#quickstart) |
-| **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
+| **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | ⚠ Le propre rapport `aggregatedAppsDetails` de Microsoft Defender for Cloud Apps, une ligne par application découverte sur une fenêtre de 7/30/90 jours […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est […] | ⚠ Un `RiskReport` regroupé par fournisseur, avec de vrais totaux de volume en octets (`uploadNetworkTrafficInBytes`/ `downloadNetworkTrafficInBytes`) […] | ⚠ Une vue agrégée sur toute une période de l'exposition aux fournisseurs Shadow AI, avec un volume de trafic réel -- contre la granularité par […] | ⚠ Rien. | ⚠ [sans clé](integrations/defender-cloud-apps/examples/01_scan_sample_report.py) |
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. | ⚠ Orientez le workflow selon le statut. | ⚠ Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles. | 🟢 [sans clé](integrations/n8n/README_FR.md) |
-| **[Netskope](#netskope)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
+| **[Netskope](#netskope)** | ⚠ Les propres événements généraux de visibilité applicative de l'API REST v2 de Netskope (`page`/`application`), lus depuis un export déjà aplati -- […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 39 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est […] | ⚠ Un `RiskReport` regroupé par fournisseur et domaine, avec un véritable volume en octets par événement (`numbytes`/ `client_bytes`/`server_bytes`) et […] | ⚠ Un volume en octets par événement, lié à un utilisateur et un appareil précis -- le même signal réel que Microsoft Defender for Cloud Apps, mais au […] | ⚠ Rien. | ⚠ [sans clé](integrations/netskope/examples/01_scan_sample_log.py) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
-| **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
-| **[Squid](#squid)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
+| **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | ⚠ L'export « AI Conversation Log » du Strata Logging Service de Palo Alto, métadonnées uniquement -- lu depuis un fichier de lot, jamais récupéré […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 42 épreuves hors ligne, dont une qui prouve que `content`/ `content_extracted` ne […] | ⚠ Un `RiskReport` confronté au propre verdict Sanctioned/Unsanctioned/ Tolerated de Palo Alto et à son drapeau de correspondance DLP -- une capacité […] | ⚠ L'attribution par conversation et la précision d'horodatage les plus riches des cinq connecteurs de ce backlog, avec le seul champ qui pourrait […] | ⚠ Rien. | ⚠ [sans clé](integrations/palo-alto-ai-access/examples/01_scan_sample_log.py) |
+| **[Squid](#squid)** | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation […] | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure […] | ⚠ Rien. | ⚠ [sans clé](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 
-🟢 **12 des 20 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **17 des 20 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -181,6 +181,19 @@
 ## Cloudflare One
 
 > Cloudflare's Zero Trust network security suite (Gateway, DLP, Access). This connector targets two of Cloudflare's own documented Logpush datasets -- gateway_http and gateway_network -- read directly from Cloudflare's field-reference pages (read 2026-12-25). Not Cloudflare's separate "AI Gateway" product (a universal LLM proxy); that product is not named by the backlog this connector comes from and is not audited or built here.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ Les jeux de données Logpush `gateway_http`/`gateway_network` de Cloudflare Gateway, lus en local depuis un fichier de lot exporté -- jamais récupérés depuis R2/S3 par ce connecteur lui-même. |
+| Ce que vous pouvez faire sans clé API | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 55 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert. |
+| Ce que vous allez voir | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec une véritable identité utilisateur et appareil par enregistrement (`Email`/`UserID`/ `DeviceID`) et un statut d'autorisation. |
+| Ce que vous allez obtenir | ⚠ Une base de politique avec une véritable attribution utilisateur -- quels fournisseurs IA sont atteints, par qui, et si chacun est autorisé -- un avantage réel sur Squid, dont l'access log ne porte aucun champ d'identité. |
+| Ce que l'API NeoMundi débloque | ⚠ Rien. Même plafond structurel que Squid : `govern()` exige un véritable nombre de jetons, qu'aucun des deux jeux de données Logpush ne rapporte dans son schéma documenté. |
+| Quick Start | ⚠ [tourne sans clé](integrations/cloudflare-one/examples/01_scan_sample_logs.py) |
+| Qualifié le | 2026-12-25 |
 
 | | |
 | --- | --- |
@@ -688,6 +701,19 @@
 
 > Microsoft's CASB, including a Cloud App Discovery feature fed from firewall/proxy traffic logs the tenant uploads, exposed via Graph (beta) as one aggregated row per discovered app over a reporting period (P7D/P30D/P90D). This connector reads that response's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector's pipeline shape differs from the rest of this catalogue's Shadow AI backlog.
 
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ Le propre rapport `aggregatedAppsDetails` de Microsoft Defender for Cloud Apps, une ligne par application découverte sur une fenêtre de 7/30/90 jours -- lu depuis une réponse sauvegardée, jamais récupéré depuis Microsoft Graph par ce connecteur lui-même. |
+| Ce que vous pouvez faire sans clé API | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert. |
+| Ce que vous allez voir | ⚠ Un `RiskReport` regroupé par fournisseur, avec de vrais totaux de volume en octets (`uploadNetworkTrafficInBytes`/ `downloadNetworkTrafficInBytes`) et un rapprochement à sens unique contre le propre marqueur `"Sanctioned"` de Microsoft -- le premier connecteur de ce backlog à porter un signal de volume. |
+| Ce que vous allez obtenir | ⚠ Une vue agrégée sur toute une période de l'exposition aux fournisseurs Shadow AI, avec un volume de trafic réel -- contre la granularité par événement (cette source n'en a aucune), un signal qu'aucun des quatre autres connecteurs ne peut offrir. |
+| Ce que l'API NeoMundi débloque | ⚠ Rien. `govern()` exige un véritable nombre de jetons, et ce schéma n'a aucun concept d'un seul échange prompt/réponse à la base -- il n'y a donc rien qu'un nombre de jetons pourrait même décrire. |
+| Quick Start | ⚠ [tourne sans clé](integrations/defender-cloud-apps/examples/01_scan_sample_report.py) |
+| Qualifié le | 2026-12-25 |
+
 | | |
 | --- | --- |
 | Paquet | `defender-cloud-apps-neomundi` 0.1.0 |
@@ -830,6 +856,19 @@
 ## Netskope
 
 > Netskope's SSE/CASB platform, exposing cloud-app visibility events (page/application) via its general REST API v2. This connector reads that response reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector targets the general event schema rather than Netskope's own unconfirmed AI-specific classification surface.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ Les propres événements généraux de visibilité applicative de l'API REST v2 de Netskope (`page`/`application`), lus depuis un export déjà aplati -- jamais la fonctionnalité AI-API Security propre de Netskope, dont la forme d'export n'a pas été confirmée indépendamment dans cette session. |
+| Ce que vous pouvez faire sans clé API | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 39 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert. |
+| Ce que vous allez voir | ⚠ Un `RiskReport` regroupé par fournisseur et domaine, avec un véritable volume en octets par événement (`numbytes`/ `client_bytes`/`server_bytes`) et des comptes distincts d'utilisateurs et d'appareils. |
+| Ce que vous allez obtenir | ⚠ Un volume en octets par événement, lié à un utilisateur et un appareil précis -- le même signal réel que Microsoft Defender for Cloud Apps, mais au niveau de l'événement plutôt qu'en agrégat sur toute une période. |
+| Ce que l'API NeoMundi débloque | ⚠ Rien. Même plafond structurel que le reste de ce backlog : `govern()` exige un véritable nombre de jetons que ce schéma ne rapporte nulle part. |
+| Quick Start | ⚠ [tourne sans clé](integrations/netskope/examples/01_scan_sample_log.py) |
+| Qualifié le | 2026-12-25 |
 
 | | |
 | --- | --- |
@@ -1009,6 +1048,19 @@
 
 > Part of Palo Alto's Prisma SASE: inline discovery, classification and DLP for generative-AI application traffic, logged to Strata Logging Service as a dedicated "AI Conversation Log" (one row per prompt/ response turn). This connector reads that log's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why the two content-bearing fields the real schema carries are deliberately never read.
 
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ L'export « AI Conversation Log » du Strata Logging Service de Palo Alto, métadonnées uniquement -- lu depuis un fichier de lot, jamais récupéré depuis Cortex Data Lake par ce connecteur lui-même. |
+| Ce que vous pouvez faire sans clé API | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 42 épreuves hors ligne, dont une qui prouve que `content`/ `content_extracted` ne sont jamais lus, même présents dans l'entrée brute. |
+| Ce que vous allez voir | ⚠ Un `RiskReport` confronté au propre verdict Sanctioned/Unsanctioned/ Tolerated de Palo Alto et à son drapeau de correspondance DLP -- une capacité qu'aucun des deux connecteurs précédents n'offre. |
+| Ce que vous allez obtenir | ⚠ L'attribution par conversation et la précision d'horodatage les plus riches des cinq connecteurs de ce backlog, avec le seul champ qui pourrait porter du contenu réel délibérément jamais lu, par conception. |
+| Ce que l'API NeoMundi débloque | ⚠ Rien. Deux raisons indépendantes : le contenu est refusé par principe, et `govern()` exige toujours un véritable nombre de jetons que ce schéma ne rapporte nulle part, de toute façon. |
+| Quick Start | ⚠ [tourne sans clé](integrations/palo-alto-ai-access/examples/01_scan_sample_log.py) |
+| Qualifié le | 2026-12-25 |
+
 | | |
 | --- | --- |
 | Paquet | `palo-alto-ai-access-neomundi` 0.1.0 |
@@ -1046,6 +1098,19 @@
 ## Squid
 
 > Widely deployed open-source caching/forward proxy. This connector targets its own documented access_log native logformat (https://www.squid-cache.org/Doc/config/access_log/), read 2026-12-25 -- not a Squid fork or a vendor distribution.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. |
+| Ce que vous pouvez faire sans clé API | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est jamais ouvert. |
+| Ce que vous allez voir | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation selon votre politique configurée. |
+| Ce que vous allez obtenir | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure de ce qui a été dit. |
+| Ce que l'API NeoMundi débloque | ⚠ Rien. Ce connecteur n'appelle jamais l'API NeoMundi, à aucun niveau de preuve -- `govern()` exige un véritable nombre de jetons que l'access log de Squid ne porte structurellement jamais, vérifié directement par une épreuve dédiée, pas seulement affirmé. |
+| Quick Start | ⚠ [tourne sans clé](integrations/squid/examples/01_scan_sample_log.py) |
+| Qualifié le | 2026-12-25 |
 
 | | |
 | --- | --- |

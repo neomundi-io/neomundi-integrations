@@ -130,6 +130,66 @@ billing:
     reads may itself require a paid Cloudflare Zero Trust plan -- see
     docs/ARCHITECTURE_DECISION.md §2 and LIMITATIONS.md.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Cloudflare Gateway's own `gateway_http`/`gateway_network` Logpush
+      datasets, read locally from an exported batch file -- never fetched
+      from R2/S3 by this connector itself.
+    text_fr: >-
+      Les jeux de données Logpush `gateway_http`/`gateway_network` de
+      Cloudflare Gateway, lus en local depuis un fichier de lot exporté --
+      jamais récupérés depuis R2/S3 par ce connecteur lui-même.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole pipeline with no key and no network socket -- 55 offline
+      tests, including a dedicated test that asserts no socket is ever
+      opened.
+    text_fr: >-
+      Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 55
+      épreuves hors ligne, dont une qui vérifie directement qu'aucun
+      socket n'est jamais ouvert.
+    qualification: declared
+  you_will_see:
+    text: >-
+      A `RiskReport` grouping observed AI-domain access by vendor and
+      domain, with real per-record user and device identity
+      (`Email`/`UserID`/`DeviceID`) and authorization status.
+    text_fr: >-
+      Un `RiskReport` qui regroupe les accès à des domaines IA observés
+      par fournisseur et domaine, avec une véritable identité
+      utilisateur et appareil par enregistrement (`Email`/`UserID`/
+      `DeviceID`) et un statut d'autorisation.
+    qualification: declared
+  you_will_get:
+    text: >-
+      A policy baseline with real user attribution -- which AI vendors
+      are reached, by whom, and whether each is authorized -- a genuine
+      advantage over Squid, whose access log carries no identity field
+      at all.
+    text_fr: >-
+      Une base de politique avec une véritable attribution utilisateur --
+      quels fournisseurs IA sont atteints, par qui, et si chacun est
+      autorisé -- un avantage réel sur Squid, dont l'access log ne porte
+      aucun champ d'identité.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      Nothing. Same structural ceiling as Squid: `govern()` requires a
+      real token count, and neither Logpush dataset reports one anywhere
+      in its documented schema.
+    text_fr: >-
+      Rien. Même plafond structurel que Squid : `govern()` exige un
+      véritable nombre de jetons, qu'aucun des deux jeux de données
+      Logpush ne rapporte dans son schéma documenté.
+    qualification: declared
+  quickstart:
+    path: examples/01_scan_sample_logs.py
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md
