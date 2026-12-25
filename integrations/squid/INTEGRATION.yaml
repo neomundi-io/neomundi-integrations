@@ -1,0 +1,135 @@
+# The single source of truth for this integration.
+#
+# Adapted from templates/integration/INTEGRATION.yaml.example. This
+# connector is a Shadow AI network-discovery integration, not an AI
+# interaction measurement one -- see docs/ARCHITECTURE_DECISION.md for
+# why evidence.level stays e1 by construction.
+
+slug: squid
+name: Squid
+
+technology:
+  name: Squid
+  homepage: https://www.squid-cache.org/
+  what_it_is: >-
+    Widely deployed open-source caching/forward proxy. This connector
+    targets its own documented access_log native logformat
+    (https://www.squid-cache.org/Doc/config/access_log/), read 2026-12-25 --
+    not a Squid fork or a vendor distribution.
+
+package:
+  name: squid-neomundi
+  import_name: squid_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/squid-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-25: 54 offline tests, green, no key, no cost, no
+  # network socket opened at any point (asserted directly --
+  # tests/test_pipeline.py::test_scan_once_never_opens_a_network_socket).
+  #
+  # This connector never calls POST /v1/govern and therefore has no path
+  # to e2 through this design: govern() requires a real token_count, and
+  # Squid's access.log structurally never carries one (confirmed by
+  # reading neomundi-python-sdk-v2/src/neomundi/client.py directly --
+  # see docs/ARCHITECTURE_DECISION.md §2-3). This is stated as a
+  # structural limit, not a gap being worked toward.
+  level: e1
+  offline_tests: 54
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: Squid
+    min: "5.0"
+    max: "unverified"
+    verified: "native access_log logformat per squid-cache.org/Doc/config/access_log/, read 2026-12-25 -- not exercised against a running Squid process this session (see LIMITATIONS.md §4)"
+
+value:
+  host_keeps: >-
+    Squid keeps being the proxy: routing, caching, access control, and
+    its own access.log. This connector changes nothing about Squid's own
+    configuration or behaviour -- it is an external, read-only reader of
+    one file Squid already produces.
+  neomundi_adds: >-
+    A structured, versioned classification of destination domains against
+    a known-AI-service reference list, and a risk qualification against a
+    configurable access policy -- turning an undifferentiated stream of
+    proxy log lines into a vendor-by-vendor, client-by-client view of
+    observed network access to AI services. Explicitly a network
+    discovery/risk signal, never a measurement of an AI interaction (no
+    token count, no model name, no content) -- see LIMITATIONS.md #1.
+  complements_not_replaces:
+    - "Squid's own access.log, unmodified"
+    - "A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Cloudflare One, Netskope, Palo Alto AI Access Security -- named alongside Squid in the backlog this connector comes from, each 'à étudier', none audited or built here)"
+  typical_use:
+    - "A first, zero-cost answer to 'which AI services does traffic on this network actually reach', before configuring or buying a dedicated product for it."
+    - "A policy baseline -- compare observed AI-domain access against an explicit, reviewable allow-list instead of institutional knowledge."
+    - "One documented input to a Shadow AI governance program -- not the program itself, see LIMITATIONS.md #1 and #7 for what it does not establish."
+
+entrypoint:
+  kind: external_poller
+  symbol: squid_neomundi.scan_once
+  # External and read-only by construction: Squid's own process and
+  # configuration are never touched. See docs/ARCHITECTURE_DECISION.md.
+  snippet: |
+    from squid_neomundi import AIdomainClassifier, AccessPolicy, scan_once
+    from squid_neomundi.cursor_store import FileCursorStore
+
+    classifier = AIdomainClassifier.from_default_list()
+    policy = AccessPolicy(allowed_domains=frozenset({"api.openai.com"}))
+
+    result = scan_once(
+        "/var/log/squid/access.log",
+        classifier=classifier,
+        policy=policy,
+        cursor_store=FileCursorStore("squid_neomundi_cursor.json"),
+    )
+    for row in result.report.unauthorized:
+        print(row.vendor, row.domain, row.event_count)
+
+refusals:
+  - "A log line does not match Squid's native access_log format: collected\
+    \ in TailResult.unparseable and skipped, never misread as something\
+    \ it is not, never crashes the caller."
+  - "access.log does not exist at the given path: FileNotFoundError is\
+    \ raised immediately, never a silent empty result."
+  - "A destination domain matches no entry in the reference list: not an\
+    \ event, not an error -- the reference list is declared best-effort,\
+    \ never claimed exhaustive."
+  - "Classifying by anything beyond the destination domain (e.g. a path,\
+    \ to distinguish a chat endpoint from a billing page) would require\
+    \ decrypting TLS content: never attempted, by design, not a gap being\
+    \ worked around."
+  - "A row cannot be submitted to the NeoMundi measurement API: govern()\
+    \ requires a real token_count this connector never has, and there is\
+    \ no trace-only route -- so no submission is ever attempted, at any\
+    \ evidence level."
+
+billing:
+  metered: false
+  note: >-
+    This connector never calls the NeoMundi API and never opens a network
+    socket (asserted by a dedicated test) -- there is no billed call to
+    meter, at any evidence level. See docs/ARCHITECTURE_DECISION.md §3.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  architecture_decision: docs/ARCHITECTURE_DECISION.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+
+delivered: "2026-12-25"
+last_verified: "2026-12-25"

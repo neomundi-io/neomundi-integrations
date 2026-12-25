@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 20 |
-| Autonomous connectors (dedicated package) | 14 |
+| 🟢 **Total qualified compatibilities** | 21 |
+| Autonomous connectors (dedicated package) | 15 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -43,8 +43,9 @@
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
+| **[Squid](#squid)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **12 of 14 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 15 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -882,6 +883,45 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. Nothing is billed for a span alone: only an interaction with a declared count is submitted. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/otel/README.md) · [Limitations](integrations/otel/LIMITATIONS.md) · [Value and ROI](integrations/otel/VALUE.md) · [Notebook](integrations/otel/notebooks/quickstart.ipynb) · [Examples](integrations/otel/examples/) · [Mission report](integrations/otel/MISSION_REPORT.md) · [Changelog](integrations/otel/CHANGELOG.md)
+
+
+## Squid
+
+> Widely deployed open-source caching/forward proxy. This connector targets its own documented access_log native logformat (https://www.squid-cache.org/Doc/config/access_log/), read 2026-12-25 -- not a Squid fork or a vendor distribution.
+
+| | |
+| --- | --- |
+| Package | `squid-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/squid'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Squid` native access_log logformat per squid-cache.org/Doc/config/access_log/, read 2026-12-25 -- not exercised against a running Squid process this session (see LIMITATIONS.md §4) (bounds 5.0 → unverified) |
+| NeoMundi SDK | ≥ ?, verified ? |
+| `measurement_version` verified | **—** |
+| Offline tests | 54 |
+| Real observations | —, of which — re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-25 · last verified 2026-12-25 |
+
+**What the technology keeps.** Squid keeps being the proxy: routing, caching, access control, and its own access.log. This connector changes nothing about Squid's own configuration or behaviour -- it is an external, read-only reader of one file Squid already produces.
+
+**What NeoMundi adds.** A structured, versioned classification of destination domains against a known-AI-service reference list, and a risk qualification against a configurable access policy -- turning an undifferentiated stream of proxy log lines into a vendor-by-vendor, client-by-client view of observed network access to AI services. Explicitly a network discovery/risk signal, never a measurement of an AI interaction (no token count, no model name, no content) -- see LIMITATIONS.md #1.
+
+**Complements, does not replace:** Squid's own access.log, unmodified, A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Cloudflare One, Netskope, Palo Alto AI Access Security -- named alongside Squid in the backlog this connector comes from, each 'à étudier', none audited or built here).
+
+**What it refuses to do.**
+
+- A log line does not match Squid's native access_log format: collected in TailResult.unparseable and skipped, never misread as something it is not, never crashes the caller.
+- access.log does not exist at the given path: FileNotFoundError is raised immediately, never a silent empty result.
+- A destination domain matches no entry in the reference list: not an event, not an error -- the reference list is declared best-effort, never claimed exhaustive.
+- Classifying by anything beyond the destination domain (e.g. a path, to distinguish a chat endpoint from a billing page) would require decrypting TLS content: never attempted, by design, not a gap being worked around.
+- A row cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this connector never has, and there is no trace-only route -- so no submission is ever attempted, at any evidence level.
+
+🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test) -- there is no billed call to meter, at any evidence level. See docs/ARCHITECTURE_DECISION.md §3.
+
+[Guide](integrations/squid/README.md) · [Limitations](integrations/squid/LIMITATIONS.md) · [Value and ROI](integrations/squid/VALUE.md) · [Notebook](integrations/squid/notebooks/quickstart.ipynb) · [Examples](integrations/squid/examples/) · [Changelog](integrations/squid/CHANGELOG.md)
 
 
 ## Evidence levels
