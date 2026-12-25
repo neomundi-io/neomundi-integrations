@@ -4,6 +4,10 @@
 
 # OpenGateLLM × NeoMundi
 
+**Connecteur expérimental · qualification E2 sur une instance auto-hébergée.** [Dépôt du connecteur](https://github.com/neomundi-io/neomundi-opengatellm-connector) · [Quatre cas d’usage et résultats](https://github.com/neomundi-io/neomundi-use-cases/blob/main/evidence/opengatellm/README_FR.md)
+
+Le connecteur lit la table d’usage en lecture seule. Des essais de contenu distincts ont permis de comparer les réponses sur le RSA, France Travail, les impôts et la santé. Sur un cas France Travail, l’ajout d’un document de référence a rendu dix affirmations relevées par l’évaluateur vérifiables par un relecteur.
+
 **Un connecteur externe et non intrusif qui transforme la table `usage`
 d'OpenGateLLM en mesures comportementales signées et vérifiables
 indépendamment — aucune modification du cœur d'OpenGateLLM.**

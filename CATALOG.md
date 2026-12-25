@@ -977,7 +977,7 @@
 
 **What the technology keeps.** OpenGateLLM keeps routing, provider failover, cost/kWh/CO2 accounting, authorization (OpenFGA) and its own optional Langfuse tracing.
 
-**What NeoMundi adds.** An external, non-intrusive, signed and independently verifiable behavioural measurement of every completion the gateway routed, reconstructed entirely from the gateway's own durable `usage` table -- with zero code change inside OpenGateLLM and zero participation in the request path. Content (prompt/completion text) is never available in this stack by the host's own design, so this connector measures routing, token accounting, latency and cost behaviour, not content.
+**What NeoMundi adds.** An external, non-intrusive, signed and independently verifiable behavioural measurement of every completion the gateway routed, reconstructed entirely from the gateway's own durable `usage` table -- with zero code change inside OpenGateLLM and zero participation in the request path. Content (prompt/completion text) is never available in this stack by the host's own design, so this connector measures routing, token accounting, latency and cost behaviour, not content. A separate content test harness documents four administrative use cases (RSA, France Travail, income tax and health reimbursement). In one France Travail case, an explicit source document made ten unsupported claims reviewable. The institutional Albert API was outside the scope.
 
 **Complements, does not replace:** OpenGateLLM's own GET /v1/usage aggregate endpoint, OpenGateLLM's own /metrics (Prometheus) endpoint, OpenGateLLM's optional Langfuse integration.
 
@@ -990,7 +990,7 @@
 
 🔴 Every submitted observation is a billed measurement against whichever measurement backend is configured; there is no trace-only route. Exercised once, 2026-12-24, against the real NeoMundi API via the service-verification account (see docs/ARCHITECTURE_DECISION.md §8): 5 observations, tagged role=qualification, excluded_from=pilot_billing_and_analysis -- see evidence/.
 
-[Guide](integrations/opengatellm/README.md) · [Limitations](integrations/opengatellm/LIMITATIONS.md) · [Value and ROI](integrations/opengatellm/VALUE.md) · [Notebook](integrations/opengatellm/notebooks/quickstart.ipynb) · [Examples](integrations/opengatellm/examples/) · [Evidence](integrations/opengatellm/evidence/) · [Changelog](integrations/opengatellm/CHANGELOG.md)
+[Guide](integrations/opengatellm/README.md) · [Limitations](integrations/opengatellm/LIMITATIONS.md) · [Value and ROI](integrations/opengatellm/VALUE.md) · [Notebook](integrations/opengatellm/notebooks/quickstart.ipynb) · [Examples](integrations/opengatellm/examples/) · [Evidence](integrations/opengatellm/evidence/) · [Mission report](integrations/opengatellm/docs/EXPERIMENTATION_MATRIX.md) · [Changelog](integrations/opengatellm/CHANGELOG.md)
 
 
 ## OpenTelemetry
