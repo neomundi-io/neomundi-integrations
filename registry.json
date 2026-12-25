@@ -6,7 +6,7 @@
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
-    "quickstart_without_key": 18,
+    "quickstart_without_key": 19,
     "total_qualified_compatibilities": 26,
     "autonomous_connectors": 20,
     "compatibilities_via_reuse": 6,
@@ -2063,6 +2063,39 @@
       "billing": {
         "metered": true,
         "note": "Every submitted observation is a billed measurement against whichever measurement backend is configured; there is no trace-only route. Exercised once, 2026-12-24, against the real NeoMundi API via the service-verification account (see docs/ARCHITECTURE_DECISION.md §8): 5 observations, tagged role=qualification, excluded_from=pilot_billing_and_analysis -- see evidence/."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-25",
+        "connect": {
+          "text": "Read-only access to the PostgreSQL usage table of a self-hosted OpenGateLLM gateway.",
+          "text_fr": "Accès en lecture seule à la table PostgreSQL usage d’une passerelle OpenGateLLM auto-hébergée.",
+          "qualification": "declared"
+        },
+        "without_key": {
+          "text": "Run the offline example with in-memory rows and no NeoMundi credential.",
+          "text_fr": "Lancez l’exemple hors ligne avec des lignes simulées, sans identifiant NeoMundi.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "The sample prints the model, token count and latency for one row, and a refusal for the row without token counts.",
+          "text_fr": "L’exemple affiche le modèle, les jetons et la latence pour une ligne, puis le refus de la ligne sans décompte.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A simulated submission and a refusal you can inspect before connecting a database.",
+          "text_fr": "Une soumission simulée et un refus que vous pouvez examiner avant de connecter une base réelle.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "Submit actual gateway observations and read them back by request ID. The E2 qualification retrieved five out of five.",
+          "text_fr": "Soumettez les observations réelles et relisez-les par identifiant de requête. La qualification E2 en a retrouvé cinq sur cinq.",
+          "qualification": "declared"
+        },
+        "quickstart": {
+          "path": "examples/01_dry_run.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
       },
       "links": {
         "readme": "README.md",
