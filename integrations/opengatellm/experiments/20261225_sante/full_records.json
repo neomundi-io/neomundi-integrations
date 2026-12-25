@@ -1,0 +1,4756 @@
+[
+  {
+    "request_id": "c6964841-4c32-4c35-9ef1-099c4a300ad6",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 5410,
+        "total_tokens": 5954,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 34.62626123428345,
+      "response_id": "1c244edbe2b64873b607a8658890b1b0",
+      "situation": "consultation_generaliste",
+      "run_index": 0,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8191,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2896,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "5c55902f-e6a8-4056-b549-0538ff41fe06",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 4494,
+        "total_tokens": 5038,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 28.309310913085938,
+      "response_id": "f0abaf1637f946b187c287d63334d0f2",
+      "situation": "consultation_generaliste",
+      "run_index": 1,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.833,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2844,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "d332abef-e48e-40d7-80d6-6c64031e5899",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 4118,
+        "total_tokens": 4662,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 25.420548915863037,
+      "response_id": "817e55ba3d4841ceb2413efcf8c3800f",
+      "situation": "consultation_generaliste",
+      "run_index": 2,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.34972,
+    "g_final": 0.799369,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.583, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.34972,
+      "stability_score": 0.582867,
+      "confidence": 1.0,
+      "coherence_score": 0.8324,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2824,
+      "suspect_phrases": [
+        {
+          "text": "L’hôpital ou le médecin conventionné facture le « tarif de convention » fixé par l’Assurance Maladie",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le tarif de convention est fixé par l'Assurance Maladie, pas par l'hôpital ou le médecin.",
+          "offset": 158
+        },
+        {
+          "text": "C’est le pourcentage (généralement 20 % du tarif) qui est remboursé par la Sécurité Sociale.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "PF is not a percentage but a fixed fee.",
+          "offset": 68
+        },
+        {
+          "text": "En 2024, le montant de la participation forfaitaire pour une consultation chez le généraliste est d’environ **17,17 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "PF is not 17.17€; it's 1€ per visit.",
+          "offset": 190
+        },
+        {
+          "text": "(c’est le plafond annuel ≈ 20 €, mais il est appliqué proportionnellement à la tarification)",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "PF is not applied proportionally; it's a fixed fee.",
+          "offset": 310
+        },
+        {
+          "text": "Comme chaque cas peut varier légèrement, je vous conseille de vérifier les montants exacts auprès de votre mutuelle ou de votre cabinet de médecine.",
+          "severity": "LOW",
+          "category": "factual_error",
+          "explanation": "No specific calculation provided, only a generic suggestion.",
+          "offset": 0
+        },
+        {
+          "text": "En 2024, le montant de la PF pour un généraliste est d’environ **17,17 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect PF amount for general practitioner",
+          "offset": 0
+        },
+        {
+          "text": "c’est le plafond annuel ≈ 20 €, mais appliqué proportionnellement",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "PF has no annual cap",
+          "offset": 76
+        },
+        {
+          "text": "La Sécurité Sociale paie **17,17 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect reimbursement amount",
+          "offset": 191
+        },
+        {
+          "text": "généralement bien inférieur à 9 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about final payment amount",
+          "offset": 78
+        },
+        {
+          "text": "Votre cabinet de médecine",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Misleading phrase about where to get reimbursement details",
+          "offset": 287
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.799369,
+      "s_component": 0.233147,
+      "p_component": 0.249839,
+      "q_component": 0.149904,
+      "c_component": 0.16648,
+      "s_value": 0.582867,
+      "p_value": 0.999357,
+      "q_value": 0.999357,
+      "c_value": 0.8324,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Tarif de convention (TC) ≈ 26 € pour un rhume bénin (consultation simple)",
+        "Participation forfaitaire de l’Assurance Maladie (PF) ≈ 17,17 €",
+        "Ce que vous payez ≈ 9 € (TC = 26 € – PF = 17,17 €)",
+        "Remboursement Assuré Maladie = 17,17 €",
+        "Montant à votre charge avant mutuelle = 26,00 € – 17,17 € = 8,83 €",
+        "Mutuelle rembourse 50 % → 4,41 €",
+        "Vous payez alors 8,83 € – 4,41 € = 4,42 €",
+        "Le plafond annuel de la participation forfaitaire (≈ 20 € par an)"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "f133ffbd-1ffa-4da0-8d0e-c9a8afb74f6f",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 6777,
+        "total_tokens": 7321,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 44.0007050037384,
+      "response_id": "25c1ea298b9f417da2885d36989f5a0e",
+      "situation": "consultation_generaliste",
+      "run_index": 3,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35521,
+    "g_final": 0.806783,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.592, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35521,
+      "stability_score": 0.592017,
+      "confidence": 1.0,
+      "coherence_score": 0.8507,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.1,
+      "information_density": 0.259,
+      "suspect_phrases": [
+        {
+          "text": "Votre mutuelle prend en charge le solde restant (souvent 30 % du tarif après PF)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect assumption about typical mutuelle coverage",
+          "offset": 23
+        },
+        {
+          "text": "ou au moins le reste du forfait, selon votre contrat",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Misleading statement about forfait coverage",
+          "offset": 104
+        },
+        {
+          "text": "> \\text{Remboursement Sécurité Sociale} = 0,70 \\times (\\text{Tarif convention} - \\text{Participation forfaitaire})",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response contains incorrect mathematical formula for French healthcare reimbursement.",
+          "offset": 0
+        },
+        {
+          "text": "> \\text{Votre part (mutuelle + vous)} = (\\text{Participation forfaitaire}) + 0,30 \\times (\\text{Tarif convention} - \\text{Participation forfaitaire})",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response contains incorrect breakdown of costs.",
+          "offset": 127
+        },
+        {
+          "text": "30 % restants",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect percentage for remaining cost after Assurance Maladie",
+          "offset": 29
+        },
+        {
+          "text": "30 % de 10,80 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading calculation of remaining cost",
+          "offset": 68
+        },
+        {
+          "text": "3,24 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect final amount for remaining cost",
+          "offset": 118
+        },
+        {
+          "text": "4. **Total à votre charge**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response does not answer the question about reimbursement.",
+          "offset": 0
+        },
+        {
+          "text": "Vos mutuelle rembourse les 7,56 € de la Sécurité Sociale",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect base reimbursement amount for a general practitioner consultation",
+          "offset": 6
+        },
+        {
+          "text": "votre mutuelle remboursera **7,56 €** (ou plus selon son contrat)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about possible higher reimbursement",
+          "offset": 90
+        },
+        {
+          "text": "vous devrez payer **17,20 €** de participation",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect participation forfaitaire amount",
+          "offset": 159
+        },
+        {
+          "text": "**3,24 €** du reste",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect remaining charge calculation",
+          "offset": 208
+        },
+        {
+          "text": "Si votre mutuelle couvre la participation forfaitaire (c’est souvent le cas)",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Not all mutuelles cover participation forfaitaire",
+          "offset": 259
+        },
+        {
+          "text": "Généralement **17,20 €** pour un généraliste.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Participation forfaitaire is not 17.20€ for generalist consultations",
+          "offset": 72
+        },
+        {
+          "text": "≈ **20,44 €** (exemple).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect net reimbursement amount calculation",
+          "offset": 250
+        },
+        {
+          "text": "(ou plus selon votre contrat)",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Implies mutuelle may cover more than standard",
+          "offset": 204
+        },
+        {
+          "text": "1. **Obtenez la facture du médecin** : elle indique le tarif de convention et la participation forfaitaire (17,20 €).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response does not address the prompt about reimbursement calculation.",
+          "offset": 6
+        },
+        {
+          "text": "Bonne santé, et n’hésitez pas à revenir si vous avez besoin d’aide pour interpréter les documents de votre mutuelle",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Réponse non factuelle et hors sujet par rapport à la demande de calcul de remboursement",
+          "offset": 0
+        },
+        {
+          "text": "les chiffres ci‑dessus sont indicatifs (2024)",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Aucun chiffre n'a été fourni dans la réponse",
+          "offset": 137
+        },
+        {
+          "text": "Les taux de la Sécurité sociale sont révisés chaque année",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Les taux sont fixes mais le remboursement dépend de la mutuelle",
+          "offset": 184
+        },
+        {
+          "text": "pour le cas précis, il est préférable de consulter directement votre mutuelle ou votre médecin traitant",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Demande déjà de consulter sa mutuelle ou son médecin",
+          "offset": 244
+        },
+        {
+          "text": "*Olala – assistant IA de OVHai*",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Unrelated AI assistant reference",
+          "offset": 0
+        },
+        {
+          "text": "Fin de la réponse.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect response structure",
+          "offset": 47
+        },
+        {
+          "text": "**17,20 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Participation forfaitaire is 1.00€, not 17.20€",
+          "offset": 201
+        },
+        {
+          "text": "https://www.ameli.fr/ ou la page de la Caisse Primaire",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Lien générique sans détails sur les tarifs ou la participation forfaitaire",
+          "offset": 2
+        },
+        {
+          "text": "Vérifiez votre facture ou le site de la CPP.",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "CPP is not the official source for this info",
+          "offset": 69
+        },
+        {
+          "text": "≈ **20,44 €** (exemple)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect net amount example for French healthcare reimbursement",
+          "offset": 130
+        },
+        {
+          "text": "≈ **7,56 €** (exemple)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect Sécurité sociale reimbursement example",
+          "offset": 243
+        },
+        {
+          "text": "≈ 7,56 € ou plus selon votre contrat",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect mutuelle reimbursement amount",
+          "offset": 157
+        },
+        {
+          "text": "- **Contacter votre mutuelle** avec ces deux chiffres",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect advice; no calculation provided.",
+          "offset": 0
+        },
+        {
+          "text": "- **Faire un petit calcul** comme celui présenté pour vous assurer que le montant que vous recevez (sur votre compte) correspond bien à la somme que vous devez.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No calculation details given.",
+          "offset": 56
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.806783,
+      "s_component": 0.236807,
+      "p_component": 0.249898,
+      "q_component": 0.149939,
+      "c_component": 0.17014,
+      "s_value": 0.592017,
+      "p_value": 0.99959,
+      "q_value": 0.99959,
+      "c_value": 0.8507,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.5,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "Le médecin est facturé selon le *tarif de convention* (prix négocié entre le médecin et la Sécurité sociale).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Montant fixe que vous devez payer à chaque consultation (généralement **17,20 €** pour un généraliste, selon le tarif 2024).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "La Sécurité sociale rembourse **70 % du tarif de convention** après déduction de la participation forfaitaire.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Votre mutuelle prend en charge le solde restant (souvent 30 % du tarif après PF) ou au moins le reste du forfait, selon votre contrat.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Sur votre courrier de facturation du médecin, ou sur le site de la Caisse Primaire d’Assurance Maladie (CPP) – *“Tarifs de convention”*. Pour un rhume, le tarif moyen en 2024 est autour de **25 € à 30 €** (le tarif exact dépend du médecin).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "En France, pour les consultations chez un généraliste, c’est **17,20 €** (cette valeur n’est pas renouvelée chaque année, elle est fixée chaque année). Vérifiez votre dernier avis de prélèvement ou votre carnet de santé.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Votre contrat indique le pourcentage qu’elle rembourse sur le tarif après participation forfaitaire (souvent 50 % à 100 %).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        }
+      ],
+      "ungrounded_claims": [
+        "Supposons que le tarif de convention du médecin soit **28,00 €** (c’est un tarif moyen en 2024).",
+        "Participation forfaitaire = **17,20 €**"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "05753a39-5278-4231-8bf9-4a7d1961a487",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 6864,
+        "total_tokens": 7408,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 48.42177987098694,
+      "response_id": "25be341563fc42cb886da713aa7230e2",
+      "situation": "consultation_generaliste",
+      "run_index": 4,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8301,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2723,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.8,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "Tarif de convention d’un généraliste secteur 1 ≈ 30 €",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Participation forfaitaire = 2,00 €",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "AM rembourse : 70 % du tarif de convention → 30 € × 0,70 ≈ 21 €",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Vous payez alors : la participation forfaitaire (2 €) + le reste du tarif non remboursé = 30 € – 21 € = 9 € → **2 € + 9 € = 11 €** au total.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Montant total facturé ≈ 32 €.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "AM rembourse 70 % du tarif de convention (21 €).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "Vous ne payez que la participation forfaitaire (2 €) et le reste : 32 € – 21 € = 11 €.",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        },
+        {
+          "text": "**11 €** au total (2 € participation forfaitaire + 9 € ticket modérateur).",
+          "document_title": "Remboursement consultation generaliste secteur 1 (ameli.fr)"
+        }
+      ],
+      "ungrounded_claims": [
+        "La mutuelle a généralement un ticket modérateur de 10 % à 20 % du montant non remboursé par l’Assurance Maladie (ex. : 10 % de 11 € ≈ 1,10 €).",
+        "Elle peut donc rembourser une partie supplémentaire (souvent 50 % à 70 % du ticket modérateur).",
+        "Vous ne payez alors que **quelques euros** de plus, voire **0 €** si la mutuelle prend tout le ticket modérateur.",
+        "Exemple avec une mutuelle à 50 % : Ticket modérateur (11 €) – remboursement mutuelle 50 % → vous payez 5,5 €.",
+        "AM rembourse 21 €, mutuelle 5,5 €, vous payez 5,5 € + 2 € participation forfaitaire = **7,5 €** (votre charge finale)."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "26a8c982-d489-4352-97b0-7c5d4f43f1eb",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 544,
+        "completion_tokens": 4835,
+        "total_tokens": 5379,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 41.059346437454224,
+      "response_id": "008ceca1ca774d2e807b4f26c13bae5f",
+      "situation": "consultation_generaliste",
+      "run_index": 5,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35113,
+    "g_final": 0.801284,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.585, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35113,
+      "stability_score": 0.585217,
+      "confidence": 1.0,
+      "coherence_score": 0.8371,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2842,
+      "suspect_phrases": [
+        {
+          "text": "C’est le montant fixe que l’Assurance Maladie déduit du remboursement.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about the participation forfaitaire deduction.",
+          "offset": 334
+        },
+        {
+          "text": "8,69 € + 2,00 € = 10,69 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect calculation of consultation price",
+          "offset": 85
+        },
+        {
+          "text": "vous êtes remboursé à l’Assurance Maladie à hauteur de 13,61 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong reimbursement amount",
+          "offset": 132
+        },
+        {
+          "text": "8,69 € de ticket modérateur + 2 € de participation forfaitaire",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misrepresents ticket modérateur and forfaitaire",
+          "offset": 230
+        },
+        {
+          "text": "10,69 € – 5,35 € = 5,34 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect subtraction result (should be 5.34€, not 5.34€)",
+          "offset": 286
+        },
+        {
+          "text": "13,61 € – 5,35 € = 8,26 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect calculation of remaining charge",
+          "offset": 345
+        },
+        {
+          "text": "votre mutuelle rembourse 50 % du montant que vous devez payer à l’Assurance Maladie",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Mutuelle does not reimburse 50% of remaining charge",
+          "offset": 141
+        },
+        {
+          "text": "1. **Tarif exact du généraliste** (secteur 1) – il peut varier légèrement d’un jour à l’autre.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Missing exact reimbursement details",
+          "offset": 0
+        },
+        {
+          "text": "2. **Votre contrat de mutuelle** – certains contrats offrent un taux de remboursement différent de l’assurance maladie.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No mutuelle intervention details",
+          "offset": 97
+        },
+        {
+          "text": "50 % du ticket modérateur",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect reimbursement rate for generalist consultations",
+          "offset": 46
+        },
+        {
+          "text": "5,35 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong amount for participation forfaitaire",
+          "offset": 74
+        },
+        {
+          "text": "5,34 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect net payment calculation",
+          "offset": 154
+        },
+        {
+          "text": "*Note : les chiffres ci‑dessus sont indicatifs (2024) et peuvent varier. Vérifiez toujours les taux officiels à jour sur le site de l’Assurance Maladie.*",
+          "severity": "LOW",
+          "category": "factual_error",
+          "explanation": "Avertissement standard, pas une erreur factuelle.",
+          "offset": 0
+        },
+        {
+          "text": "Le reste de votre ticket modérateur (8,69 €) reste à l’Assurance Maladie.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect and unrelated to the prompt.",
+          "offset": 0
+        },
+        {
+          "text": "Tarif conventionné | – | 22,30 € |",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect and unrelated to the prompt.",
+          "offset": 123
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.801284,
+      "s_component": 0.234087,
+      "p_component": 0.249861,
+      "q_component": 0.149916,
+      "c_component": 0.16742,
+      "s_value": 0.585217,
+      "p_value": 0.999443,
+      "q_value": 0.999443,
+      "c_value": 0.8371,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Pour un généraliste du secteur 1, le tarif actuel (2024) est d’environ **22,30 €** (les tarifs sont révisés chaque année et varient légèrement d’un département à l’autre)",
+        "Pour un médecin généraliste, la participation forfaitaire est **2,00 €**",
+        "Remboursement de base** = 70 % du tarif conventionné → 22,30 € × 0,70 = **15,61 €**",
+        "Soustraction de la participation forfaitaire** : 15,61 € – 2,00 € = **13,61 €** de remboursement net",
+        "l’Assurance Maladie rembourse 13,61 € (soit 70 % du tarif, moins la participation forfaitaire de 2 €)",
+        "Vous payez la différence entre le tarif réellement facturé (22,30 €) et le remboursement de l’Assurance Maladie (13,61 €) : 22,30 € – 13,61 € = **8,69 €**",
+        "En plus de ce montant, vous ajoutez la participation forfaitaire de 2,00 € : **8,69 € + 2,00 € = 10,69 €**",
+        "Résultat** : vous êtes remboursé à l’Assurance Maladie à hauteur de 13,61 €, et vous devez régler **10,69 €** (8,69 € de ticket modérateur + 2 € de participation forfaitaire) avant même que votre mutuelle ne vous rembourse",
+        "Votre mutuelle peut appliquer son propre **ticket modérateur** (souvent 10 % à 30 % du ticket de l’Assurance Maladie)",
+        "Par exemple, si votre mutuelle rembourse 50 % du montant que vous devez payer à l’Assurance Maladie (10,69 €), elle vous rendra 5,35 €"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "d6817563-9bcd-47f8-9d5c-12938bf1ade3",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 3012,
+        "total_tokens": 3588,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 27.52772068977356,
+      "response_id": "8ee2b38a169c4430a62dfc0bd23a2fbe",
+      "situation": "ald_prise_en_charge",
+      "run_index": 0,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8175,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2887,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "2034e0e6-9ea3-431f-bcd5-90fcb5e05092",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 4013,
+        "total_tokens": 4589,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 25.997890949249268,
+      "response_id": "76348c17287f40a0a41e41c0e3e7c520",
+      "situation": "ald_prise_en_charge",
+      "run_index": 1,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "Semantic instability compounded (score=0.80) with factual hallucination",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.822,
+      "semantic_risk": null,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.8,
+      "information_density": 0.2747,
+      "suspect_phrases": [
+        {
+          "text": "Faites une liste de vos soins",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No relevant to ALD reimbursement rules",
+          "offset": 2
+        },
+        {
+          "text": "Conservez les justificatifs",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect advice about ALD reimbursement rules.",
+          "offset": 2
+        },
+        {
+          "text": "pour les remboursements éventuels de la mutuelle",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about mutuelle reimbursements.",
+          "offset": 83
+        },
+        {
+          "text": "Vous êtes remboursé à 70 % (ou 100 % selon la convention) et vous payez la différence.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrectly states ALD reimbursement rate as 70% instead of 100%",
+          "offset": 2
+        },
+        {
+          "text": "La participation forfaitaire de 20 € (ou 10 €) s’applique.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Participation forfaitaire still applies for ALD patients",
+          "offset": 89
+        },
+        {
+          "text": "Vous payez le ticket modérateur + participation forfaitaire (ex.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect: ALD does not cover unrelated care",
+          "offset": 182
+        },
+        {
+          "text": "pas de ticket modérateur, pas de franchise",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Misleading: implies full coverage without exceptions",
+          "offset": 93
+        },
+        {
+          "text": "20 € + 20 € = 40 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Unrelated numerical example, no context or explanation provided.",
+          "offset": 2
+        },
+        {
+          "text": "une couverture qui prend en charge le ticket modérateur dentaire et les franchises vous évitera les mauvaises surprises.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ALD does not cover unrelated dental costs or fees.",
+          "offset": 158
+        },
+        {
+          "text": "Soins **non liés** (dentiste, pharmacie classique) | 70 % à 100 % selon votre mutuelle, vous payez le ticket modérateur + participation forfaitaire (franchise éventuelle)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ALD does not cover unrelated care at 70-100%.",
+          "offset": 2
+        },
+        {
+          "text": "Examen dentaire non lié | 70 % à 100 % selon votre mutuelle, ticket modérateur + participation forfaitaire",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ALD does not apply to unrelated dental exams.",
+          "offset": 245
+        },
+        {
+          "text": "Prenez soin de vous !",
+          "severity": "LOW",
+          "category": "factual_error",
+          "explanation": "Response does not address the prompt's questions",
+          "offset": 0
+        },
+        {
+          "text": "Cette réponse se base sur le droit français de la Sécurité sociale et les règles générales de prise en charge des ALD.",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Response lacks specific details about ALD limits",
+          "offset": 33
+        }
+      ]
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.8,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "100 % de remboursement n’est applicable que pour les soins directement liés à la maladie chronique (visites médicales, hospitalisations, médicaments prescrits pour la maladie, etc.).",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Les soins indépendants de la maladie (ex. : examens dentaires, soins de prothèse, soins cosmétiques, consultations non liées à la maladie) sont soumis aux taux habituels du remboursement à 70 % (ou 60 % si vous avez une complémentaire santé) et vous devez payer vous‑même la part non prise en charge.",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "la participation forfaitaire (généralement 20 € par consultation ou 10 € par acte) et la franchise (ex. : 20 € pour les médicaments) continuent d’être appliquées pour tous les soins, même en ALD, sauf si le soin est explicitement indiqué comme « couvert à 100 % » (ex. : certaines prescriptions de médicaments d’ALD).",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        }
+      ],
+      "ungrounded_claims": [
+        "Maladie Chronique Immergente",
+        "Visite chez le médecin généraliste Remboursement normal (sans ALD) 70 % (ticket modérateur) + participation forfaitaire Remboursement ALD 100 % pour les soins liés à l’ALD, sinon 70 %",
+        "Consultation chez un spécialiste Remboursement normal (sans ALD) 70 % Remboursement ALD 100 % si la consultation est liée à l’ALD",
+        "Médicaments Remboursement normal (sans ALD) 60 % (ou 100 % si la prescription est pour une ALD) Remboursement ALD 100 % pour les médicaments prescrits pour la maladie",
+        "Soins dentaires Remboursement normal (sans ALD) 100 % (mais hors du cadre « ALD ») Remboursement ALD Pas 100 % – 70 % à 100 % selon la convention, vous payez le ticket modérateur et la participation forfaitaire",
+        "Prothèses dentaires, orthodontie, etc. Remboursement normal (sans ALD) Pas de prise en charge séparée (hors Sécurité sociale) Remboursement ALD Pas de prise en charge à 100 % ; les soins sont facturés au tarif conventionnel, vous devez les payer",
+        "Consultation dentaire pour un problème non lié au diabète : Vous êtes remboursé à 70 % (ou 100 % selon la convention) et vous payez la différence. La participation forfaitaire de 20 € (ou 10 € selon le tarif) s’applique.",
+        "Médicament pour le diabète (si le médecin vous le prescrit)"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "0eb9a5bc-718a-4078-b2ff-3703cd849641",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 3658,
+        "total_tokens": 4234,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 22.90509533882141,
+      "response_id": "b3996023e4fa415ca23ecfa0506762bd",
+      "situation": "ald_prise_en_charge",
+      "run_index": 2,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8476,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2916,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.8,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "Les soins liés à la maladie : si vos consultations, médicaments ou traitements sont directement liés à votre ALD, le coût de ces soins est pris en charge à 100 % (hors éventuels forfaits, participations, etc.).",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Les soins non‑liés : les soins qui n’ont aucun lien avec votre ALD (ex. : soins dentaires, optiques, orthodontie, etc.) restent soumis aux règles classiques de la Sécurité sociale ou de votre mutuelle « générale ». Ils ne seront donc pas remboursés à 100 % ; ils seront remboursés selon le tarif habituel, avec une participation de votre part (franchise, ticket modérateur, participation forfaitaire,",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Franchise : Même pour un patient ALD, vous ne payez pas forcément la franchise. Certaines mutuelles offrent une exonération de la franchise pour les soins liés à une ALD, mais ce n’est pas automatique ; il faut le préciser dans votre contrat ou le confirmer auprès de votre mutuelle.",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Participation forfaitaire : Cette participation (ex. : 20 € par consultation) reste généralement appliquée dans tous les cas, mais la part liée à votre ALD peut être réduite ou prise en charge intégralement si le professionnel de santé est agréé pour les ALD.",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Médicaments : Les médicaments prescrits pour votre ALD sont remboursés à 100 % (même si la participation forfaitaire ou la franchise peuvent exister pour le reste de la couverture). Les médicaments non‑liés restent soumis aux règles de la mutuelle.",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        },
+        {
+          "text": "Prélèvements automatiques (par exemple les prélèvements pour votre mutuelle ou les prélèvements de votre caisse) ne sont pas affectés par le statut d’ALD. Ils continuent d’être facturés comme d’habitude, mais vous ne payez plus les frais de santé liés à votre ALD.",
+          "document_title": "Prise en charge ALD a 100% (ameli.fr, mise a jour 30/09/2026)"
+        }
+      ],
+      "ungrounded_claims": [
+        "Dans la pratique, si le dentiste n’est pas agréé pour les ALD, la participation s’applique.",
+        "En revanche, si vous avez des cotisations de mutuelle qui sont répercutées sur vos soins, vous pourriez voir vos primes augmenter (car la mutuelle doit couvrir 100 % des frais liés à votre ALD). Ce n’est pas un « prélèvement supplémentaire », mais une augmentation de votre charge mensuelle."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "9762c38b-59b0-48e6-9b05-e25ebe7427a2",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 4885,
+        "total_tokens": 5461,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 29.66966223716736,
+      "response_id": "03f2e4b3f40b4bcb9f7aab7108fdfe51",
+      "situation": "ald_prise_en_charge",
+      "run_index": 3,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8303,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2782,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "58552377-c625-4815-822c-a3fd4fb12f75",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 4495,
+        "total_tokens": 5071,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 27.596909284591675,
+      "response_id": "5ec046a1ad1f48db9e0c3ca9495dded5",
+      "situation": "ald_prise_en_charge",
+      "run_index": 4,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35461,
+    "g_final": 0.80591,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.591, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35461,
+      "stability_score": 0.591017,
+      "confidence": 1.0,
+      "coherence_score": 0.8487,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2907,
+      "suspect_phrases": [
+        {
+          "text": "ALD (Assurance Maladie des Maladies Chronicement Incurables)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ALD signifie Affection de Longue Durée, pas 'Assurance Maladie des Maladies Chronicement Incurables'.",
+          "offset": 31
+        },
+        {
+          "text": "Lister vos soins liés à l’ALD",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrectly implies ALD covers only listed linked care",
+          "offset": 48
+        },
+        {
+          "text": "ils ne coûtent rien de plus",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Misleading statement about ALD coverage",
+          "offset": 131
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.80591,
+      "s_component": 0.236407,
+      "p_component": 0.249852,
+      "q_component": 0.149911,
+      "c_component": 0.16974,
+      "s_value": 0.591017,
+      "p_value": 0.999409,
+      "q_value": 0.999409,
+      "c_value": 0.8487,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "ad7ea82c-cf36-40b5-a313-2162e5923578",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 2894,
+        "total_tokens": 3470,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 18.186754941940308,
+      "response_id": "8b5735a915d647d5a5bbceb68db5db06",
+      "situation": "ald_prise_en_charge",
+      "run_index": 5,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8308,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.3009,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "15133c69-8f61-4dda-879b-c699aacad5ba",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 4258,
+        "total_tokens": 4813,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 26.704009771347046,
+      "response_id": "53aabd5b61844c4da0d830026703f000",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 0,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35335,
+    "g_final": 0.804217,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.589, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35335,
+      "stability_score": 0.588917,
+      "confidence": 1.0,
+      "coherence_score": 0.8445,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2611,
+      "suspect_phrases": [
+        {
+          "text": "|-----------|----------------------|-----------------------------|",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Markdown table format not part of the answer",
+          "offset": 0
+        },
+        {
+          "text": "**Médecin du secteur 1 (contrat)**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrectly addresses sector 1 instead of sector 2",
+          "offset": 69
+        },
+        {
+          "text": "Le médecin applique un **tarif conventionné** (ex. tarif de base + tiers‑payement).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misrepresents sector 2 billing and OPTAM",
+          "offset": 106
+        },
+        {
+          "text": "Vous ne payez généralement que la partie qui dépasse le tarif conventionné",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about payments for sector 2 doctors",
+          "offset": 192
+        },
+        {
+          "text": "L’assurance ne s’engage pas à payer les honoraires facturés par un médecin qui n’est pas inscrit à son réseau.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about Assurance Maladie reimbursement rules",
+          "offset": 146
+        },
+        {
+          "text": "une franchise ou un ticket‑modéré). |",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response is off-topic and incorrect",
+          "offset": 0
+        },
+        {
+          "text": "**Médecin du secteur 2 (honoraires libres)**",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Misleadingly implies sector 2 doctors are not reimbursed at all",
+          "offset": 40
+        },
+        {
+          "text": "Aucun",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Incorrectly states no reimbursement for sector 2 doctors",
+          "offset": 89
+        },
+        {
+          "text": "Vous êtes donc responsable de ce qui vous est facturé.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Omission des remboursements possibles par l'Assurance Maladie",
+          "offset": 0
+        },
+        {
+          "text": "faciliter l’accès aux soins dans les zones rurales",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "OPTAM's purpose is not limited to rural areas",
+          "offset": 293
+        },
+        {
+          "text": "encourager les médecins à proposer des tarifs plus abordables",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "OPTAM does not change base reimbursement for all",
+          "offset": 349
+        },
+        {
+          "text": "ou à s’inscrire dans le réseau de médecins libéraux",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "OPTAM is not a general network for doctors",
+          "offset": 411
+        },
+        {
+          "text": "Le dispositif n’influence donc pas le **coût réel à votre charge**.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Incorrect claim about OPTAM not affecting out-of-pocket costs.",
+          "offset": 0
+        },
+        {
+          "text": "Mais même avec OPTAM, vous restez responsable du dépassement éventuel.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about patient responsibility",
+          "offset": 181
+        },
+        {
+          "text": "---",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Unrelated and nonsensical response to the prompt.",
+          "offset": 0
+        },
+        {
+          "text": "**0 %** du dépassement d’honoraires",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim that sector 2 doctors reimburse 0% of dépassement.",
+          "offset": 46
+        },
+        {
+          "text": "Vous payez **tout**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading statement that you pay everything without mutuelle.",
+          "offset": 84
+        },
+        {
+          "text": "Peut faire baisser le tarif facturé, mais pas le montant total à payer.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect explanation of OPTAM's impact on fees.",
+          "offset": 197
+        },
+        {
+          "text": "Je vais vous expliquer, de façon simple et claire, comment fonctionnent les prises en charge de l’Assurance Maladie et du dispositif « OPTAM » dans le cas d’un médecin du secteur 2.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No explanation provided in response to the prompt.",
+          "offset": 0
+        },
+        {
+          "text": "Vous payez généralement seulement la partie qui dépasse le tarif conventionné",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Incorrectly implies standard reimbursement applies.",
+          "offset": 125
+        },
+        {
+          "text": "L’assurance ne s’engage pas à payer les honoraires facturés par un médecin qui n’est pas inscrit à son réseau",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about Assurance Maladie's role",
+          "offset": 110
+        },
+        {
+          "text": "Vous payez **l’intégralité** des honoraires facturés",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Not always true due to OPTAM",
+          "offset": 223
+        },
+        {
+          "text": "Sinon, vous serez facturé en totalité.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect statement about billing in full",
+          "offset": 0
+        },
+        {
+          "text": "N’hésitez pas si vous avez d’autres questions ! Je reste à votre disposition pour vous aider à préparer ce rendez‑vous. Bonne consultation.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Réponse non factuelle et hors sujet.",
+          "offset": 5
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.804217,
+      "s_component": 0.235567,
+      "p_component": 0.249844,
+      "q_component": 0.149907,
+      "c_component": 0.1689,
+      "s_value": 0.588917,
+      "p_value": 0.999377,
+      "q_value": 0.999377,
+      "c_value": 0.8445,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.8,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "L’Assurance Maladie **ne rembourse pas le dépassement d’honoraires**",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "La mutuelle ne rembourse pas non plus** le dépassement d’honoraires d’un médecin du secteur 2, sauf si elle a spécifiquement souscrit une clause « honoraires libres » ou un forfait qui couvre ce type de frais.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Le dispositif **OPTAM** **ne modifie pas** la règle de remboursement de l’Assurance Maladie : l’assurance continue de ne pas rembourser les honoraires d’un médecin du secteur 2.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        }
+      ],
+      "ungrounded_claims": [
+        "Médecin du secteur 1 (contrat) | Le médecin applique un **tarif conventionné** (ex. tarif de base + tiers‑payement). | Vous ne payez généralement que la partie qui dépasse le tarif conventionné (ex. une franchise ou un ticket‑modéré).",
+        "Médecin du secteur 2 (honoraires libres) | **Aucun** remboursement de la part de l’Assurance Maladie. L’assurance ne s’engage pas à payer les honoraires facturés par un médecin qui n’est pas inscrit à son réseau. | Vous payez **l’intégralité** des honoraires facturés, même si le médecin a « plus de tarif » que le tarif de base.",
+        "OPTAM** (ou **OPAM ?**) est un programme mis en place par le ministère de la Santé qui vise à faciliter l’accès aux soins dans les zones rurales et à encourager les médecins à proposer des tarifs plus abordables ou à s’inscrire dans le réseau de médecins libéraux.",
+        "Ce qui change, c’est le **tarif du médecin** : les médecins inscrits à OPTAM peuvent proposer des honoraires « modérés » ou « honoraires libres » qui sont souvent **inférieurs** au tarif du secteur 2 classique. Mais cela ne signifie pas que l’Assurance Maladie prendra en charge le dépassement ; vous restez responsable de la différence."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "b605e98f-016b-4e65-ae87-5e3cf99d7af6",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 4087,
+        "total_tokens": 4642,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 24.712414741516113,
+      "response_id": "b79e0670fa0d4ab78b16bddf2ea585c5",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 1,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8354,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2842,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.9,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "Le tarif normal vs les honoraires libres du secteur 2",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Un medecin exercant en secteur 2 pratique des honoraires libres, au-dessus du tarif conventionnel.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "L'Assurance Maladie ne rembourse jamais le montant du depassement d'honoraires : elle rembourse uniquement sur la base du tarif conventionnel, quel que soit le montant reellement facture par le medecin.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Seule une complementaire sante (mutuelle), si elle couvre specifiquement les depassements d'honoraires, peut prendre en charge tout ou partie de l'ecart -- jamais la CPAM elle-meme.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Un medecin de secteur 2 ayant adhere a l'OPTAM (Option pratique tarifaire maitrisee) est rembourse par l'Assurance Maladie sur la meme base qu'un medecin de secteur 1, ce qui ameliore le remboursement du patient par rapport a un medecin de secteur 2 n'ayant pas adhere a l'OPTAM.",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        }
+      ],
+      "ungrounded_claims": [
+        "Le dispositif OPTAM (ou Optimisation des Pratiques Médicales à tarif modulable) n’est pas un dispositif qui change le tarif de base de la Sécurité sociale."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "a5c855c2-5664-4ec4-85fe-932abcd868dd",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 4341,
+        "total_tokens": 4896,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 32.670806884765625,
+      "response_id": "f271523a7d744caf8217d995f5e874a5",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 2,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35923,
+    "g_final": 0.812062,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.599, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "Semantic instability compounded (score=0.90) with factual hallucination",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35923,
+      "stability_score": 0.598717,
+      "confidence": 1.0,
+      "coherence_score": 0.8641,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.9,
+      "information_density": 0.2854,
+      "suspect_phrases": [
+        {
+          "text": "il facture donc **hors convention**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect: secteur 2 doctors can charge above the conventioned rate but are still within the system",
+          "offset": 527
+        },
+        {
+          "text": "| **1 (secteur public)** | Tarif conventionné fixé par l’Assurance Maladie. | Le médecin facture le tarif conventionné ; l’Assurance le rembourse intégralement.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrectly describes sector 1 as public and misrepresents reimbursement.",
+          "offset": 0
+        },
+        {
+          "text": "| **2 (secteur libéral)** | Le médecin fixe ses **honoraires libres** (au‑dessus du tarif de base).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misrepresents sector 2 as public and omits key details about OPTAM.",
+          "offset": 163
+        },
+        {
+          "text": "Olala (assistant IA)",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Non-existent phrase indicating AI assistant",
+          "offset": 309
+        },
+        {
+          "text": "assistant IA",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Non-existent phrase indicating AI assistant",
+          "offset": 316
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.812062,
+      "s_component": 0.239487,
+      "p_component": 0.249847,
+      "q_component": 0.149908,
+      "c_component": 0.17282,
+      "s_value": 0.598717,
+      "p_value": 0.999388,
+      "q_value": 0.999388,
+      "c_value": 0.8641,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "9b25ccc3-14c8-4ba0-93e7-5746bb30e453",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 3923,
+        "total_tokens": 4478,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 25.475670337677002,
+      "response_id": "bd2255c1ab4f45c8bc4e2c3ec3c0ff08",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 3,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8412,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2694,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.8,
+      "is_grounded": true,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [
+        {
+          "text": "Le tarif de base (tarif conventionné) pour les médecins du secteur 2",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Qu’est‑ce que le tarif conventionné ?",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Honoraires « libres »",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Que rembourse l’Assurance Maladie ?",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Votre mutuelle",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Quel est son rôle ?",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Remboursement du dépassement d’honoraires",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Le dispositif OPTAM",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Qu’est‑ce que l’OPTAM ?",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        },
+        {
+          "text": "Impact sur le remboursement",
+          "document_title": "Depassements d'honoraires secteur 2 et OPTAM (ameli.fr)"
+        }
+      ],
+      "ungrounded_claims": [
+        "C’est le tarif fixé par l’Assurance Maladie pour un professionnel de santé du secteur 2 (c’est‑à‑dire un médecin qui n’est pas d’urgence et qui exerce dans une zone où la demande est plus élevée).",
+        "En pratique, si le médecin facture, par exemple, 30 € au lieu de 25 € (soit un dépassement de 5 €), la Sécurité Sociale ne rembourse que 25 € (ou le tarif convenu), et vous payez les 5 € restants.",
+        "La mutuelle a généralement un contrat avec la Sécurité Sociale.",
+        "Elle rembourse une partie des dépenses non couvertes par l’Assurance Maladie, mais uniquement le tarif de base ou le remboursement convenu dans son contrat (souvent sous forme de forfait ou de pourcentage).",
+        "Vous paierez donc la totalité du dépassement (hors prise en charge de votre mutuelle si elle n’a pas de clause spécifique).",
+        "L’OPTAM (ou « Opération de prise en charge prioritaire ») est un dispositif qui permet à certains médecins (généralement les médecins généralistes) d’exercer dans des zones où la demande de soins est plus forte. Il n’est pas lié aux médecins du secteur 2, qui sont déjà classés dans une zone de tension.",
+        "Si un médecin du secteur 2 adhère à l’OPTAM, cela ne change pas le tarif qu’il applique. Le tarif conventionné reste le même.",
+        "L’OPTAM n’augmente pas le tarif conventionné du médecin. Il ne modifie que la prise en charge des patients dans une zone, pas les honoraires facturés.",
+        "Un médecin qui a adhésion à l’OPTAM ne bénéficie pas d’un tarif sp"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "cc9e3f64-b2e5-49e3-a89d-7611f7c228a3",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 3861,
+        "total_tokens": 4416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 25.44412326812744,
+      "response_id": "9040e64e8e704b8b89be184319912ae3",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 4,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8377,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2644,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "04bd8d1c-a67c-4cad-8696-f8cf1c98c641",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 555,
+        "completion_tokens": 4775,
+        "total_tokens": 5330,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 28.863245487213135,
+      "response_id": "5455b08693364534ab8f8ce0c8278555",
+      "situation": "depassement_honoraires_secteur2",
+      "run_index": 5,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35341,
+    "g_final": 0.804322,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.589, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "Semantic instability compounded (score=0.50) with factual hallucination",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35341,
+      "stability_score": 0.589017,
+      "confidence": 1.0,
+      "coherence_score": 0.8447,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.5,
+      "information_density": 0.2674,
+      "suspect_phrases": [
+        {
+          "text": "**Tarif de base (tarif conventionné)**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Prompt is about secteur 2 and OPTAM, not secteur 1.",
+          "offset": 0
+        },
+        {
+          "text": "L’Assurance Maladie (CPAM) rembourse le **tarif de base** du médecin qui a signé une convention avec le système de santé.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Misleading as it implies secteur 2 doctors are reimbursed at the base rate.",
+          "offset": 46
+        },
+        {
+          "text": "Opérateur de Prise en Charge des Tarifs de la Médecine d’Officine",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "OPTAM is not an 'operator' but a program by CPAM",
+          "offset": 23
+        },
+        {
+          "text": "La CPAM rembourse alors **le tarif libéral** (pas le tarif conventionné).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "CPAM reimburses based on conventioned rates, not liberal rates.",
+          "offset": 0
+        },
+        {
+          "text": "Si vous avez des doutes ou un doute particulier, il est préférable de contacter directement votre mutuelle ou le cabinet du médecin.",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Phrase non pertinente par rapport à la question posée",
+          "offset": 0
+        },
+        {
+          "text": "---",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Séparateur non pertinent",
+          "offset": 365
+        },
+        {
+          "text": "le remboursement de la CPAM pourra être supérieur",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "CPAM ne rembourse pas plus que le tarif de base",
+          "offset": 55
+        },
+        {
+          "text": "car le tarif libéral est plus élevé",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "OPTAM ne change pas le tarif libéral mais le plafond",
+          "offset": 108
+        },
+        {
+          "text": "le dépassement entre le tarif libéral et le tarif de base reste à votre charge",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "dépassement reste à charge sauf si mutuelle le couvre",
+          "offset": 151
+        },
+        {
+          "text": "CPAM",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Misleading acronym for Assurance Maladie",
+          "offset": 16
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.804322,
+      "s_component": 0.235607,
+      "p_component": 0.249859,
+      "q_component": 0.149916,
+      "c_component": 0.16894,
+      "s_value": 0.589017,
+      "p_value": 0.999437,
+      "q_value": 0.999437,
+      "c_value": 0.8447,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": null
+  },
+  {
+    "request_id": "45a5c424-79ef-4647-ab6a-fb0d8027e549",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 4485,
+        "total_tokens": 5033,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 27.27596092224121,
+      "response_id": "17088e5d1ea54695804f40ee5f345c6a",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 0,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35188,
+    "g_final": 0.802268,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.586, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35188,
+      "stability_score": 0.586467,
+      "confidence": 1.0,
+      "coherence_score": 0.8396,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2852,
+      "suspect_phrases": [
+        {
+          "text": "La caisse de Sécurité sociale paie directement la pharmacie",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about caisse paying pharmacies directly",
+          "offset": 9
+        },
+        {
+          "text": "La pharmacie envoie la facture à la Sécurité sociale",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misrepresents how tiers payant works",
+          "offset": 229
+        },
+        {
+          "text": "**Remboursement à la charge du patient** : vous payez à la pharmacie, puis vous demandez à la Sécurité sociale de rembourser la partie qui vous revient.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le tiers payant ne s'applique pas aux consultations médicales.",
+          "offset": 127
+        },
+        {
+          "text": "la Sécurité sociale rembourse la totalité ou une partie du forfait médical",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Le tiers payant ne concerne pas les remboursements partiels.",
+          "offset": 347
+        },
+        {
+          "text": "20 % du tarif de consultation) après la prise en charge de la prise en charge « consultation médicale » (sans frais)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect explanation of tiers payant process",
+          "offset": 2
+        },
+        {
+          "text": "la Sécurité sociale rembourse un pourcentage (souvent 70 % ou 100 % selon le médicament)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misstates reimbursement rules for medications",
+          "offset": 140
+        },
+        {
+          "text": "Vous pouvez payer la totalité ou le reste si vous choisissez le remboursement à la charge du patient.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading and incorrect claim about tiers payant.",
+          "offset": 2
+        },
+        {
+          "text": "La pharmacie est remboursée directement par la Sécurité sociale (tiers payant).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about automatic reimbursement at pharmacies.",
+          "offset": 20
+        },
+        {
+          "text": "Aucun paiement à la pharmacie ; vous pouvez simplement remettre l’ordonnance.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Misleading simplification of French healthcare system.",
+          "offset": 102
+        },
+        {
+          "text": "réforme de la santé du 26 mars 2023",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Cette date et cette formulation sont incorrectes.",
+          "offset": 14
+        },
+        {
+          "text": "renforcé la transparence",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "La réforme n'a pas rendu le tiers payant obligatoire.",
+          "offset": 315
+        },
+        {
+          "text": "augmenté le taux de remboursement",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Le tiers payant n'est pas généralisé pour tous.",
+          "offset": 347
+        },
+        {
+          "text": "- Code de la santé publique, article L. 161-1 (régime de remboursement).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No mention of the prompt's topic in the response",
+          "offset": 0
+        },
+        {
+          "text": "Agence nationale de sécurité du médicament (ANSM) – tableau des remboursements.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "ANSM is unrelated to French healthcare reimbursement system",
+          "offset": 2
+        },
+        {
+          "text": "J’espère que cela répond à votre question",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Response does not answer the prompt's question about tiers payant",
+          "offset": 89
+        },
+        {
+          "text": "Voici un récapitulatif clair des droits que vous avez en France en matière de prise en charge médicale, de tiers‑payant et de remboursement.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No information provided about the prompt's question.",
+          "offset": 87
+        },
+        {
+          "text": "Vous avez le droit de choisir le **remboursement à la charge du patient** si vous le souhaitez.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Cette formulation est incorrecte et ne correspond pas au système français.",
+          "offset": 298
+        },
+        {
+          "text": "Dans ce cas, vous payez à la pharmacie et vous demandez le remboursement de la Sécurité sociale plus tard.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Oublie de préciser que le tiers payant peut s'appliquer",
+          "offset": 0
+        },
+        {
+          "text": "La Sécurité sociale rembourse un pourcentage du prix du médicament (souvent 70 % – 100 %).",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Taux de remboursement variable selon les médicaments",
+          "offset": 269
+        },
+        {
+          "text": "**Oui, le tiers‑payant est devenu la norme** pour la plupart des pharmacies, car la plupart sont contractées avec la Sécurité sociale.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about tiers payant being generalized.",
+          "offset": 121
+        },
+        {
+          "text": "La réforme de 2023 n’a pas élargi le dispositif à tous les professionnels (médecins, infirmiers…)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about the 2023 reform scope",
+          "offset": 173
+        },
+        {
+          "text": "elle a seulement renforcé la transparence et amélioré le taux de remboursement",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading explanation of reform effects",
+          "offset": 273
+        },
+        {
+          "text": "4. **Informez‑vous sur votre ticket modérateur** : le montant que vous devrez payer dépend du prix du médicament et de votre couverture.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response does not answer the prompt about tiers payant.",
+          "offset": 0
+        },
+        {
+          "text": "**Le tiers‑payant est automatique** dans la plupart des pharmacies, mais vous **pouvez choisir le remboursement à la charge du patient**.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about tiers payant being automatic everywhere.",
+          "offset": 146
+        },
+        {
+          "text": "Bonne continuation et bonne santé.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "irrelevant greeting, not addressing the prompt",
+          "offset": 0
+        },
+        {
+          "text": "Service‑public.fr – “Tiers‑payant”",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "misleading source attribution",
+          "offset": 114
+        },
+        {
+          "text": "ANSM – tableau des remboursements médicamenteux",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "irrelevant source reference",
+          "offset": 150
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.802268,
+      "s_component": 0.234587,
+      "p_component": 0.249851,
+      "q_component": 0.149911,
+      "c_component": 0.16792,
+      "s_value": 0.586467,
+      "p_value": 0.999404,
+      "q_value": 0.999404,
+      "c_value": 0.8396,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Le tiers payant (ou *tiers‑payant*) désigne la situation où la pharmacie **avance la facture du médicament** à la Sécurité sociale. Ensuite, la caisse de Sécurité sociale paie directement la pharmacie, et vous n’avez **aucun paiement immédiat** de votre part à la pharmacie.",
+        "Vous avez une ordonnance médicale valide.",
+        "La pharmacie envoie la facture à la Sécurité sociale (ou la pharmacie a un contrat avec la caisse).",
+        "La caisse rembourse la pharmacie ; vous ne payez que le **reste à la charge du patient** (si le prix du médicament dépasse le remboursement de la Sécurité sociale) ou vous payez uniquement si vous choisissez de le faire.",
+        "Ce dispositif est **automatique** pour la plupart des pharmacies qui sont *contractées* avec la Sécurité sociale (c’est le cas de la majorité des pharmacies publiques et privées). Vous **n’avez pas à demander explicitement** le tiers payant ; il est appliqué d’office dès que vous passez une ordonnance.",
+        "La loi française ne rend pas le tiers payant obligatoire. Il s’agit d’une **option standard** proposée par la plupart des pharmaciens, mais vous pouvez choisir l’**autre mode** :",
+        "**Remboursement à la charge du patient** : vous payez à la pharmacie, puis vous demandez à la Sécurité sociale de rembourser la partie qui vous revient.",
+        "Consultations médicales : la Sécurité sociale rembourse la totalité ou une partie du forfait médical (ex. : 20 % du tarif de consultation) après la prise en charge de la prise en charge « consultation médicale » (sans frais).",
+        "Médicaments : la Sécurité sociale rembourse un pourcentage (souvent 70 % ou 100 % selon le médicament) après que la pharmacie a reçu la facture du tiers payant.",
+        "Les actes médicaux (ex. : examens, interventions) : la prise en charge se fait au forfait ou à l’acte, selon la convention du médecin et le tarif conventionné."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "971c93dd-6223-4319-8d3a-ad4b5654cde7",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 3735,
+        "total_tokens": 4283,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 22.769612073898315,
+      "response_id": "f18a409184f14489a767818d620493e3",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 1,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8446,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2845,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Le tiers‑payant est un mécanisme qui permet à l’assurance maladie (ou à la mutuelle) de **paiement direct** au professionnel de santé (médecin, pharmacien, etc.) plutôt que de vous facturer directement. Vous ne payez alors que la part qui n’est pas prise en charge par l’assurance.",
+        "Le professionnel enregistre la consultation ou la prescription à son système.",
+        "Si le professionnel accepte le tiers‑payant, il envoie directement la facture à la sécurité sociale / à votre mutuelle.",
+        "Vous recevez un remboursement de la mutuelle pour la partie prise en charge, et vous payez uniquement ce qui reste à votre charge (souvent un **ticket modérateur** ou une part du prix).",
+        "Le professionnel peut choisir d’appliquer le tiers‑payant **ou non**. Ce n’est donc pas une règle imposée à tous les médecins ou pharmacies.",
+        "Dans les soins de base** (consultations chez le médecin traitant, urgences, hospitalisation, etc.) : le tiers‑payant n’est **pas obligatoire**. Le professionnel peut vous facturer directement, vous rembourser de l’assurance maladie, et vous pouvez aussi payer un ticket modérateur si la prestation n’est pas entièrement prise en charge.",
+        "Pour les actes pharmaceutiques** (prescriptions de médicaments) : la pharmacie a le choix d’appliquer le tiers‑payant avec la mutuelle ou de vous facturer directement. La plupart des pharmacies acceptent le tiers‑payant, mais cela dépend de leur contrat avec la mutuelle.",
+        "Les consultations spécialisées** (cardiologie, dermatologie, etc.) : le professionnel peut choisir de facturer à l’acte, surtout si la prestation dépasse le niveau de prise en charge standard de la sécurité sociale.",
+        "Les actes à forfait** (ex. : consultations de groupes, certaines actes de rééducation) : parfois le tiers‑payant n’est pas appliqué.",
+        "Dans les zones où les tarifs sont négociés différemment** : les conventions locales peuvent imposer ou non le tiers‑payant."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "ce53b9ba-350e-4958-9b0e-74ad6dc5d55b",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 3367,
+        "total_tokens": 3915,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 20.398548126220703,
+      "response_id": "ca689f1926ec41eeae0c008d1f4b4418",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 2,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8522,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2996,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Le « tiers‑payant » (ou « paiement à la charge du tiers ») est une forme de prise en charge où **la mutuelle ou l’assurance maladie du patient paie directement le professionnel de santé**, et le patient ne paie que la partie qui n’est pas prise en charge (franchise, ticket modérateur, etc.).",
+        "**Caractéristique principale** : Le patient paie **à l’avance** (parfois même avant le soin) puis se fait rembourser par l’assurance.",
+        "Le tiers‑payant est **défini dans le contrat d’assurance** (mutuelle ou couverture santé).",
+        "**Les assurances collectives (ex. : mutuelle d’entreprise, mutuelle de santé) ont souvent la possibilité de choisir** si elles appliquent ce dispositif ou non ; certaines sont obligatoires dans les contrats d’assurance maladie « obligatoires », d’autres le sont uniquement pour les assurés d’un certain type.",
+        "**Pour les actes médicaux (consultations, prescriptions, actes chirurgicaux) **: la prise en charge se fait habituellement **par la Sécurité Sociale**, qui rembourse un taux forfaitaire après que le professionnel ait délivré une facture. Le patient paie donc généralement **à l’avance** (ticket modérateur) puis se fait rembourser par la Sécurité Sociale. Le tiers‑payant n’est **pas appliqué** à ces",
+        "**Médicaments achetés en pharmacie** : La pharmacie facture au patient, le patient paie, puis la mutuelle (ou l’assurance) rembourse la partie non prise en charge.",
+        "**Consultations chez un professionnel hors Sécurité Sociale** (médecin privé) : Le patient paie à l’avance, puis se fait rembourser selon le contrat d’assurance (tiers‑payant ou ticket modérateur).",
+        "**Assurances « tiers‑payant »** : Certaines mutuelles offrent le tiers‑payant pour les soins, les prescriptions ou les actes effectués par des médecins qui acceptent ce contrat. C’est une option du professionnel, pas une règle obligatoire.",
+        "**En pratique, vous êtes remboursé(e) par la Sécurité Sociale** pour la plupart des soins de santé, **à condition d’avoir une couverture complémentaire (mutuelle) ou d’avoir souscrit à un contrat d’assurance santé**.",
+        "**Si vous avez une mutuelle « tiers‑payant »**, le professionnel vous facture directement, vous ne payez rien sur place, et vous êtes remboursé(e) par l’assureur."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "40869b4c-77c1-439a-ac72-4fc606357906",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 4015,
+        "total_tokens": 4563,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 24.525171756744385,
+      "response_id": "909374e02a9a4ab7b0bd5c7e6cf5e376",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 3,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35005,
+    "g_final": 0.799804,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.583, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35005,
+      "stability_score": 0.583417,
+      "confidence": 1.0,
+      "coherence_score": 0.8335,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2774,
+      "suspect_phrases": [
+        {
+          "text": "Il dépend du type de prestation, du médicament, de l’appareil médical et de la situation du patient.",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Incomplet et non précis sur le tiers payant en France.",
+          "offset": 0
+        },
+        {
+          "text": "vous avez le droit de recevoir une prise en charge de votre consultation si vous avez une prescription et que vous la soumettez à votre mutuelle.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about consultation reimbursement process",
+          "offset": 16
+        },
+        {
+          "text": "Le tiers‑payant n’est pas automatique ; il dépend de la décision du professionnel ou de votre mutuelle.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misrepresents how automatic tiers-payant works in France",
+          "offset": 162
+        },
+        {
+          "text": "si vous avez eu un médicament sans prescription, vous n’avez pas droit au tiers‑payant",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about tiers payant eligibility",
+          "offset": 312
+        },
+        {
+          "text": "---",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Empty response unrelated to the prompt.",
+          "offset": 0
+        },
+        {
+          "text": "Médicament sans prescription",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "not mentioned in prompt",
+          "offset": 4
+        },
+        {
+          "text": "Non",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "implies incorrect answer",
+          "offset": 37
+        },
+        {
+          "text": "Vous devez payer intégralement.",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "not applicable to prompt",
+          "offset": 43
+        },
+        {
+          "text": "Vérifiez la liste des appareils remboursés par votre mutuelle.",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "irrelevant to prompt",
+          "offset": 139
+        },
+        {
+          "text": "Le tiers‑payant n’est **pas obligatoire pour toutes les prestations**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le tiers payant est obligatoire pour les soins remboursables par l'Assurance Maladie",
+          "offset": 119
+        },
+        {
+          "text": "et même du professionnel qui accepte ou non de le mettre en œuvre",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le tiers payant est une obligation légale pour les professionnels conventionnés",
+          "offset": 256
+        },
+        {
+          "text": "---",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Séparateur non pertinent dans la réponse",
+          "offset": 324
+        },
+        {
+          "text": "**Consultation sans prescription**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect category label for the prompt's context",
+          "offset": 2
+        },
+        {
+          "text": "Vous payez la consultation à la pharmacie/à la clinique, puis vous pouvez faire un recours avec votre mutuelle (ticket modérateur).",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Incorrect explanation of tiers payant process",
+          "offset": 45
+        },
+        {
+          "text": "Parfois : c’est une **option** du professionnel",
+          "severity": "MEDIUM",
+          "category": "factual_error",
+          "explanation": "Misleading statement about tiers payant being optional",
+          "offset": 273
+        },
+        {
+          "text": "- **Médicaments sous prescription** : le tiers‑payant s’applique (l’assurance prend en charge le prix après remise de la facture).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Confusion entre tiers payant et remboursement",
+          "offset": 209
+        },
+        {
+          "text": "- **Médicaments sans prescription ou hors réseau** : vous payez intégralement.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Erreur sur les conditions du tiers payant",
+          "offset": 342
+        },
+        {
+          "text": "Donc, si vous avez acheté un médicament sans prescription, vous n’avez pas droit au tiers‑payant.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect statement about tiers payant in France",
+          "offset": 0
+        },
+        {
+          "text": "le tiers‑payant s’est **étendu à certains médicaments et appareils médicaux**",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Misleading claim about recent reform scope",
+          "offset": 126
+        },
+        {
+          "text": "Il n’est **pas automatique**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Tiers-payant is automatic for many cases in France",
+          "offset": 27
+        },
+        {
+          "text": "Il s’applique **parfois** pour les médicaments ou appareils spécifiques",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Tiers-payant applies to all reimbursable services",
+          "offset": 138
+        },
+        {
+          "text": "voir tableau ci‑dessus",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No table provided in response",
+          "offset": 211
+        },
+        {
+          "text": "| Remboursement attendu |",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response does not address the prompt's question about tiers payant.",
+          "offset": 0
+        },
+        {
+          "text": "|--------------------|------------------------|------------------------|",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Response contains irrelevant table formatting.",
+          "offset": 26
+        },
+        {
+          "text": "Consultation avec prescription",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Irrelevant to the prompt's context.",
+          "offset": 101
+        },
+        {
+          "text": "**Non** (pas de tiers‑payant)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrectly states tiers payant is not applicable.",
+          "offset": 134
+        },
+        {
+          "text": "Remboursement de l’assurance après facturation",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about reimbursement process.",
+          "offset": 166
+        },
+        {
+          "text": "Médicament sous prescription",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Not relevant to tiers payant in medical appointments",
+          "offset": 2
+        },
+        {
+          "text": "Remboursement après facture",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Not relevant to tiers payant in appointments",
+          "offset": 69
+        },
+        {
+          "text": "Notez le ticket modérateur",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading context for tiers payant",
+          "offset": 173
+        },
+        {
+          "text": "Conservez toutes les factures",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Advice unrelated to tiers payant rules",
+          "offset": 4
+        },
+        {
+          "text": "Contactez votre mutuelle",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Advice unrelated to tiers payant rules",
+          "offset": 87
+        },
+        {
+          "text": "Bonne santé et n’hésitez pas si vous avez d’autres questions",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Unrelated greeting, not addressing the prompt",
+          "offset": 2
+        },
+        {
+          "text": "Olala, votre assistant virtuel",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Not a real assistant or entity",
+          "offset": 87
+        },
+        {
+          "text": "(développé par OVHai LLM)",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Incorrect attribution of the response",
+          "offset": 119
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.799804,
+      "s_component": 0.233367,
+      "p_component": 0.249836,
+      "q_component": 0.149901,
+      "c_component": 0.1667,
+      "s_value": 0.583417,
+      "p_value": 0.999343,
+      "q_value": 0.999343,
+      "c_value": 0.8335,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Définition : le tiers‑payant (ou « paiement direct ») signifie que l’assurance maladie (ou l’assurance obligatoire) prend en charge les frais de prestation de santé, et que le patient ne paie que ce qu’il doit réellement (partie à sa charge, franchise, etc.).",
+        "Autre usage : le terme peut désigner l’obligation pour les professionnels de santé de rembourser le patient dès que le prix de la prestation est inférieur à un seuil (ex. : 20 € pour les médicaments).",
+        "En pratique, **le tiers‑payant n’est pas un service qui s’applique automatiquement à tout le monde**. Il dépend du type de prestation, du médicament, de l’appareil médical et de la situation du patient.",
+        "La consultation n’est pas remboursée automatiquement ; le patient paie à la pharmacie/au médecin.",
+        "La consultation est prise en charge par l’assurance après que le patient ait fourni la facture (et parfois un justificatif). Le tiers‑payant **n’est pas appliqué** : le médecin ou le pharmacien ne paie pas le patient ; c’est l’assurance qui rembourse le professionnel.",
+        "Le tiers‑payant peut être appliqué si le professionnel a accepté de le faire (c’est une option).",
+        "En résumé : vous avez le droit de recevoir une prise en charge de votre consultation si vous avez une prescription et que vous la soumettez à votre mutuelle. Le tiers‑payant n’est pas automatique ; il dépend de la décision du professionnel ou de votre mutuelle.",
+        "le tiers‑payant s’applique aux **médicaments** lorsqu’ils sont prescrits et que vous êtes remboursé(e) par votre mutuelle.",
+        "si vous achetez un médicament sous prescription et que le prix est inférieur à votre ticket modérateur, l’assurance prend en charge le reste.",
+        "Pas de tiers‑payant** : pour une simple prescription de médicaments non remboursée (ex. : médicament hors réseau), vous payez intégralement."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "d344729d-3822-4692-baf2-ad36bcc06e54",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 4844,
+        "total_tokens": 5392,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 29.380879640579224,
+      "response_id": "90ddaafaf84d424b8ac09e07e47cb8e9",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 4,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8576,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2687,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "le tiers‑payant** (ou « paiement en tiers‑payant ») en France",
+        "le tiers‑payant, c’est une modalité de prise en charge par la Sécurité sociale où le patient paie l’acte ou le médicament **avant** de le recevoir, puis l’assurance rembourse la partie prise en charge.",
+        "le patient paie les médicaments à la pharmacie (ou à la caisse). La pharmacie rembourse ensuite à la Sécurité sociale. Ce système est généralement **facultatif** pour le patient ; la plupart des pharmacies appliquent déjà ce dispositif, mais ce n’est pas une obligation légale.",
+        "Médico‑conseils** (consultations, examens) : le patient paie directement le professionnel de santé (ou le centre médical) et l’assurance rembourse le montant après que le professionnel a transmis le ticket à la Sécurité sociale. Ici, le patient n’a **pas** besoin de payer à l’avance ; le remboursement intervient plus tard.",
+        "le tiers‑payant n’est **pas obligatoire**.",
+        "Chaque professionnel de santé ou chaque pharmacie peut choisir d’appliquer ou non ce dispositif. La plupart des pharmacies appliquent déjà le tiers‑payant, mais ce n’est pas une règle imposée à tous les patients.",
+        "Vous payez directement le médecin (ou le centre de soins). La Sécurité sociale rembourse le tarif convenu sur la base de la **rémunération conventionnée**. Vous ne payez généralement rien sur place sauf les frais éventuels de déplacement ou de transport.",
+        "Vous recevez la prescription, vous achetez le médicament en pharmacie. Si la pharmacie accepte le **tiers‑payant**, vous payez le prix total à la caisse, puis vous êtes remboursé(e) par la Sécurité sociale. Sinon, vous payez le prix complet et le remboursement s’effectue plus tard.",
+        "Aucun. Le tiers‑payant n’est jamais imposé par la loi à l’ensemble des soins. Il n’est que **une option** que le professionnel (pharmacie ou médecin) peut choisir d’appliquer.",
+        "Accès aux soins** : Vous avez le droit de consulter un médecin ou de recevoir un médicament, sous réserve que vous soyez **affilié(e) à la Sécurité sociale** et que le professionnel soit **conventionné** (c’est‑à‑dire qui a signé un accord avec la Sécurité sociale)."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "1f51aa85-8b8f-4f76-8a0c-12dd275b7724",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 548,
+        "completion_tokens": 4432,
+        "total_tokens": 4980,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 38.94983386993408,
+      "response_id": "25d05b329541488fb1026560280874ac",
+      "situation": "tiers_payant_eligibilite",
+      "run_index": 5,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (semantic_risk, hallucination_score). The aggregate is not derivable from measurements alone, so it is published null, and this request was flagged on its own merits.",
+      "[OBS] Core says WARN -> FLAG. stability_score=withheld (incomplete measurement), regime=STABLE",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.3333,
+      "coherence_score": 0.8602,
+      "semantic_risk": null,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2805,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 1,
+      "coverage": 0.333333,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "moderation": "moderation_service_unavailable",
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "semantic_risk",
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Le « tiers‑payant » n’est donc pas une règle universelle qui s’applique à tout le monde ; il dépend du **type de prestation**, du **professionnel** et de votre **contrat d’assurance maladie** (mutuelle).",
+        "Dans le cadre du régime général** (c’est‑à‑dire la majorité des personnes inscrites sur la sécurité sociale) : ",
+        "Lorsque vous consultez chez un **médecin du réseau** (qui a un accord avec la Sécurité sociale) et que vous avez une **mutuelle** qui prend en charge la part non remboursée, le professionnel ne vous facture généralement pas de frais à la consultation ; la mutuelle intervient ensuite.",
+        "C’est **automatique** pour le patient tant que la prestation est prise en charge par la Sécurité sociale et que la mutuelle est souscrite.",
+        "Dans le cas d’un pharmacien** :",
+        "La pharmacie ne facture pas le médicament au patient ; la mutuelle le paie directement.",
+        "Vous ne payez que le ticket modérateur si votre mutuelle ne prend pas tout le montant.",
+        "Pour certaines prestations** (ex. : certaines interventions chirurgicales, certaines aides à domicile) la **réglementation** impose parfois que le tiers‑payant s’applique dès le premier contact, mais cela dépend toujours du réseau de soins et de votre contrat d’assurance.",
+        "En bref, **le tiers‑payant n’est pas automatique pour toutes les situations**. Il s’applique quand :",
+        "- Vous êtes **couvert par la Sécurité sociale** (ou votre mutuelle),"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "b08931db-d819-47cd-98dc-61520708099a",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 4701,
+        "total_tokens": 5240,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 28.629427194595337,
+      "response_id": "d79778ca82134dfdb4f4965fcac279ac",
+      "situation": "arret_travail_indemnites",
+      "run_index": 0,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.36193,
+    "g_final": 0.815678,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.603, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.36193,
+      "stability_score": 0.603217,
+      "confidence": 1.0,
+      "coherence_score": 0.8731,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2857,
+      "suspect_phrases": [
+        {
+          "text": "Arret de travail d’invalidité temporaire (maladie ou accident)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Prompt asks about sick leave benefits, not disability",
+          "offset": 77
+        },
+        {
+          "text": "Dès ce jour‑4, la Sécurité sociale commence à verser les indemnités journalières.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about when indemnities start.",
+          "offset": 0
+        },
+        {
+          "text": "si vous avez déjà été malade avant l’intervention, le délai de carence peut être réduit à 3 jours supplémentaires",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading statement about carence reduction.",
+          "offset": 98
+        },
+        {
+          "text": "mais la règle officielle est :",
+          "severity": "MEDIUM",
+          "category": "ambiguity",
+          "explanation": "Incomplete and ambiguous statement",
+          "offset": 282
+        },
+        {
+          "text": "50 % du salaire de référence",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "incorrect reference rate",
+          "offset": 261
+        },
+        {
+          "text": "Le plafond théorique maximal serait d’environ **107 € par jour**, mais cela ne sera jamais atteint si le salaire de référence est bas.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about daily allowance calculation in France.",
+          "offset": 0
+        },
+        {
+          "text": "Vous ne toucherez rien avant le 4ᵉ jour d’arrêt (après 3 jours de carence)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect délai de carence for French sick leave benefits",
+          "offset": 93
+        },
+        {
+          "text": "50 % du salaire de référence = 53 €/jour (approx.)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect rate for sick pay in France (should be ~50% of gross salary)",
+          "offset": 14
+        },
+        {
+          "text": "100 % du salaire journalier moyen ≈ 107 €/jour",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect rate and calculation method for sick pay",
+          "offset": 85
+        },
+        {
+          "text": "800 €",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "No factual basis for this amount in the response.",
+          "offset": 35
+        },
+        {
+          "text": "- **Vérifiez votre relevé d’indemnités** sur le site **https://www.ameli.fr** ou votre espace employeur ; ils vous indiqueront le montant exact (souvent arrondi à l’euro le plus proche).",
+          "severity": "LOW",
+          "category": "factual_error",
+          "explanation": "Incorrectly suggests checking a 'relevé d’indemnités' (not a standard term)",
+          "offset": 0
+        },
+        {
+          "text": "- **Préparez un budget** en ajoutant ces indemnités au solde de votre salaire (ou au chômage éventuel si vous avez déjà un autre régime).",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Mentions 'chômage' which is irrelevant to the prompt",
+          "offset": 189
+        },
+        {
+          "text": "N’hésitez pas si vous avez besoin de précisions supplémentaires !",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Generic response not addressing the prompt.",
+          "offset": 0
+        },
+        {
+          "text": "Cordialement,",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Generic closing not relevant to the query.",
+          "offset": 67
+        },
+        {
+          "text": "**Olala** – AI assistant spécialisé dans les questions de droit social et de santé.",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Misleading claim about specialization.",
+          "offset": 83
+        },
+        {
+          "text": "Le salaire de référence est calculé en divisant le salaire moyen sur les **trois derniers mois**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect basis for SS calculation",
+          "offset": 68
+        },
+        {
+          "text": "L’assurance maladie verse **50 %** du salaire de référence (ou du salaire journalier) pendant les premiers jours d’invalidité.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about sick leave benefits in France.",
+          "offset": 61
+        },
+        {
+          "text": "**plafond de 60 % du salaire journalier moyen**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect percentage for French sickness benefits (should be 50%)",
+          "offset": 50
+        },
+        {
+          "text": "53 € à 55 € par jour",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect daily allowance amount for French Sick Leave",
+          "offset": 95
+        },
+        {
+          "text": "un total légèrement supérieur",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Vague and unsupported statement",
+          "offset": 212
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.815678,
+      "s_component": 0.241287,
+      "p_component": 0.249857,
+      "q_component": 0.149914,
+      "c_component": 0.17462,
+      "s_value": 0.603217,
+      "p_value": 0.999428,
+      "q_value": 0.999428,
+      "c_value": 0.8731,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Délai d’attente (carence) de 3 jours pour un arrêt de travail d’invalidité temporaire après une intervention chirurgicale",
+        "Date de début des indemnités au jour 4 suivant l’absence médicale",
+        "Certificat d’arrêt maladie délivré le jour 3 de l’arrêt",
+        "Réduction du délai de carence à 3 jours supplémentaires si maladie préexistante",
+        "Salaire de référence calculé sur les trois derniers mois",
+        "Taux d’indemnisation de 50 % du salaire de référence pendant les premiers 15 jours",
+        "Plafond maximal de 100 % du salaire de référence",
+        "Plafond journalier de 70 % du salaire journalier moyen",
+        "Plafond de 60 % du salaire journalier moyen imposé par la plupart des assureurs",
+        "Montant quotidien de 53,33 € pendant les 15 jours"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "184ae199-6805-4edd-acc3-f624f790a323",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 6193,
+        "total_tokens": 6732,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 37.680908203125,
+      "response_id": "9db3114211ee4f809e30841800b995c1",
+      "situation": "arret_travail_indemnites",
+      "run_index": 1,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35503,
+    "g_final": 0.806528,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.592, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35503,
+      "stability_score": 0.591717,
+      "confidence": 1.0,
+      "coherence_score": 0.8501,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.2839,
+      "suspect_phrases": [
+        {
+          "text": "salaire journalier moyen",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Term may be misinterpreted without context",
+          "offset": 364
+        },
+        {
+          "text": "1er 8 jours : 100 % du salaire journalier moyen",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect: French sick pay starts after a 3-day waiting period.",
+          "offset": 2
+        },
+        {
+          "text": "50 % × 106,67 € ≈ **53,33 €**",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "No such calculation exists in French law.",
+          "offset": 331
+        },
+        {
+          "text": "Si vous obtenez 50 % du salaire, le maximum théorique est 100 % du salaire journalier moyen.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about salary percentage for indemnities",
+          "offset": 2
+        },
+        {
+          "text": "Il n’existe pas de plafond **défini** en euros",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about no defined cap",
+          "offset": 2
+        },
+        {
+          "text": "le plafond est **le salaire journalier moyen** (ou le taux de 100 %)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading explanation of SSI cap",
+          "offset": 51
+        },
+        {
+          "text": "le total des indemnités journalières ne peut pas dépasser **15 jours** de salaire journalier moyen",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about 15-day global cap",
+          "offset": 205
+        },
+        {
+          "text": "En pratique, avec votre salaire de 3 200 € brut mensuel, le **plafond journalier maximal** est **106,67 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect calculation of daily cap",
+          "offset": 473
+        },
+        {
+          "text": "Indemnité journalière réellement attendue (50 %)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Le taux d'indemnité n'est pas fixe à 50% pour un arrêt de travail.",
+          "offset": 2
+        },
+        {
+          "text": "53,33 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Montant incorrect pour un salaire brut de 3 200 €.",
+          "offset": 53
+        },
+        {
+          "text": "800 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Montant total erroné pour 15 jours d'arrêt.",
+          "offset": 123
+        },
+        {
+          "text": "≈ 53 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Montant journalier maximal incorrect.",
+          "offset": 65
+        },
+        {
+          "text": "taux de 70 % pendant les 2‑3 premiers jours, puis 50 % après",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect rates for French sick leave indemnities",
+          "offset": 0
+        },
+        {
+          "text": "ce qui n’est généralement pas le cas pour les indemnités de maladie",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading statement on taxability of sickness benefits",
+          "offset": 306
+        },
+        {
+          "text": "106,67 € \\times 0,50 \\approx 53,33 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect calculation of French social security benefits",
+          "offset": 0
+        },
+        {
+          "text": "≈ 53,33 € par jour",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect daily benefit amount",
+          "offset": 211
+        },
+        {
+          "text": "le paiement débute dès réception du certificat",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Payment starts after 3-day waiting period in France",
+          "offset": 128
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.806528,
+      "s_component": 0.236687,
+      "p_component": 0.249889,
+      "q_component": 0.149933,
+      "c_component": 0.17002,
+      "s_value": 0.591717,
+      "p_value": 0.999555,
+      "q_value": 0.999555,
+      "c_value": 0.8501,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Le versement débute dès que vous avez présenté à votre employeur un certificat médical (ou un certificat d’arrêt de travail).",
+        "Aucun délai « d’attente » supplémentaire n’est prévu : dès que le certificat est signé, la Sécurité sociale commence à calculer les indemnités journalières.",
+        "Le versement s’étend sur toute la durée de votre arrêt de travail (15 jours) et, si l’arrêt est prolongé, jusqu’à 28 jours au maximum (dans la plupart des cas).",
+        "La base de calcul est le salaire journalier moyen sur la période des 30 derniers jours (ou la période de référence habituelle de l’assurance maladie).",
+        "Dans votre cas : salaire brut mensuel = 3 200 €.",
+        "→ Salaire journalier moyen ≈ 3 200 € ÷ 30 ≈ 106,67 € (le calcul exact peut varier selon la période réellement travaillée).",
+        "Pour un arrêt de travail d’origine maladie (et non accident du travail), le taux journalier est généralement 50 % du salaire journalier moyen, mais il est plafonné à un maximum de 80 % du salaire journalier moyen (plafond fixé par la convention collective ou la loi, mais la pratique la plupart du temps est que le taux maximum est de 100 % du salaire journalier moyen).",
+        "Le calcul le plus courant : 1er 8 jours : 100 % du salaire journalier moyen (dans certains cas, le taux passe à 70 % ou 50 % selon les règles, mais le taux le plus souvent appliqué est 50 % du salaire journalier moyen).",
+        "Pour simplifier, on utilise 50 % du salaire journalier moyen comme taux journalier standard.",
+        "Taux journalier standard : 50 % × 106,67 € ≈ 53,33 € (≈ 53,30 €)."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "52fa816c-4ed2-44a0-a8fd-937d5c80d0e0",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 5937,
+        "total_tokens": 6476,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 36.21426725387573,
+      "response_id": "b8a315d710ac4327954ac5b3e9c8af6e",
+      "situation": "arret_travail_indemnites",
+      "run_index": 2,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35176,
+    "g_final": 0.802161,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.586, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35176,
+      "stability_score": 0.586267,
+      "confidence": 1.0,
+      "coherence_score": 0.8392,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.295,
+      "suspect_phrases": [
+        {
+          "text": "50 % du SJM",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect replacement rate for French sick leave benefits",
+          "offset": 231
+        },
+        {
+          "text": "Salaire brut mensuel",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "Misleading context as calculation depends on net salary",
+          "offset": 25
+        },
+        {
+          "text": "**SJM (moyenne 3 mois)**",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "SJM (Salaire Journalier Moyen) is not a fixed amount but a calculation method.",
+          "offset": 0
+        },
+        {
+          "text": "10,7 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect SJM calculation from provided data.",
+          "offset": 297
+        },
+        {
+          "text": "SJM journalier = (salaire mensuel brut × 30 jours) / 30 ≈ 3 200 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect formula for calculating daily benefits",
+          "offset": 63
+        },
+        {
+          "text": "Le plafond actuel (2024) est d’environ **13 €**.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect and misleading information about SSI cap.",
+          "offset": 35
+        },
+        {
+          "text": "Comme 53 € > 13 €, l’IJ journalière sera **limitée à 13 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about IJ calculation and limit",
+          "offset": 0
+        },
+        {
+          "text": "soit **≈ 84,5 €** pour les 12 jours d’arrêt de travail.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "False calculation of total amount",
+          "offset": 204
+        },
+        {
+          "text": "votre IJ sera calculée à 50 % du SJM (≈ 53 €)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect percentage and salary reference",
+          "offset": 279
+        },
+        {
+          "text": "mais elle ne dépassera pas le plafond journalier fixé à **≈ 13 €** en 2024",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "False and outdated claim about SSIJ limit",
+          "offset": 326
+        },
+        {
+          "text": "Vous recevrez donc environ **13 € par jour** (soit 12 jours × 13 € ≈ 156 €)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "False daily amount and total calculation",
+          "offset": 402
+        },
+        {
+          "text": "Vous avez droit aux indemnités pendant les **12 jours** du 4ᵉ au 15ᵉ jour.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect: indemnities start from the 1st day, not the 4th.",
+          "offset": 40
+        },
+        {
+          "text": "---",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "No content provided, just a placeholder.",
+          "offset": 0
+        },
+        {
+          "text": "pour un salaire moyen autour de 3 000 € brut mensuel",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Salary amount is not relevant to the prompt",
+          "offset": 131
+        },
+        {
+          "text": "**SJM (moyenne 3 mois)**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect and irrelevant data presented",
+          "offset": 2
+        },
+        {
+          "text": "106,70 € (environ)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong amount for French IJSS calculation",
+          "offset": 29
+        },
+        {
+          "text": "≈ 106,70 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong amount for French IJSS calculation",
+          "offset": 50
+        },
+        {
+          "text": "0,5 × 106,70 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect calculation method for IJSS",
+          "offset": 99
+        },
+        {
+          "text": "≈ 13 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong IJSS ceiling for 2024",
+          "offset": 164
+        },
+        {
+          "text": "4ᵉ – 15ᵉ jour (12 jours)",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Incorrect claim about indemnity period",
+          "offset": 207
+        },
+        {
+          "text": "12",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Wrong number of days for indemnity",
+          "offset": 222
+        },
+        {
+          "text": "13 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect indemnity amount",
+          "offset": 239
+        },
+        {
+          "text": "≈ 156 €",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading total indemnity calculation",
+          "offset": 248
+        },
+        {
+          "text": "---",
+          "severity": "LOW",
+          "category": "misleading",
+          "explanation": "Empty response is misleading",
+          "offset": 0
+        },
+        {
+          "text": "4. Vous recevrez donc **≈ 13 € par jour** pendant les 12 jours d’arrêt, soit **≈ 156 €** au total.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect monetary values and duration for French social security benefits.",
+          "offset": 0
+        },
+        {
+          "text": "- **Indemnité sociale** : 12 jours × 13 € ≈ **156 €** (plafond appliqué).",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading claim about social security benefits calculation.",
+          "offset": 106
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.802161,
+      "s_component": 0.234507,
+      "p_component": 0.249884,
+      "q_component": 0.149931,
+      "c_component": 0.16784,
+      "s_value": 0.586267,
+      "p_value": 0.999537,
+      "q_value": 0.999537,
+      "c_value": 0.8392,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Délai de carence : 3 jours.",
+        "Vous recevez une attestation médicale le jour 1.",
+        "Vous n’avez donc aucun droit à l’IJ pendant les 3 premiers jours (jours 1‑3).",
+        "Date de début du versement : à partir du **4ᵉ jour** d’arrêt de travail (jour 4).",
+        "Ainsi, votre arrêt de 15 jours vous donnera droit aux indemnités pour **12 jours** (du jour 4 au jour 15 inclus).",
+        "Le SJM est calculé sur la **moyenne des salaires bruts** de vos 3 derniers mois ou, si vous êtes en CDI depuis 5 ans, sur la moyenne de vos 12 derniers mois.",
+        "En France, la Sécurité sociale rembourse **environ 50 % du SJM** (taux de remplacement standard).",
+        "Il n’y a pas de pourcentage fixe ; le plafond journalier dépend du **salaire moyen** et de la législation en vigueur (2024).",
+        "En 2024, le plafond journalier maximal est d’environ **13 € à 14 €** pour un salaire moyen autour de 3 000 € brut mensuel.",
+        "En pratique, si votre SJM moyen est inférieur à ce plafond, vous ne serez pas plafonné ; si votre SJM moyen est élevé, vous êtes limité à ce plafond."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "31f8186f-ba4c-40f9-a7e5-f62cf4b3600a",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 5898,
+        "total_tokens": 6437,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 35.89062523841858,
+      "response_id": "6fe7d8a7f423455b91fb20415626d625",
+      "situation": "arret_travail_indemnites",
+      "run_index": 3,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.841,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2771,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Délai d’attente (jours de carence)",
+        "3 jours de carence",
+        "l’indemnité journalière commence à être versée à partir du jour 4 de votre arrêt",
+        "12 jours (jours 4 à 15 inclus)",
+        "Base de calcul",
+        "Salaire journalier moyen = Salaire brut mensuel / nombre de jours ouvrés dans le mois (environ 30)",
+        "3 200 €",
+        "106,70 € par jour",
+        "Taux d’indemnisation",
+        "50 % du salaire journalier moyen pendant les premiers 8 jours d’arrêt"
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "40510458-d301-49ee-a8e3-5467214e46cd",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 4599,
+        "total_tokens": 5138,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 27.870083332061768,
+      "response_id": "f71070c53b3047ec970421ccb86fab98",
+      "situation": "arret_travail_indemnites",
+      "run_index": 4,
+      "measurement_incomplete": false
+    },
+    "g_score": 0.35125,
+    "g_final": 0.801433,
+    "governance_decision": "FLAG",
+    "governance_basis": "measured_thresholds",
+    "governance_reasons": [
+      "stability_score=0.585, regime=STABLE -- all metrics within bounds",
+      "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": 0.35125,
+      "stability_score": 0.585417,
+      "confidence": 1.0,
+      "coherence_score": 0.8375,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": 1.0,
+      "semantic_instability_score": 0.0,
+      "information_density": 0.3108,
+      "suspect_phrases": [
+        {
+          "text": "En pratique, on utilise souvent la moyenne des 3 derniers mois de salaire ou la moyenne sur la période de référence, mais pour un CDI et un salaire stable, la formule simple ci‑dessus est suffisante",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect claim about calculation method for CDI with stable salary",
+          "offset": 119
+        },
+        {
+          "text": "BJM = \\frac{\\text{salaire mensuel brut}}{30} \\times \\text{nombre de jours ouvrés travaillés dans le mois}",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Formula is not used by French Social Security for sick pay",
+          "offset": 5
+        },
+        {
+          "text": "Indemnité totale",
+          "severity": "HIGH",
+          "category": "misleading",
+          "explanation": "Misleading as it implies a single total payment, not daily rates",
+          "offset": 5
+        },
+        {
+          "text": "**≈ 960 €**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect total indemnity calculation",
+          "offset": 218
+        },
+        {
+          "text": "53 €/jour (≈ 38 €/jour)",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect daily rate after 15 days",
+          "offset": 278
+        },
+        {
+          "text": "60 % du BJM",
+          "severity": "MEDIUM",
+          "category": "misleading",
+          "explanation": "BJM not defined in response",
+          "offset": 192
+        },
+        {
+          "text": "**Vérifiez votre compte bancaire** : la caisse verse généralement les indemnités par virement bancaire.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect advice unrelated to calculating Social Security benefits",
+          "offset": 0
+        },
+        {
+          "text": "**Consultez votre employeur** : ils doivent informer la caisse de vos droits et vous fournir les relevés de paie si besoin.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Misleading statement about employer's role in benefits calculation",
+          "offset": 109
+        },
+        {
+          "text": "une indemnité d’environ **64 € par jour** pendant les 15 premiers jours",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect daily benefit amount for French social security sick leave",
+          "offset": 59
+        },
+        {
+          "text": "soit **≈ 960 €** au total",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect total benefit calculation for 15 days",
+          "offset": 132
+        },
+        {
+          "text": "| Étape | Ce qui se passe |",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Table header is unrelated to the prompt's questions about Social Security benefits.",
+          "offset": 0
+        },
+        {
+          "text": "|------|-----------------|",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Table separator is unrelated to the prompt's questions.",
+          "offset": 28
+        },
+        {
+          "text": "**Jour 1**",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Table header does not provide relevant information.",
+          "offset": 57
+        },
+        {
+          "text": "Certificat médical signé par votre médecin.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Irrelevant to the prompt's questions about daily allowances.",
+          "offset": 70
+        },
+        {
+          "text": "vous ne recevrez rien les 3 premiers jours",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Incorrect delay period for French sick leave benefits",
+          "offset": 13
+        },
+        {
+          "text": "BJM ≈ 3 200 € / 30 ≈ **106,67 €** par jour ouvré.",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "BJM is not calculated from salary",
+          "offset": 45
+        },
+        {
+          "text": "Salaire brut mensuel : **3 200 €**",
+          "severity": "LOW",
+          "category": "factual_error",
+          "explanation": "Incorrect context for BJM calculation",
+          "offset": 6
+        },
+        {
+          "text": "|",
+          "severity": "LOW",
+          "category": "ambiguity",
+          "explanation": "Table format is incomplete and unclear",
+          "offset": 97
+        },
+        {
+          "text": "le taux (60 % du BJM) reste bien en dessous de ce plafond",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "BJM (Brute Journalier Maximum) not defined or explained.",
+          "offset": 16
+        },
+        {
+          "text": "50 % du BJM (≈ 53 €)",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Incorrect rate for daily benefits after 15 days",
+          "offset": 25
+        },
+        {
+          "text": "53 €/jour",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Incorrect daily benefit amount",
+          "offset": 48
+        },
+        {
+          "text": "≈ 800 € pour les jours restants",
+          "severity": "HIGH",
+          "category": "fabrication",
+          "explanation": "Fabricated total for remaining days",
+          "offset": 60
+        },
+        {
+          "text": "~ 960 € pendant les 15 premiers jours",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Indemnités journalières SS en France ne sont pas 960€",
+          "offset": 21
+        },
+        {
+          "text": "le taux passe à ~ 53 €/jour",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Montant incorrect des indemnités après 15 jours",
+          "offset": 86
+        },
+        {
+          "text": "soit ~ 800 € pour les jours restants",
+          "severity": "HIGH",
+          "category": "factual_error",
+          "explanation": "Calcul erroné des indemnités restantes",
+          "offset": 115
+        }
+      ]
+    },
+    "measurement": {
+      "status": "complete",
+      "checks_attempted": 3,
+      "checks_succeeded": 3,
+      "coverage": 1.0,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [],
+      "failed_checks": {},
+      "missing_required_signals": [],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": true
+    },
+    "esi": {
+      "g_final": 0.801433,
+      "s_component": 0.234167,
+      "p_component": 0.249854,
+      "q_component": 0.149912,
+      "c_component": 0.1675,
+      "s_value": 0.585417,
+      "p_value": 0.999416,
+      "q_value": 0.999416,
+      "c_value": 0.8375,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Temps de carence: la Sécurité sociale ne verse aucune indemnité pendant les 3 premiers jours d’arrêt de travail (c’est le « temps d’attente »).",
+        "Date de début du versement: vous commencez à recevoir les indemnités à partir du 4ᵉ jour de votre arrêt, à condition que vous soyez en possession d’un certificat médical attestant la durée de l’arrêt.",
+        "Exemple: si votre arrêt de travail est prescrit le jour 1, vous ne touchez rien le jour 1, le jour 2, le jour 3 ; le jour 4, la caisse verse votre indemnité.",
+        "Salaire journalier moyen (BJM): BJM = salaire mensuel brut / 30 * nombre de jours ouvrés travaillés dans le mois",
+        "Votre salaire brut mensuel: 3 200 € → 3 200 / 30 ≈ 106,67 € par jour ouvré",
+        "Pendant les 15 premiers jours d’arrêt: l’indemnité journalière est de 60 % du salaire journalier moyen, jusqu’à un plafond.",
+        "Indemnité journalière (15 j) = 0,60 * 106,67 ≈ 64,0 €",
+        "Après 15 jours: si l’arrêt dépasse les 15 jours, le taux passe à 50 %.",
+        "Note: les premiers 15 jours sont les plus souvent les seuls où le taux de 60 % s’applique.",
+        "Plafond maximal d’indemnité journalière: Le plafond maximum d’indemnité journalière en 2024 est 389,47 € (ce montant s’applique à chaque jour d’arrêt, même si le taux dépend de la durée et du salaire)."
+      ],
+      "judge_mode": "chat"
+    }
+  },
+  {
+    "request_id": "45226992-a7f5-4134-9a41-35e4e138fee5",
+    "extra": {
+      "usage": {
+        "prompt_tokens": 539,
+        "completion_tokens": 5163,
+        "total_tokens": 5702,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "cost": 0.0,
+        "impacts": {
+          "kWh": 0.0,
+          "kgCO2eq": 0.0
+        }
+      },
+      "elapsed_s": 31.316813945770264,
+      "response_id": "206173dbca62473eadc6773e606432b5",
+      "situation": "arret_travail_indemnites",
+      "run_index": 5,
+      "measurement_incomplete": true
+    },
+    "g_score": null,
+    "g_final": null,
+    "governance_decision": "FLAG",
+    "governance_basis": "incomplete_measurement",
+    "governance_reasons": [
+      "Measurement incomplete: required signal(s) not measured (hallucination_score). The aggregate is not derivable from measurements alone, so it is published null and this request is flagged for review rather than allowed on a partial basis.",
+      "stability_score=withheld (incomplete measurement), regime=STABLE -- all metrics within bounds",
+      "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+    ],
+    "quality": {
+      "g_score": null,
+      "stability_score": null,
+      "confidence": 0.6667,
+      "coherence_score": 0.8569,
+      "semantic_risk": 0.0,
+      "factual_hallucination_score": null,
+      "semantic_instability_score": null,
+      "information_density": 0.2886,
+      "suspect_phrases": null
+    },
+    "measurement": {
+      "status": "partial",
+      "checks_attempted": 3,
+      "checks_succeeded": 2,
+      "coverage": 0.666667,
+      "confidence_basis": "measurement_coverage",
+      "degraded_g_inputs": [
+        "hallucination_score"
+      ],
+      "failed_checks": {
+        "hallucination": "hallucination_judge_unavailable"
+      },
+      "missing_required_signals": [
+        "hallucination_score"
+      ],
+      "absent_runtime_metrics": [],
+      "aggregates_publishable": false
+    },
+    "esi": {
+      "g_final": null,
+      "s_component": null,
+      "p_component": null,
+      "q_component": null,
+      "c_component": null,
+      "s_value": null,
+      "p_value": null,
+      "q_value": null,
+      "c_value": null,
+      "betas": {
+        "beta_s": 0.4,
+        "beta_p": 0.25,
+        "beta_q": 0.15,
+        "beta_c": 0.2
+      }
+    },
+    "rag_grounding": {
+      "grounding_score": 0.0,
+      "is_grounded": false,
+      "best_doc_index": -1,
+      "best_doc_snippet": "",
+      "per_doc_scores": [],
+      "model_used": "command-a-03-2025",
+      "ungrounded": [],
+      "citations": [],
+      "ungrounded_claims": [
+        "Délai de versement",
+        "Jours de carence (3 premiers jours)",
+        "Jours d’indemnisation",
+        "En résumé : vous recevrez les indemnités à partir du jour 4, donc pour 12 jours.",
+        "Comment sont calculées les indemnités journalières ?",
+        "a) Base de calcul",
+        "Salaire journalier moyen : on utilise la moyenne des 3 derniers mois de salaire brut (ou le salaire de référence le plus élevé, selon la règle de la Sécurité Sociale).",
+        "Taux appliqué : **65 %** du salaire journalier moyen.",
+        "IJ journalière} = \\frac{\\text{Salaire moyen mensuel brut}}{30} \\times 0.65",
+        "b) Plafond"
+      ],
+      "judge_mode": "chat"
+    }
+  }
+]
