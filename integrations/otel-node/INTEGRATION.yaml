@@ -118,6 +118,73 @@ billing:
     trace-only route. `submit: false` needs no key and opens no socket;
     `sampleRate` (default 1.0) is deterministic in the trace id.
 
+developer_journey:
+  qualified_on: 2026-12-25
+  connect:
+    text: >-
+      Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`),
+      through one more `SpanProcessor` on your `NodeTracerProvider` --
+      your call sites, providers, streaming and tools stay untouched.
+    text_fr: >-
+      La propre instrumentation OpenTelemetry de Vercel AI SDK
+      (`@ai-sdk/otel`), par un `SpanProcessor` de plus sur votre
+      `NodeTracerProvider` -- vos sites d'appel, fournisseurs, streaming
+      et outils restent intacts.
+    qualification: declared
+  without_key:
+    text: >-
+      The whole capture path with `submit: false` -- no key, no socket.
+      8 offline tests, each driving a REAL Vercel AI SDK
+      `generateText()` call through `@ai-sdk/otel`'s own
+      instrumentation, with `MockLanguageModelV4` as the provider.
+    text_fr: >-
+      Tout le chemin de capture avec `submit: false` -- aucune clé,
+      aucun socket. 8 épreuves hors ligne, chacune pilotant un véritable
+      appel `generateText()` de Vercel AI SDK par l'instrumentation
+      propre de `@ai-sdk/otel`, avec `MockLanguageModelV4` comme
+      fournisseur.
+    qualification: declared
+  you_will_see:
+    text: >-
+      One measured interaction per model call, with the token count
+      taken only from what the provider published, and a named reason
+      for every call that was not measured (no usage published,
+      ambiguous spans, model error).
+    text_fr: >-
+      Une interaction mesurée par appel de modèle, avec le nombre de
+      jetons pris uniquement depuis ce que le fournisseur a publié, et
+      une raison nommée pour chaque appel non mesuré (aucun usage
+      publié, spans ambigus, erreur du modèle).
+    qualification: declared
+  you_will_get:
+    text: >-
+      Independent confirmation of which of your Vercel AI SDK calls are
+      actually measurable, and why the rest are not, before ever
+      calling the NeoMundi API.
+    text_fr: >-
+      Une confirmation indépendante des appels Vercel AI SDK réellement
+      mesurables, et pourquoi les autres ne le sont pas, avant même
+      d'appeler l'API NeoMundi.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      The measurement itself: a signed, independently verifiable
+      behavioural record of each model call, submitted via
+      `POST /v1/govern` -- demonstrated here against a stubbed endpoint
+      with the request body asserted. No real observation has reached
+      production yet; that is E2.
+    text_fr: >-
+      La mesure elle-même : un relevé comportemental signé et
+      vérifiable indépendamment de chaque appel de modèle, soumis par
+      `POST /v1/govern` -- démontré ici contre un point de terminaison
+      simulé, corps de requête vérifié. Aucune observation réelle n'a
+      encore atteint la production ; c'est le niveau E2.
+    qualification: declared
+  quickstart:
+    path: examples/01_vercel_ai_sdk_no_key.mjs
+    runs_without_key: true
+    qualification: declared
+
 links:
   readme: README.md
   readme_fr: README_FR.md
