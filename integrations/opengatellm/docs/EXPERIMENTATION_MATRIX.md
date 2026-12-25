@@ -36,6 +36,25 @@ the connector: the strategic question ("what can NeoMundi show that
 OpenGateLLM alone cannot?") can only be answered with content, and the
 qualified connector is deliberately, permanently content-blind.
 
+**Why the same question, repeated, rather than one real citizen call**:
+a real citizen using a government chatbot asks a question **once** and
+receives **one** answer — if that answer is wrong, they have no way to
+know it, and no way to compare it against what a different citizen asking
+the identical question would have received. Sending the identical prompt
+multiple times is not a simulation of one citizen's interaction; it is a
+controlled method for making visible an instability that is already
+present in a single real citizen's single real call, but which that
+citizen structurally cannot observe. Every one of the repeated calls in
+this document is itself a genuine real-time inference against the live
+self-hosted instance (confirmed by distinct `request_id`s, latencies, and
+token counts per call) — this is runtime measurement, not a mock or a
+replay. What it is **not**: passive observation of real citizen traffic
+arriving naturally over time, which would be a different, complementary
+experiment (drift *across time* rather than drift *across identical
+repeats*) — not yet built, and out of reach anyway since the institutional
+Albert API's real traffic is not something this program can or does
+access.
+
 **Architecture, for the record**: a script on the OVHcloud instance
 calls OpenGateLLM and saves the resulting (prompt, response) pairs to a
 JSON file (no NeoMundi key present there — the key was deliberately
