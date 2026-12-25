@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 22 |
-| Connecteurs autonomes (paquet dédié) | 16 |
+| 🟢 **Total de compatibilités qualifiées** | 23 |
+| Connecteurs autonomes (paquet dédié) | 17 |
 | Paquets publiés (PyPI / npm) | 9 |
 | Intégrations avec preuve E2+ | 14 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
@@ -29,6 +29,7 @@
 
 | SDK / Connecteur | Ce que vous pouvez connecter | Ce que vous pouvez faire sans clé API | Ce que vous allez voir | Ce que vous allez obtenir | Ce que l'API NeoMundi débloque | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
+| **[Cloudflare One](#cloudflare-one)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 | **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. | 🔴 [clé requise](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | ⚠ Google ADK, par ses `before_model_callback` / `after_model_callback` : deux callbacks qui rendent `None`, donc l'appel de modèle s'exécute inchangé, […] | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | ⚠ Un `Outcome` par tour de modèle mesuré dans `processor.outcomes`, côté application, et `mailbox.refused` qui compte les tours exécutés sans mesure. | ⚠ Un agent ADK dont les tours de modèle sont mesurés sans être modifiés, avec le décompte de jetons pris dans la réponse du fournisseur et jamais […] | ⚠ La soumission avec `submit=True` : chaque tour devient une observation sur l'API NeoMundi. | ⚠ [sans clé](integrations/adk/README.md#use) |
@@ -46,7 +47,7 @@
 | **[Squid](#squid)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 
-🟢 **12 des 16 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **12 des 17 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -172,6 +173,45 @@
 | Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
 
 🔴 E1 hors ligne uniquement : les deux configurations tournent contre un substitut minimal ChatCompletionClientBase, jamais contre un compte fournisseur réel. Un détail de câblage est propre à cet hôte : son traceur se lie au fournisseur OpenTelemetry global au moment de l'import, donc trace.set_tracer_provider(...) doit s'exécuter avant le premier import du module de diagnostic de semantic_kernel -- posé après, chaque span part silencieusement dans le vide. Mesuré directement avant que la recette ne soit corrigée.
+
+
+## Cloudflare One
+
+> Cloudflare's Zero Trust network security suite (Gateway, DLP, Access). This connector targets two of Cloudflare's own documented Logpush datasets -- gateway_http and gateway_network -- read directly from Cloudflare's field-reference pages (read 2026-12-25). Not Cloudflare's separate "AI Gateway" product (a universal LLM proxy); that product is not named by the backlog this connector comes from and is not audited or built here.
+
+| | |
+| --- | --- |
+| Paquet | `cloudflare-one-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/cloudflare-one'` |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `Cloudflare One (Logpush gateway_http / gateway_network)` field schema per developers.cloudflare.com/logs/reference/log-fields/account/{gateway_http,gateway_network}/, read 2026-12-25 -- not exercised against a real Logpush export this session (see LIMITATIONS.md) (bornes unverified → unverified) |
+| SDK NeoMundi | ≥ ?, vérifié ? |
+| `measurement_version` vérifiée | **—** |
+| Tests hors ligne | 55 |
+| Observations réelles | —, dont — relues persistées |
+| Facturée | non |
+| Livrée | 2026-12-25 · dernière vérification 2026-12-25 |
+
+**Ce que la technologie garde.** Cloudflare One keeps its own detection, policy enforcement, DLP matching, Zero Trust identity enrollment and Logpush delivery pipeline. This connector changes nothing about Cloudflare's own configuration -- it is an external, read-only reader of batch files Cloudflare's own Logpush job already produced.
+
+**Ce que NeoMundi ajoute.** A structured, versioned classification of destination domains against a known-AI-service reference list (the same list this catalogue's squid connector uses), qualified against a configurable access policy, with real per-record user attribution (Email/UserID/DeviceID) carried through to the report -- a capability squid's access-log source structurally cannot offer. Explicitly a network discovery/risk signal, never a measurement of an AI interaction (no token count, no model name, no content, no byte volume -- see LIMITATIONS.md #1-#2).
+
+**Complète, ne remplace pas :** Cloudflare's own Shadow IT dashboard and CASB integrations, A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Netskope, Palo Alto AI Access Security -- named alongside Cloudflare One in the backlog this connector comes from, each audited or 'a etudier', none built here).
+
+**Ce qu'elle refuse de faire.**
+
+- A line is not valid JSON, or is missing Datetime/Action/HTTPMethod: collected in ScanResult.unparseable and skipped, never misread as something it is not, never crashes the caller.
+- A batch file does not exist at the given path: FileNotFoundError is raised immediately, never a silent empty result.
+- A destination domain matches no entry in the reference list: not an event, not an error -- the reference list is declared best-effort, never claimed exhaustive.
+- The same RequestID/SessionID is seen twice (a redelivered batch): skipped and counted in duplicates_skipped, never double-counted in the risk report.
+- A row cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this connector never has, and there is no trace-only route -- so no submission is ever attempted, at any evidence level.
+
+🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test) -- there is no billed call to meter, at any evidence level. Obtaining the Logpush batch files it reads may itself require a paid Cloudflare Zero Trust plan -- see docs/ARCHITECTURE_DECISION.md §2 and LIMITATIONS.md.
+
+[Guide](integrations/cloudflare-one/README_FR.md) · [Limites](integrations/cloudflare-one/LIMITATIONS.md) · [Valeur et ROI](integrations/cloudflare-one/VALUE.md) · [Notebook](integrations/cloudflare-one/notebooks/quickstart.ipynb) · [Exemples](integrations/cloudflare-one/examples/) · [Journal](integrations/cloudflare-one/CHANGELOG.md)
 
 
 ## CrewAI

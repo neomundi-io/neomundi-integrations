@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 16 connectors or start with an offline example.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 17 connectors or start with an offline example.
 
 [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
@@ -30,6 +30,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 
 | Guide | Install from | Maturity | Evidence |
 | --- | --- | --- | --- |
+| [Cloudflare One](integrations/cloudflare-one/README.md) | Repository | experimental | **E1** |
 | [CrewAI](integrations/crewai/README.md) | Repository | experimental | **E2** |
 | [Dify](integrations/dify/README.md) | Repository | experimental | **E2** |
 | [Google ADK](integrations/adk/README.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | beta | **E2** |
