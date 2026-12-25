@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 18,
+    "active": 19,
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
     "quickstart_without_key": 12,
-    "total_qualified_compatibilities": 24,
-    "autonomous_connectors": 18,
+    "total_qualified_compatibilities": 25,
+    "autonomous_connectors": 19,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -1295,6 +1295,87 @@
       "directory": "integrations/agent-framework",
       "archived": false,
       "install": "pip install agent-framework-neomundi"
+    },
+    {
+      "slug": "defender-cloud-apps",
+      "name": "Microsoft Defender for Cloud Apps",
+      "technology": {
+        "name": "Microsoft Defender for Cloud Apps (Cloud App Discovery)",
+        "homepage": "https://learn.microsoft.com/en-us/defender-cloud-apps/",
+        "what_it_is": "Microsoft's CASB, including a Cloud App Discovery feature fed from firewall/proxy traffic logs the tenant uploads, exposed via Graph (beta) as one aggregated row per discovered app over a reporting period (P7D/P30D/P90D). This connector reads that response's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector's pipeline shape differs from the rest of this catalogue's Shadow AI backlog."
+      },
+      "package": {
+        "name": "defender-cloud-apps-neomundi",
+        "import_name": "defender_cloud_apps_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/defender-cloud-apps-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 54
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "Microsoft Graph (beta) -- security.cloudAppDiscoveryReport.aggregatedAppsDetails",
+          "min": "unverified",
+          "max": "unverified",
+          "verified": "field schema per learn.microsoft.com/en-us/graph/api/security-cloudappdiscoveryreport-aggregatedappsdetails?view=graph-rest-beta, read 2026-12-25 -- not exercised against a real Microsoft Graph response this session (see LIMITATIONS.md)"
+        }
+      },
+      "value": {
+        "host_keeps": "Microsoft keeps its own Cloud App Discovery pipeline, risk scoring, tagging workflow and Graph API. This connector changes nothing about Microsoft's own configuration -- it is an external reader of a report Microsoft's own platform already produced.",
+        "neomundi_adds": "An independently configured access policy, cross-checked against Microsoft's own \"Sanctioned\" tag (one-directionally, see LIMITATIONS.md #3) -- plus real byte-volume per vendor (upload_bytes_total/download_bytes_total), a genuine capability neither squid, cloudflare-one nor palo-alto-ai-access can offer, since none of their real schemas carry a byte-count field.",
+        "complements_not_replaces": [
+          "Microsoft's own Cloud App Discovery dashboard and governance workflow",
+          "A dedicated CASB/SSE product's own detection and policy enforcement (Netskope -- named alongside this candidate in the backlog this connector comes from, audited, not yet built)"
+        ],
+        "typical_use": [
+          "Catching a policy drift between two independently maintained governance decisions -- this connector's own allow-list and Microsoft's own Sanctioned tag.",
+          "A byte-volume signal per AI vendor, derived entirely from Microsoft's own aggregation, never invented here.",
+          "One documented input to a Shadow AI governance program -- not the program itself, see LIMITATIONS.md."
+        ]
+      },
+      "entrypoint": {
+        "kind": "external_poller",
+        "symbol": "defender_cloud_apps_neomundi.scan_file",
+        "snippet": "from defender_cloud_apps_neomundi import AIdomainClassifier, AccessPolicy, scan_file\n\nclassifier = AIdomainClassifier.from_default_list()\npolicy = AccessPolicy(allowed_domains=frozenset({\"api.openai.com\"}))\n\nresult = scan_file(\n    \"aggregated_apps_details_p30d.json\",  # a saved Graph aggregatedAppsDetails response\n    classifier=classifier,\n    policy=policy,\n)\nfor row in result.report.unauthorized:\n    print(row.vendor, row.app_count, row.transaction_count, row.disagrees_with_defender)\n"
+      },
+      "refusals": [
+        "A row is missing id/displayName/riskScore/transactionCount/ ipAddressCount/userCount/lastSeenDateTime: collected in ScanResult.unparseable and skipped, never crashes the caller.",
+        "No domain of a discovered app matches the reference list: not an app, not an error.",
+        "uploadNetworkTrafficInBytes/downloadNetworkTrafficInBytes is absent: None, never 0 -- never invented.",
+        "A vendor cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema has no concept of at all -- so no submission is ever attempted, at any evidence level."
+      ],
+      "billing": {
+        "metered": false,
+        "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the aggregatedAppsDetails export it reads requires a Microsoft Defender for Cloud Apps license plus CloudApp-Discovery.Read.All Graph permission -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "architecture_decision": "docs/ARCHITECTURE_DECISION.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "directory": "integrations/defender-cloud-apps",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/defender-cloud-apps'"
     },
     {
       "slug": "mlflow",

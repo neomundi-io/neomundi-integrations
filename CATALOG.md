@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 24 |
-| Autonomous connectors (dedicated package) | 18 |
+| 🟢 **Total qualified compatibilities** | 25 |
+| Autonomous connectors (dedicated package) | 19 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -39,6 +39,7 @@
 | **[LiteLLM](#litellm)** | 🟢 The 100+ providers behind a LiteLLM gateway, library or proxy, from ONE attachment point. | ⚠ Capture with `submit=False`, no key and no socket, with 6 local-record assertions in its suite. | 🟢 One `Outcome` per routed completion, with the latency LiteLLM observed and only the token count the provider itself published. | 🟢 The free answer to a question a gateway does not answer: which of your providers publish a usable `usage` block, and which publish none at all. | 🟢 The measurement of every completion, for any provider, from that same attachment point. | 🟢 [no key needed](integrations/litellm/README.md#quickstart) |
 | **[LlamaIndex](#llamaindex)** | ⚠ Any LlamaIndex LLM call -- direct, or inside a query engine, chat engine or agent -- through one instrumentation attached to LlamaIndex's root […] | ⚠ `NeoMundiInstrumentation()` with no client captures and PREPARES, opens no socket, and `summary()` prints what it saw in a few lines. | ⚠ Per call: the model, the token count the provider reported, the latency observed, and `prepared` -- the payload that WOULD be submitted, in lengths […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was reported. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per chat call the middleware sees. | 🟢 A local record of what your agents produce, without touching the agent's code. | 🟢 The signed measurement of every chat call in the orchestration. | 🟢 [no key needed](integrations/agent-framework/README.md#quickstart) |
+| **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
@@ -48,7 +49,7 @@
 | **[Squid](#squid)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **12 of 18 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 19 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -680,6 +681,44 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing, which examples/02_refusals.py demonstrates by printing the billed count: zero. There is no sampling in 0.1.0.
 
 [Guide](integrations/agent-framework/README.md) · [Limitations](integrations/agent-framework/LIMITATIONS.md) · [Value and ROI](integrations/agent-framework/VALUE.md) · [Notebook](integrations/agent-framework/notebooks/quickstart.ipynb) · [Examples](integrations/agent-framework/examples/) · [Changelog](integrations/agent-framework/CHANGELOG.md)
+
+
+## Microsoft Defender for Cloud Apps
+
+> Microsoft's CASB, including a Cloud App Discovery feature fed from firewall/proxy traffic logs the tenant uploads, exposed via Graph (beta) as one aggregated row per discovered app over a reporting period (P7D/P30D/P90D). This connector reads that response's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector's pipeline shape differs from the rest of this catalogue's Shadow AI backlog.
+
+| | |
+| --- | --- |
+| Package | `defender-cloud-apps-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/defender-cloud-apps'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Microsoft Graph (beta) -- security.cloudAppDiscoveryReport.aggregatedAppsDetails` field schema per learn.microsoft.com/en-us/graph/api/security-cloudappdiscoveryreport-aggregatedappsdetails?view=graph-rest-beta, read 2026-12-25 -- not exercised against a real Microsoft Graph response this session (see LIMITATIONS.md) (bounds unverified → unverified) |
+| NeoMundi SDK | ≥ ?, verified ? |
+| `measurement_version` verified | **—** |
+| Offline tests | 54 |
+| Real observations | —, of which — re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-25 · last verified 2026-12-25 |
+
+**What the technology keeps.** Microsoft keeps its own Cloud App Discovery pipeline, risk scoring, tagging workflow and Graph API. This connector changes nothing about Microsoft's own configuration -- it is an external reader of a report Microsoft's own platform already produced.
+
+**What NeoMundi adds.** An independently configured access policy, cross-checked against Microsoft's own "Sanctioned" tag (one-directionally, see LIMITATIONS.md #3) -- plus real byte-volume per vendor (upload_bytes_total/download_bytes_total), a genuine capability neither squid, cloudflare-one nor palo-alto-ai-access can offer, since none of their real schemas carry a byte-count field.
+
+**Complements, does not replace:** Microsoft's own Cloud App Discovery dashboard and governance workflow, A dedicated CASB/SSE product's own detection and policy enforcement (Netskope -- named alongside this candidate in the backlog this connector comes from, audited, not yet built).
+
+**What it refuses to do.**
+
+- A row is missing id/displayName/riskScore/transactionCount/ ipAddressCount/userCount/lastSeenDateTime: collected in ScanResult.unparseable and skipped, never crashes the caller.
+- No domain of a discovered app matches the reference list: not an app, not an error.
+- uploadNetworkTrafficInBytes/downloadNetworkTrafficInBytes is absent: None, never 0 -- never invented.
+- A vendor cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema has no concept of at all -- so no submission is ever attempted, at any evidence level.
+
+🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the aggregatedAppsDetails export it reads requires a Microsoft Defender for Cloud Apps license plus CloudApp-Discovery.Read.All Graph permission -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
+
+[Guide](integrations/defender-cloud-apps/README.md) · [Limitations](integrations/defender-cloud-apps/LIMITATIONS.md) · [Value and ROI](integrations/defender-cloud-apps/VALUE.md) · [Notebook](integrations/defender-cloud-apps/notebooks/quickstart.ipynb) · [Examples](integrations/defender-cloud-apps/examples/) · [Changelog](integrations/defender-cloud-apps/CHANGELOG.md)
 
 
 ## MLflow

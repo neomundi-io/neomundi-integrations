@@ -1,0 +1,114 @@
+# Reference list of known AI-service domains, cross-checked against each
+# discovered app's own `domains` list -- see
+# ../../docs/ARCHITECTURE_DECISION.md. Ported from
+# integrations/squid/src/squid_neomundi/data/ai_domains.yaml,
+# integrations/cloudflare-one/src/cloudflare_one_neomundi/data/ai_domains.yaml
+# and integrations/palo-alto-ai-access/src/palo_alto_ai_access_neomundi/data/ai_domains.yaml
+# (same content, same provenance) rather than duplicated independently --
+# one Shadow AI reference list, four connectors, kept in sync by hand.
+#
+# Provenance: compiled 2026-12-25 from each vendor's own publicly
+# documented API base URL or, for a product column, its own web client
+# domain. Not independently re-verified against a live fetch of every
+# vendor's current documentation in this session. Treat it as a
+# versioned, best-effort reference, not exhaustive -- see LIMITATIONS.md.
+#
+# `kind`: "api" (programmatic endpoint) or "web" (browser product).
+# Each entry carries exactly one of `domain` (suffix-matched) or
+# `domain_pattern` (fnmatch glob).
+version: "2026-12-25.1"
+last_reviewed: "2026-12-25"
+
+domains:
+  - vendor: OpenAI
+    domain: api.openai.com
+    kind: api
+    source: https://platform.openai.com/docs/api-reference
+  - vendor: OpenAI
+    domain: chatgpt.com
+    kind: web
+    source: https://openai.com/chatgpt
+  - vendor: OpenAI
+    domain: chat.openai.com
+    kind: web
+    source: https://openai.com/chatgpt
+  - vendor: Anthropic
+    domain: api.anthropic.com
+    kind: api
+    source: https://docs.anthropic.com/en/api/overview
+  - vendor: Anthropic
+    domain: claude.ai
+    kind: web
+    source: https://claude.ai
+  - vendor: Google
+    domain: generativelanguage.googleapis.com
+    kind: api
+    source: https://ai.google.dev/gemini-api/docs
+  - vendor: Google
+    domain: gemini.google.com
+    kind: web
+    source: https://gemini.google.com
+  - vendor: Mistral AI
+    domain: api.mistral.ai
+    kind: api
+    source: https://docs.mistral.ai/api/
+  - vendor: Mistral AI
+    domain: chat.mistral.ai
+    kind: web
+    source: https://chat.mistral.ai
+  - vendor: Cohere
+    domain: api.cohere.com
+    kind: api
+    source: https://docs.cohere.com/reference/about
+  - vendor: Cohere
+    domain: api.cohere.ai
+    kind: api
+    source: https://docs.cohere.com/reference/about
+  - vendor: Together AI
+    domain: api.together.xyz
+    kind: api
+    source: https://docs.together.ai/reference
+  - vendor: Groq
+    domain: api.groq.com
+    kind: api
+    source: https://console.groq.com/docs/quickstart
+  - vendor: Perplexity
+    domain: api.perplexity.ai
+    kind: api
+    source: https://docs.perplexity.ai/
+  - vendor: Perplexity
+    domain: perplexity.ai
+    kind: web
+    source: https://perplexity.ai
+  - vendor: OpenRouter
+    domain: openrouter.ai
+    kind: api
+    source: https://openrouter.ai/docs
+  - vendor: Hugging Face
+    domain: api-inference.huggingface.co
+    kind: api
+    source: https://huggingface.co/docs/api-inference
+  - vendor: AWS Bedrock
+    domain_pattern: "bedrock-runtime.*.amazonaws.com"
+    kind: api
+    source: https://docs.aws.amazon.com/bedrock/latest/APIReference/
+  - vendor: Microsoft Azure OpenAI
+    domain: openai.azure.com
+    kind: api
+    source: https://learn.microsoft.com/azure/ai-services/openai/
+  - vendor: Microsoft Copilot
+    domain: copilot.microsoft.com
+    kind: web
+    source: https://copilot.microsoft.com
+  - vendor: Microsoft GitHub Copilot
+    domain: api.githubcopilot.com
+    kind: api
+    source: https://docs.github.com/copilot
+  - vendor: DeepSeek
+    domain: api.deepseek.com
+    kind: api
+    source: https://api-docs.deepseek.com/
+  - vendor: xAI
+    domain: api.x.ai
+    kind: api
+    source: https://docs.x.ai/
