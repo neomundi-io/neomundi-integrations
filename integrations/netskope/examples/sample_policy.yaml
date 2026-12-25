@@ -1,0 +1,4 @@
+# An example access policy -- NOT a real organisation's policy, bundled
+# only to make examples/01_scan_sample_log.py runnable end to end.
+allowed_domains:
+  - api.openai.com
