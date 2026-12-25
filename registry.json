@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 19,
+    "active": 20,
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
     "quickstart_without_key": 12,
-    "total_qualified_compatibilities": 25,
-    "autonomous_connectors": 19,
+    "total_qualified_compatibilities": 26,
+    "autonomous_connectors": 20,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -1676,6 +1676,86 @@
       "directory": "integrations/n8n",
       "archived": false,
       "install": "npm install n8n-nodes-neomundi"
+    },
+    {
+      "slug": "netskope",
+      "name": "Netskope",
+      "technology": {
+        "name": "Netskope (general REST API v2 events)",
+        "homepage": "https://docs.netskope.com/en/rest-api-events-and-alerts-response-descriptions",
+        "what_it_is": "Netskope's SSE/CASB platform, exposing cloud-app visibility events (page/application) via its general REST API v2. This connector reads that response reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector targets the general event schema rather than Netskope's own unconfirmed AI-specific classification surface."
+      },
+      "package": {
+        "name": "netskope-neomundi",
+        "import_name": "netskope_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/netskope-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 39
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "Netskope REST API v2 -- general events (page/application)",
+          "min": "unverified",
+          "max": "unverified",
+          "verified": "field schema per docs.netskope.com/en/rest-api-events-and-alerts-response-descriptions, read 2026-12-25 -- not exercised against a real Netskope tenant this session (see LIMITATIONS.md)"
+        }
+      },
+      "value": {
+        "host_keeps": "Netskope keeps its own cloud-app visibility pipeline, traffic inspection and classification. This connector changes nothing about Netskope's own configuration -- it is an external reader of an events export the caller's own tooling already flattened.",
+        "neomundi_adds": "An independently configured access policy, applied to Netskope's own general events -- plus real per-event byte volume (numbytes/client_bytes/server_bytes), tied to a specific user, device and moment. defender-cloud-apps has byte volume too, but only as a whole-reporting-period aggregate; this connector offers the same signal at per-event granularity.",
+        "complements_not_replaces": [
+          "Netskope's own dashboard and policy enforcement"
+        ],
+        "typical_use": [
+          "A per-event byte-volume signal tied to a specific user and device, something no aggregate report in this backlog can give.",
+          "Two independent device/user counts (distinct_users, distinct_devices) per vendor.",
+          "One documented input to a Shadow AI governance program -- not the program itself, see LIMITATIONS.md."
+        ]
+      },
+      "entrypoint": {
+        "kind": "external_poller",
+        "symbol": "netskope_neomundi.scan_file",
+        "snippet": "from netskope_neomundi import AIdomainClassifier, AccessPolicy, scan_file\n\nclassifier = AIdomainClassifier.from_default_list()\npolicy = AccessPolicy(allowed_domains=frozenset({\"api.openai.com\"}))\n\nresult = scan_file(\n    \"netskope_events_20261225.ndjson.gz\",  # a flattened export of Netskope's events API\n    classifier=classifier,\n    policy=policy,\n)\nfor row in result.report.unauthorized:\n    print(row.vendor, row.domain, row.event_count, row.total_bytes)\n"
+      },
+      "refusals": [
+        "A line is not valid JSON, or is missing timestamp: collected in ScanResult.unparseable and skipped, never crashes the caller.",
+        "A destination domain matches no entry in the reference list: not an event, not an error.",
+        "numbytes/client_bytes/server_bytes is absent: None, never 0 -- never invented.",
+        "A vendor cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema never reports -- so no submission is ever attempted, at any evidence level."
+      ],
+      "billing": {
+        "metered": false,
+        "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "architecture_decision": "docs/ARCHITECTURE_DECISION.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "directory": "integrations/netskope",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/netskope'"
     },
     {
       "slug": "openai-agents",

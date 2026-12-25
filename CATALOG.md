@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 25 |
-| Autonomous connectors (dedicated package) | 19 |
+| 🟢 **Total qualified compatibilities** | 26 |
+| Autonomous connectors (dedicated package) | 20 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -42,6 +42,7 @@
 | **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
+| **[Netskope](#netskope)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
@@ -49,7 +50,7 @@
 | **[Squid](#squid)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **12 of 19 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **12 of 20 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -824,6 +825,44 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing. Submit is OFF by default, and with it off the node needs no credential at all -- which makes "how much of my workflow is even measurable?" a free question to answer.
 
 [Guide](integrations/n8n/README.md) · [Limitations](integrations/n8n/LIMITATIONS.md) · [Value and ROI](integrations/n8n/VALUE.md) · [Examples](integrations/n8n/examples/) · [Evidence](integrations/n8n/evidence/) · [Changelog](integrations/n8n/CHANGELOG.md)
+
+
+## Netskope
+
+> Netskope's SSE/CASB platform, exposing cloud-app visibility events (page/application) via its general REST API v2. This connector reads that response reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why this connector targets the general event schema rather than Netskope's own unconfirmed AI-specific classification surface.
+
+| | |
+| --- | --- |
+| Package | `netskope-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/netskope'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Netskope REST API v2 -- general events (page/application)` field schema per docs.netskope.com/en/rest-api-events-and-alerts-response-descriptions, read 2026-12-25 -- not exercised against a real Netskope tenant this session (see LIMITATIONS.md) (bounds unverified → unverified) |
+| NeoMundi SDK | ≥ ?, verified ? |
+| `measurement_version` verified | **—** |
+| Offline tests | 39 |
+| Real observations | —, of which — re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-25 · last verified 2026-12-25 |
+
+**What the technology keeps.** Netskope keeps its own cloud-app visibility pipeline, traffic inspection and classification. This connector changes nothing about Netskope's own configuration -- it is an external reader of an events export the caller's own tooling already flattened.
+
+**What NeoMundi adds.** An independently configured access policy, applied to Netskope's own general events -- plus real per-event byte volume (numbytes/client_bytes/server_bytes), tied to a specific user, device and moment. defender-cloud-apps has byte volume too, but only as a whole-reporting-period aggregate; this connector offers the same signal at per-event granularity.
+
+**Complements, does not replace:** Netskope's own dashboard and policy enforcement.
+
+**What it refuses to do.**
+
+- A line is not valid JSON, or is missing timestamp: collected in ScanResult.unparseable and skipped, never crashes the caller.
+- A destination domain matches no entry in the reference list: not an event, not an error.
+- numbytes/client_bytes/server_bytes is absent: None, never 0 -- never invented.
+- A vendor cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema never reports -- so no submission is ever attempted, at any evidence level.
+
+🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
+
+[Guide](integrations/netskope/README.md) · [Limitations](integrations/netskope/LIMITATIONS.md) · [Value and ROI](integrations/netskope/VALUE.md) · [Notebook](integrations/netskope/notebooks/quickstart.ipynb) · [Examples](integrations/netskope/examples/) · [Changelog](integrations/netskope/CHANGELOG.md)
 
 
 ## OpenAI Agents SDK
