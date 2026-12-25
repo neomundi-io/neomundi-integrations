@@ -1,0 +1,10 @@
+{
+  "without_grounding": {
+    "request_id": "c495b286-5792-4167-9daf-69e9f0cd1eeb",
+    "measurement_incomplete": false
+  },
+  "with_grounding": {
+    "request_id": "c61d4e03-0757-4ae1-8492-7d62457a1ddf",
+    "measurement_incomplete": true
+  }
+}
