@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 17,
+    "active": 18,
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
     "quickstart_without_key": 12,
-    "total_qualified_compatibilities": 23,
-    "autonomous_connectors": 17,
+    "total_qualified_compatibilities": 24,
+    "autonomous_connectors": 18,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -2028,6 +2028,87 @@
       "directory": "integrations/otel",
       "archived": false,
       "install": "pip install otel-neomundi"
+    },
+    {
+      "slug": "palo-alto-ai-access",
+      "name": "Palo Alto AI Access Security",
+      "technology": {
+        "name": "Palo Alto Networks AI Access Security",
+        "homepage": "https://www.paloaltonetworks.com/sase/ai-access-security",
+        "what_it_is": "Part of Palo Alto's Prisma SASE: inline discovery, classification and DLP for generative-AI application traffic, logged to Strata Logging Service as a dedicated \"AI Conversation Log\" (one row per prompt/ response turn). This connector reads that log's field reference directly (read 2026-12-25), metadata fields only -- see docs/ARCHITECTURE_DECISION.md §1 for why the two content-bearing fields the real schema carries are deliberately never read."
+      },
+      "package": {
+        "name": "palo-alto-ai-access-neomundi",
+        "import_name": "palo_alto_ai_access_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/palo-alto-ai-access-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 42
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "Palo Alto Strata Logging Service (AI Conversation Log)",
+          "min": "unverified",
+          "max": "unverified",
+          "verified": "field schema per docs.paloaltonetworks.com/strata-logging-service/log-reference/ai-access-logs/ai-access-ai-conversation-log-log, read 2026-12-25 -- not exercised against a real export this session (see LIMITATIONS.md)"
+        }
+      },
+      "value": {
+        "host_keeps": "Palo Alto keeps its own detection, DLP scanning, app classification and Strata Logging Service pipeline. This connector changes nothing about Palo Alto's own configuration -- it is an external reader of a batch file Palo Alto's own platform already produced.",
+        "neomundi_adds": "An independently configured access policy, cross-checked against Palo Alto's own Sanctioned/Unsanctioned/Tolerated verdict and DLP match count -- surfacing exactly the rows where the two disagree. A genuine capability this catalogue's other Shadow AI connectors (squid, cloudflare-one) cannot offer, since neither of their sources carries any governance verdict of its own. Explicitly never a measurement of an AI interaction's content -- see LIMITATIONS.md #1-2.",
+        "complements_not_replaces": [
+          "Palo Alto's own AI Access Security dashboard and DLP enforcement",
+          "A dedicated CASB/SSE product's own detection and policy enforcement (Microsoft Defender for Cloud Apps, Netskope -- named alongside Palo Alto in the backlog this connector comes from, both audited, neither built here)"
+        ],
+        "typical_use": [
+          "Catching a policy drift between two independently maintained governance decisions -- this connector's own allow-list and Palo Alto's own sanctioning verdict.",
+          "A DLP-match count per vendor, derived entirely from Palo Alto's own verdict field, never from reading what matched.",
+          "One documented input to a Shadow AI governance program -- not the program itself, see LIMITATIONS.md."
+        ]
+      },
+      "entrypoint": {
+        "kind": "external_poller",
+        "symbol": "palo_alto_ai_access_neomundi.scan_file",
+        "snippet": "from palo_alto_ai_access_neomundi import AIdomainClassifier, AccessPolicy, scan_file\n\nclassifier = AIdomainClassifier.from_default_list()\npolicy = AccessPolicy(allowed_domains=frozenset({\"api.openai.com\"}))\n\nresult = scan_file(\n    \"ai_conversation_log_20261225.ndjson.gz\",  # a downloaded Strata Logging Service export\n    classifier=classifier,\n    policy=policy,\n)\nfor row in result.report.unauthorized:\n    print(row.vendor, row.domain, row.event_count, row.disagrees_with_palo_alto)\n"
+      },
+      "refusals": [
+        "A line carries content/content_extracted: never read, never surfaced anywhere -- not a filter applied to output, a field this module never parses at all, even when present in the input.",
+        "A line is not valid JSON, or is missing time_generated/action.value: collected in ScanResult.unparseable and skipped, never crashes the caller.",
+        "A destination domain matches no entry in the reference list: not an event, not an error.",
+        "A row cannot be submitted to the NeoMundi measurement API: govern() requires a real token_count this schema never reports, and the content fields that might otherwise inform one are refused on principle -- so no submission is ever attempted, at any evidence level."
+      ],
+      "billing": {
+        "metered": false,
+        "note": "This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the AI Conversation Log export it reads requires a Strata Logging Service subscription plus an AI Access Security license or equivalent bundle -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "architecture_decision": "docs/ARCHITECTURE_DECISION.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": "2026-12-25",
+      "last_verified": "2026-12-25",
+      "directory": "integrations/palo-alto-ai-access",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'"
     },
     {
       "slug": "squid",
