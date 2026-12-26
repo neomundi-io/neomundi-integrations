@@ -18,17 +18,29 @@ redérive jamais ses verdicts, et ne l'importe pas.
 | --- | --- |
 | Catégorie | Molecular AI |
 | Maturité | expérimental |
-| Niveau de preuve | **E1** — suite hors ligne verte ; aucune mesure réelle soumise |
+| Niveau de preuve | **E2** — 3 observations réelles soumises, 3/3 relues persistées |
 | Suite hors ligne | 42 tests, sans clé, sans socket, sans coût |
 | Hôte vérifié | `reinvent` **4.9.34**, mode `sampling`, générateur `Reinvent` (LSTM de novo) |
 | Prior vérifié | `reinvent_pubchem.prior`, PubChem 2024-06-03, Zenodo 10.5281/zenodo.20701824 |
 | SDK NeoMundi | `neomundi` 2.3.1 |
-| Exécution réelle | 🔴 aucune contre l'API hébergée — voir [LIMITATIONS](LIMITATIONS.md) §1 |
+| Exécution réelle | 🟢 2026-12-26 — 3 exécutions soumises et persistées, `measurement_version` 3.8.0, 0,09 CHF |
 
-🔴 **E1 signifie qu'aucune observation n'a été soumise à l'API NeoMundi hébergée depuis ce
-connecteur.** La campagne de `experiments/` a bien produit des mesures réelles, par le
-moteur autonome NeoMundi **local** — ce qui est une autre série, pas une preuve E2. Voir
-[LIMITATIONS](LIMITATIONS.md) §2.
+🟢 **E2 : trois observations réelles, soumises et relues.** Trois exécutions REINVENT
+réelles le 2026-12-26, sur le compte de vérification de service avec son garde passé
+d'abord, **3/3 relues persistées** sous `measurement_version` 3.8.0.
+
+🔴 **Trois, pas 570.** Une observation est une EXÉCUTION. Une preuve qui aurait soumis une
+observation par molécule aurait facturé 190 fois plus et mal décrit ce qui s'est passé.
+
+🔴 **Et aucun SMILES n'est allé dans un champ textuel — dans la preuve comme par défaut.**
+L'étude d'applicabilité a conclu que les signaux textuels ne portent aucune information
+chimique sur un SMILES ; une exécution E2 qui aurait basculé ce drapeau pour obtenir des
+signaux d'apparence plus riche aurait contredit le constat du connecteur lui-même. Ces
+observations portent donc la provenance, les comptes, la validité, l'unicité et les
+statistiques de NLL, et **aucun signal sémantique**.
+
+⚠ À part, la campagne de 19 exécutions a été mesurée par le moteur **local** — une autre
+série, et **pas** partie de cette preuve E2. Voir [LIMITATIONS](LIMITATIONS.md) §2.
 
 ---
 

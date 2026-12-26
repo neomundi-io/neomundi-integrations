@@ -17,17 +17,29 @@ verdicts, and never imports it.
 | --- | --- |
 | Category | Molecular AI |
 | Maturity | experimental |
-| Evidence level | **E1** — offline suite green; no real measurement submitted yet |
+| Evidence level | **E2** — 3 real observations submitted, 3/3 re-read as persisted |
 | Offline test suite | 42 tests, no key, no socket, no cost |
 | Host verified | `reinvent` **4.9.34**, run mode `sampling`, generator `Reinvent` (de novo LSTM) |
 | Prior verified | `reinvent_pubchem.prior`, PubChem 2024-06-03, Zenodo 10.5281/zenodo.20701824 |
 | NeoMundi SDK | `neomundi` 2.3.1 |
-| Real execution | 🔴 none against the hosted API — see [LIMITATIONS](LIMITATIONS.md) §1 |
+| Real execution | 🟢 2026-12-26 — 3 runs submitted and persisted, `measurement_version` 3.8.0, 0.09 CHF |
 
-🔴 **E1 means no observation has ever been submitted to the hosted NeoMundi API from this
-connector.** The campaign in `experiments/` *did* produce real measurements, from the
-**local** NeoMundi autonomous engine — which is a different series, not an E2 proof. See
-[LIMITATIONS](LIMITATIONS.md) §2.
+🟢 **E2: three real observations, submitted and read back.** Three real REINVENT runs on
+2026-12-26, against the service-verification account with its guard passed first, **3/3
+re-read as persisted** under `measurement_version` 3.8.0.
+
+🔴 **Three, not 570.** One observation is one RUN. A proof that submitted one observation
+per molecule would have billed 190× more and misdescribed what happened.
+
+🔴 **And no SMILES went into a text field — in the proof as in the default.** The
+applicability study concluded the text signals carry no chemical information about SMILES,
+so an E2 run that flipped that flag to obtain richer-looking signals would have
+contradicted the connector's own finding. These observations therefore carry provenance,
+counts, validity, uniqueness and NLL statistics, and **no semantic signal**. That is the
+shape of a molecular observation, not a defect of the run.
+
+⚠ Separately, the 19-run campaign in `experiments/` was measured by the **local** engine —
+a different series, and **not** part of this E2 proof. See [LIMITATIONS](LIMITATIONS.md) §2.
 
 ---
 

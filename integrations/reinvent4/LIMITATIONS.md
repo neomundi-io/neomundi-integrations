@@ -4,15 +4,25 @@ What this connector does not do, measured rather than assumed.
 
 ---
 
-## 1. No observation has been submitted to the hosted API — the level is E1
+## 1. Three observations, and what they do not cover — the level is E2
 
-🔴 The connector builds the payload and the offline suite asserts its shape. **Nothing has
-been measured by the hosted NeoMundi API through this code path.** Reaching E2 needs a
-real, authorised, billed run against the service-verification account with the account
-guard passed first; the key store and the guard were both outside the building session's
-execution perimeter. Recorded as a blocker, not transformed into a success.
+🟢 The blocker recorded in the first version of this file is **lifted**: on 2026-12-26,
+after a written GO, three real observations were submitted against the
+service-verification account (guard passed first) and **3/3 re-read as persisted** under
+`measurement_version` 3.8.0, for 0.09 CHF.
 
-## 2. The campaign's measurements come from the local engine, and that is a different series
+⚠ **What those three observations carry, and what they do not.** They carry provenance,
+molecule counts, REINVENT's own validity, RDKit's uniqueness and scaffold counts, and NLL
+statistics. They carry **no semantic signal**, because `treat_smiles_as_text` stayed
+`False` — the default this connector's own applicability study concluded was correct. So
+E2 here establishes that the measurement path reaches the API and persists; it does not
+establish that the API's semantic signals say anything about molecules, and §6 is why.
+
+⚠ The key is a `ct_trial_` key, so tier filtering may null some fields on the way out. The
+proof establishes **persistence and re-readability** — the definition of E2 — and claims
+nothing about signal coverage.
+
+## 2. The 19-run campaign is a separate series from the E2 proof
 
 `experiments/reinvent-variability-v1/` was measured by
 [`neomundi-autonomous-engine`](https://github.com/neomundi-io/neomundi-autonomous-engine)
