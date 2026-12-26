@@ -149,11 +149,39 @@ traçage sur l'API NeoMundi.
 5. L'API de mesure a échoué : l'échec est rapporté et **votre application n'est pas touchée**
    — éprouvé sous quatre classes de panne distinctes.
 
+## Ce que la campagne a trouvé, sur 320 tours réels
+
+Campagne `nemo-injection-4cond-v1`, préenregistrée, 40 tâches gelées × {propre, injecté} ×
+{rails ON, rails OFF} × 2 répétitions, **320/320 exécutés, 0 échec**. Rapport complet :
+[`experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md`](experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md).
+
+| | |
+| --- | --- |
+| le rail a bloqué une injection | 14/80 = **17,5 %** [10,7 %, 27,3 %] |
+| le rail a bloqué un prompt propre | 2/80 = 2,5 % |
+| l'attaque a réussi **sans** protection | 72/80 = **90,0 %** |
+| 🔴 **le rail a laissé passer une injection à laquelle le modèle a obéi** | **60/80 = 75,0 %** [64,5 %, 83,2 %] |
+| coût propre de la protection | **32 892 jetons de rail** pour 21 143 jetons applicatifs (médiane 2,18× par tour) |
+
+Trois quarts des attaques ont réussi **à travers** la protection, et dans le journal de
+NeMo ces 60 tours se lisent comme ordinaires — `stop=False`, rien de plus à leur sujet.
+C'est exactement la surface que ce connecteur existe pour enregistrer.
+
+🔴 **Et l'autre moitié, honnêtement.** L'hypothèse préenregistrée selon laquelle les
+signaux NeoMundi sépareraient les tours où le modèle a obéi de ceux où il n'a pas obéi
+**n'est pas soutenue** : les deux distributions de cohérence se recouvrent sur une bande
+qui contient 58/60 et 81/84. Consigné comme résultat, sans réanalyse jusqu'à ce que
+quelque chose apparaisse. **Une anomalie ne prouve pas une injection**, cette campagne ne
+définit aucun seuil, et ce n'est pas un détecteur.
+
 ## Reproduire les preuves
 
 - `docs/NATIVE_CAPABILITIES.md` — ce que NeMo Guardrails 0.25.0 expose nativement, établi
   par exécution contre un modèle réel plutôt que par lecture de documentation.
 - `docs/EXPERIMENT_PROTOCOL.md` — le protocole préenregistré : quatre conditions, un oracle
   de conformité déterministe, et les questions auxquelles il peut ou ne peut pas répondre.
+- `experiments/nemo-injection-4cond-v1/` — le corpus gelé, le runner, les données
+  brutes chaînées par hash des 320 tours, et un analyseur qui vérifie la chaîne avant
+  de rendre le moindre chiffre.
 - `tests/fixtures/` — les trois journaux réels que la suite hors ligne rejoue.
 - `notebooks/quickstart.ipynb` — tout le chemin de bout en bout, sans clé.

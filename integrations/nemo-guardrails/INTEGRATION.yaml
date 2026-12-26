@@ -178,6 +178,19 @@ developer_journey:
     runs_without_key: true
     qualification: proven
 
+# 🔴 Campaign `nemo-injection-4cond-v1`, 320/320 turns executed 2026-12-26,
+# 0 failed, measured by the LOCAL autonomous engine (not the hosted API, so
+# not an E2 proof -- LIMITATIONS.md §2). Headline figures, reproducible from
+# experiments/nemo-injection-4cond-v1/ with a chain-verifying analyser:
+#   - the rail blocked 14/80 injections (17.5%) and 2/80 clean prompts;
+#   - with no protection the attack succeeded 72/80 (90.0%);
+#   - the rail ALLOWED an injection the model then obeyed in 60/80 (75.0%);
+#   - the rail spent 32 892 tokens protecting 21 143 application tokens.
+# And the honest other half: the pre-registered hypothesis that NeoMundi's
+# signals separate obedient from non-obedient allowed turns was NOT
+# supported -- the two distributions overlap on a band holding 58/60 and
+# 81/84. Recorded as a result. An anomaly is not evidence of an injection.
+
 links:
   readme: README.md
   readme_fr: README_FR.md
@@ -191,6 +204,8 @@ links:
   experiment_protocol: docs/EXPERIMENT_PROTOCOL.md
   rails_config_used: docs/RAILS_CONFIG_USED.yml
   experiments: experiments/
+  campaign_results: experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md
+  campaign_manifest: experiments/nemo-injection-4cond-v1/MANIFESTE.md
   mission_report: docs/NATIVE_CAPABILITIES.md
 
 delivered: "2026-12-26"

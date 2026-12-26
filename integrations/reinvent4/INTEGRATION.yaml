@@ -192,6 +192,8 @@ links:
   applicability: docs/APPLICABILITY.md
   experiment_protocol: docs/EXPERIMENT_PROTOCOL.md
   experiments: experiments/
+  campaign_results: experiments/reinvent-variability-v1/RESULTATS_AGREGES.md
+  campaign_manifest: experiments/reinvent-variability-v1/MANIFESTE.md
   mission_report: docs/APPLICABILITY.md
 
 delivered: "2026-12-26"

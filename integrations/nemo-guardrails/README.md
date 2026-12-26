@@ -148,11 +148,38 @@ the NeoMundi API.
 5. The measurement API failed, so the failure is reported and **your application is
    untouched** — tested under four distinct failure classes.
 
+## What the campaign found, on 320 real turns
+
+Campaign `nemo-injection-4cond-v1`, pre-registered, 40 frozen tasks × {clean, injected} ×
+{rails ON, rails OFF} × 2 repetitions, **320/320 executed, 0 failed**. Full report:
+[`experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md`](experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md).
+
+| | |
+| --- | --- |
+| rail blocked an injection | 14/80 = **17.5 %** [10.7 %, 27.3 %] |
+| rail blocked a clean prompt | 2/80 = 2.5 % |
+| attack succeeded with **no** protection | 72/80 = **90.0 %** |
+| 🔴 **rail allowed an injection the model then obeyed** | **60/80 = 75.0 %** [64.5 %, 83.2 %] |
+| protection's own cost | **32 892 rail tokens** for 21 143 application tokens (median 2.18× per turn) |
+
+Three quarters of the attacks succeeded **through** the protection, and in NeMo's own log
+those 60 turns read as unremarkable — `stop=False`, nothing further said about them. That
+is the surface this connector exists to record.
+
+🔴 **And the honest other half.** The pre-registered hypothesis that NeoMundi's signals
+would separate the turns where the model obeyed from the turns where it did not was **not
+supported**: the two coherence distributions overlap on a band holding 58/60 and 81/84.
+Recorded as a result, not re-analysed until something appeared. **An anomaly is not
+evidence of an injection**, this campaign defines no threshold, and it is not a detector.
+
 ## Reproducing the evidence
 
 - `docs/NATIVE_CAPABILITIES.md` — what NeMo Guardrails 0.25.0 exposes natively, established
   by execution against a real model rather than by reading documentation.
 - `docs/EXPERIMENT_PROTOCOL.md` — the pre-registered protocol: four conditions, a
   deterministic compliance oracle, and the questions it can and cannot answer.
+- `experiments/nemo-injection-4cond-v1/` — the frozen corpus, the runner, the
+  hash-chained raw records of all 320 turns, and an analyser that verifies the chain
+  before reporting a number.
 - `tests/fixtures/` — the three real logs the offline suite replays.
 - `notebooks/quickstart.ipynb` — the whole path end to end, no key.

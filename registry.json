@@ -1987,6 +1987,8 @@
         "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
         "rails_config_used": "docs/RAILS_CONFIG_USED.yml",
         "experiments": "experiments/",
+        "campaign_results": "experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md",
+        "campaign_manifest": "experiments/nemo-injection-4cond-v1/MANIFESTE.md",
         "mission_report": "docs/NATIVE_CAPABILITIES.md"
       },
       "delivered": "2026-12-26",
@@ -2699,6 +2701,8 @@
         "applicability": "docs/APPLICABILITY.md",
         "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
         "experiments": "experiments/",
+        "campaign_results": "experiments/reinvent-variability-v1/RESULTATS_AGREGES.md",
+        "campaign_manifest": "experiments/reinvent-variability-v1/MANIFESTE.md",
         "mission_report": "docs/APPLICABILITY.md"
       },
       "delivered": "2026-12-26",
