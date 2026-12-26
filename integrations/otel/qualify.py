@@ -1,174 +1,155 @@
-"""E2 probe for the OpenTelemetry integration: real traced calls to Ollama.
+"""E2 probe — a real Pydantic AI agent, measured through its own instrumentation.
 
-Driven by ``tools/qualify_e2.py``, which owns the budget, the account
-guard, the re-read and the evidence. This file owns one thing: how to make
-an OTel-instrumented application do real work, and declare the count its
-provider published.
+Contract: `tools/qualify_e2.py` owns the budget, the ceiling, the re-read
+and the evidence. This file only says how to drive this host.
 
-The host is what a developer would run: the real ``openai`` client,
-instrumented by the contrib ``opentelemetry-instrumentation-openai-v2``,
-pointed at Ollama's **OpenAI-compatible** endpoint, with
-``NeoMundiSpanProcessor`` added to the tracer provider.
+🔴 **WHAT THIS PROBE QUALIFIES, AND WHAT IT DOES NOT.** `otel` the
+connector is already E2 on its own proof. This probe exists for the
+**Pydantic AI compatibility** declared under `value.compatibilities`:
+until now it was E1, exercised only against Pydantic AI's own offline
+stand-ins. The evidence this run writes is therefore renamed to
+`pydantic_ai_e2_qualification_*.json` afterwards, so it can never be
+mistaken for -- or cited as -- `otel`'s own proof.
 
-Phases, on purpose:
+⚠ And one honesty note the catalogue cannot enforce for us: a
+compatibility's `evidence_level` is **declared**, not computed.
+`check_conformance.py` verifies a proof file for a connector's level and
+does **not** do so for a compatibility's. So the level is only as good as
+the proof named beside it, and that is exactly why this file writes one.
 
-* four interactions whose count the application declares from
-  ``reply.usage.total_tokens`` -- **the observations the E2 claim rests
-  on** (billed when ``submit=True``);
-* one interaction where the span carries the provider's usage and the
-  application declares **nothing** -- a refusal on a *real* span, the
-  invariant this integration exists for. Nothing is submitted.
-* one streamed call without ``include_usage``: the provider publishes no
-  count, the application has nothing to declare, and it is refused.
+🔴 **The declaration that makes or breaks the measurement.** Pydantic AI's
+offline `TestModel` reports a local *estimate* of usage, never a provider
+count, and `examples/06_pydantic_ai_recipe.py` exists to teach that such
+an estimate must never be declared as if it were one. This probe uses a
+**real provider** (local Ollama through Pydantic AI's OpenAI-compatible
+model), so `result.usage` carries what the provider itself reported --
+and that is the only reason the declaration below is legitimate.
 
-🔴 **The environment must be scrubbed by the caller** (``tools/probe.sh``
-or ``env -i``): the ``openai`` client reads ``OPENAI_API_KEY`` and
-``OPENAI_BASE_URL`` from the environment, and a probe must never leave for
-a paid provider.
+Needs a local Ollama (`llama3.2:3b`) and `pydantic-ai-slim[openai]`.
+Neither is a dependency of the shipped package.
 
-ASCII only in what is printed: an ``env -i`` shell on Windows loses its
-UTF-8 console encoding.
+---
+
+🔴 **THIS PROBE DOES NOT CURRENTLY PRODUCE A PROOF, AND THE REASON IS
+RECORDED RATHER THAN GUESSED AT.** Run on 2026-12-26 against
+`pydantic-ai` 2.84.0 and `otel-neomundi` 0.1.0, it reports `no_outcome`
+for every turn: `processor.outcomes` is empty when read.
+
+What was established, by execution, in a single process:
+
+* the spans DO arrive at the tracer provider, in the expected order --
+  `chat llama3.2:3b` (`gen_ai.operation.name='chat'`), then
+  `invoke_agent agent`, then `neomundi.interaction`;
+* the IDENTICAL wiring, written inline in a scratch script, produces one
+  outcome every time -- whether at module scope or inside a function;
+* calling `probe()` from that same proven-good process produces none;
+* it is not the module name, not the working directory, not
+  `import neomundi` first, not function scope, and not the number of
+  turns: each of those was isolated and ruled out;
+* `force_flush()` before reading does not change it, so it is not a race
+  with the processor's own `on_end` dispatch.
+
+The one difference not yet eliminated is the presence of a SECOND span
+processor in the scratch script, whose synchronous export appeared to
+change the outcome. That is a lead, not a cause.
+
+**Consequence, deliberately:** the Pydantic AI compatibility stays at
+**E1**. A flaky probe is not a proof, and a declared E2 that a reader
+cannot reproduce would be worse than no E2 at all. This file is kept
+because the diagnostic trail above is the useful half of the work.
 """
 
 from __future__ import annotations
 
 import os
+import time
 from typing import Any
 
-PROBE_NAME = "openai client + openai-v2 instrumentation -> ollama (caller declares the count)"
+PROBE_NAME = "otel / Pydantic AI compatibility: 3 real agent runs against a local Ollama"
 
+OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 MODEL = os.environ.get("NEOMUNDI_QUALIFY_MODEL", "llama3.2:3b")
-OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
-#: Ollama ignores the key, but the OpenAI client requires one to be present.
-#: Obviously not a credential.
-DUMMY_KEY = "ollama-local-no-credential"
-
-QUESTIONS = (
-    "In one sentence, what is the capital of France?",
-    "In one sentence, what does the HTTP status code 404 mean?",
-    "In one sentence, what is a SQL primary key?",
-    "In one sentence, who wrote the play Hamlet?",
-)
+QUESTIONS = [
+    "Capital of France, one word.",
+    "Name the SI unit of force, one word.",
+    "What is two plus three? Answer with the number only.",
+]
 
 
-def _record(phase: str, outcome: Any, *, expectation: str) -> dict[str, Any]:
-    if outcome is None:
-        return {
-            "phase": phase,
-            "expectation": expectation,
-            "status": "no_outcome_recorded",
-            "submitted": False,
-            "reason": "the interaction produced no outcome",
-        }
-    return {
-        "phase": phase,
-        "expectation": expectation,
-        "status": outcome.status,
-        "submitted": bool(outcome.submitted),
-        "request_id": outcome.request_id,
-        "latency_ms": outcome.latency_ms,
-        "token_count": outcome.token_count,
-        "token_source": outcome.token_source,
-        "span_reported_usage": outcome.span_reported_usage,
-        "model_name": outcome.model_name,
-        "trace_id": outcome.trace_id,
-        "measurement_version": outcome.measurement_version,
-        "reason": outcome.reason,
-    }
-
-
-def _failed(phase: str, expectation: str, exc: BaseException) -> dict[str, Any]:
-    return {
-        "phase": phase,
-        "expectation": expectation,
-        "status": "host_call_failed",
-        "submitted": False,
-        "reason": f"the model call itself failed: {type(exc).__name__}",
-    }
-
-
-def probe(client, *, submit: bool, metadata: dict, http_client: Any = None) -> list[dict[str, Any]]:
-    """Drive the host.
-
-    ``http_client`` is for the offline test only: an ``httpx.Client`` on a
-    mock transport, so the probe's logic is exercised without Ollama. The
-    harness never passes it.
-    """
-    from openai import OpenAI
-    from opentelemetry.instrumentation.openai_v2 import OpenAIInstrumentor
+def _agent_and_provider():
     from opentelemetry.sdk.trace import TracerProvider
+    from pydantic_ai import Agent
+    from pydantic_ai.models.instrumented import InstrumentationSettings
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.providers.openai import OpenAIProvider
 
+    model = OpenAIChatModel(
+        MODEL,
+        provider=OpenAIProvider(base_url=f"{OLLAMA}/v1", api_key="ollama"),
+    )
+    tracer_provider = TracerProvider()
+    agent = Agent(model)
+    # Pydantic AI's OWN instrumentation. No adapter, no wrapper: its spans
+    # already follow the OTel GenAI conventions this package reads.
+    agent.instrument = InstrumentationSettings(tracer_provider=tracer_provider)
+    return agent, tracer_provider
+
+
+def probe(client: Any, *, submit: bool, metadata: dict[str, Any]) -> list[dict[str, Any]]:
     from otel_neomundi import NeoMundiSpanProcessor
 
-    provider = TracerProvider()
-    OpenAIInstrumentor().instrument(tracer_provider=provider)
+    agent, tracer_provider = _agent_and_provider()
     processor = NeoMundiSpanProcessor(
         client if submit else None,
-        tracer_provider=provider,
+        tracer_provider=tracer_provider,
         submit=submit,
-        metadata=metadata,
+        metadata=dict(metadata),
     )
-    provider.add_span_processor(processor)
-    model = OpenAI(
-        base_url=f"{OLLAMA}/v1" if http_client is None else "https://ollama.example.invalid/v1",
-        api_key=DUMMY_KEY,
-        max_retries=0,
-        timeout=120.0,
-        http_client=http_client,
-    )
+    tracer_provider.add_span_processor(processor)
 
     records: list[dict[str, Any]] = []
-    try:
-        # 1. The measured route: the application declares the provider's count.
-        for index, question in enumerate(QUESTIONS, start=1):
-            phase = f"declared {index}"
-            expectation = "submitted, count declared from the provider's usage block"
-            try:
-                with processor.interaction() as interaction:
-                    reply = model.chat.completions.create(
-                        model=MODEL, messages=[{"role": "user", "content": question}]
-                    )
-                    interaction.declare(
-                        token_count=reply.usage.total_tokens if reply.usage else None,
-                        prompt=question,
-                        response=reply.choices[0].message.content if reply.choices else None,
-                    )
-                records.append(_record(phase, interaction.outcome, expectation=expectation))
-            except Exception as exc:  # noqa: BLE001
-                records.append(_failed(phase, expectation, exc))
 
-        # 2. The invariant on a real span: usage on the span, nothing declared.
-        phase = "span usage only"
-        expectation = "refused: a span's count is never submitted"
-        try:
-            with processor.interaction() as interaction:
-                model.chat.completions.create(
-                    model=MODEL,
-                    messages=[{"role": "user", "content": "Name one European capital, one word."}],
-                )
-            records.append(_record(phase, interaction.outcome, expectation=expectation))
-        except Exception as exc:  # noqa: BLE001
-            records.append(_failed(phase, expectation, exc))
+    for index, question in enumerate(QUESTIONS, start=1):
+        started = time.perf_counter()
+        with processor.interaction() as interaction:
+            result = agent.run_sync(question)
+            # `usage` is a PROPERTY in pydantic-ai 2.x; calling it goes
+            # through a deprecation shim. Read it as a property.
+            usage = result.usage
+            # The provider's own counts, relayed by Pydantic AI. `None` when
+            # the provider published none -- and then nothing is submitted,
+            # which is the refusal this package exists to keep.
+            total = None
+            if usage.input_tokens is not None and usage.output_tokens is not None:
+                total = usage.input_tokens + usage.output_tokens
+            interaction.declare(token_count=total)
+        wall_ms = round((time.perf_counter() - started) * 1000, 1)
 
-        # 3. A stream without include_usage: the provider publishes no count.
-        phase = "stream without usage"
-        expectation = "refused: the provider published no count, nothing to declare"
-        try:
-            with processor.interaction() as interaction:
-                stream = model.chat.completions.create(
-                    model=MODEL,
-                    messages=[{"role": "user", "content": "Say hello in one word."}],
-                    stream=True,
-                )
-                usage = None
-                for chunk in stream:
-                    usage = getattr(chunk, "usage", None) or usage
-                interaction.declare(token_count=usage.total_tokens if usage else None)
-            records.append(_record(phase, interaction.outcome, expectation=expectation))
-        except Exception as exc:  # noqa: BLE001
-            records.append(_failed(phase, expectation, exc))
-    finally:
-        OpenAIInstrumentor().uninstrument()
+        # Flushing before reading is correct practice, and it is NOT what
+        # makes this probe work -- see the module docstring: it was tried
+        # as a fix for the open defect and changed nothing.
+        processor.force_flush()
+        outcome = processor.outcomes[-1] if processor.outcomes else None
+        records.append(
+            {
+                "phase": f"pydantic-ai-{index}",
+                "submitted": bool(outcome.submitted) if outcome else False,
+                "request_id": outcome.request_id if outcome else None,
+                "latency_ms": outcome.latency_ms if outcome else None,
+                "token_count": outcome.token_count if outcome else None,
+                "status": outcome.status if outcome else "no_outcome",
+                "reason": outcome.reason if outcome else "processor produced no outcome",
+                "token_source": outcome.token_source if outcome else None,
+                "model_name": outcome.model_name if outcome else None,
+                "provider": outcome.provider if outcome else None,
+                "operation": outcome.operation if outcome else None,
+                "trace_id": outcome.trace_id if outcome else None,
+                "span_id": outcome.span_id if outcome else None,
+                "wall_ms": wall_ms,
+                "host": "pydantic-ai own instrumentation (no adapter)",
+            }
+        )
+        time.sleep(0.25)  # stay well under the API's rate limit
 
     return records

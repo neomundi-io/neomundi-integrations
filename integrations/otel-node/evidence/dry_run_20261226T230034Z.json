@@ -1,0 +1,77 @@
+{
+  "proof": "otel-node-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-26T23:00:34.000Z",
+  "finished_utc": "2026-12-26T23:00:37.767Z",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "otel-node NeoMundiSpanProcessor <- @ai-sdk/otel <- generateText() -> ollama /v1 llama3.2:3b",
+  "authorisation": {
+    "authorised_by": null,
+    "budget_chf": null,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "dry run: no key loaded, guard not run"
+  },
+  "versions": {
+    "node": "v24.22.1",
+    "connector": "0.1.0",
+    "ai": "7.1.20",
+    "provider": "ollama llama3.2:3b"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "otel-node-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "real_query_1",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 1097.393,
+      "token_count": 36,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "submit: false -- nothing left the process"
+    },
+    {
+      "phase": "real_query_2",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2277.2985,
+      "token_count": 68,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "submit: false -- nothing left the process"
+    },
+    {
+      "phase": "real_query_3",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 323.7327,
+      "token_count": 36,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "not_submitted_local_only",
+      "measurement_version": null,
+      "reason": "submit: false -- nothing left the process"
+    }
+  ],
+  "readback": [],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis. Latency is the GenAI chat span duration, as traced by @ai-sdk/otel."
+}

@@ -1,0 +1,98 @@
+{
+  "proof": "otel-node-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-26T23:00:47.804Z",
+  "finished_utc": "2026-12-26T23:00:55.404Z",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "otel-node NeoMundiSpanProcessor <- @ai-sdk/otel <- generateText() -> ollama /v1 llama3.2:3b",
+  "authorisation": {
+    "authorised_by": "Sebastien (GO ecrit, 2026-12-26) : qualification E2 Vercel AI SDK",
+    "budget_chf": 0.1,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "node": "v24.22.1",
+    "connector": "0.1.0",
+    "ai": "7.1.20",
+    "provider": "ollama llama3.2:3b"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "otel-node-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "real_query_1",
+      "submitted": true,
+      "request_id": "f72f2b84-3cd7-443c-8444-ca01791d4a12",
+      "latency_ms": 370.9083,
+      "token_count": 37,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_query_2",
+      "submitted": true,
+      "request_id": "3dca88f4-5441-47a3-ba4f-1bcdee378ce5",
+      "latency_ms": 2759.1993,
+      "token_count": 82,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    },
+    {
+      "phase": "real_query_3",
+      "submitted": true,
+      "request_id": "d489e250-ce6d-4154-b10a-24517212f496",
+      "latency_ms": 310.373,
+      "token_count": 36,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "ollama.chat",
+      "operation": "chat",
+      "status": "submitted",
+      "measurement_version": "3.8.0",
+      "reason": null
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "f72f2b84-3cd7-443c-8444-ca01791d4a12",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "3dca88f4-5441-47a3-ba4f-1bcdee378ce5",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "d489e250-ce6d-4154-b10a-24517212f496",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis. Latency is the GenAI chat span duration, as traced by @ai-sdk/otel."
+}

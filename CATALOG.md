@@ -169,7 +169,7 @@
 | Reproducible demo | [examples/06_pydantic_ai_recipe.py](integrations/otel/examples/06_pydantic_ai_recipe.py) |
 | Logo | ⚠ Logo not shown: usage not authorised yet — pending the owner's decision. |
 
-🔴 E1 offline only: both configurations run against Pydantic AI's own offline stand-ins (TestModel-shaped), never a real provider account. Required a real fix in this package first: an agent run's own invoke_agent wrapper span was making the one real model call inside it look ambiguous (processor.py's _decide(), fixed before this recipe could pass).
+🔴 E1 offline only, and a real-provider run was ATTEMPTED and FAILED on 2026-12-26: against pydantic-ai 2.84.0 and a local Ollama, the probe in `qualify.py` reports no outcome for every turn, while the identical wiring written inline produces one every time in the same process. The spans do arrive (chat -> invoke_agent -> neomundi.interaction); module name, working directory, import order, function scope, turn count and a pre-read force_flush were each isolated and ruled out. Open defect, cause not established, documented in that file's docstring. The level therefore stays E1: a flaky probe is not a proof. Both configurations still run against Pydantic AI's own offline stand-ins (TestModel-shaped), never a real provider account. Required a real fix in this package first: an agent run's own invoke_agent wrapper span was making the one real model call inside it look ambiguous (processor.py's _decide(), fixed before this recipe could pass).
 
 
 ## Microsoft Semantic Kernel (OpenTelemetry)
