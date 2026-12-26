@@ -34,7 +34,8 @@ tokens against 257).
 
 ## 2. The native guardrail catalogue
 
-`nemoguardrails/library/` ships 37 rail families. The ones relevant to prompt injection:
+`nemoguardrails/library/` ships **35** rail families — directories under it, `utils`
+aside, counted rather than remembered. The ones relevant to prompt injection:
 
 | rail | what it needs | nature |
 | --- | --- | --- |

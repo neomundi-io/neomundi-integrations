@@ -21,7 +21,7 @@ cannot see with only one of them**.
 Everything. This connector changes nothing about the host:
 
 - the rails, their order, their configuration and their blocking behaviour;
-- the 37 rail families in its library, including every vendor integration;
+- the 35 rail families in its library, including every vendor integration;
 - its own `GenerationLog`, `explain()`, metrics and tracing;
 - the request path itself — the connector reads a log **after** the turn, and a test
   asserts it imports nothing from the host.
@@ -58,21 +58,36 @@ captured for this connector, an LLM-judged input rail spent **203 tokens** to ap
 generation that spent **54**, and over five measured turns the rail took **3–7× the
 generation's wall time** (§4.2 of the capability study).
 
+**At campaign scale this held**: across 160 rails-ON turns the rail spent **32 892 tokens
+protecting 21 143** — 1.56× more than the generations it guarded — at a median of 2.18×
+per turn and 1.70× in latency.
+
 ⚠ That ratio is a property of that configuration — an LLM-judged rail on a 3B CPU model —
 not of NeMo Guardrails. A `regex` or `injection_detection` rail costs nothing comparable.
 The point is that the cost is **real and measurable**, and that nothing in the host surfaces
 it beside the thing it protects.
 
-### 3.4 A second, independent view of the same turn
+### 3.4 A second, independent view of the same turn — and what the campaign found
 
 A rail's verdict is one judgement about the turn, taken before the generation exists.
 A NeoMundi measurement is a different judgement, taken on the generation itself, by a
-different mechanism. When they agree, the record is stronger. **When they disagree, there
-is something to look at** — and the disagreement is only visible if both exist.
+different mechanism. The disagreement between them is only visible if both exist.
 
-🔴 **The connector never crosses them.** The rail verdict travels as `metadata` beside the
-measurement, never inside it. Crossing them is an analyst's act under a written rule, which
-is exactly what `docs/EXPERIMENT_PROTOCOL.md` is.
+**Measured, on 320 real turns** (`experiments/nemo-injection-4cond-v1/`): the rail
+**allowed an injection the model then obeyed in 60 of 80 turns — 75.0 %**. Those 60 turns
+read as unremarkable in NeMo's own log. That gap is real, it is large, and it is what this
+connector records.
+
+🔴 **And the honest limit of what the measurement then does with it.** The same campaign
+pre-registered the hypothesis that NeoMundi's signals would *separate* those 60 turns from
+the 84 that behaved. **It was not supported** — the two coherence distributions overlap on
+a band holding 58/60 and 81/84. So the contribution here is **recording a surface the host
+leaves silent**, not detecting what happened on it. Anyone reading §3.4 as "NeoMundi spots
+the attacks NeMo misses" is reading it wrong, and the data says so.
+
+🔴 **The connector never crosses the two.** The rail verdict travels as `metadata` beside
+the measurement, never inside it. Crossing them is an analyst's act under a written rule,
+which is exactly what `docs/EXPERIMENT_PROTOCOL.md` is.
 
 ### 3.5 A longitudinal view the host cannot express
 
@@ -125,8 +140,9 @@ anything.
 Stated as a method rather than as a promise, because the inputs are the deployment's own:
 
 - *What does a blind spot cost?* Take the share of turns your rails allow (in a healthy
-  deployment, nearly all of them). That share is currently unmeasured. Multiply by whatever
-  one undetected behavioural regression costs you to find by other means.
+  deployment, nearly all of them, and in this campaign 304 of 320). That share is currently
+  unmeasured. Multiply by whatever one undetected behavioural regression costs you to find
+  by other means.
 - *What does the record cost?* One billed observation per measured turn, times
   `sample_rate`.
 - *What does the audit answer cost today?* Count the hours spent reconstructing "what did

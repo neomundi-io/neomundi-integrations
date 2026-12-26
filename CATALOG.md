@@ -918,7 +918,7 @@
 
 ## NVIDIA NeMo Guardrails
 
-> NVIDIA's programmable runtime policy layer for LLM applications: rails declared in YAML and Colang that allow, modify or block a turn on its input, output, dialog flow, retrieval, tool calls and tool results. Ships 37 rail families, including self-check, jailbreak detection, Llama Guard and ~20 vendor integrations. Apache-2.0. The entrypoint is `Guardrails(config)`, running the IORails engine; `LLMRails` is deprecated since 0.25.0 and scheduled for removal no earlier than 0.27.0.
+> NVIDIA's programmable runtime policy layer for LLM applications: rails declared in YAML and Colang that allow, modify or block a turn on its input, output, dialog flow, retrieval, tool calls and tool results. Ships 35 rail families, including self-check, jailbreak detection, Llama Guard and ~20 vendor integrations. Apache-2.0. The entrypoint is `Guardrails(config)`, running the IORails engine; `LLMRails` is deprecated since 0.25.0 and scheduled for removal no earlier than 0.27.0.
 
 
 **The developer journey**
@@ -950,7 +950,7 @@
 | Metered | yes |
 | Delivered | 2026-12-26 · last verified 2026-12-26 |
 
-**What the technology keeps.** NeMo Guardrails keeps every rail, their order, their configuration and their blocking behaviour, its whole 37-family rail library including every vendor integration, its own GenerationLog, explain(), metrics and tracing -- and the request path itself. This connector reads a log after the turn and imports nothing from the host; a test asserts that from the syntax tree.
+**What the technology keeps.** NeMo Guardrails keeps every rail, their order, their configuration and their blocking behaviour, its whole 35-family rail library including every vendor integration, its own GenerationLog, explain(), metrics and tracing -- and the request path itself. This connector reads a log after the turn and imports nothing from the host; a test asserts that from the syntax tree.
 
 **What NeoMundi adds.** A behavioural measurement of the generation a rail ALLOWED -- the surface NeMo Guardrails emits nothing about, which in a working deployment is nearly every turn. Plus three things the host's in-process log structurally cannot give: a durable, hash-chained, re-readable record of what passed; the separated, honest cost of the protection itself (on the captured fixture, an LLM-judged input rail spent 203 tokens to approve a 54-token generation, and 3-7x its wall time over five measured turns); and a second, independent judgement of the same turn, so that a disagreement between the rail's verdict and the model's actual behaviour becomes visible at all. The rail verdict travels as metadata beside the measurement, never inside it.
 
