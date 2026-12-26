@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from registry import (  # noqa: E402
+    CATEGORIES,
     EVIDENCE_LEVELS,
     JOURNEY_CELLS,
     MATURITY_ORDER,
@@ -871,6 +872,54 @@ def _journey_detail(integration: Integration, *, fr: bool) -> str:
 # -------------------------------------------------------------------- CATALOG
 
 
+def _categories_section(active: list[Integration], *, fr: bool) -> str:
+    """The opened strategic verticals, and what each one actually holds.
+
+    🔴 **An opened category with no member is rendered as an explicit zero,
+    not omitted.** Omitting it would make the catalogue say a vertical does
+    not exist, when what is true is that it exists and is empty -- and the
+    gap between "opened" and "populated" is exactly what a reader of a
+    roadmap needs to see.
+    """
+    rows = []
+    for name in CATEGORIES:
+        members = sorted(
+            (i for i in active if i.category == name), key=lambda x: x.name
+        )
+        if members:
+            listed = ", ".join(f"[{i.name}](#{_compat_anchor(i.name)})" for i in members)
+            best = max(i.evidence_level for i in members).upper()
+        else:
+            listed = (
+                "_ouverte, aucun connecteur à ce jour_" if fr else "_opened, no connector yet_"
+            )
+            best = "—"
+        rows.append(f"| **{name}** | {len(members)} | {best} | {listed} |")
+
+    if fr:
+        head = (
+            "\n## Verticales stratégiques\n\n"
+            "**Une catégorie est ouverte par une décision de feuille de route, jamais par "
+            "un manifeste.** Le domaine est clos dans `tools/registry.py` : un nom hors de "
+            "cette liste fait échouer la construction. Les connecteurs antérieurs à "
+            "l'ouverture de ces verticales n'en déclarent aucune — une absence est une "
+            "déclaration, pas un oubli.\n\n"
+            "| Verticale | Connecteurs | Meilleur niveau de preuve | Lesquels |\n"
+            "| --- | --- | --- | --- |"
+        )
+    else:
+        head = (
+            "\n## Strategic verticals\n\n"
+            "**A category is opened by a roadmap decision, never by a manifest.** The "
+            "domain is closed in `tools/registry.py`: a name outside the list fails the "
+            "build. Connectors that predate these verticals declare none -- an absence is "
+            "a declaration, not an omission.\n\n"
+            "| Vertical | Connectors | Best evidence level | Which |\n"
+            "| --- | --- | --- | --- |"
+        )
+    return head + "\n" + "\n".join(rows) + "\n"
+
+
 def render_catalog(active: list[Integration], archived: list[Integration], *, fr: bool) -> str:
     other = "CATALOG.md" if fr else "CATALOG_FR.md"
     value_label = "Apport de chaque connecteur" if fr else "What each connector adds"
@@ -889,6 +938,7 @@ def render_catalog(active: list[Integration], archived: list[Integration], *, fr
     sections = [
         header,
         _glance(active, fr=fr),
+        _categories_section(active, fr=fr),
         _journey_table(active, fr=fr),
         _compat_table(active, fr=fr),
     ]
@@ -965,6 +1015,8 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append("| | |\n| --- | --- |")
         lines.append(f"| Paquet | {package} |")
         lines.append(f"| Installation | {install} |")
+        if integration.category:
+            lines.append(f"| Catégorie | **{integration.category}** |")
         lines.append(f"| Maturité | {integration.maturity} |")
         lines.append(
             f"| Niveau de preuve | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"
@@ -1024,6 +1076,8 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         lines.append("| | |\n| --- | --- |")
         lines.append(f"| Package | {package} |")
         lines.append(f"| Install | {install} |")
+        if integration.category:
+            lines.append(f"| Category | **{integration.category}** |")
         lines.append(f"| Maturity | {integration.maturity} |")
         lines.append(
             f"| Evidence level | **{integration.evidence_level.upper()}** — {EVIDENCE_LEVELS.get(integration.evidence_level, '')} |"

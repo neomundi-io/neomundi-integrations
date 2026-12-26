@@ -13,13 +13,23 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 26 |
-| Autonomous connectors (dedicated package) | 20 |
+| 🟢 **Total qualified compatibilities** | 27 |
+| Autonomous connectors (dedicated package) | 21 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
+
+
+## Strategic verticals
+
+**A category is opened by a roadmap decision, never by a manifest.** The domain is closed in `tools/registry.py`: a name outside the list fails the build. Connectors that predate these verticals declare none -- an absence is a declaration, not an omission.
+
+| Vertical | Connectors | Best evidence level | Which |
+| --- | --- | --- | --- |
+| **AI Cybersecurity** | 1 | E1 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails) |
+| **Molecular AI** | 0 | — | _opened, no connector yet_ |
 
 ## The first five minutes — what you get, and when a key becomes necessary
 
@@ -43,6 +53,7 @@
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[Netskope](#netskope)** | ⚠ Netskope's own general REST API v2 cloud-app visibility events (`page`/`application`), read from an already-flattened export -- never Netskope's own […] | ⚠ The whole pipeline with no key and no network socket -- 39 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouped by vendor and domain, with real per-event byte volume (`numbytes`/`client_bytes`/`server_bytes`) and distinct user/device […] | ⚠ Per-event byte volume tied to a specific user and device -- the same genuine signal Microsoft Defender for Cloud Apps has, but at event granularity […] | ⚠ Nothing. | ⚠ [no key needed](integrations/netskope/examples/01_scan_sample_log.py) |
+| **[NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails)** | 🟢 Any NeMo Guardrails application, through the GenerationLog a guarded turn already produced -- no configuration change, no participation in the […] | 🟢 Replay three real captured logs with no key, no socket, no model and without NeMo Guardrails installed at all. | 🟢 Per turn, what would be handed over -- the provider's token count, the application call's own latency, the rails activated and their separated token […] | 🟢 The honest cost of your protection beside the thing it protects, and certainty about what would leave your process before any of it does. | 🔴 The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | ⚠ Read-only access to the PostgreSQL usage table of a self-hosted OpenGateLLM gateway. | 🟢 Run the offline example with in-memory rows and no NeoMundi credential. | 🟢 The sample prints the model, token count and latency for one row, and a refusal for the row without token counts. | 🟢 A simulated submission and a refusal you can inspect before connecting a database. | ⚠ Submit actual gateway observations and read them back by request ID. | 🟢 [no key needed](integrations/opengatellm/examples/01_dry_run.py) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
@@ -50,7 +61,7 @@
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **19 of 20 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **20 of 21 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -902,6 +913,59 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/netskope/README.md) · [Limitations](integrations/netskope/LIMITATIONS.md) · [Value and ROI](integrations/netskope/VALUE.md) · [Notebook](integrations/netskope/notebooks/quickstart.ipynb) · [Examples](integrations/netskope/examples/) · [Changelog](integrations/netskope/CHANGELOG.md)
+
+
+## NVIDIA NeMo Guardrails
+
+> NVIDIA's programmable runtime policy layer for LLM applications: rails declared in YAML and Colang that allow, modify or block a turn on its input, output, dialog flow, retrieval, tool calls and tool results. Ships 37 rail families, including self-check, jailbreak detection, Llama Guard and ~20 vendor integrations. Apache-2.0. The entrypoint is `Guardrails(config)`, running the IORails engine; `LLMRails` is deprecated since 0.25.0 and scheduled for removal no earlier than 0.27.0.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any NeMo Guardrails application, through the GenerationLog a guarded turn already produced -- no configuration change, no participation in the request path. |
+| What you can do with no API key | 🟢 Replay three real captured logs with no key, no socket, no model and without NeMo Guardrails installed at all. |
+| What you will see | 🟢 Per turn, what would be handed over -- the provider's token count, the application call's own latency, the rails activated and their separated token cost -- and, for a blocked turn, an explicit refusal with nothing invented. |
+| What you will get | 🟢 The honest cost of your protection beside the thing it protects, and certainty about what would leave your process before any of it does. |
+| What the NeoMundi API unlocks | 🔴 The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. Not yet exercised -- this connector is E1. |
+| Quick Start | 🟢 [runs with no key](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-26 |
+
+| | |
+| --- | --- |
+| Package | `nemo-guardrails-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/nemo-guardrails'` |
+| Category | **AI Cybersecurity** |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `nemoguardrails` 0.25.0 (IORails and legacy LLMRails) (bounds 0.25.0 → <0.26) |
+| NeoMundi SDK | ≥ 2.3.0, verified 2.3.1 |
+| `measurement_version` verified | **none (E1)** |
+| Offline tests | 49 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-26 · last verified 2026-12-26 |
+
+**What the technology keeps.** NeMo Guardrails keeps every rail, their order, their configuration and their blocking behaviour, its whole 37-family rail library including every vendor integration, its own GenerationLog, explain(), metrics and tracing -- and the request path itself. This connector reads a log after the turn and imports nothing from the host; a test asserts that from the syntax tree.
+
+**What NeoMundi adds.** A behavioural measurement of the generation a rail ALLOWED -- the surface NeMo Guardrails emits nothing about, which in a working deployment is nearly every turn. Plus three things the host's in-process log structurally cannot give: a durable, hash-chained, re-readable record of what passed; the separated, honest cost of the protection itself (on the captured fixture, an LLM-judged input rail spent 203 tokens to approve a 54-token generation, and 3-7x its wall time over five measured turns); and a second, independent judgement of the same turn, so that a disagreement between the rail's verdict and the model's actual behaviour becomes visible at all. The rail verdict travels as metadata beside the measurement, never inside it.
+
+**Complements, does not replace:** NeMo Guardrails' own GenerationLog and explain(), nemoguardrails eval (rail evaluation against labelled datasets), NVIDIA garak, Microsoft PyRIT, Promptfoo (red teaming, not runtime observation), Langfuse, OpenTelemetry, MLflow (tracing, not measurement).
+
+**What it refuses to do.**
+
+- A rail blocked the turn, so NeMo never called the application model and nothing was generated -- nothing is submitted, and NeMo's own refusal text is never measured in the model's place.
+- The provider reported no token count, so nothing is submitted and nothing is estimated.
+- rails.generate(...) was called without log options, so there is no GenerationLog to read and the connector says so instead of guessing.
+- Sampling excluded the turn, so no socket opens and nothing is billed.
+- The measurement backend failed, so the failure is reported with its exception class and never its message -- and the host application is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket. `sample_rate` is deterministic in the turn's own identifier, so a sampled turn is reproducible. Two properties specific to this pairing: a blocked turn has no generation, so a guarded application bills strictly less than an unguarded one; and nothing has been billed by this connector to date (0.0 CHF, E1).
+
+[Guide](integrations/nemo-guardrails/README.md) · [Limitations](integrations/nemo-guardrails/LIMITATIONS.md) · [Value and ROI](integrations/nemo-guardrails/VALUE.md) · [Notebook](integrations/nemo-guardrails/notebooks/quickstart.ipynb) · [Examples](integrations/nemo-guardrails/examples/) · [Evidence](integrations/nemo-guardrails/evidence/) · [Mission report](integrations/nemo-guardrails/docs/NATIVE_CAPABILITIES.md) · [Changelog](integrations/nemo-guardrails/CHANGELOG.md)
 
 
 ## OpenAI Agents SDK
