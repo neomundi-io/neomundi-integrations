@@ -111,7 +111,8 @@ compté. Sans RDKit, chaque champ de référence reste `None` — « non mesuré
 
 🟢 **REINVENT est exactement reproductible quand on le lui demande.** Six paires
 d'exécutions sous graine déclarée : Jaccard 1,0, sorties identiques au bit près. Et sur 114
-paires à graines différentes ou absentes, environ 2 900 molécules, le recouvrement était
+paires à graines différentes ou absentes, couvrant les 3 102 molécules des 16 exécutions
+mesurées, le recouvrement était
 **0,0000 à chaque fois** — pas une molécule tirée deux fois.
 
 🔴 **Une graine passée en ligne de commande n'est pas écrite dans le compte rendu de

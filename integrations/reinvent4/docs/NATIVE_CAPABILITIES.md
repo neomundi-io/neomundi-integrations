@@ -74,8 +74,8 @@ logging covers NLL histograms and molecule grids.
 under a declared seed, Jaccard 1.0 on canonical SMILES, 6/6 identical SHA-256.
 
 And a different seed shares nothing: across **114 pairs** of runs with different or absent
-seeds — roughly 2 900 molecules — the Jaccard overlap was **0.0000 in every single pair**.
-Not one molecule was ever drawn twice.
+seeds, covering the 3 102 molecules of the 16 measured runs, the Jaccard overlap was
+**0.0000 in every single pair**. Not one molecule was ever drawn twice.
 
 🟢 **So REINVENT 4 is exactly reproducible when told to be, and the chemical space it
 draws from is large enough that collisions do not happen by accident.** That is the

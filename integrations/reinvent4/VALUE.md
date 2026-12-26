@@ -25,9 +25,9 @@ that named it:
 🟢 **Reproducibility.** Declare `seed = 42` in the TOML and two runs are byte-identical.
 Measured here at n = 200: six pairs, Jaccard 1.0, 6/6 identical SHA-256.
 
-🟢 **Diversity.** Across 114 run pairs with different or absent seeds — roughly 2 900
-molecules — the canonical-SMILES overlap was **0.0000 in every pair**. Not one molecule
-drawn twice.
+🟢 **Diversity.** Across 114 run pairs with different or absent seeds, covering the
+3 102 molecules of the 16 measured runs, the canonical-SMILES overlap was **0.0000 in
+every pair**. Not one molecule drawn twice.
 
 🟢 **Model provenance.** A `.prior` carries a uuid4 `model_id`, an xxhash `hash_id`, its
 training data source and a creation date. That is better than most released models offer.

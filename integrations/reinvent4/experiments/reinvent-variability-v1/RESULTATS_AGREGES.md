@@ -45,7 +45,7 @@ ends with one measured run out of three.
 | **D** — temperature | 1 | 191 | 1.0 | 1.0 | 35.9459 | 167 |
 
 Validity and uniqueness were **1.0 in every measured run**, and REINVENT and RDKit
-disagreed on zero molecules out of roughly 3 100.
+disagreed on zero molecules out of 3 102.
 
 ⚠ `num_smiles = 200` was requested and 191–198 were returned: `unique_molecules = true`
 removes duplicates after sampling. The requested and returned counts are both recorded, so
@@ -61,8 +61,8 @@ the gap is visible rather than silently absorbed.
 🟢 Pre-registered expectation for arm A: Jaccard 1.0 and identical SHA-256. **Met.**
 
 🟢 Pre-registered expectation for B and C: Jaccard ≈ 0. **Met, and more strongly than
-expected** — across 114 pairs, roughly 2 900 molecules, **not one molecule was ever drawn
-twice**. The sampled chemical space is large enough that collisions do not happen by
+expected** — across 114 pairs covering the 3 102 molecules of the 16 measured runs,
+**not one molecule was ever drawn twice**. The sampled chemical space is large enough that collisions do not happen by
 accident, which is itself worth recording: it means a repeat is always evidence of a seed,
 never of coincidence.
 

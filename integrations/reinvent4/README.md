@@ -128,8 +128,8 @@ Three findings, each reproducible from this directory
 
 🟢 **REINVENT is exactly reproducible when told to be.** Six run pairs under a declared
 seed: Jaccard 1.0, byte-identical output. And across 114 pairs with different or absent
-seeds, roughly 2 900 molecules, the overlap was **0.0000 every time** — not one molecule
-drawn twice.
+seeds, covering 3 102 molecules, the overlap was **0.0000 every time** — not one
+molecule drawn twice.
 
 🔴 **A command-line seed is not written into the run's own record.** `reinvent -s 42` gives
 byte-identical output and `json_out_config` records `"seed": null`. A perfectly reproducible
