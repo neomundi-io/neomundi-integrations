@@ -1,0 +1,158 @@
+# REINVENT 4 (AstraZeneca) × NeoMundi
+
+[English](README.md) · [Catalogue](../../CATALOG_FR.md) · [Limites](LIMITATIONS.md) · [Ce que cela apporte](VALUE.md) · [Capacités natives](docs/NATIVE_CAPABILITIES.md) · [Applicabilité](docs/APPLICABILITY.md) · [Protocole](docs/EXPERIMENT_PROTOCOL.md)
+
+**REINVENT 4 génère des molécules, de façon reproductible. NeoMundi enregistre quelle
+exécution a produit quelles molécules — et attrape les paramètres qu'une exécution a
+déclarés sans jamais les appliquer.**
+
+Ce connecteur lit le CSV d'échantillonnage, la configuration résolue et les métadonnées du
+prior qu'une exécution REINVENT terminée a déjà écrits. Il n'exécute jamais REINVENT, ne
+redérive jamais ses verdicts, et ne l'importe pas.
+
+---
+
+## État
+
+| | |
+| --- | --- |
+| Catégorie | Molecular AI |
+| Maturité | expérimental |
+| Niveau de preuve | **E1** — suite hors ligne verte ; aucune mesure réelle soumise |
+| Suite hors ligne | 42 tests, sans clé, sans socket, sans coût |
+| Hôte vérifié | `reinvent` **4.9.34**, mode `sampling`, générateur `Reinvent` (LSTM de novo) |
+| Prior vérifié | `reinvent_pubchem.prior`, PubChem 2024-06-03, Zenodo 10.5281/zenodo.20701824 |
+| SDK NeoMundi | `neomundi` 2.3.1 |
+| Exécution réelle | 🔴 aucune contre l'API hébergée — voir [LIMITATIONS](LIMITATIONS.md) §1 |
+
+🔴 **E1 signifie qu'aucune observation n'a été soumise à l'API NeoMundi hébergée depuis ce
+connecteur.** La campagne de `experiments/` a bien produit des mesures réelles, par le
+moteur autonome NeoMundi **local** — ce qui est une autre série, pas une preuve E2. Voir
+[LIMITATIONS](LIMITATIONS.md) §2.
+
+---
+
+## Deux choses à comprendre avant tout
+
+### Une observation est une EXÉCUTION, jamais une molécule
+
+Une seule invocation de REINVENT produit des centaines ou des milliers de SMILES en une
+passe. Ce ne sont pas des centaines d'interactions indépendantes. Les soumettre ainsi
+décrirait mal l'exécution **et** multiplierait un coût facturé par la taille du lot.
+
+L'observation, c'est l'exécution : sa provenance, sa taille, sa validité et son unicité, la
+distribution de ses NLL, l'empreinte de son fichier de sortie.
+
+### Un SMILES n'est pas du texte conversationnel, et le défaut le dit
+
+`O=C(CC1CSC(=S)N1Cc1ccc(Cl)c(Cl)c1)Nc1ccc(Cl)cc1` est une notation chimique structurée.
+Savoir si un signal d'embedding textuel porte la moindre information chimique à son sujet
+est une **question empirique**, et ce connecteur refuse d'en présumer la réponse : par
+défaut, aucun SMILES n'atteint le champ `llm_response` de l'API.
+
+`treat_smiles_as_text=True` existe pour que la question puisse être **éprouvée** — et
+[docs/APPLICABILITY.md](docs/APPLICABILITY.md) rapporte ce que l'épreuve a trouvé, y
+compris là où la réponse est non.
+
+---
+
+## Cinq minutes, sans clé, sans coût, sans REINVENT
+
+L'exemple rejoue de vraies sorties REINVENT versionnées dans ce dépôt. Ni REINVENT, ni
+torch, ni clé NeoMundi :
+
+```bash
+cd integrations/reinvent4
+python -m pip install -e .
+python examples/01_five_minutes_no_key.py
+```
+
+Il lit trois exécutions réelles — deux sous la même graine, une sous une autre — affiche ce
+que le connecteur remettrait pour chacune, puis la comparaison de reproductibilité.
+
+## Contre vos propres exécutions
+
+```python
+from reinvent4_neomundi import ReinventRunRecorder, read_run
+
+run = read_run(
+    "sampling.csv",                     # la sortie de REINVENT
+    config_path="_sampling.json",       # ce que `json_out_config` a écrit
+    model_file="priors/reinvent.prior", # pour le model_id et le hash_id
+)
+outcome = ReinventRunRecorder(submit=False).record(run)
+print(outcome.prepared)
+```
+
+`config_path` et `model_file` sont facultatifs. Sans eux les molécules sont lues quand
+même ; les champs de provenance sont simplement déclarés absents, jamais remplis.
+
+## Installation
+
+Le paquet **n'est pas publié**. Il s'installe depuis ce dépôt :
+
+```bash
+python -m pip install -e integrations/reinvent4
+```
+
+Ni `reinvent` ni `torch` ne sont des dépendances : le connecteur lit des fichiers, il
+n'exécute pas de modèle. Deux extras facultatifs :
+
+```bash
+python -m pip install -e "integrations/reinvent4[rdkit]"        # les contrôles de référence
+python -m pip install -e "integrations/reinvent4[provenance]"   # lire le model_id d'un .prior
+```
+
+🔴 **RDKit est une référence, jamais un correcteur.** Quand RDKit et REINVENT divergent sur
+la validité d'une molécule, **les deux réponses sont conservées** et le désaccord est
+compté. Sans RDKit, chaque champ de référence reste `None` — « non mesuré », jamais « zéro ».
+
+## Ce que la campagne a établi, en l'exécutant
+
+🟢 **REINVENT est exactement reproductible quand on le lui demande.** Six paires
+d'exécutions sous graine déclarée : Jaccard 1,0, sorties identiques au bit près. Et sur 114
+paires à graines différentes ou absentes, environ 2 900 molécules, le recouvrement était
+**0,0000 à chaque fois** — pas une molécule tirée deux fois.
+
+🔴 **Une graine passée en ligne de commande n'est pas écrite dans le compte rendu de
+l'exécution.** `reinvent -s 42` donne une sortie identique au bit près et
+`json_out_config` enregistre `"seed": null`. Une exécution parfaitement reproductible dont
+la provenance le nie.
+
+🔴 **`temperature` est acceptée, enregistrée, et inerte pour ce générateur.** `0,5` et
+`2,0` sous la même graine ont produit des molécules identiques au bit près, pendant que la
+configuration résolue enregistrait consciencieusement `0,5` et `2,0`. Confirmé dans le
+code : `setup_sampler.py` n'applique la température qu'aux modèles transformeurs.
+
+Les deux derniers constats sont exactement ce à quoi sert une couche d'observation
+externe : le compte rendu d'une exécution déclare des paramètres qui n'ont pas agi, et seul
+un recoupement déclaré/effectif l'attrape.
+
+## Coût
+
+🔴 **Toute observation soumise est une mesure facturée.** `submit=False` est le défaut :
+aucun socket, rien de facturé. Une exécution est une observation : un échantillonnage de
+10 000 molécules coûte une mesure, pas dix mille.
+
+## Refus
+
+1. L'exécution n'a produit aucune molécule : il n'y a rien à observer, rien n'est soumis.
+2. La configuration n'enregistre aucune graine : l'exécution est déclarée sans graine — la
+   graine **n'est jamais déduite** de deux sorties qui coïncident.
+3. RDKit est absent : unicité, squelettes et contrôle de référence sont déclarés non
+   mesurés, jamais zéro.
+4. Un SMILES n'est jamais placé dans un champ textuel sauf si `treat_smiles_as_text=True`
+   a été posé délibérément, et la charge utile enregistre que ce fut le cas.
+5. Le moteur de mesure a échoué : l'échec est rapporté avec sa classe d'exception et jamais
+   son message — et le script appelant n'est pas touché.
+
+## Sécurité et périmètre
+
+La campagne et les exemples utilisent un prior de novo **sans objectif, sans fonction de
+score, sans optimisation d'aucune propriété et sans cible**. Rien n'optimise la toxicité et
+rien ne produit de voie d'accès à une substance.
+
+🔴 **Aucune mesure NeoMundi ne vaut validation chimique, biologique, clinique ou
+réglementaire.** La reproductibilité numérique d'une génération ne dit rien de la
+synthétisabilité, de la stabilité, de l'utilité ni de l'innocuité d'une molécule. Un
+Jaccard de 1,0 signifie que deux exécutions ont produit les mêmes chaînes de caractères.

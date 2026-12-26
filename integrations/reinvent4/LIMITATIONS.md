@@ -1,0 +1,110 @@
+# Limitations — REINVENT 4 × NeoMundi
+
+What this connector does not do, measured rather than assumed.
+
+---
+
+## 1. No observation has been submitted to the hosted API — the level is E1
+
+🔴 The connector builds the payload and the offline suite asserts its shape. **Nothing has
+been measured by the hosted NeoMundi API through this code path.** Reaching E2 needs a
+real, authorised, billed run against the service-verification account with the account
+guard passed first; the key store and the guard were both outside the building session's
+execution perimeter. Recorded as a blocker, not transformed into a success.
+
+## 2. The campaign's measurements come from the local engine, and that is a different series
+
+`experiments/reinvent-variability-v1/` was measured by
+[`neomundi-autonomous-engine`](https://github.com/neomundi-io/neomundi-autonomous-engine)
+running locally. That is NeoMundi's own engine, but a local measurement and a hosted
+measurement are **two series**: Station's comparability rule (ADR-008, ADR-030) forbids
+averaging them or comparing them without a written, validated comparability rule, and none
+exists.
+
+The campaign therefore establishes nothing about the hosted API, and no hosted
+`measurement_version` appears anywhere in its results.
+
+## 3. One generator, one run mode
+
+Verified against the **`Reinvent` de novo LSTM** in **`sampling`** mode only.
+
+Not exercised: `staged_learning` (reinforcement learning), `transfer_learning`, `scoring`;
+and the Libinvent, Linkinvent, Mol2Mol, Pepinvent and transformer generators. The reader
+handles their CSV headers structurally — every generator writes `SMILES`, `SMILES_state`
+and `NLL` — but *handles the header* and *was verified against the generator* are different
+claims, and only the first is true for them.
+
+🔴 **The §4.2 finding about `temperature` does not transfer.** It is inert for *this*
+generator precisely because the parameter is implemented for transformers. On Mol2Mol it
+presumably works, and this connector has not checked.
+
+## 4. The connector measures a run, not a molecule
+
+One observation per run. Consequences, stated so nobody expects otherwise:
+
+- there is **no per-molecule measurement**, no per-molecule `request_id`, and no way to
+  ask the API about one SMILES;
+- a run's aggregate hides its own distribution beyond the NLL summary statistics the
+  payload carries;
+- two runs of different sizes are summarised on the same fields, and the sizes are
+  reported so a reader can see it.
+
+## 5. RDKit is a reference, and an imperfect one
+
+RDKit's parse is used as an independent check on REINVENT's `SMILES_state`. It is not an
+oracle: RDKit's own sanitisation rules are a convention, and a string it rejects is not
+thereby proven to be bad chemistry. When the two disagree, **both are kept** and the
+disagreement is counted — never resolved by the connector.
+
+Without RDKit, uniqueness, scaffolds and the agreement count are `None`.
+
+## 6. The applicability question is answered for two signals, on one embedding model
+
+[docs/APPLICABILITY.md](docs/APPLICABILITY.md) reports what the campaign found for the
+coherence signal (`nomic-embed-text`) and the moderation signal (`llama-guard3:1b`).
+
+That is **two signals, two models, one prior**. It does not establish anything about:
+
+- other embedding models, including chemistry-specific ones (ChemBERTa, MolFormer and
+  their kin) which might well carry chemical information where a general text embedder
+  does not;
+- the hosted API's full signal set, which includes signals the local engine does not
+  implement;
+- other molecular representations — SELFIES, InChI, molecular graphs, crystal structures.
+
+🔴 **A negative result here is bounded to what was tested.** "These signals, on this model,
+do not separate chemistry from matched nonsense" is the claim. "NeoMundi cannot measure
+molecules" is not, and must not be read into it.
+
+## 7. De novo sampling has no prompt, and the stand-in is constructed
+
+The coherence signal is a similarity between a prompt and a response. A de novo run has no
+prompt: nobody asked anything. The connector builds a descriptor string and **labels it as
+constructed**, in the string itself. Any coherence number computed against it is a
+similarity to a sentence this connector wrote — which is a fact about the connector, not
+about the chemistry.
+
+## 8. Three campaign runs failed, and the cause was the machine
+
+`C-unseeded-rep3`, `D-temp0.8` and `D-temp1.0` failed with `MemoryError` and
+`DefaultCPUAllocator: not enough memory`. The workstation was concurrently running the
+NeMo Guardrails campaign with several models resident in Ollama.
+
+That is an **environmental failure, not a REINVENT defect**, and it is kept in the raw
+records with its stderr rather than re-run until the file looked clean. It does cost the
+experiment something real: arm D ended with one measured run out of three, so the
+temperature arm rests on the dedicated probe in `temperature_probe/` rather than on the
+campaign's own three runs.
+
+## 9. Execution regime
+
+CPU only, Windows, `num_smiles = 200` per run, `unique_molecules = true`. A GPU run, a
+larger batch or a different prior would need re-running. The campaign identifier carries a
+version for that reason.
+
+## 10. What no result here establishes
+
+🔴 **Numerical reproducibility is not scientific validity.** A Jaccard of 1.0 means two
+runs produced the same strings. It does not mean the molecules are synthesisable, stable,
+novel, useful or safe. No measurement in this connector is a chemical, biological, clinical
+or regulatory validation of anything, and none of it has been reviewed by a chemist.

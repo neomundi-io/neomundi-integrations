@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reinvent4-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for REINVENT 4 (AstraZeneca): reads the sampling output, resolved configuration and prior metadata a finished run already produced, and measures the RUN -- never one molecule, and never a SMILES silently treated as conversational text."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 Neither `reinvent` nor `torch` is a dependency. The connector reads
+# files REINVENT wrote; it never imports the host and never runs it. That
+# keeps the offline suite free of a multi-gigabyte scientific stack.
+#
+# `rdkit` is OPTIONAL and used strictly as an independent reference, never
+# as a second generator and never to correct REINVENT. Without it the
+# RDKit-derived fields stay None -- "not measured", never "zero".
+[project.optional-dependencies]
+rdkit = [
+    "rdkit>=2025.09.1",
+]
+# Reading the uuid4 model_id and xxhash hash_id out of a .prior checkpoint
+# needs torch to unpickle it. Absent, provenance from the checkpoint is
+# reported as absent rather than invented.
+provenance = [
+    "torch>=2.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reinvent4_neomundi"]

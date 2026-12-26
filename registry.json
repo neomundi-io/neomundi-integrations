@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 21,
+    "active": 22,
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
-    "quickstart_without_key": 20,
-    "total_qualified_compatibilities": 27,
-    "autonomous_connectors": 21,
+    "quickstart_without_key": 21,
+    "total_qualified_compatibilities": 28,
+    "autonomous_connectors": 22,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -38,7 +38,9 @@
     "AI Cybersecurity": [
       "nemo-guardrails"
     ],
-    "Molecular AI": []
+    "Molecular AI": [
+      "reinvent4"
+    ]
   },
   "integrations": [
     {
@@ -2573,6 +2575,137 @@
       "directory": "integrations/palo-alto-ai-access",
       "archived": false,
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'"
+    },
+    {
+      "slug": "reinvent4",
+      "name": "REINVENT 4",
+      "category": "Molecular AI",
+      "technology": {
+        "name": "REINVENT 4",
+        "homepage": "https://github.com/MolecularAI/REINVENT4",
+        "what_it_is": "AstraZeneca's open-source molecular design framework: seven generative chemistry models driven by TOML configuration through one CLI, across four run modes (sampling, staged reinforcement learning, transfer learning, scoring). Apache-2.0. The prior exercised here is the de novo Reinvent LSTM -- 5.9 M parameters, trained on PubChem 2024-06-03, published on Zenodo with a uuid4 model_id and an xxhash hash_id in its own checkpoint metadata."
+      },
+      "package": {
+        "name": "reinvent4-neomundi",
+        "import_name": "reinvent4_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/reinvent4-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 42,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "reinvent",
+          "min": "4.9",
+          "max": "<5.0",
+          "verified": "4.9.34 (run mode sampling, generator Reinvent)"
+        },
+        "neomundi_sdk": {
+          "min": "2.3.0",
+          "verified": "2.3.1"
+        },
+        "measurement_version_verified": "none (E1)"
+      },
+      "value": {
+        "host_keeps": "REINVENT 4 keeps its generators, run modes, priors, scoring functions and diversity filters, its own SMILES_state validity verdict, its own NLL, its unique_molecules deduplication and its TensorBoard logging. This connector reads files REINVENT wrote; it never runs it and never imports it. And REINVENT already does two things well that nobody should rebuild: it is byte-exactly reproducible under a declared seed (6/6 run pairs identical), and it ships genuinely good model provenance in its checkpoints.",
+        "neomundi_adds": "The declared-versus-effective cross-check, which found two real provenance defects in an afternoon: `temperature` is accepted, validated, echoed into the resolved configuration and never applied for this generator (0.5 and 2.0 under one seed gave byte-identical molecules, confirmed in setup_sampler.py), while a seed passed as `reinvent -s 42` makes a run byte-identical and is recorded as `\"seed\": null`. The run's own record is therefore wrong in both directions, and neither defect is visible from inside a single run. Added to that: a durable, hash-chained, re-readable record across runs, where REINVENT leaves a CSV in a directory; and cross-run comparison (Jaccard over canonical SMILES) as a first-class object, a question the framework does not ask. One observation is one RUN, so a 10 000-molecule sampling costs one measurement, not ten thousand.",
+        "complements_not_replaces": [
+          "REINVENT's own SMILES_state, NLL and unique_molecules",
+          "RDKit, used here as an independent reference and never as a corrector",
+          "GuacaMol and MOSES (molecular-quality benchmarks, a different object)",
+          "Maize, AstraZeneca's workflow orchestrator"
+        ],
+        "typical_use": [
+          "Establish that an experiment published today can be re-run a year from now, and catch the configuration fields that would make that fail.",
+          "Detect that a prior swap or a library upgrade changed what a pipeline generates -- a cross-run question REINVENT does not pose.",
+          "Give an audit or a research dossier a record of which execution produced which molecules, with an integrity property rather than a loose CSV."
+        ]
+      },
+      "entrypoint": {
+        "kind": "run_reader",
+        "symbol": "reinvent4_neomundi.ReinventRunRecorder",
+        "snippet": "run = read_run(\"sampling.csv\", config_path=\"_sampling.json\",\n               model_file=\"priors/reinvent.prior\")\noutcome = ReinventRunRecorder(submit=False).record(run)   # no key, no socket\nprint(outcome.prepared)       # one observation per RUN, never per molecule\n"
+      },
+      "refusals": [
+        "The run produced no molecules, so there is nothing to observe and nothing is submitted.",
+        "The configuration recorded no seed, so the run is reported unseeded -- the seed is NEVER inferred from two outputs happening to match, even when they are byte-identical. The gap is the finding.",
+        "RDKit is absent, so uniqueness, scaffolds and the independent reference check are reported as not measured, never as zero.",
+        "A SMILES is never placed in a text field unless treat_smiles_as_text was set deliberately -- the applicability study established that the text signals carry no chemical information about SMILES, so the default is a conclusion rather than a precaution.",
+        "The measurement backend failed, so the failure is reported with its exception class and never its message, and the calling script is untouched. Tested under four distinct failure classes."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. One observation is one RUN, never one molecule, so a 10 000-molecule sampling run costs one measurement. `submit=False` is the default and opens no socket. Nothing has been billed by this connector to date (0.0 CHF, E1); the campaign cost 0.00 CHF because it was measured by the local engine with no network egress."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-26",
+        "connect": {
+          "text": "Any finished REINVENT 4 run, through the sampling CSV, the resolved configuration and the prior checkpoint it already wrote -- no code change, and REINVENT is never imported.",
+          "text_fr": "Toute exécution REINVENT 4 terminée, par le CSV d'échantillonnage, la configuration résolue et le prior qu'elle a déjà écrits — sans modifier de code, et sans jamais importer REINVENT.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Replay three real sampling outputs with no key, no socket, no model, and without REINVENT or torch installed.",
+          "text_fr": "Rejouez trois sorties d'échantillonnage réelles, sans clé, sans socket, sans modèle, et sans installer REINVENT ni torch.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "Per run, the full provenance (model_id, hash_id, data source, seed, declared parameters, output hash), REINVENT's own validity, RDKit's independent uniqueness and scaffold counts, the NLL distribution -- and the Jaccard overlap between runs.",
+          "text_fr": "Par exécution, toute la provenance (model_id, hash_id, source des données, graine, paramètres déclarés, empreinte de sortie), la validité propre à REINVENT, l'unicité et les squelettes mesurés indépendamment par RDKit, la distribution des NLL — et le recouvrement de Jaccard entre exécutions.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "The declared-versus-effective cross-check that found a parameter REINVENT records but never applies, and a seed it applies but never records.",
+          "text_fr": "Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Not yet exercised -- this connector is E1.",
+          "text_fr": "La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. Pas encore éprouvé — ce connecteur est en E1.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/01_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "evidence": "evidence/",
+        "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
+        "applicability": "docs/APPLICABILITY.md",
+        "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
+        "experiments": "experiments/",
+        "mission_report": "docs/APPLICABILITY.md"
+      },
+      "delivered": "2026-12-26",
+      "last_verified": "2026-12-26",
+      "directory": "integrations/reinvent4",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'"
     },
     {
       "slug": "squid",

@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 21 connecteurs ou essayez un exemple hors ligne.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 22 connecteurs ou essayez un exemple hors ligne.
 
 [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -49,6 +49,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [OpenGateLLM](integrations/opengatellm/README_FR.md) | Dépôt | expérimental | **E2** |
 | [OpenTelemetry](integrations/otel/README_FR.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | bêta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README_FR.md) | Dépôt | expérimental | **E1** |
+| [REINVENT 4](integrations/reinvent4/README_FR.md) | Dépôt | expérimental | **E1** |
 | [Squid](integrations/squid/README_FR.md) | Dépôt | expérimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E1** |
 

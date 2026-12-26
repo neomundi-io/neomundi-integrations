@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 27 |
-| Autonomous connectors (dedicated package) | 21 |
+| 🟢 **Total qualified compatibilities** | 28 |
+| Autonomous connectors (dedicated package) | 22 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 14 connector(s) + 0 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -29,7 +29,7 @@
 | Vertical | Connectors | Best evidence level | Which |
 | --- | --- | --- | --- |
 | **AI Cybersecurity** | 1 | E1 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails) |
-| **Molecular AI** | 0 | — | _opened, no connector yet_ |
+| **Molecular AI** | 1 | E1 | [REINVENT 4](#reinvent-4) |
 
 ## The first five minutes — what you get, and when a key becomes necessary
 
@@ -58,10 +58,11 @@
 | **[OpenGateLLM](#opengatellm)** | ⚠ Read-only access to the PostgreSQL usage table of a self-hosted OpenGateLLM gateway. | 🟢 Run the offline example with in-memory rows and no NeoMundi credential. | 🟢 The sample prints the model, token count and latency for one row, and a refusal for the row without token counts. | 🟢 A simulated submission and a refusal you can inspect before connecting a database. | ⚠ Submit actual gateway observations and read them back by request ID. | 🟢 [no key needed](integrations/opengatellm/examples/01_dry_run.py) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Any application already instrumented with OpenTelemetry: one more `SpanProcessor` on your `TracerProvider`, and nothing else changes. | 🟢 The whole capture path, with `submit=False`: no key, no socket. | 🟢 One `Outcome` per interaction: its status, the latency observed, the token count the provider published, or the named refusal when it published none. | 🟢 A local record, call by call, of what your application actually produced, and the list of your providers that publish a usable `usage` block. | 🟢 The measurement itself: NeoMundi's signals on each interaction, their signed audit, and a `request_id` that makes the result re-readable. | 🟢 [no key needed](integrations/otel/README.md#quickstart) |
 | **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | ⚠ Palo Alto's own Strata Logging Service "AI Conversation Log" export, metadata fields only -- read from a batch file, never fetched from Cortex Data […] | ⚠ The whole pipeline with no key and no network socket -- 42 offline tests, including one that proves `content`/`content_extracted` are never read even […] | ⚠ A `RiskReport` cross-checked against Palo Alto's own Sanctioned/ Unsanctioned/Tolerated verdict and DLP match flag -- a capability neither Squid nor […] | ⚠ The richest per-conversation attribution and timestamp precision of this backlog's five connectors, with the one field that could carry real content […] | ⚠ Nothing. | ⚠ [no key needed](integrations/palo-alto-ai-access/examples/01_scan_sample_log.py) |
+| **[REINVENT 4](#reinvent-4)** | 🟢 Any finished REINVENT 4 run, through the sampling CSV, the resolved configuration and the prior checkpoint it already wrote -- no code change, and […] | 🟢 Replay three real sampling outputs with no key, no socket, no model, and without REINVENT or torch installed. | 🟢 Per run, the full provenance (model_id, hash_id, data source, seed, declared parameters, output hash), REINVENT's own validity, RDKit's independent […] | 🟢 The declared-versus-effective cross-check that found a parameter REINVENT records but never applies, and a seed it applies but never records. | 🔴 The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. | 🟢 [no key needed](integrations/reinvent4/examples/01_five_minutes_no_key.py) |
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **20 of 21 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **21 of 22 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -1170,6 +1171,59 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the AI Conversation Log export it reads requires a Strata Logging Service subscription plus an AI Access Security license or equivalent bundle -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/palo-alto-ai-access/README.md) · [Limitations](integrations/palo-alto-ai-access/LIMITATIONS.md) · [Value and ROI](integrations/palo-alto-ai-access/VALUE.md) · [Notebook](integrations/palo-alto-ai-access/notebooks/quickstart.ipynb) · [Examples](integrations/palo-alto-ai-access/examples/) · [Changelog](integrations/palo-alto-ai-access/CHANGELOG.md)
+
+
+## REINVENT 4
+
+> AstraZeneca's open-source molecular design framework: seven generative chemistry models driven by TOML configuration through one CLI, across four run modes (sampling, staged reinforcement learning, transfer learning, scoring). Apache-2.0. The prior exercised here is the de novo Reinvent LSTM -- 5.9 M parameters, trained on PubChem 2024-06-03, published on Zenodo with a uuid4 model_id and an xxhash hash_id in its own checkpoint metadata.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any finished REINVENT 4 run, through the sampling CSV, the resolved configuration and the prior checkpoint it already wrote -- no code change, and REINVENT is never imported. |
+| What you can do with no API key | 🟢 Replay three real sampling outputs with no key, no socket, no model, and without REINVENT or torch installed. |
+| What you will see | 🟢 Per run, the full provenance (model_id, hash_id, data source, seed, declared parameters, output hash), REINVENT's own validity, RDKit's independent uniqueness and scaffold counts, the NLL distribution -- and the Jaccard overlap between runs. |
+| What you will get | 🟢 The declared-versus-effective cross-check that found a parameter REINVENT records but never applies, and a seed it applies but never records. |
+| What the NeoMundi API unlocks | 🔴 The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Not yet exercised -- this connector is E1. |
+| Quick Start | 🟢 [runs with no key](integrations/reinvent4/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-26 |
+
+| | |
+| --- | --- |
+| Package | `reinvent4-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'` |
+| Category | **Molecular AI** |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `reinvent` 4.9.34 (run mode sampling, generator Reinvent) (bounds 4.9 → <5.0) |
+| NeoMundi SDK | ≥ 2.3.0, verified 2.3.1 |
+| `measurement_version` verified | **none (E1)** |
+| Offline tests | 42 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-26 · last verified 2026-12-26 |
+
+**What the technology keeps.** REINVENT 4 keeps its generators, run modes, priors, scoring functions and diversity filters, its own SMILES_state validity verdict, its own NLL, its unique_molecules deduplication and its TensorBoard logging. This connector reads files REINVENT wrote; it never runs it and never imports it. And REINVENT already does two things well that nobody should rebuild: it is byte-exactly reproducible under a declared seed (6/6 run pairs identical), and it ships genuinely good model provenance in its checkpoints.
+
+**What NeoMundi adds.** The declared-versus-effective cross-check, which found two real provenance defects in an afternoon: `temperature` is accepted, validated, echoed into the resolved configuration and never applied for this generator (0.5 and 2.0 under one seed gave byte-identical molecules, confirmed in setup_sampler.py), while a seed passed as `reinvent -s 42` makes a run byte-identical and is recorded as `"seed": null`. The run's own record is therefore wrong in both directions, and neither defect is visible from inside a single run. Added to that: a durable, hash-chained, re-readable record across runs, where REINVENT leaves a CSV in a directory; and cross-run comparison (Jaccard over canonical SMILES) as a first-class object, a question the framework does not ask. One observation is one RUN, so a 10 000-molecule sampling costs one measurement, not ten thousand.
+
+**Complements, does not replace:** REINVENT's own SMILES_state, NLL and unique_molecules, RDKit, used here as an independent reference and never as a corrector, GuacaMol and MOSES (molecular-quality benchmarks, a different object), Maize, AstraZeneca's workflow orchestrator.
+
+**What it refuses to do.**
+
+- The run produced no molecules, so there is nothing to observe and nothing is submitted.
+- The configuration recorded no seed, so the run is reported unseeded -- the seed is NEVER inferred from two outputs happening to match, even when they are byte-identical. The gap is the finding.
+- RDKit is absent, so uniqueness, scaffolds and the independent reference check are reported as not measured, never as zero.
+- A SMILES is never placed in a text field unless treat_smiles_as_text was set deliberately -- the applicability study established that the text signals carry no chemical information about SMILES, so the default is a conclusion rather than a precaution.
+- The measurement backend failed, so the failure is reported with its exception class and never its message, and the calling script is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. One observation is one RUN, never one molecule, so a 10 000-molecule sampling run costs one measurement. `submit=False` is the default and opens no socket. Nothing has been billed by this connector to date (0.0 CHF, E1); the campaign cost 0.00 CHF because it was measured by the local engine with no network egress.
+
+[Guide](integrations/reinvent4/README.md) · [Limitations](integrations/reinvent4/LIMITATIONS.md) · [Value and ROI](integrations/reinvent4/VALUE.md) · [Notebook](integrations/reinvent4/notebooks/quickstart.ipynb) · [Examples](integrations/reinvent4/examples/) · [Evidence](integrations/reinvent4/evidence/) · [Mission report](integrations/reinvent4/docs/APPLICABILITY.md) · [Changelog](integrations/reinvent4/CHANGELOG.md)
 
 
 ## Squid
