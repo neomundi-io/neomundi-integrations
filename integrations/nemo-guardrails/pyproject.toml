@@ -25,6 +25,9 @@ host = [
 dev = [
     "pytest>=8.0",
 ]
+# The offline suite replays recorded logs and needs nothing beyond pytest;
+# the extra exists so CI's `pip install -e ".[dev,examples]"` resolves.
+examples = []
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nemo_guardrails_neomundi"]

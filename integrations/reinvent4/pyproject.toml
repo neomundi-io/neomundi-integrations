@@ -33,6 +33,13 @@ provenance = [
 dev = [
     "pytest>=8.0",
 ]
+# 🔴 CI installs `.[dev,examples]`, so RDKit belongs here: without it the
+# reference tests SKIP, and a reference path nobody exercises in CI is a
+# reference path nobody checks. The `rdkit` extra above stays, so an
+# operator can still install the connector without a chemistry toolkit.
+examples = [
+    "rdkit>=2025.09.1",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/reinvent4_neomundi"]
