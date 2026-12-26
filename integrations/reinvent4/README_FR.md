@@ -76,9 +76,9 @@ que le connecteur remettrait pour chacune, puis la comparaison de reproductibili
 from reinvent4_neomundi import ReinventRunRecorder, read_run
 
 run = read_run(
-    "sampling.csv",                     # la sortie de REINVENT
-    config_path="_sampling.json",       # ce que `json_out_config` a écrit
-    model_file="priors/reinvent.prior", # pour le model_id et le hash_id
+    "sampling.csv",  # la sortie de REINVENT
+    config_path="_sampling.json",  # ce que `json_out_config` a écrit
+    model_file="priors/reinvent.prior",  # pour le model_id et le hash_id
 )
 outcome = ReinventRunRecorder(submit=False).record(run)
 print(outcome.prepared)

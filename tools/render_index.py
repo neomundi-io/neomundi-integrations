@@ -883,16 +883,12 @@ def _categories_section(active: list[Integration], *, fr: bool) -> str:
     """
     rows = []
     for name in CATEGORIES:
-        members = sorted(
-            (i for i in active if i.category == name), key=lambda x: x.name
-        )
+        members = sorted((i for i in active if i.category == name), key=lambda x: x.name)
         if members:
             listed = ", ".join(f"[{i.name}](#{_compat_anchor(i.name)})" for i in members)
             best = max(i.evidence_level for i in members).upper()
         else:
-            listed = (
-                "_ouverte, aucun connecteur à ce jour_" if fr else "_opened, no connector yet_"
-            )
+            listed = "_ouverte, aucun connecteur à ce jour_" if fr else "_opened, no connector yet_"
             best = "—"
         rows.append(f"| **{name}** | {len(members)} | {best} | {listed} |")
 

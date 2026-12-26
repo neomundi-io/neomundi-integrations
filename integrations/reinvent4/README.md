@@ -76,9 +76,9 @@ between them.
 from reinvent4_neomundi import ReinventRunRecorder, read_run
 
 run = read_run(
-    "sampling.csv",                     # REINVENT's own output
-    config_path="_sampling.json",       # what `json_out_config` wrote
-    model_file="priors/reinvent.prior", # for the model_id and hash_id
+    "sampling.csv",  # REINVENT's own output
+    config_path="_sampling.json",  # what `json_out_config` wrote
+    model_file="priors/reinvent.prior",  # for the model_id and hash_id
 )
 outcome = ReinventRunRecorder(submit=False).record(run)
 print(outcome.prepared)

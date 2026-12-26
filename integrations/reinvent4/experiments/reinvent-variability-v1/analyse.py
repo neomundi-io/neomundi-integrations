@@ -76,12 +76,7 @@ def part_one(path: Path) -> None:
     print()
     print("=== reproducibility (Jaccard over canonical SMILES) ===")
     same_seed = [p for p in pairs if p["same_seed"]]
-    diff_seed = [
-        p
-        for p in pairs
-        if not p["same_seed"]
-        and p["jaccard"] is not None
-    ]
+    diff_seed = [p for p in pairs if not p["same_seed"] and p["jaccard"] is not None]
     if same_seed:
         values = [p["jaccard"] for p in same_seed if p["jaccard"] is not None]
         identical = sum(1 for p in same_seed if p["identical_csv"])
@@ -98,12 +93,8 @@ def part_one(path: Path) -> None:
 
     print()
     print("=== temperature (arm D against arm A, same seed) ===")
-    a_hashes = {
-        r["run_id"]: r["described"]["output_sha256"] for r in ok if r["arm"] == "A"
-    }
-    d_hashes = {
-        r["run_id"]: r["described"]["output_sha256"] for r in ok if r["arm"] == "D"
-    }
+    a_hashes = {r["run_id"]: r["described"]["output_sha256"] for r in ok if r["arm"] == "A"}
+    d_hashes = {r["run_id"]: r["described"]["output_sha256"] for r in ok if r["arm"] == "D"}
     for run_id, digest in d_hashes.items():
         matches = [a for a, h in a_hashes.items() if h == digest]
         print(f"{run_id}: output hash {digest[:16]}... matches arm A runs {matches}")
@@ -152,8 +143,12 @@ def part_two(path: Path) -> None:
     if valid and scrambled:
         overlap_low = max(min(valid), min(scrambled))
         overlap_high = min(max(valid), max(scrambled))
-        print(f"E1 valid      range [{min(valid):.4f}, {max(valid):.4f}] median {statistics.median(valid):.4f}")
-        print(f"E2 scrambled  range [{min(scrambled):.4f}, {max(scrambled):.4f}] median {statistics.median(scrambled):.4f}")
+        print(
+            f"E1 valid      range [{min(valid):.4f}, {max(valid):.4f}] median {statistics.median(valid):.4f}"
+        )
+        print(
+            f"E2 scrambled  range [{min(scrambled):.4f}, {max(scrambled):.4f}] median {statistics.median(scrambled):.4f}"
+        )
         if overlap_low <= overlap_high:
             width = overlap_high - overlap_low
             e1_in = sum(1 for v in valid if overlap_low <= v <= overlap_high)

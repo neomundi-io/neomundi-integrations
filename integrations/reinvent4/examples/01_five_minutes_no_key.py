@@ -55,8 +55,9 @@ def main() -> int:
     a, b, c = runs["seed42_run1"], runs["seed42_run2"], runs["seed7"]
     print(f"  seed42_run1 vs seed42_run2 : jaccard = {jaccard(a.canonical_set, b.canonical_set)}")
     print(f"  seed42_run1 vs seed7       : jaccard = {jaccard(a.canonical_set, c.canonical_set)}")
-    print(f"  identical output bytes     : "
-          f"{a.provenance.output_sha256 == b.provenance.output_sha256}")
+    print(
+        f"  identical output bytes     : {a.provenance.output_sha256 == b.provenance.output_sha256}"
+    )
 
     print()
     print("=== the provenance gap this connector exists to surface ===")

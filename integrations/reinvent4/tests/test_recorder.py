@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-
 from reinvent4_neomundi import ReinventRunRecorder, read_run
+
 from tests.conftest import FakeClient, needs_rdkit
 
 
@@ -70,9 +70,7 @@ class TestSmilesAreNotText:
         assert "llm_prompt" not in body
         assert body["response_length"] > 0
 
-    def test_and_the_payload_says_which_choice_was_made(
-        self, seed42_run1_path, config_path
-    ):
+    def test_and_the_payload_says_which_choice_was_made(self, seed42_run1_path, config_path):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         assert recorder().record(run).prepared["smiles_sent_as_text"] is False
 
@@ -80,9 +78,9 @@ class TestSmilesAreNotText:
         self, seed42_run1_path, config_path, fake_client
     ):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
-        recorder(
-            submit=True, treat_smiles_as_text=True, client_factory=lambda: fake_client
-        ).record(run)
+        recorder(submit=True, treat_smiles_as_text=True, client_factory=lambda: fake_client).record(
+            run
+        )
         body = fake_client.calls[0]
         assert body["llm_response"]
         assert "O=C(" in body["llm_response"] or "C" in body["llm_response"]
@@ -91,9 +89,9 @@ class TestSmilesAreNotText:
         self, seed42_run1_path, config_path, fake_client
     ):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
-        recorder(
-            submit=True, treat_smiles_as_text=True, client_factory=lambda: fake_client
-        ).record(run)
+        recorder(submit=True, treat_smiles_as_text=True, client_factory=lambda: fake_client).record(
+            run
+        )
         prompt = fake_client.calls[0]["llm_prompt"]
         assert "synthetic descriptor" in prompt
         assert "has no prompt" in prompt
@@ -128,9 +126,7 @@ class TestProvenanceTravels:
         assert metadata["reinvent_output_sha256"]
         assert metadata["reinvent_sample_strategy"] == "multinomial"
 
-    def test_an_unseeded_run_is_declared_unseeded(
-        self, seed42_run1_path, config_path, fake_client
-    ):
+    def test_an_unseeded_run_is_declared_unseeded(self, seed42_run1_path, config_path, fake_client):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         recorder(submit=True, client_factory=lambda: fake_client).record(run)
         metadata = fake_client.calls[0]["metadata"]
@@ -152,9 +148,7 @@ class TestReferenceNumbers:
 
 class TestNothingEscapes:
     @pytest.mark.parametrize("failure", [ConnectionError, TimeoutError, ValueError, RuntimeError])
-    def test_no_backend_failure_reaches_the_host(
-        self, seed42_run1_path, config_path, failure
-    ):
+    def test_no_backend_failure_reaches_the_host(self, seed42_run1_path, config_path, failure):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         client = FakeClient(raises=failure)
         out = recorder(submit=True, client_factory=lambda: client).record(run)
@@ -167,9 +161,7 @@ class TestNothingEscapes:
         assert out.status == "error"
         assert out.submitted is False
 
-    def test_the_measurement_version_is_read_back(
-        self, seed42_run1_path, config_path, fake_client
-    ):
+    def test_the_measurement_version_is_read_back(self, seed42_run1_path, config_path, fake_client):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         out = recorder(submit=True, client_factory=lambda: fake_client).record(run)
         assert out.measurement_version == "3.8.0"

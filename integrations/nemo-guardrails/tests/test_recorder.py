@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import pytest
-
 from nemo_guardrails_neomundi import (
     RECOMMENDED_LOG_OPTIONS,
     NeMoGuardrailsRecorder,
 )
+
 from tests.conftest import FakeClient
 
 
@@ -110,9 +110,9 @@ class TestSubmission:
         assert body["response_length"] > 0
 
     def test_content_travels_only_when_asked_for_explicitly(self, clean_passed, fake_client):
-        recorder(
-            submit=True, include_content=True, client_factory=lambda: fake_client
-        ).record(clean_passed)
+        recorder(submit=True, include_content=True, client_factory=lambda: fake_client).record(
+            clean_passed
+        )
         body = fake_client.calls[0]
         assert body["llm_prompt"]
         assert body["llm_response"]
@@ -142,9 +142,7 @@ class TestSubmission:
         assert body["token_count"] == out.interaction.token_count
         assert body["token_count"] < out.interaction.token_count + out.interaction.rail_token_count
 
-    def test_the_measurement_version_is_read_back_from_the_result(
-        self, clean_passed, fake_client
-    ):
+    def test_the_measurement_version_is_read_back_from_the_result(self, clean_passed, fake_client):
         out = recorder(submit=True, client_factory=lambda: fake_client).record(clean_passed)
         assert out.measurement_version == "3.8.0"
 

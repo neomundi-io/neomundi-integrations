@@ -78,11 +78,11 @@ from nemoguardrails import Guardrails, RailsConfig
 from nemo_guardrails_neomundi import NeMoGuardrailsRecorder, RECOMMENDED_LOG_OPTIONS
 
 rails = Guardrails(RailsConfig.from_path("./config"))
-recorder = NeMoGuardrailsRecorder(submit=False)      # sans clé, sans socket
+recorder = NeMoGuardrailsRecorder(submit=False)  # sans clé, sans socket
 
 response = rails.generate(
     messages=[{"role": "user", "content": question}],
-    options=RECOMMENDED_LOG_OPTIONS,                 # sans cela, aucun journal à lire
+    options=RECOMMENDED_LOG_OPTIONS,  # sans cela, aucun journal à lire
 )
 outcome = recorder.record(response)
 print(outcome.status, outcome.reason, outcome.prepared)

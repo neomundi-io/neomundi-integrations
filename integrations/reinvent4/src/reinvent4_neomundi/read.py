@@ -29,8 +29,8 @@ from typing import Any
 
 from reinvent4_neomundi.models import (
     SMILES_STATE,
-    Molecule,
     MolecularRun,
+    Molecule,
     RunProvenance,
 )
 

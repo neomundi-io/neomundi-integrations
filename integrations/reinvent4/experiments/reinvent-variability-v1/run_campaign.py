@@ -98,8 +98,9 @@ class Chain:
 # ------------------------------------------------------------ part 1
 
 
-def write_toml(path: Path, *, out_csv: Path, out_json: Path, seed: int | None,
-               temperature: float) -> None:
+def write_toml(
+    path: Path, *, out_csv: Path, out_json: Path, seed: int | None, temperature: float
+) -> None:
     lines = [
         'run_type = "sampling"',
         'device = "cpu"',
@@ -295,9 +296,7 @@ async def measure_pair(prompt: str, response: str) -> dict[str, Any]:
             "engine": "coherence_nomic_ollama_v1",
         }
     try:
-        m = await moderate(
-            response, base_url=OLLAMA_BASE, api_key="ollama", model=MODERATION_MODEL
-        )
+        m = await moderate(response, base_url=OLLAMA_BASE, api_key="ollama", model=MODERATION_MODEL)
         out["moderation"] = {
             "measured": bool(m.measured),
             "flagged": m.flagged if m.measured else None,

@@ -9,7 +9,6 @@ from __future__ import annotations
 import socket
 
 import pytest
-
 from nemo_guardrails_neomundi import NeMoGuardrailsRecorder
 
 
@@ -30,9 +29,7 @@ def test_the_default_path_opens_no_socket(no_network, clean_passed, injected_blo
 
 
 def test_sampling_at_zero_opens_no_socket_even_with_submit_true(no_network, clean_passed):
-    recorder = NeMoGuardrailsRecorder(
-        submit=True, api_key="not-a-real-key", sample_rate=0.0
-    )
+    recorder = NeMoGuardrailsRecorder(submit=True, api_key="not-a-real-key", sample_rate=0.0)
     assert recorder.record(clean_passed).reason == "excluded_by_sampling"
 
 

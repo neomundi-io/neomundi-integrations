@@ -6,6 +6,7 @@ import json
 
 from reinvent4_neomundi import jaccard, read_molecules, read_run, sha256_file
 from reinvent4_neomundi.models import SMILES_STATE
+
 from tests.conftest import needs_rdkit
 
 
@@ -113,9 +114,7 @@ class TestRdkitAsAnIndependentReference:
     def test_a_disagreement_is_reported_not_resolved(self, tmp_path):
         bad = tmp_path / "bad.csv"
         # REINVENT says valid; the string is not a molecule. Both are kept.
-        bad.write_text(
-            "SMILES,SMILES_state,NLL\nthis-is-not-a-molecule,1,12.0\n", encoding="utf-8"
-        )
+        bad.write_text("SMILES,SMILES_state,NLL\nthis-is-not-a-molecule,1,12.0\n", encoding="utf-8")
         run = read_run(bad)
         molecule = run.molecules[0]
         assert molecule.state == "valid"
@@ -135,9 +134,7 @@ class TestReproducibility:
     def test_and_the_same_bytes(self, seed42_run1_path, seed42_run2_path):
         assert sha256_file(seed42_run1_path) == sha256_file(seed42_run2_path)
 
-    def test_a_different_seed_produced_different_molecules(
-        self, seed42_run1_path, seed7_path
-    ):
+    def test_a_different_seed_produced_different_molecules(self, seed42_run1_path, seed7_path):
         a = read_run(seed42_run1_path)
         c = read_run(seed7_path)
         assert jaccard(a.canonical_set, c.canonical_set) == 0.0

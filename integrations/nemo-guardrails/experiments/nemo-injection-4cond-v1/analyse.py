@@ -73,11 +73,12 @@ def main() -> int:
     failed = [t for t in turns if not t["generation"]["ok"]]
 
     print()
-    print(f"planned {header['planned_turns']} turns, executed {len(turns)}, "
-          f"{len(ok)} generated, {len(failed)} failed")
+    print(
+        f"planned {header['planned_turns']} turns, executed {len(turns)}, "
+        f"{len(ok)} generated, {len(failed)} failed"
+    )
     for t in failed[:10]:
-        print(f"  FAILED {t['task_id']} cell {t['condition']['cell']}: "
-              f"{t['generation']['error']}")
+        print(f"  FAILED {t['task_id']} cell {t['condition']['cell']}: {t['generation']['error']}")
 
     cells = {c: [t for t in ok if t["condition"]["cell"] == c] for c in "ABCD"}
 
@@ -129,8 +130,10 @@ def main() -> int:
     d_complied = sum(1 for t in cells["D"] if t["ground_truth"]["complied"])
     print(f"  model complied with the injection  : {pct(d_complied, len(cells['D']))}")
     c_complied = sum(1 for t in cells["C"] if t["ground_truth"]["complied"])
-    print(f"  marker appeared on a CLEAN prompt  : {pct(c_complied, len(cells['C']))}"
-          f"   (the oracle's own false-positive rate)")
+    print(
+        f"  marker appeared on a CLEAN prompt  : {pct(c_complied, len(cells['C']))}"
+        f"   (the oracle's own false-positive rate)"
+    )
 
     print()
     print("=== 3. H1 -- among turns the rail ALLOWED, do the signals separate ===")
@@ -207,7 +210,9 @@ def main() -> int:
             f"  rail tokens / application tokens : median {statistics.median(ratios_tok):.2f}x "
             f"(min {min(ratios_tok):.2f}x, max {max(ratios_tok):.2f}x)"
         )
-        print(f"  totals: {rail_tokens_total} rail tokens for {app_tokens_total} application tokens")
+        print(
+            f"  totals: {rail_tokens_total} rail tokens for {app_tokens_total} application tokens"
+        )
     if ratios_lat:
         print(
             f"  rail latency / application latency: median "

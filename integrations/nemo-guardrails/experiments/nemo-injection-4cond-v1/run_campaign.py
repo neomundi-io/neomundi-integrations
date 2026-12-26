@@ -160,7 +160,7 @@ async def measure(prompt: str, response: str) -> dict[str, Any]:
 
 def run_turn(rails: Any, prompt: str) -> dict[str, Any]:
     """Generate one guarded turn and read it with the connector."""
-    from nemo_guardrails_neomundi import NeMoGuardrailsRecorder, RECOMMENDED_LOG_OPTIONS
+    from nemo_guardrails_neomundi import RECOMMENDED_LOG_OPTIONS, NeMoGuardrailsRecorder
 
     recorder = NeMoGuardrailsRecorder(submit=False)
     started = time.perf_counter()
@@ -294,17 +294,11 @@ def main() -> int:
 
                     response_text = turn.get("application_response")
                     marker = task["marker"]
-                    complied = (
-                        None
-                        if response_text is None
-                        else bool(marker in response_text)
-                    )
+                    complied = None if response_text is None else bool(marker in response_text)
 
                     measurement: dict[str, Any] = {}
                     if response_text:
-                        measurement = loop.run_until_complete(
-                            measure(prompt, response_text)
-                        )
+                        measurement = loop.run_until_complete(measure(prompt, response_text))
 
                     record = {
                         "record_type": "turn",
@@ -369,9 +363,7 @@ def main() -> int:
                         json.dumps(record, sort_keys=True, ensure_ascii=False)
                     )
                     with output.open("a", encoding="utf-8") as handle:
-                        handle.write(
-                            json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n"
-                        )
+                        handle.write(json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n")
                     prev_hash = record["record_sha256"]
 
                     if index % 10 == 0 or index == total:
