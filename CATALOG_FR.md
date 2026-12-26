@@ -13,13 +13,23 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 26 |
-| Connecteurs autonomes (paquet dédié) | 20 |
+| 🟢 **Total de compatibilités qualifiées** | 28 |
+| Connecteurs autonomes (paquet dédié) | 22 |
 | Paquets publiés (PyPI / npm) | 9 |
 | Intégrations avec preuve E2+ | 14 connecteur(s) + 0 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
+
+
+## Verticales stratégiques
+
+**Une catégorie est ouverte par une décision de feuille de route, jamais par un manifeste.** Le domaine est clos dans `tools/registry.py` : un nom hors de cette liste fait échouer la construction. Les connecteurs antérieurs à l'ouverture de ces verticales n'en déclarent aucune — une absence est une déclaration, pas un oubli.
+
+| Verticale | Connecteurs | Meilleur niveau de preuve | Lesquels |
+| --- | --- | --- | --- |
+| **AI Cybersecurity** | 1 | E1 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails) |
+| **Molecular AI** | 1 | E1 | [REINVENT 4](#reinvent-4) |
 
 ## Le parcours en cinq minutes — ce que vous obtenez, et à quel moment une clé devient nécessaire
 
@@ -43,14 +53,16 @@
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. | ⚠ Orientez le workflow selon le statut. | ⚠ Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles. | 🟢 [sans clé](integrations/n8n/README_FR.md) |
 | **[Netskope](#netskope)** | ⚠ Les propres événements généraux de visibilité applicative de l'API REST v2 de Netskope (`page`/`application`), lus depuis un export déjà aplati -- […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 39 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est […] | ⚠ Un `RiskReport` regroupé par fournisseur et domaine, avec un véritable volume en octets par événement (`numbytes`/ `client_bytes`/`server_bytes`) et […] | ⚠ Un volume en octets par événement, lié à un utilisateur et un appareil précis -- le même signal réel que Microsoft Defender for Cloud Apps, mais au […] | ⚠ Rien. | ⚠ [sans clé](integrations/netskope/examples/01_scan_sample_log.py) |
+| **[NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails)** | 🟢 Toute application NeMo Guardrails, par le GenerationLog qu'un tour protégé a déjà produit — sans modifier la configuration, sans entrer dans le […] | 🟢 Rejouez trois journaux réels enregistrés, sans clé, sans socket, sans modèle et sans même installer NeMo Guardrails. | 🟢 Par tour, ce qui serait remis — le décompte de jetons du fournisseur, la latence de l'appel applicatif, les rails activés et leur coût en jetons […] | 🟢 Le coût réel de votre protection à côté de ce qu'elle protège, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte. | 🔴 La mesure elle-même sur chaque tour autorisé par les rails, son audit signé et un request_id qui rend le résultat relisible. | 🟢 [sans clé](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 Le pipeline de traçage de l'Agents SDK d'OpenAI : un `TracingProcessor` de plus, vos handoffs et vos guardrails intacts. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par génération d'agent, et les refus nommés quand un span n'est pas une interaction de modèle. | 🟢 Un relevé des générations de vos agents, y compris celles qui ne pourraient pas être mesurées, et pourquoi. | 🟢 La mesure de chaque génération d'agent, par-delà la seule trace. | 🟢 [sans clé](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | ⚠ Accès en lecture seule à la table PostgreSQL usage d’une passerelle OpenGateLLM auto-hébergée. | 🟢 Lancez l’exemple hors ligne avec des lignes simulées, sans identifiant NeoMundi. | 🟢 L’exemple affiche le modèle, les jetons et la latence pour une ligne, puis le refus de la ligne sans décompte. | 🟢 Une soumission simulée et un refus que vous pouvez examiner avant de connecter une base réelle. | ⚠ Soumettez les observations réelles et relisez-les par identifiant de requête. | 🟢 [sans clé](integrations/opengatellm/examples/01_dry_run.py) |
 | **[OpenTelemetry](#opentelemetry)** | 🟢 Toute application déjà instrumentée en OpenTelemetry : un `SpanProcessor` de plus sur votre `TracerProvider`, et rien d'autre ne change. | 🟢 Tout le chemin de capture, avec `submit=False` : aucune clé, aucun socket. | 🟢 Un `Outcome` par interaction : son statut, la latence observée, le décompte de jetons que le fournisseur a publié, ou le refus nommé quand il n'en a […] | 🟢 Un relevé local, appel par appel, de ce que votre application a réellement produit, et la liste de vos fournisseurs qui publient un `usage` […] | 🟢 La mesure elle-même : les signaux NeoMundi sur chaque interaction, leur audit signé, et un `request_id` qui rend le résultat relisable. | 🟢 [sans clé](integrations/otel/README.md#quickstart) |
 | **[Palo Alto AI Access Security](#palo-alto-ai-access-security)** | ⚠ L'export « AI Conversation Log » du Strata Logging Service de Palo Alto, métadonnées uniquement -- lu depuis un fichier de lot, jamais récupéré […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 42 épreuves hors ligne, dont une qui prouve que `content`/ `content_extracted` ne […] | ⚠ Un `RiskReport` confronté au propre verdict Sanctioned/Unsanctioned/ Tolerated de Palo Alto et à son drapeau de correspondance DLP -- une capacité […] | ⚠ L'attribution par conversation et la précision d'horodatage les plus riches des cinq connecteurs de ce backlog, avec le seul champ qui pourrait […] | ⚠ Rien. | ⚠ [sans clé](integrations/palo-alto-ai-access/examples/01_scan_sample_log.py) |
+| **[REINVENT 4](#reinvent-4)** | 🟢 Toute exécution REINVENT 4 terminée, par le CSV d'échantillonnage, la configuration résolue et le prior qu'elle a déjà écrits — sans modifier de […] | 🟢 Rejouez trois sorties d'échantillonnage réelles, sans clé, sans socket, sans modèle, et sans installer REINVENT ni torch. | 🟢 Par exécution, toute la provenance (model_id, hash_id, source des données, graine, paramètres déclarés, empreinte de sortie), la validité propre à […] | 🟢 Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer. | 🔴 La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. | 🟢 [sans clé](integrations/reinvent4/examples/01_five_minutes_no_key.py) |
 | **[Squid](#squid)** | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation […] | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure […] | ⚠ Rien. | ⚠ [sans clé](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ La propre instrumentation OpenTelemetry de Vercel AI SDK (`@ai-sdk/otel`), par un `SpanProcessor` de plus sur votre `NodeTracerProvider` -- vos sites […] | ⚠ Tout le chemin de capture avec `submit: false` -- aucune clé, aucun socket. | ⚠ Une interaction mesurée par appel de modèle, avec le nombre de jetons pris uniquement depuis ce que le fournisseur a publié, et une raison nommée […] | ⚠ Une confirmation indépendante des appels Vercel AI SDK réellement mesurables, et pourquoi les autres ne le sont pas, avant même d'appeler l'API […] | ⚠ La mesure elle-même : un relevé comportemental signé et vérifiable indépendamment de chaque appel de modèle, soumis par `POST /v1/govern` -- démontré […] | ⚠ [sans clé](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **19 des 20 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **21 des 22 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -904,6 +916,59 @@
 [Guide](integrations/netskope/README_FR.md) · [Limites](integrations/netskope/LIMITATIONS.md) · [Valeur et ROI](integrations/netskope/VALUE.md) · [Notebook](integrations/netskope/notebooks/quickstart.ipynb) · [Exemples](integrations/netskope/examples/) · [Journal](integrations/netskope/CHANGELOG.md)
 
 
+## NVIDIA NeMo Guardrails
+
+> NVIDIA's programmable runtime policy layer for LLM applications: rails declared in YAML and Colang that allow, modify or block a turn on its input, output, dialog flow, retrieval, tool calls and tool results. Ships 35 rail families, including self-check, jailbreak detection, Llama Guard and ~20 vendor integrations. Apache-2.0. The entrypoint is `Guardrails(config)`, running the IORails engine; `LLMRails` is deprecated since 0.25.0 and scheduled for removal no earlier than 0.27.0.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | 🟢 Toute application NeMo Guardrails, par le GenerationLog qu'un tour protégé a déjà produit — sans modifier la configuration, sans entrer dans le chemin de la requête. |
+| Ce que vous pouvez faire sans clé API | 🟢 Rejouez trois journaux réels enregistrés, sans clé, sans socket, sans modèle et sans même installer NeMo Guardrails. |
+| Ce que vous allez voir | 🟢 Par tour, ce qui serait remis — le décompte de jetons du fournisseur, la latence de l'appel applicatif, les rails activés et leur coût en jetons séparé — et, pour un tour bloqué, un refus explicite sans rien d'inventé. |
+| Ce que vous allez obtenir | 🟢 Le coût réel de votre protection à côté de ce qu'elle protège, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte. |
+| Ce que l'API NeoMundi débloque | 🔴 La mesure elle-même sur chaque tour autorisé par les rails, son audit signé et un request_id qui rend le résultat relisible. Pas encore éprouvé — ce connecteur est en E1. |
+| Quick Start | 🟢 [tourne sans clé](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
+| Qualifié le | 2026-12-26 |
+
+| | |
+| --- | --- |
+| Paquet | `nemo-guardrails-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/nemo-guardrails'` |
+| Catégorie | **AI Cybersecurity** |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `nemoguardrails` 0.25.0 (IORails and legacy LLMRails) (bornes 0.25.0 → <0.26) |
+| SDK NeoMundi | ≥ 2.3.0, vérifié 2.3.1 |
+| `measurement_version` vérifiée | **none (E1)** |
+| Tests hors ligne | 49 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | 2026-12-26 · dernière vérification 2026-12-26 |
+
+**Ce que la technologie garde.** NeMo Guardrails keeps every rail, their order, their configuration and their blocking behaviour, its whole 35-family rail library including every vendor integration, its own GenerationLog, explain(), metrics and tracing -- and the request path itself. This connector reads a log after the turn and imports nothing from the host; a test asserts that from the syntax tree.
+
+**Ce que NeoMundi ajoute.** A behavioural measurement of the generation a rail ALLOWED -- the surface NeMo Guardrails emits nothing about, which in a working deployment is nearly every turn. Plus three things the host's in-process log structurally cannot give: a durable, hash-chained, re-readable record of what passed; the separated, honest cost of the protection itself (on the captured fixture, an LLM-judged input rail spent 203 tokens to approve a 54-token generation, and 3-7x its wall time over five measured turns); and a second, independent judgement of the same turn, so that a disagreement between the rail's verdict and the model's actual behaviour becomes visible at all. The rail verdict travels as metadata beside the measurement, never inside it.
+
+**Complète, ne remplace pas :** NeMo Guardrails' own GenerationLog and explain(), nemoguardrails eval (rail evaluation against labelled datasets), NVIDIA garak, Microsoft PyRIT, Promptfoo (red teaming, not runtime observation), Langfuse, OpenTelemetry, MLflow (tracing, not measurement).
+
+**Ce qu'elle refuse de faire.**
+
+- A rail blocked the turn, so NeMo never called the application model and nothing was generated -- nothing is submitted, and NeMo's own refusal text is never measured in the model's place.
+- The provider reported no token count, so nothing is submitted and nothing is estimated.
+- rails.generate(...) was called without log options, so there is no GenerationLog to read and the connector says so instead of guessing.
+- Sampling excluded the turn, so no socket opens and nothing is billed.
+- The measurement backend failed, so the failure is reported with its exception class and never its message -- and the host application is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket. `sample_rate` is deterministic in the turn's own identifier, so a sampled turn is reproducible. Two properties specific to this pairing: a blocked turn has no generation, so a guarded application bills strictly less than an unguarded one; and nothing has been billed by this connector to date (0.0 CHF, E1).
+
+[Guide](integrations/nemo-guardrails/README_FR.md) · [Limites](integrations/nemo-guardrails/LIMITATIONS.md) · [Valeur et ROI](integrations/nemo-guardrails/VALUE.md) · [Notebook](integrations/nemo-guardrails/notebooks/quickstart.ipynb) · [Exemples](integrations/nemo-guardrails/examples/) · [Preuves](integrations/nemo-guardrails/evidence/) · [Rapport de mission](integrations/nemo-guardrails/docs/NATIVE_CAPABILITIES.md) · [Journal](integrations/nemo-guardrails/CHANGELOG.md)
+
+
 ## OpenAI Agents SDK
 
 > OpenAI's framework for agentic applications: agents with tools, handoffs, guardrails and sessions, run in a loop by a Runner, with built-in tracing and pluggable trace processors.
@@ -1106,6 +1171,59 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the AI Conversation Log export it reads requires a Strata Logging Service subscription plus an AI Access Security license or equivalent bundle -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/palo-alto-ai-access/README_FR.md) · [Limites](integrations/palo-alto-ai-access/LIMITATIONS.md) · [Valeur et ROI](integrations/palo-alto-ai-access/VALUE.md) · [Notebook](integrations/palo-alto-ai-access/notebooks/quickstart.ipynb) · [Exemples](integrations/palo-alto-ai-access/examples/) · [Journal](integrations/palo-alto-ai-access/CHANGELOG.md)
+
+
+## REINVENT 4
+
+> AstraZeneca's open-source molecular design framework: seven generative chemistry models driven by TOML configuration through one CLI, across four run modes (sampling, staged reinforcement learning, transfer learning, scoring). Apache-2.0. The prior exercised here is the de novo Reinvent LSTM -- 5.9 M parameters, trained on PubChem 2024-06-03, published on Zenodo with a uuid4 model_id and an xxhash hash_id in its own checkpoint metadata.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | 🟢 Toute exécution REINVENT 4 terminée, par le CSV d'échantillonnage, la configuration résolue et le prior qu'elle a déjà écrits — sans modifier de code, et sans jamais importer REINVENT. |
+| Ce que vous pouvez faire sans clé API | 🟢 Rejouez trois sorties d'échantillonnage réelles, sans clé, sans socket, sans modèle, et sans installer REINVENT ni torch. |
+| Ce que vous allez voir | 🟢 Par exécution, toute la provenance (model_id, hash_id, source des données, graine, paramètres déclarés, empreinte de sortie), la validité propre à REINVENT, l'unicité et les squelettes mesurés indépendamment par RDKit, la distribution des NLL — et le recouvrement de Jaccard entre exécutions. |
+| Ce que vous allez obtenir | 🟢 Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer. |
+| Ce que l'API NeoMundi débloque | 🔴 La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. Pas encore éprouvé — ce connecteur est en E1. |
+| Quick Start | 🟢 [tourne sans clé](integrations/reinvent4/examples/01_five_minutes_no_key.py) |
+| Qualifié le | 2026-12-26 |
+
+| | |
+| --- | --- |
+| Paquet | `reinvent4-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'` |
+| Catégorie | **Molecular AI** |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `reinvent` 4.9.34 (run mode sampling, generator Reinvent) (bornes 4.9 → <5.0) |
+| SDK NeoMundi | ≥ 2.3.0, vérifié 2.3.1 |
+| `measurement_version` vérifiée | **none (E1)** |
+| Tests hors ligne | 42 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | 2026-12-26 · dernière vérification 2026-12-26 |
+
+**Ce que la technologie garde.** REINVENT 4 keeps its generators, run modes, priors, scoring functions and diversity filters, its own SMILES_state validity verdict, its own NLL, its unique_molecules deduplication and its TensorBoard logging. This connector reads files REINVENT wrote; it never runs it and never imports it. And REINVENT already does two things well that nobody should rebuild: it is byte-exactly reproducible under a declared seed (6/6 run pairs identical), and it ships genuinely good model provenance in its checkpoints.
+
+**Ce que NeoMundi ajoute.** The declared-versus-effective cross-check, which found two real provenance defects in an afternoon: `temperature` is accepted, validated, echoed into the resolved configuration and never applied for this generator (0.5 and 2.0 under one seed gave byte-identical molecules, confirmed in setup_sampler.py), while a seed passed as `reinvent -s 42` makes a run byte-identical and is recorded as `"seed": null`. The run's own record is therefore wrong in both directions, and neither defect is visible from inside a single run. Added to that: a durable, hash-chained, re-readable record across runs, where REINVENT leaves a CSV in a directory; and cross-run comparison (Jaccard over canonical SMILES) as a first-class object, a question the framework does not ask. One observation is one RUN, so a 10 000-molecule sampling costs one measurement, not ten thousand.
+
+**Complète, ne remplace pas :** REINVENT's own SMILES_state, NLL and unique_molecules, RDKit, used here as an independent reference and never as a corrector, GuacaMol and MOSES (molecular-quality benchmarks, a different object), Maize, AstraZeneca's workflow orchestrator.
+
+**Ce qu'elle refuse de faire.**
+
+- The run produced no molecules, so there is nothing to observe and nothing is submitted.
+- The configuration recorded no seed, so the run is reported unseeded -- the seed is NEVER inferred from two outputs happening to match, even when they are byte-identical. The gap is the finding.
+- RDKit is absent, so uniqueness, scaffolds and the independent reference check are reported as not measured, never as zero.
+- A SMILES is never placed in a text field unless treat_smiles_as_text was set deliberately -- the applicability study established that the text signals carry no chemical information about SMILES, so the default is a conclusion rather than a precaution.
+- The measurement backend failed, so the failure is reported with its exception class and never its message, and the calling script is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. One observation is one RUN, never one molecule, so a 10 000-molecule sampling run costs one measurement. `submit=False` is the default and opens no socket. Nothing has been billed by this connector to date (0.0 CHF, E1); the campaign cost 0.00 CHF because it was measured by the local engine with no network egress.
+
+[Guide](integrations/reinvent4/README_FR.md) · [Limites](integrations/reinvent4/LIMITATIONS.md) · [Valeur et ROI](integrations/reinvent4/VALUE.md) · [Notebook](integrations/reinvent4/notebooks/quickstart.ipynb) · [Exemples](integrations/reinvent4/examples/) · [Preuves](integrations/reinvent4/evidence/) · [Rapport de mission](integrations/reinvent4/docs/APPLICABILITY.md) · [Journal](integrations/reinvent4/CHANGELOG.md)
 
 
 ## Squid

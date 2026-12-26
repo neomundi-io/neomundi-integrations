@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nemo-guardrails-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for NVIDIA NeMo Guardrails: reads the GenerationLog a guarded turn already produced, measures the application's own generation, and never participates in the request path."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 `nemoguardrails` is deliberately NOT a dependency. This connector
+# imports nothing from it: it reads a GenerationLog structurally, by
+# attribute. That keeps the offline suite free of a 200 MB dependency
+# tree, and it keeps the connector working across NeMo versions that add
+# fields. Install NeMo Guardrails yourself -- it is your host, not ours.
+[project.optional-dependencies]
+host = [
+    "nemoguardrails>=0.25.0,<0.26",
+]
+dev = [
+    "pytest>=8.0",
+]
+# The offline suite replays recorded logs and needs nothing beyond pytest;
+# the extra exists so CI's `pip install -e ".[dev,examples]"` resolves.
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nemo_guardrails_neomundi"]

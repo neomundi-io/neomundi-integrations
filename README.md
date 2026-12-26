@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 20 connectors or start with an offline example.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 22 connectors or start with an offline example.
 
 [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
@@ -44,10 +44,12 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [MLflow](integrations/mlflow/README.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | beta | **E2** |
 | [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
 | [Netskope](integrations/netskope/README.md) | Repository | experimental | **E1** |
+| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | Repository | experimental | **E1** |
 | [OpenAI Agents SDK](integrations/openai-agents/README.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | beta | **E2** |
 | [OpenGateLLM](integrations/opengatellm/README.md) | Repository | experimental | **E2** |
 | [OpenTelemetry](integrations/otel/README.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | beta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README.md) | Repository | experimental | **E1** |
+| [REINVENT 4](integrations/reinvent4/README.md) | Repository | experimental | **E1** |
 | [Squid](integrations/squid/README.md) | Repository | experimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README.md) | Repository | experimental | **E1** |
 

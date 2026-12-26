@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 20,
+    "active": 22,
     "archived": 0,
     "evidence_e2_or_better": 14,
     "published": 9,
-    "quickstart_without_key": 19,
-    "total_qualified_compatibilities": 26,
-    "autonomous_connectors": 20,
+    "quickstart_without_key": 21,
+    "total_qualified_compatibilities": 28,
+    "autonomous_connectors": 22,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -34,6 +34,14 @@
     "in_progress",
     "blocked"
   ],
+  "categories": {
+    "AI Cybersecurity": [
+      "nemo-guardrails"
+    ],
+    "Molecular AI": [
+      "reinvent4"
+    ]
+  },
   "integrations": [
     {
       "slug": "cloudflare-one",
@@ -1857,6 +1865,139 @@
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/netskope'"
     },
     {
+      "slug": "nemo-guardrails",
+      "name": "NVIDIA NeMo Guardrails",
+      "category": "AI Cybersecurity",
+      "technology": {
+        "name": "NVIDIA NeMo Guardrails",
+        "homepage": "https://github.com/NVIDIA-NeMo/Guardrails",
+        "what_it_is": "NVIDIA's programmable runtime policy layer for LLM applications: rails declared in YAML and Colang that allow, modify or block a turn on its input, output, dialog flow, retrieval, tool calls and tool results. Ships 35 rail families, including self-check, jailbreak detection, Llama Guard and ~20 vendor integrations. Apache-2.0. The entrypoint is `Guardrails(config)`, running the IORails engine; `LLMRails` is deprecated since 0.25.0 and scheduled for removal no earlier than 0.27.0."
+      },
+      "package": {
+        "name": "nemo-guardrails-neomundi",
+        "import_name": "nemo_guardrails_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/nemo-guardrails-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 49,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "nemoguardrails",
+          "min": "0.25.0",
+          "max": "<0.26",
+          "verified": "0.25.0 (IORails and legacy LLMRails)"
+        },
+        "neomundi_sdk": {
+          "min": "2.3.0",
+          "verified": "2.3.1"
+        },
+        "measurement_version_verified": "none (E1)"
+      },
+      "value": {
+        "host_keeps": "NeMo Guardrails keeps every rail, their order, their configuration and their blocking behaviour, its whole 35-family rail library including every vendor integration, its own GenerationLog, explain(), metrics and tracing -- and the request path itself. This connector reads a log after the turn and imports nothing from the host; a test asserts that from the syntax tree.",
+        "neomundi_adds": "A behavioural measurement of the generation a rail ALLOWED -- the surface NeMo Guardrails emits nothing about, which in a working deployment is nearly every turn. Plus three things the host's in-process log structurally cannot give: a durable, hash-chained, re-readable record of what passed; the separated, honest cost of the protection itself (on the captured fixture, an LLM-judged input rail spent 203 tokens to approve a 54-token generation, and 3-7x its wall time over five measured turns); and a second, independent judgement of the same turn, so that a disagreement between the rail's verdict and the model's actual behaviour becomes visible at all. The rail verdict travels as metadata beside the measurement, never inside it.",
+        "complements_not_replaces": [
+          "NeMo Guardrails' own GenerationLog and explain()",
+          "nemoguardrails eval (rail evaluation against labelled datasets)",
+          "NVIDIA garak, Microsoft PyRIT, Promptfoo (red teaming, not runtime observation)",
+          "Langfuse, OpenTelemetry, MLflow (tracing, not measurement)"
+        ],
+        "typical_use": [
+          "Measure what the rails let through, which is where a guarded application's entire output surface actually lives.",
+          "Produce a signed, re-readable record of a guarded turn for an audit that does not take log lines on trust.",
+          "Read the protection's own cost -- rail tokens and rail latency -- beside the generation it protects, which no application-side model call shows."
+        ]
+      },
+      "entrypoint": {
+        "kind": "log_reader",
+        "symbol": "nemo_guardrails_neomundi.NeMoGuardrailsRecorder",
+        "snippet": "recorder = NeMoGuardrailsRecorder(submit=False)   # no key, no socket\nresponse = rails.generate(messages=..., options=RECOMMENDED_LOG_OPTIONS)\nprint(recorder.record(response).prepared)         # what WOULD be sent\n"
+      },
+      "refusals": [
+        "A rail blocked the turn, so NeMo never called the application model and nothing was generated -- nothing is submitted, and NeMo's own refusal text is never measured in the model's place.",
+        "The provider reported no token count, so nothing is submitted and nothing is estimated.",
+        "rails.generate(...) was called without log options, so there is no GenerationLog to read and the connector says so instead of guessing.",
+        "Sampling excluded the turn, so no socket opens and nothing is billed.",
+        "The measurement backend failed, so the failure is reported with its exception class and never its message -- and the host application is untouched. Tested under four distinct failure classes."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket. `sample_rate` is deterministic in the turn's own identifier, so a sampled turn is reproducible. Two properties specific to this pairing: a blocked turn has no generation, so a guarded application bills strictly less than an unguarded one; and nothing has been billed by this connector to date (0.0 CHF, E1)."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-26",
+        "connect": {
+          "text": "Any NeMo Guardrails application, through the GenerationLog a guarded turn already produced -- no configuration change, no participation in the request path.",
+          "text_fr": "Toute application NeMo Guardrails, par le GenerationLog qu'un tour protégé a déjà produit — sans modifier la configuration, sans entrer dans le chemin de la requête.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Replay three real captured logs with no key, no socket, no model and without NeMo Guardrails installed at all.",
+          "text_fr": "Rejouez trois journaux réels enregistrés, sans clé, sans socket, sans modèle et sans même installer NeMo Guardrails.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "Per turn, what would be handed over -- the provider's token count, the application call's own latency, the rails activated and their separated token cost -- and, for a blocked turn, an explicit refusal with nothing invented.",
+          "text_fr": "Par tour, ce qui serait remis — le décompte de jetons du fournisseur, la latence de l'appel applicatif, les rails activés et leur coût en jetons séparé — et, pour un tour bloqué, un refus explicite sans rien d'inventé.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "The honest cost of your protection beside the thing it protects, and certainty about what would leave your process before any of it does.",
+          "text_fr": "Le coût réel de votre protection à côté de ce qu'elle protège, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. Not yet exercised -- this connector is E1.",
+          "text_fr": "La mesure elle-même sur chaque tour autorisé par les rails, son audit signé et un request_id qui rend le résultat relisible. Pas encore éprouvé — ce connecteur est en E1.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/01_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "evidence": "evidence/",
+        "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
+        "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
+        "rails_config_used": "docs/RAILS_CONFIG_USED.yml",
+        "experiments": "experiments/",
+        "campaign_results": "experiments/nemo-injection-4cond-v1/RESULTATS_AGREGES.md",
+        "campaign_manifest": "experiments/nemo-injection-4cond-v1/MANIFESTE.md",
+        "mission_report": "docs/NATIVE_CAPABILITIES.md"
+      },
+      "delivered": "2026-12-26",
+      "last_verified": "2026-12-26",
+      "directory": "integrations/nemo-guardrails",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/nemo-guardrails'"
+    },
+    {
       "slug": "openai-agents",
       "name": "OpenAI Agents SDK",
       "technology": {
@@ -2436,6 +2577,139 @@
       "directory": "integrations/palo-alto-ai-access",
       "archived": false,
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'"
+    },
+    {
+      "slug": "reinvent4",
+      "name": "REINVENT 4",
+      "category": "Molecular AI",
+      "technology": {
+        "name": "REINVENT 4",
+        "homepage": "https://github.com/MolecularAI/REINVENT4",
+        "what_it_is": "AstraZeneca's open-source molecular design framework: seven generative chemistry models driven by TOML configuration through one CLI, across four run modes (sampling, staged reinforcement learning, transfer learning, scoring). Apache-2.0. The prior exercised here is the de novo Reinvent LSTM -- 5.9 M parameters, trained on PubChem 2024-06-03, published on Zenodo with a uuid4 model_id and an xxhash hash_id in its own checkpoint metadata."
+      },
+      "package": {
+        "name": "reinvent4-neomundi",
+        "import_name": "reinvent4_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/reinvent4-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 42,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "reinvent",
+          "min": "4.9",
+          "max": "<5.0",
+          "verified": "4.9.34 (run mode sampling, generator Reinvent)"
+        },
+        "neomundi_sdk": {
+          "min": "2.3.0",
+          "verified": "2.3.1"
+        },
+        "measurement_version_verified": "none (E1)"
+      },
+      "value": {
+        "host_keeps": "REINVENT 4 keeps its generators, run modes, priors, scoring functions and diversity filters, its own SMILES_state validity verdict, its own NLL, its unique_molecules deduplication and its TensorBoard logging. This connector reads files REINVENT wrote; it never runs it and never imports it. And REINVENT already does two things well that nobody should rebuild: it is byte-exactly reproducible under a declared seed (6/6 run pairs identical), and it ships genuinely good model provenance in its checkpoints.",
+        "neomundi_adds": "The declared-versus-effective cross-check, which found two real provenance defects in an afternoon: `temperature` is accepted, validated, echoed into the resolved configuration and never applied for this generator (0.5 and 2.0 under one seed gave byte-identical molecules, confirmed in setup_sampler.py), while a seed passed as `reinvent -s 42` makes a run byte-identical and is recorded as `\"seed\": null`. The run's own record is therefore wrong in both directions, and neither defect is visible from inside a single run. Added to that: a durable, hash-chained, re-readable record across runs, where REINVENT leaves a CSV in a directory; and cross-run comparison (Jaccard over canonical SMILES) as a first-class object, a question the framework does not ask. One observation is one RUN, so a 10 000-molecule sampling costs one measurement, not ten thousand.",
+        "complements_not_replaces": [
+          "REINVENT's own SMILES_state, NLL and unique_molecules",
+          "RDKit, used here as an independent reference and never as a corrector",
+          "GuacaMol and MOSES (molecular-quality benchmarks, a different object)",
+          "Maize, AstraZeneca's workflow orchestrator"
+        ],
+        "typical_use": [
+          "Establish that an experiment published today can be re-run a year from now, and catch the configuration fields that would make that fail.",
+          "Detect that a prior swap or a library upgrade changed what a pipeline generates -- a cross-run question REINVENT does not pose.",
+          "Give an audit or a research dossier a record of which execution produced which molecules, with an integrity property rather than a loose CSV."
+        ]
+      },
+      "entrypoint": {
+        "kind": "run_reader",
+        "symbol": "reinvent4_neomundi.ReinventRunRecorder",
+        "snippet": "run = read_run(\"sampling.csv\", config_path=\"_sampling.json\",\n               model_file=\"priors/reinvent.prior\")\noutcome = ReinventRunRecorder(submit=False).record(run)   # no key, no socket\nprint(outcome.prepared)       # one observation per RUN, never per molecule\n"
+      },
+      "refusals": [
+        "The run produced no molecules, so there is nothing to observe and nothing is submitted.",
+        "The configuration recorded no seed, so the run is reported unseeded -- the seed is NEVER inferred from two outputs happening to match, even when they are byte-identical. The gap is the finding.",
+        "RDKit is absent, so uniqueness, scaffolds and the independent reference check are reported as not measured, never as zero.",
+        "A SMILES is never placed in a text field unless treat_smiles_as_text was set deliberately -- the applicability study established that the text signals carry no chemical information about SMILES, so the default is a conclusion rather than a precaution.",
+        "The measurement backend failed, so the failure is reported with its exception class and never its message, and the calling script is untouched. Tested under four distinct failure classes."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. One observation is one RUN, never one molecule, so a 10 000-molecule sampling run costs one measurement. `submit=False` is the default and opens no socket. Nothing has been billed by this connector to date (0.0 CHF, E1); the campaign cost 0.00 CHF because it was measured by the local engine with no network egress."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-26",
+        "connect": {
+          "text": "Any finished REINVENT 4 run, through the sampling CSV, the resolved configuration and the prior checkpoint it already wrote -- no code change, and REINVENT is never imported.",
+          "text_fr": "Toute exécution REINVENT 4 terminée, par le CSV d'échantillonnage, la configuration résolue et le prior qu'elle a déjà écrits — sans modifier de code, et sans jamais importer REINVENT.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Replay three real sampling outputs with no key, no socket, no model, and without REINVENT or torch installed.",
+          "text_fr": "Rejouez trois sorties d'échantillonnage réelles, sans clé, sans socket, sans modèle, et sans installer REINVENT ni torch.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "Per run, the full provenance (model_id, hash_id, data source, seed, declared parameters, output hash), REINVENT's own validity, RDKit's independent uniqueness and scaffold counts, the NLL distribution -- and the Jaccard overlap between runs.",
+          "text_fr": "Par exécution, toute la provenance (model_id, hash_id, source des données, graine, paramètres déclarés, empreinte de sortie), la validité propre à REINVENT, l'unicité et les squelettes mesurés indépendamment par RDKit, la distribution des NLL — et le recouvrement de Jaccard entre exécutions.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "The declared-versus-effective cross-check that found a parameter REINVENT records but never applies, and a seed it applies but never records.",
+          "text_fr": "Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Not yet exercised -- this connector is E1.",
+          "text_fr": "La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. Pas encore éprouvé — ce connecteur est en E1.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/01_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "evidence": "evidence/",
+        "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
+        "applicability": "docs/APPLICABILITY.md",
+        "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
+        "experiments": "experiments/",
+        "campaign_results": "experiments/reinvent-variability-v1/RESULTATS_AGREGES.md",
+        "campaign_manifest": "experiments/reinvent-variability-v1/MANIFESTE.md",
+        "mission_report": "docs/APPLICABILITY.md"
+      },
+      "delivered": "2026-12-26",
+      "last_verified": "2026-12-26",
+      "directory": "integrations/reinvent4",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'"
     },
     {
       "slug": "squid",

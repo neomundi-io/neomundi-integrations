@@ -78,6 +78,26 @@ COMPATIBILITY_REQUIRED_FIELDS = (
 RUNTIMES = ("python", "node")
 DEFAULT_RUNTIME = "python"
 
+#: Vertical categories, as a CLOSED domain.
+#:
+#: 🔴 Opened by the strategic roadmap decision of 2026-12-26
+#: (``neomundi-io/neomundi-team``, ``ROADMAP.md``), which named two new
+#: verticals and nothing else. A category is added here by a decision, not
+#: by an author typing a new string into a manifest -- which is the whole
+#: point of a closed list.
+#:
+#: The rule is the one ``signals_surfaced`` already follows: **absence is a
+#: declaration, a misspelling is a refusal.** An integration with no
+#: ``category`` declares that it belongs to no named vertical, which is true
+#: of every connector built before this date -- a category invented
+#: retroactively for them would be a claim nobody made. A name outside this
+#: tuple fails the build instead of quietly creating a one-member vertical
+#: that no roadmap ever opened.
+CATEGORIES = (
+    "AI Cybersecurity",
+    "Molecular AI",
+)
+
 #: What an integration RESTITUTES to its host, out of what the API answered.
 #:
 #: 🔴 WHY THIS FIELD EXISTS, AND WHY IT IS LIBRARY-WIDE
@@ -243,6 +263,16 @@ class Integration:
     @property
     def is_python(self) -> bool:
         return self.runtime == "python"
+
+    @property
+    def category(self) -> str | None:
+        """The named vertical this connector belongs to, or ``None``.
+
+        ``None`` means "no named vertical", never "general" -- see
+        ``CATEGORIES``.
+        """
+        value = self.data.get("category")
+        return str(value) if value else None
 
     @property
     def maturity(self) -> str:
@@ -439,6 +469,15 @@ def load_one(directory: Path, *, archived: bool = False) -> Integration:
     if runtime not in RUNTIMES:
         problems.append(f"runtime {runtime!r} is not one of {RUNTIMES}")
 
+    # Absence is a declaration; a name outside the closed domain is a refusal.
+    declared_category = data.get("category")
+    if declared_category is not None and declared_category not in CATEGORIES:
+        problems.append(
+            f"category {declared_category!r} is not an opened vertical. "
+            f"Opened: {', '.join(CATEGORIES)}. A new vertical is opened by a roadmap "
+            f"decision in tools/registry.py, never by a manifest."
+        )
+
     # 🔴 `signals_surfaced` : absente, c'est une declaration ; mal orthographiee,
     # c'est un refus.
     #
@@ -604,6 +643,12 @@ def as_json(active: list[Integration], archived: list[Integration]) -> dict[str,
         "evidence_levels": EVIDENCE_LEVELS,
         "maturity_levels": list(MATURITY_ORDER),
         "compatibility_statuses": list(COMPATIBILITY_STATUSES),
+        # The opened verticals, and what each actually holds today. Counted
+        # from the manifests, never remembered: an opened category with zero
+        # members is a visible, honest zero rather than an absent row.
+        "categories": {
+            name: sorted(i.slug for i in active if i.category == name) for name in CATEGORIES
+        },
         "integrations": [entry(i) for i in active],
         "archived": [entry(i) for i in archived],
         "compatibilities": all_compat,

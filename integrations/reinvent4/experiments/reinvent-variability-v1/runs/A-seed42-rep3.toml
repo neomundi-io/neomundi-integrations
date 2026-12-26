@@ -1,0 +1,12 @@
+run_type = "sampling"
+device = "cpu"
+json_out_config = "C:/Users/Danielle/neomundi-integrations/integrations/reinvent4/experiments/reinvent-variability-v1/runs/A-seed42-rep3.config.json"
+seed = 42
+
+[parameters]
+model_file = "C:/Users/Danielle/AppData/Local/Temp/claude/C--Users-Danielle/78c36f38-4c8b-497e-ba8c-fe5564dd9c20/scratchpad/REINVENT4/priors/reinvent_pubchem.prior"
+output_file = "C:/Users/Danielle/neomundi-integrations/integrations/reinvent4/experiments/reinvent-variability-v1/runs/A-seed42-rep3.csv"
+num_smiles = 200
+unique_molecules = true
+randomize_smiles = false
+temperature = 1.0
