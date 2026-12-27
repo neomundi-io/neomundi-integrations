@@ -6,11 +6,21 @@ in sync with the package. Run this, then commit the executed notebook.
 
     pip install -e ".[notebook]"
     python notebooks/build_quickstart.py --execute
+
+🔴 Every code cell is passed through `ruff format` HERE, before the notebook is
+written. Defect paid on 2026-12-28: `ruff` lints and formats `.ipynb` files, so
+the repository lint fixed the committed notebook -- and the next rebuild from
+this script silently put the finding back. Formatting at the source makes a
+rebuild idempotent instead of a regression. If `ruff` is not on PATH the cells
+are written as typed and the script says so.
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import nbformat as nbf
@@ -19,12 +29,57 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "quickstart.ipynb"
 
 
+def _ruff_command() -> list[str] | None:
+    """How to invoke ruff here: the module first, then a binary on PATH.
+
+    `python -m ruff` is tried first because `tools/requirements.txt` installs
+    ruff as a package, and a virtual environment that has it will not
+    necessarily have its console script on PATH.
+    """
+    probe = subprocess.run(
+        [sys.executable, "-m", "ruff", "--version"], capture_output=True, text=True
+    )
+    if probe.returncode == 0:
+        return [sys.executable, "-m", "ruff"]
+    found = shutil.which("ruff")
+    return [found] if found else None
+
+
+#: Resolved once; `_formatted` warns once rather than per cell.
+_RUFF = _ruff_command()
+_RUFF_WARNED = False
+
+
+def _formatted(source: str) -> str:
+    """Return `source` as `ruff format` would write it, or unchanged."""
+    global _RUFF_WARNED
+    if _RUFF is None:
+        if not _RUFF_WARNED:
+            print("warning: ruff unavailable -- cells written as typed")
+            _RUFF_WARNED = True
+        return source
+    try:
+        done = subprocess.run(
+            [*_RUFF, "format", "--stdin-filename", "cell.py", "-"],
+            input=source,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        if not _RUFF_WARNED:
+            print(f"warning: ruff format failed ({type(exc).__name__}) -- cells written as typed")
+            _RUFF_WARNED = True
+        return source
+    return done.stdout
+
+
 def md(text: str) -> nbf.NotebookNode:
     return nbf.v4.new_markdown_cell(text.strip())
 
 
 def code(text: str) -> nbf.NotebookNode:
-    return nbf.v4.new_code_cell(text.strip())
+    return nbf.v4.new_code_cell(_formatted(text.strip()).strip())
 
 
 CELLS = [
@@ -57,7 +112,7 @@ import json
 from pathlib import Path
 
 import httpx
-from neomundi import COVERAGE_SIGNALS, NeoMundiClient
+from neomundi import NeoMundiClient
 
 from fiddler_neomundi import (
     FiddlerMeasurementPipeline,
