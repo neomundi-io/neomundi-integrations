@@ -30,13 +30,13 @@ These are the published wheels used below. The LiteLLM integration on
 `main` may be ahead of the version available from PyPI.
 
 ```sh
-python -m pip install "litellm-neomundi==0.1.1" "neomundi==2.3.1" "litellm==1.113.4"
+python -m pip install "litellm-neomundi==0.2.0" "neomundi==2.3.1" "litellm==1.113.4"
 ```
 
 Installed versions in the clean environment
 
 ```
-litellm-neomundi 0.1.1
+litellm-neomundi 0.2.0
 neomundi         2.3.1
 litellm          1.113.4
 site-packages    True
@@ -248,7 +248,7 @@ pages of the versions below and later carry the current install section:
 |---|---|
 | `adk-neomundi` | **0.1.1** |
 | `agent-framework-neomundi` | **0.1.1** |
-| `langfuse-neomundi` | **0.1.1** |
+| `langfuse-neomundi` | **0.2.0** |
 | `mlflow-neomundi` | **0.1.1** |
 | `openai-agents-neomundi` | **0.1.1** |
 
@@ -302,7 +302,7 @@ Evidence Pack of 248 observations and the checks run on 2026-11-30.
 |---|---|
 | Local package checks | **2026-12-24** |
 | `neomundi` | **2.3.1** |
-| `litellm-neomundi` · `litellm` | **0.1.1** · **1.113.4** |
+| `litellm-neomundi` · `litellm` | **0.2.0** · **1.113.4** |
 | `neomundi-evidence-verify` | **0.4.2** (protocol `1.0.0-rc.1`, corpus `1.3.0`) |
 | verification route | `GET /v1/rgc/verify/{request_id}` — keyless |
 | Python | **3.12** (every package requires ≥ 3.11) |
