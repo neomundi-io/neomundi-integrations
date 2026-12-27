@@ -1,0 +1,219 @@
+# The single source of truth for this integration.
+#
+# Third connector of the AI Cybersecurity category. Audited before being
+# built: neomundi-technical-architecture/architecture/
+# VERTICALES_CYBER_MOLECULAIRE_AUDIT_2026-12-27.md
+
+slug: model-armor
+name: Google Cloud Model Armor
+
+# The domain is closed in tools/registry.py: a name outside it fails the
+# build.
+category: AI Cybersecurity
+
+technology:
+  name: Google Cloud Model Armor
+  homepage: https://cloud.google.com/security-command-center/docs/model-armor-overview
+  what_it_is: >-
+    Google Cloud's runtime screening service for LLM traffic, delivered
+    under Security Command Center. It inspects a user prompt
+    (`sanitizeUserPrompt`) or a model response (`sanitizeModelResponse`)
+    against a configured template and reports what six filter families
+    found: responsible AI, sensitive data protection, prompt injection
+    and jailbreak, malicious URIs, CSAM, and virus scanning.
+    🟢 Unusually for this field, its schema distinguishes "found nothing"
+    from "did not look": `invocation_result` can be PARTIAL and each
+    filter carries `EXECUTION_SKIPPED`.
+
+package:
+  name: model-armor-neomundi
+  import_name: model_armor_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/model-armor-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-27: 40 offline tests, green, no key, no socket, no
+  # cost, and the Google Cloud SDK NOT installed -- a test reads the
+  # syntax tree to establish that this package imports nothing from
+  # `google`, and another makes socket creation itself fail.
+  #
+  # 🔴 NO CALL HAS EVER BEEN MADE TO MODEL ARMOR. The contract was
+  # established by introspecting the message types `google-cloud-modelarmor`
+  # 0.7.5 publishes, field by field, and the three fixtures were
+  # serialised by that SDK itself -- which is the best available
+  # substitute for a real call, and is not a real call.
+  #
+  # 🟢 This connector is E2-CAPABLE BY DESIGN, and that distinguishes it
+  # from the five Shadow AI log readers in this library:
+  # `sanitizeModelResponse` screens an actual model generation, so there
+  # is text to measure. The blocker is access, not architecture.
+  #
+  # ⚠ And the access is administrative, not financial: Model Armor is
+  # free at our scale (2 million tokens per month). What is missing is a
+  # Google Cloud project with billing enabled -- a contractual
+  # engagement, recorded as a decision in the audit named above.
+  level: e1
+  offline_tests: 40
+  real_observations: 0
+  observations_verified_persisted: 0
+  cost_chf: 0.0
+  proof: null
+  reason: >-
+    Forty offline tests, no key and no socket, replaying three real
+    `SanitizationResult` payloads serialised by `google-cloud-modelarmor`
+    0.7.5 itself. Five of them are dedicated to the single behaviour this
+    package exists for: a `PARTIAL` invocation reporting `NO_MATCH_FOUND`
+    at the top while two of three filters never executed. No observation
+    has been submitted to production: that is E2, and it needs a Google
+    Cloud project this environment does not have.
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: google-cloud-modelarmor
+    min: "0.7.5"
+    max: "<0.8"
+    # Contract read from the published protos on 2026-12-27, API v1. Not
+    # exercised against the service: see evidence.reason.
+    verified: "0.7.5 (protos introspected; no live call)"
+  neomundi_sdk:
+    min: "2.3.0"
+    verified: "2.3.0"
+  measurement_version_verified: "none yet (E1)"
+
+value:
+  host_keeps: >-
+    Model Armor keeps every filter, every template, the whole screening
+    decision, and the request path itself. This connector runs after the
+    call has returned, reads its result, and imports nothing from the
+    vendor SDK; a test reads the syntax tree to establish that. There is
+    no write path and no way for this code to change what Model Armor
+    decides.
+  neomundi_adds: >-
+    A record that cannot be misread later. A verdict is read twice: once
+    live by code that may handle PARTIAL correctly, and once much later
+    by a person during an audit or a dispute, who has only what was
+    written down. So every observation carries `armor_scan_complete` and
+    the list of skipped filters, whether or not anything was skipped --
+    and `flagged` is returned as None, never False, on an incomplete
+    scan: the raw field is still transported, the interpretation is
+    withheld. Plus two things the host's response structurally cannot
+    give: a durable, hash-chained, re-readable record tied to the
+    template and operation the caller supplied, since the response
+    carries no id, no timestamp, no echo of the scanned text and no
+    template version; and a second, independent reading of the
+    generation that passed, so that a disagreement between "no filter
+    matched" and "the answer was off" becomes visible at all.
+  complements_not_replaces:
+    - Model Armor's own filters, templates and screening decision
+    - Microsoft Azure AI Content Safety (the comparable service; no execution-state field)
+    - NVIDIA NeMo Guardrails (in-process runtime policy, not a managed service)
+    - NVIDIA garak, Microsoft PyRIT (red teaming, not runtime screening)
+  typical_use:
+    - Keep an audit record of screened traffic that still says, a year later,
+      whether the scan actually covered the input.
+    - Measure the generations Model Armor let through, which is the surface
+      its filters say nothing behavioural about.
+    - Attribute a stored verdict to a template and an operation, which the
+      response itself does not carry.
+
+entrypoint:
+  kind: verdict_reader
+  symbol: model_armor_neomundi.ModelArmorRecorder
+  # Reads after the fact. `read_sanitization_result` accepts both the REST
+  # camelCase and the SDK snake_case spellings, and unwraps
+  # `sanitizationResult` when the response wraps it.
+  snippet: |
+    verdict = read_sanitization_result(response, text=model_answer)
+    recorder = ModelArmorRecorder(submit=False)   # no key, no socket
+    print(recorder.record(verdict).prepared)
+
+refusals:
+  - "The caller recorded nothing of what was scanned, so there is nothing to\
+    \ measure and nothing is submitted -- Model Armor's response carries no\
+    \ echo of its own input."
+  - "Model Armor reports no token count and no latency, so neither is\
+    \ submitted and neither is estimated; both absences are named in the\
+    \ payload with their reason."
+  - "The scan was incomplete, so the top-level verdict is not returned as a\
+    \ verdict: `flagged` is None rather than False, and the raw field travels\
+    \ beside an explicit warning."
+  - "A filter family this connector does not know is reported present and\
+    \ unread, never silently dropped -- and it makes the scan incomplete."
+  - "An integer enum is read as unknown rather than mapped back to a name\
+    \ this package does not own."
+  - "The measurement backend failed, so the failure is reported with its\
+    \ exception class and never its message, and nothing reaches the caller.\
+    \ Tested under four distinct failure classes."
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no
+    trace-only route. `submit=False` is the default and opens no socket,
+    and nothing has been billed by this connector to date (0.00 CHF).
+    `sample_rate` is deterministic in the scanned text, so a sampled
+    interaction is reproducible. ⚠ Separately, the host's own cost is not
+    a factor at a qualification's scale: Model Armor includes 2 million
+    tokens per month at no charge, then 0.10 USD per million.
+
+developer_journey:
+  qualified_on: 2026-12-27
+  connect:
+    text: Any finished Model Armor call, through the SanitizationResult it already returned -- no template change, no re-scan, no participation in the request path.
+    text_fr: Tout appel Model Armor terminé, par le SanitizationResult qu'il a déjà renvoyé — sans modifier de modèle de règles, sans relancer l'analyse, sans entrer dans le chemin de la requête.
+    qualification: proven
+  without_key:
+    text: Replay three real verdicts with no key, no socket, no Google Cloud project and without the vendor SDK installed at all.
+    text_fr: Rejouez trois verdicts réels sans clé, sans socket, sans projet Google Cloud et sans même installer le SDK de l'éditeur.
+    qualification: proven
+  you_will_see:
+    text: Per scan, whether it was complete, which filters were skipped, what each one found -- and an explicitly named absence where Model Armor reports no usage and no latency.
+    text_fr: Par analyse, si elle était complète, quels filtres ont été sautés, ce que chacun a trouvé — et une absence explicitement nommée là où Model Armor ne consigne ni usage ni latence.
+    qualification: proven
+  you_will_get:
+    text: Certainty that an incomplete scan will never read as a clean one, in the payload and in anything stored from it.
+    text_fr: La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé.
+    qualification: proven
+  api_unlocks:
+    text: The measurement itself on the generation Model Armor let through, with its signed audit and a request_id that makes the result re-readable. NOT YET EXERCISED - no Google Cloud project.
+    text_fr: La mesure elle-même sur la génération que Model Armor a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun projet Google Cloud.
+    qualification: to_qualify
+  quickstart:
+    path: examples/01_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: proven
+
+# 🔴 Established from the vendor's own published protos, not from prose --
+# the REST reference page describes the response as
+# `{"sanitizationResult": {object}}` and does not enumerate its contents:
+#   - `invocation_result` ∈ {SUCCESS, PARTIAL, FAILURE} and every filter
+#     carries `execution_state` ∈ {EXECUTION_SUCCESS, EXECUTION_SKIPPED};
+#   - a PARTIAL invocation STILL carries a top-level `filter_match_state`,
+#     so a response can read NO_MATCH_FOUND while the prompt-injection
+#     filter never ran;
+#   - the response carries no token count, no latency, no cost, no request
+#     id, no timestamp, no echo of the scanned text and no template
+#     version. A stored verdict is not self-describing.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+  native_capabilities: docs/NATIVE_CAPABILITIES.md
+  fixture_provenance: tests/fixtures/README.md
+
+delivered: "2026-12-27"
+last_verified: "2026-12-27"
