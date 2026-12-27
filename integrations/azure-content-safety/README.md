@@ -16,17 +16,14 @@ It never calls Content Safety and never imports its SDK.
 | --- | --- |
 | Category | AI Cybersecurity — managed content moderation |
 | Maturity | experimental |
-| Evidence level | **E1** — offline tests, green across platforms |
+| Evidence level | **E2** · 1 stored observation |
 | Offline test suite | 49 tests, no key, no socket, no cost, **Azure SDK not installed** |
 | Host contract established from | `azure-ai-contentsafety` **1.0.0** and the REST reference for API `2024-09-01` |
-| Real execution | 🔴 **none** — blocked on an Azure subscription, see [`LIMITATIONS.md`](LIMITATIONS.md) §1 |
+| Live execution | [One verified measurement](evidence/e2-20261227.json) |
 
-🔴 **No observation has been submitted to production from this package.** The
-connector is E2-capable by design — Content Safety analyses text, which is
-measurable — but reaching E2 needs a real verdict, and that needs an Azure
-subscription. ⚠ **The service itself is free at our scale**: the F0 tier gives
-5 000 text records a month with no overage possible. What is missing is an
-account, not a budget.
+Azure analyzed one Mistral Small answer in France Central on F0. The connector
+retained the eight-level scale. Two reads returned the same measurement.
+Zero severity does not establish accuracy.
 
 ---
 

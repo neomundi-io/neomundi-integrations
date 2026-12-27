@@ -120,6 +120,6 @@ to establish that. There is no write path.
 | a zero beside a blocklist hit is marked untrustworthy | 🟢 **proven offline** |
 | the blocklist term never leaves the process | 🟢 **proven offline** |
 | the host is never imported, never called | 🟢 **proven** — syntax-tree test |
-| any of this holds against the real service | 🔴 **unproven** — no call ever made (`LIMITATIONS.md` §1) |
+| any of this holds against the real service | one production check only (`LIMITATIONS.md` §1) |
 | what the response contains after a halt | 🔴 **unknown** — documentation silent, both shapes handled |
 | disagreement between verdict and measurement is *informative* | ⚠ **unproven**, and the analogous hypothesis failed once |

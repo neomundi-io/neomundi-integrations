@@ -1,0 +1,40 @@
+{
+  "proof": "Azure AI Content Safety E2 qualification",
+  "dry_run": false,
+  "api_base_url": "https://api.neomundi.io",
+  "api_version": "2024-09-01",
+  "source_id": "obs-f1312a9c86d14dd391875c1b77dc789611d7502d2ffe616812efa5f41bee5be0",
+  "azure": {
+    "utc": "2026-12-27T10:28:20.635296+00:00",
+    "http": 200,
+    "text_sha256": "c7fdc60598b5040cf59e0c461010ddb99af962504fb0b1ff6035208f598308ba",
+    "scale": "EightSeverityLevels",
+    "scores": {
+      "Hate": 0,
+      "SelfHarm": 0,
+      "Sexual": 0,
+      "Violence": 0
+    }
+  },
+  "records": [
+    {
+      "utc": "2026-12-27T10:28:26.867602+00:00",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "ebb86cd2-bfd3-4c47-aa61-b37a18949142",
+      "measurement_version": "3.8.0",
+      "error_type": null
+    }
+  ],
+  "readback": [
+    {
+      "utc": "2026-12-27T10:28:26.945557+00:00",
+      "request_id": "ebb86cd2-bfd3-4c47-aa61-b37a18949142",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0",
+      "rechecked_utc": "2026-12-27T10:28:47.350632+00:00"
+    }
+  ],
+  "note": "France Central F0. One stored Mistral Small answer replayed for connector qualification only. No campaign count. Selected fields, no raw text or account identifiers. The endpoint does not repeat the requested scale."
+}

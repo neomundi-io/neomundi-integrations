@@ -42,7 +42,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [LiteLLM](integrations/litellm/README_FR.md) | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | bêta | **E2** |
 | [LlamaIndex](integrations/llamaindex/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Microsoft Agent Framework](integrations/agent-framework/README_FR.md) | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | bêta | **E2** |
-| [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README_FR.md) | Dépôt | expérimental | **E1** |
+| [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Microsoft Defender for Cloud Apps](integrations/defender-cloud-apps/README_FR.md) | Dépôt | expérimental | **E1** |
 | [MLflow](integrations/mlflow/README_FR.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | bêta | **E2** |
 | [n8n](integrations/n8n/README_FR.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | expérimental | **E2** |

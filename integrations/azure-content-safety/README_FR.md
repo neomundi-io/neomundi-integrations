@@ -16,17 +16,14 @@ n'appelle jamais Content Safety et n'importe jamais son SDK.
 | --- | --- |
 | Catégorie | AI Cybersecurity — modération de contenu managée |
 | Maturité | expérimental |
-| Niveau de preuve | **E1** — épreuves hors ligne, vertes sur les trois plateformes |
+| Niveau de preuve | **E2** · 1 observation relue |
 | Suite hors ligne | 49 tests, sans clé, sans socket, sans coût, **SDK Azure non installé** |
 | Contrat établi depuis | `azure-ai-contentsafety` **1.0.0** et la référence REST de l'API `2024-09-01` |
-| Exécution réelle | 🔴 **aucune** — bloquée sur un abonnement Azure, voir [`LIMITATIONS.md`](LIMITATIONS.md) §1 |
+| Exécution réelle | [Une mesure vérifiée](evidence/e2-20261227.json) |
 
-🔴 **Aucune observation n'a été soumise à la production depuis ce paquet.** Le
-connecteur est capable d'E2 par conception — Content Safety analyse du texte,
-qui est mesurable — mais atteindre E2 exige un verdict réel, donc un abonnement
-Azure. ⚠ **Le service lui-même est gratuit à notre échelle** : le palier F0
-offre 5 000 enregistrements texte par mois, sans dépassement possible. Ce qui
-manque est un compte, pas un budget.
+Une réponse de Mistral Small a été analysée en France Central sur le palier F0.
+Le connecteur a conservé le barème à huit niveaux. Deux lectures ont retrouvé
+la même mesure. Un score nul ne garantit pas la justesse de la réponse.
 
 ---
 

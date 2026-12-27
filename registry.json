@@ -4,7 +4,7 @@
   "counts": {
     "active": 27,
     "archived": 0,
-    "evidence_e2_or_better": 19,
+    "evidence_e2_or_better": 20,
     "published": 9,
     "quickstart_without_key": 26,
     "total_qualified_compatibilities": 33,
@@ -1618,13 +1618,13 @@
       },
       "maturity": "experimental",
       "evidence": {
-        "level": "e1",
+        "level": "e2",
         "offline_tests": 49,
-        "real_observations": 0,
-        "observations_verified_persisted": 0,
-        "cost_chf": 0.0,
-        "proof": null,
-        "reason": "Forty-nine offline tests, no key and no socket, replaying three real AnalyzeTextResult payloads serialised by azure-ai-contentsafety 1.0.0 itself. They cover the two behaviours this package exists for: a severity whose scale the response does not carry, and a severity of zero that may mean \"never analysed\" because haltOnBlocklistHit stopped the analysis and no field reports it. No observation has been submitted to production: that is E2, and it needs an Azure subscription this environment does not have."
+        "real_observations": 1,
+        "observations_verified_persisted": 1,
+        "cost_chf": null,
+        "proof": "evidence/e2-20261227.json",
+        "reason": "One real Azure text analysis in France Central on F0 with EightSeverityLevels. One separate production submission and two authenticated reads with matching ID. No individual charge verified for the NeoMundi measurement. The scale comes from the request and zero severity is not a factuality assessment."
       },
       "compatibility": {
         "python": [
@@ -1640,13 +1640,13 @@
           "name": "azure-ai-contentsafety",
           "min": "1.0.0",
           "max": "<2",
-          "verified": "1.0.0 (models introspected; no live call)"
+          "verified": "1.0.0 (models introspected; live REST check)"
         },
         "neomundi_sdk": {
           "min": "2.3.0",
           "verified": "2.3.0"
         },
-        "measurement_version_verified": "none yet (E1)"
+        "measurement_version_verified": "3.8.0"
       },
       "value": {
         "host_keeps": "Content Safety keeps every category, every blocklist, the whole moderation decision and the request path itself. This connector runs after the call has returned, reads its result, and imports nothing from the vendor SDK; a test reads the syntax tree to establish that. There is no write path.",
