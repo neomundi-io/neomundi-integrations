@@ -5,15 +5,15 @@ this directory, this file is right and the other is a defect.
 
 ---
 
-## 1. One live check, no NeoMundi production measurement
+## 1. One live check, one NeoMundi production submission
 
 The [Paris runner record](evidence/2026-12-27/) supplements the three SDK fixtures.
 On 27 December 2026 the service processed one fixed control sentence. Its
 metadata reported v3 and a change to LEGACY on or before 15 January 2027.
 This single result cannot establish how often scans are partial, why filters
 are skipped, operational latency, error rates or the reliability of detection.
-The connector remains E1. There was no paid submission, no measured model
-generation, no persisted observation and no campaign.
+The [E2 record](evidence/2026-12-27/e2.json) covers storage and retrieval
+of a fixed control. No model generated the sentence. No campaign was run.
 
 ## 2. 🟢 This connector is E2-capable, and that is worth stating plainly
 

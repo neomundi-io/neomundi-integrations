@@ -4,7 +4,7 @@
   "counts": {
     "active": 27,
     "archived": 0,
-    "evidence_e2_or_better": 18,
+    "evidence_e2_or_better": 19,
     "published": 9,
     "quickstart_without_key": 26,
     "total_qualified_compatibilities": 33,
@@ -704,13 +704,13 @@
       },
       "maturity": "experimental",
       "evidence": {
-        "level": "e1",
+        "level": "e2",
         "offline_tests": 40,
-        "real_observations": 0,
-        "observations_verified_persisted": 0,
-        "cost_chf": 0.0,
-        "proof": null,
-        "reason": "Forty offline tests, no key and no socket, replaying three real `SanitizationResult` payloads serialised by `google-cloud-modelarmor` 0.7.5 itself. Five of them are dedicated to the single behaviour this package exists for: a `PARTIAL` invocation reporting `NO_MATCH_FOUND` at the top while two of three filters never executed. No observation has been submitted to production: that is E2, and it needs a Google Cloud project this environment does not have."
+        "real_observations": 1,
+        "observations_verified_persisted": 1,
+        "cost_chf": null,
+        "proof": "evidence/2026-12-27/e2.json",
+        "reason": "One Google Model Armor response on a fixed neutral control. Station submitted the scanned text and filter context once to NeoMundi in production. Two authenticated reads returned the same request ID and measurement version. No model generation or detection benchmark. Individual debit unverified."
       },
       "compatibility": {
         "python": [
@@ -726,13 +726,13 @@
           "name": "google-cloud-modelarmor",
           "min": "0.7.5",
           "max": "<0.8",
-          "verified": "0.7.5 (protos introspected; no live call)"
+          "verified": "0.7.5 (protos introspected; REST call separately verified)"
         },
         "neomundi_sdk": {
           "min": "2.3.0",
           "verified": "2.3.0"
         },
-        "measurement_version_verified": "none yet (E1)"
+        "measurement_version_verified": "3.8.0"
       },
       "value": {
         "host_keeps": "Model Armor keeps every filter, every template, the whole screening decision, and the request path itself. This connector runs after the call has returned, reads its result, and imports nothing from the vendor SDK; a test reads the syntax tree to establish that. There is no write path and no way for this code to change what Model Armor decides.",

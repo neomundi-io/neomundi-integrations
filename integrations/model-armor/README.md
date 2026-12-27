@@ -16,14 +16,14 @@ It never calls Model Armor and never imports its SDK.
 | --- | --- |
 | Category | AI Cybersecurity — runtime prompt and response screening |
 | Maturity | experimental |
-| Evidence level | **E1** — offline tests, green across platforms |
+| Evidence level | **E2** · 1 submitted observation verified in storage |
 | Offline test suite | no key, no socket, no cost, **Google Cloud SDK not installed** |
 | Host contract established from | `google-cloud-modelarmor` **0.7.5**, the vendor's own published protos |
 | Live check | [One Google response in Paris on 27 December 2026](evidence/2026-12-27/) |
 
-All four filters processed a fixed control sentence. No NeoMundi submission.
-E2 requires a real observation submitted and read back in production.
-See [limitations](LIMITATIONS.md).
+Station submitted the fixed control text with all four filter results to NeoMundi.
+Two reads returned the [same observation](evidence/2026-12-27/e2.json).
+This checks persistence only. Detection accuracy was not assessed.
 
 ---
 

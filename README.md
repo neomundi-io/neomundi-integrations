@@ -35,7 +35,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [CrewAI](integrations/crewai/README.md) | Repository | experimental | **E2** |
 | [Dify](integrations/dify/README.md) | Repository | experimental | **E2** |
 | [Google ADK](integrations/adk/README.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | beta | **E2** |
-| [Google Cloud Model Armor](integrations/model-armor/README.md) | Repository | experimental | **E1** |
+| [Google Cloud Model Armor](integrations/model-armor/README.md) | Repository | experimental | **E2** |
 | [LangChain](integrations/langchain/README.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | beta | **E2** |
 | [LangFlow](integrations/langflow/README.md) | Repository | experimental | **E2** |
 | [Langfuse](integrations/langfuse/README.md) | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | beta | **E2** |

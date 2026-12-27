@@ -1,0 +1,41 @@
+{
+  "proof": "model-armor-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-27T09:34:42.686007+00:00",
+  "finished_utc": "2026-12-27T09:35:02.078663+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "records": [
+    {
+      "utc": "2026-12-27T09:34:42.686007+00:00",
+      "submitted": true,
+      "status": "submitted",
+      "request_id": "85c79fbf-36fe-47d4-88a8-22b0a90ed83e",
+      "measurement_version": "3.8.0",
+      "error_type": null,
+      "contract_version": "neomundi.govern.rest/1.0",
+      "timestamp": "2026-12-27T09:34:43.564519Z",
+      "g_score": null,
+      "g_final": null,
+      "v_score": 1.0
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "85c79fbf-36fe-47d4-88a8-22b0a90ed83e",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0",
+      "utc": "2026-12-27T09:34:43.680959+00:00",
+      "rechecked_utc": "2026-12-27T09:35:02.078663+00:00"
+    }
+  ],
+  "versions": {
+    "connector": "0.1.0",
+    "neomundi": "2.3.0"
+  },
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "google_response_sha256": "218ddada8c5a293e5c2ba5fe34e96ee7d57495361a21991d91fa0ae6655da7f3",
+  "note": "One live production submission of the fixed neutral control previously scanned in Paris. Two authenticated GETs of the same ID. Selected fields only. No model generation, no assessment of detection accuracy, no campaign. Null scores preserved."
+}

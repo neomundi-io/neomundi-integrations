@@ -33,3 +33,17 @@ actual = dict(
 if actual != record["verdict"] or outcome.submitted:
     raise ValueError("verdict mismatch")
 print(json.dumps(actual))
+
+proof = json.loads((root / "e2.json").read_bytes())
+(stored,) = proof["readback"]
+(sent,) = proof["records"]
+if not (
+    proof["google_response_sha256"] == record["response_sha256"]
+    and sent["submitted"] is True
+    and sent["request_id"] == stored["request_id"]
+    and sent["measurement_version"] == stored["measurement_version"]
+    and stored["persisted"] is True
+    and stored["http_status"] == 200
+):
+    raise ValueError("inconsistent readback")
+print("E2 extract consistent", stored["request_id"])
