@@ -17,14 +17,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   benefit, evidence level and status, rather than only inside this
   README. No code change. Commercial visibility mission, 2026-12-08.
 
-## 0.2.0 — reviewed; upload pending
+## 0.2.0 — released 2026-12-27
 
 La lecture du modele SERVI : `MODEL_SERVED`, `MODEL_ASKED`,
 `served_model()` et `Outcome.model_source`. Surface publique nouvelle.
-
-⚠ **Ce titre deviendra `released <AAAA-MM-JJ>`** quand l'artefact sera
-sur PyPI, et pas avant : la porte exige une etiquette, une confirmation
-tapee et une approbation humaine, dont la date est inconnue d'ici.
 
 ### Changed
 
