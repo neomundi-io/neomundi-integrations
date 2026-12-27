@@ -2,6 +2,8 @@
 
 [English](README.md) · [Catalogue](../../CATALOG_FR.md) · [Limites](LIMITATIONS.md) · [Ce que cela apporte](VALUE.md) · [Capacités natives](docs/NATIVE_CAPABILITIES.md) · [Applicabilité](docs/APPLICABILITY.md) · [Protocole](docs/EXPERIMENT_PROTOCOL.md)
 
+**Note de recherche** · [Deux fichiers identiques. Où est passé le 123 ?](docs/SEED_PROVENANCE_FR.md)
+
 **REINVENT 4 génère des molécules, de façon reproductible. NeoMundi enregistre quelle
 exécution a produit quelles molécules — et attrape les paramètres qu'une exécution a
 déclarés sans jamais les appliquer.**

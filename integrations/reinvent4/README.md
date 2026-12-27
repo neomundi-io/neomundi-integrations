@@ -2,6 +2,8 @@
 
 [Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [What it adds](VALUE.md) · [Native capabilities](docs/NATIVE_CAPABILITIES.md) · [Applicability](docs/APPLICABILITY.md) · [Protocol](docs/EXPERIMENT_PROTOCOL.md)
 
+**Research note** · [Two identical files. Where did 123 go?](docs/SEED_PROVENANCE.md)
+
 **REINVENT 4 generates molecules, reproducibly. NeoMundi records which execution produced
 which molecules — and catches the parameters a run declared but never applied.**
 
