@@ -107,7 +107,7 @@ Sans les options, NeMo renvoie une simple chaîne et le connecteur déclare
 
 ## Installation
 
-Le paquet **n'est pas publié**. Il s'installe depuis ce dépôt :
+Pour installer le paquet depuis ce dépôt, exécutez la commande suivante.
 
 ```bash
 python -m pip install -e integrations/nemo-guardrails

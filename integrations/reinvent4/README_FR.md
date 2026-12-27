@@ -101,7 +101,7 @@ même ; les champs de provenance sont simplement déclarés absents, jamais remp
 
 ## Installation
 
-Le paquet **n'est pas publié**. Il s'installe depuis ce dépôt :
+Pour installer le paquet depuis ce dépôt, exécutez la commande suivante.
 
 ```bash
 python -m pip install -e integrations/reinvent4

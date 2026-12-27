@@ -106,7 +106,7 @@ Without the options, NeMo returns a plain string and the connector reports
 
 ## Installing
 
-The package is **not published**. Install it from this repository:
+To install from this repository, run the following command.
 
 ```bash
 python -m pip install -e integrations/nemo-guardrails
