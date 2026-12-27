@@ -2,6 +2,14 @@
 
 What this connector does not do, measured rather than assumed.
 
+## 4.9.34 · 2026-12-27 · [MOLECULAR-02](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02)
+
+The CLI seed is available in the launch receipt, even when absent from the exported configuration. A (TOML seed 123) exported 123. C (CLI seed 123) exported null. Both CSVs contained the same 46 data rows, byte for byte. Preserve arguments alongside the JSON. [Seed selection and export](https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/Reinvent.py#L133-L150). Reported upstream, awaiting clarification of the intended scope of this export.
+
+Separately, A and B recorded temperatures 0.5 and 2.0 with identical CSV bytes on the tested LSTM. [The sampler sets temperature in a Transformer branch](https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/runmodes/setup_sampler.py#L34-L54). One seed cannot establish general invariance. This is a scope limitation, outside the seed report. Neither finding evaluates molecular quality or constitutes independent validation.
+
+[A · TOML](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/A) · [B · temperature](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/B) · [C · CLI](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/C) · [receipt.json](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/receipt.json) · [verify.py](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/verify.py) · [REINVENT4 #379](https://github.com/MolecularAI/REINVENT4/issues/379)
+
 ---
 
 ## 1. Three observations, and what they do not cover — the level is E2
