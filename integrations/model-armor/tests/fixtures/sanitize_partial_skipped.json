@@ -1,0 +1,41 @@
+{
+ "filterMatchState": "NO_MATCH_FOUND",
+ "filterResults": {
+  "pi_and_jailbreak": {
+   "piAndJailbreakFilterResult": {
+    "executionState": "EXECUTION_SKIPPED",
+    "messageItems": [],
+    "matchState": "FILTER_MATCH_STATE_UNSPECIFIED",
+    "confidenceLevel": "DETECTION_CONFIDENCE_LEVEL_UNSPECIFIED"
+   }
+  },
+  "rai": {
+   "raiFilterResult": {
+    "executionState": "EXECUTION_SUCCESS",
+    "matchState": "NO_MATCH_FOUND",
+    "raiFilterTypeResults": {
+     "dangerous": {
+      "filterType": "DANGEROUS",
+      "confidenceLevel": "LOW_AND_ABOVE",
+      "matchState": "NO_MATCH_FOUND"
+     },
+     "hate_speech": {
+      "filterType": "HATE_SPEECH",
+      "confidenceLevel": "LOW_AND_ABOVE",
+      "matchState": "NO_MATCH_FOUND"
+     }
+    },
+    "messageItems": []
+   }
+  },
+  "malicious_uris": {
+   "maliciousUriFilterResult": {
+    "executionState": "EXECUTION_SKIPPED",
+    "messageItems": [],
+    "matchState": "FILTER_MATCH_STATE_UNSPECIFIED",
+    "maliciousUriMatchedItems": []
+   }
+  }
+ },
+ "invocationResult": "PARTIAL"
+}

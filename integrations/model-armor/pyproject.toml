@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "model-armor-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for Google Cloud Model Armor: reads the sanitization verdict a scan already produced, and never lets an incomplete scan read as a clean one."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 `google-cloud-modelarmor` is deliberately NOT a dependency. This
+# connector imports nothing from it: it reads the sanitization result
+# structurally, by key, in both the REST camelCase and SDK snake_case
+# spellings. The offline suite therefore needs no Google Cloud package
+# and no credentials.
+[project.optional-dependencies]
+host = [
+    "google-cloud-modelarmor>=0.7.5,<0.8",
+]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/model_armor_neomundi"]

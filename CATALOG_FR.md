@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 32 |
-| Connecteurs autonomes (paquet dédié) | 26 |
+| 🟢 **Total de compatibilités qualifiées** | 33 |
+| Connecteurs autonomes (paquet dédié) | 27 |
 | Paquets publiés (PyPI / npm) | 9 |
 | Intégrations avec preuve E2+ | 18 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
@@ -28,7 +28,7 @@
 
 | Verticale | Connecteurs | Meilleur niveau de preuve | Lesquels |
 | --- | --- | --- | --- |
-| **AI Cybersecurity** | 3 | E2 | [Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety), [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
+| **AI Cybersecurity** | 4 | E2 | [Google Cloud Model Armor](#google-cloud-model-armor), [Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety), [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
 | **Molecular AI** | 3 | E2 | [Chemprop](#chemprop), [NVIDIA BioNeMo](#nvidia-bionemo), [REINVENT 4](#reinvent-4) |
 
 ## Le parcours en cinq minutes — ce que vous obtenez, et à quel moment une clé devient nécessaire
@@ -44,6 +44,7 @@
 | **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. | 🔴 [clé requise](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Google ADK](#google-adk)** | ⚠ Google ADK, par ses `before_model_callback` / `after_model_callback` : deux callbacks qui rendent `None`, donc l'appel de modèle s'exécute inchangé, […] | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | ⚠ Un `Outcome` par tour de modèle mesuré dans `processor.outcomes`, côté application, et `mailbox.refused` qui compte les tours exécutés sans mesure. | ⚠ Un agent ADK dont les tours de modèle sont mesurés sans être modifiés, avec le décompte de jetons pris dans la réponse du fournisseur et jamais […] | ⚠ La soumission avec `submit=True` : chaque tour devient une observation sur l'API NeoMundi. | ⚠ [sans clé](integrations/adk/README.md#use) |
+| **[Google Cloud Model Armor](#google-cloud-model-armor)** | 🟢 Tout appel Model Armor terminé, par le SanitizationResult qu'il a déjà renvoyé — sans modifier de modèle de règles, sans relancer l'analyse, sans […] | 🟢 Rejouez trois verdicts réels sans clé, sans socket, sans projet Google Cloud et sans même installer le SDK de l'éditeur. | 🟢 Par analyse, si elle était complète, quels filtres ont été sautés, ce que chacun a trouvé — et une absence explicitement nommée là où Model Armor ne […] | 🟢 La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé. | 🔴 La mesure elle-même sur la génération que Model Armor a laissée passer, son audit signé et un request_id qui rend le résultat relisible. | 🟢 [sans clé](integrations/model-armor/examples/01_five_minutes_no_key.py) |
 | **[LangChain](#langchain)** | 🟢 Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. | ⚠ Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes. | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. | 🟢 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
 | **[LangFlow](#langflow)** | ⚠ Tout composant modèle de LangFlow, branché au composant NeoMundi, qui l'appelle à la place d'un appel de modèle simple. | ⚠ Sans clé, le composant tourne en mode local gratuit : il appelle le modèle, nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT […] | ⚠ Deux sorties : la réponse du modèle, et un enregistrement de mesure -- status, request_id, decision, stability_score, token_count, latency_ms et un […] | ⚠ Un flux qui peut brancher sur sa propre mesure, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langflow/examples/00_five_minutes_no_key.py) |
 | **[Langfuse](#langfuse)** | 🟢 Votre projet Langfuse : le pont écrit les signaux NeoMundi comme des scores Langfuse, sur vos traces existantes. | 🟢 `dry_run=True` construit le pont sans client Langfuse et n'écrit rien. | 🟢 La forme exacte des scores qui seraient écrits sur vos traces, sans qu'aucun ne soit écrit. | 🟢 La certitude de ce que le pont ajouterait à votre projet Langfuse, avant de l'y ajouter. | 🟢 Les scores eux-mêmes. | 🟢 [sans clé](integrations/langfuse/README.md#quickstart) |
@@ -66,7 +67,7 @@
 | **[Squid](#squid)** | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation […] | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure […] | ⚠ Rien. | ⚠ [sans clé](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ La propre instrumentation OpenTelemetry de Vercel AI SDK (`@ai-sdk/otel`), par un `SpanProcessor` de plus sur votre `NodeTracerProvider` -- vos sites […] | ⚠ Tout le chemin de capture avec `submit: false` -- aucune clé, aucun socket. | ⚠ Une interaction mesurée par appel de modèle, avec le nombre de jetons pris uniquement depuis ce que le fournisseur a publié, et une raison nommée […] | ⚠ Une confirmation indépendante des appels Vercel AI SDK réellement mesurables, et pourquoi les autres ne le sont pas, avant même d'appeler l'API […] | ⚠ La mesure elle-même : un relevé comportemental signé et vérifiable indépendamment de chaque appel de modèle, soumis par `POST /v1/govern` -- démontré […] | ⚠ [sans clé](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **25 des 26 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **26 des 27 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -455,6 +456,60 @@
 🔴 Every submitted observation is a billed measurement. Nothing is billed for a span alone: only an interaction with a count declared from the provider's response is submitted. Start with submit=False, which needs no key and opens no socket.
 
 [Guide](integrations/adk/README_FR.md) · [Limites](integrations/adk/LIMITATIONS.md) · [Valeur et ROI](integrations/adk/VALUE.md) · [Notebook](integrations/adk/notebooks/quickstart.ipynb) · [Exemples](integrations/adk/examples/) · [Journal](integrations/adk/CHANGELOG.md)
+
+
+## Google Cloud Model Armor
+
+> Google Cloud's runtime screening service for LLM traffic, delivered under Security Command Center. It inspects a user prompt (`sanitizeUserPrompt`) or a model response (`sanitizeModelResponse`) against a configured template and reports what six filter families found: responsible AI, sensitive data protection, prompt injection and jailbreak, malicious URIs, CSAM, and virus scanning. 🟢 Unusually for this field, its schema distinguishes "found nothing" from "did not look": `invocation_result` can be PARTIAL and each filter carries `EXECUTION_SKIPPED`.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | 🟢 Tout appel Model Armor terminé, par le SanitizationResult qu'il a déjà renvoyé — sans modifier de modèle de règles, sans relancer l'analyse, sans entrer dans le chemin de la requête. |
+| Ce que vous pouvez faire sans clé API | 🟢 Rejouez trois verdicts réels sans clé, sans socket, sans projet Google Cloud et sans même installer le SDK de l'éditeur. |
+| Ce que vous allez voir | 🟢 Par analyse, si elle était complète, quels filtres ont été sautés, ce que chacun a trouvé — et une absence explicitement nommée là où Model Armor ne consigne ni usage ni latence. |
+| Ce que vous allez obtenir | 🟢 La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé. |
+| Ce que l'API NeoMundi débloque | 🔴 La mesure elle-même sur la génération que Model Armor a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun projet Google Cloud. |
+| Quick Start | 🟢 [tourne sans clé](integrations/model-armor/examples/01_five_minutes_no_key.py) |
+| Qualifié le | 2026-12-27 |
+
+| | |
+| --- | --- |
+| Paquet | `model-armor-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/model-armor'` |
+| Catégorie | **AI Cybersecurity** |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `google-cloud-modelarmor` 0.7.5 (protos introspected; no live call) (bornes 0.7.5 → <0.8) |
+| SDK NeoMundi | ≥ 2.3.0, vérifié 2.3.0 |
+| `measurement_version` vérifiée | **none yet (E1)** |
+| Tests hors ligne | 40 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | 2026-12-27 · dernière vérification 2026-12-27 |
+
+**Ce que la technologie garde.** Model Armor keeps every filter, every template, the whole screening decision, and the request path itself. This connector runs after the call has returned, reads its result, and imports nothing from the vendor SDK; a test reads the syntax tree to establish that. There is no write path and no way for this code to change what Model Armor decides.
+
+**Ce que NeoMundi ajoute.** A record that cannot be misread later. A verdict is read twice: once live by code that may handle PARTIAL correctly, and once much later by a person during an audit or a dispute, who has only what was written down. So every observation carries `armor_scan_complete` and the list of skipped filters, whether or not anything was skipped -- and `flagged` is returned as None, never False, on an incomplete scan: the raw field is still transported, the interpretation is withheld. Plus two things the host's response structurally cannot give: a durable, hash-chained, re-readable record tied to the template and operation the caller supplied, since the response carries no id, no timestamp, no echo of the scanned text and no template version; and a second, independent reading of the generation that passed, so that a disagreement between "no filter matched" and "the answer was off" becomes visible at all.
+
+**Complète, ne remplace pas :** Model Armor's own filters, templates and screening decision, Microsoft Azure AI Content Safety (the comparable service; no execution-state field), NVIDIA NeMo Guardrails (in-process runtime policy, not a managed service), NVIDIA garak, Microsoft PyRIT (red teaming, not runtime screening).
+
+**Ce qu'elle refuse de faire.**
+
+- The caller recorded nothing of what was scanned, so there is nothing to measure and nothing is submitted -- Model Armor's response carries no echo of its own input.
+- Model Armor reports no token count and no latency, so neither is submitted and neither is estimated; both absences are named in the payload with their reason.
+- The scan was incomplete, so the top-level verdict is not returned as a verdict: `flagged` is None rather than False, and the raw field travels beside an explicit warning.
+- A filter family this connector does not know is reported present and unread, never silently dropped -- and it makes the scan incomplete.
+- An integer enum is read as unknown rather than mapped back to a name this package does not own.
+- The measurement backend failed, so the failure is reported with its exception class and never its message, and nothing reaches the caller. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket, and nothing has been billed by this connector to date (0.00 CHF). `sample_rate` is deterministic in the scanned text, so a sampled interaction is reproducible. ⚠ Separately, the host's own cost is not a factor at a qualification's scale: Model Armor includes 2 million tokens per month at no charge, then 0.10 USD per million.
+
+[Guide](integrations/model-armor/README_FR.md) · [Limites](integrations/model-armor/LIMITATIONS.md) · [Valeur et ROI](integrations/model-armor/VALUE.md) · [Notebook](integrations/model-armor/notebooks/quickstart.ipynb) · [Exemples](integrations/model-armor/examples/) · [Journal](integrations/model-armor/CHANGELOG.md)
 
 
 ## LangChain
