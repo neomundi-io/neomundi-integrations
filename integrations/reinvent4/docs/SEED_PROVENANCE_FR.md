@@ -2,7 +2,7 @@
 
 # Deux fichiers identiques. Où est passé le 123 ?
 
-**Observatoire NeoMundi** · Note de recherche · 27 décembre 2026 · Version 1.0
+**Observatoire NeoMundi** · Note de recherche · 27 décembre 2026 · Version 1.1
 
 IA moléculaire · REINVENT 4.9.34 · [MOLECULAR-02](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02) · Première série sur CPU Linux
 
@@ -25,13 +25,23 @@ Les deux CSV sont identiques octet pour octet. **C’est le reçu de lancement q
 
 ## Ce que cela change pour une équipe
 
-Lors d’une revue, conservez avec chaque résultat le fichier initial, les paramètres de lancement utiles, la version du logiciel et le JSON exporté. Retirez les secrets avant tout partage. Un collègue pourra alors distinguer une valeur absente du compte rendu d’une valeur jamais fournie.
+1. La ligne de commande exacte du lancement, avec tous ses arguments.
+2. Le fichier de configuration initial (TOML).
+3. La version exacte de REINVENT.
+4. Le fichier JSON exporté par REINVENT.
+5. Les fichiers de résultats (CSV) et leurs empreintes SHA-256.
+
+Gardez les originaux en lieu sûr. Retirez les secrets et les chemins privés des copies partagées.
+
+**Ce que NeoMundi automatise**
+
+Dans MOLECULAR-02, NeoMundi produit un reçu de lancement (receipt.json). Il conserve les arguments de la commande (args) et la graine inscrite dans le JSON (saved_seed). Dans l’essai C, on retrouve ainsi 123 dans les arguments alors que le JSON indique null. REINVENT seul ne produit pas ce reçu.
 
 ## Portée et limites
 
 Cette comparaison porte sur une graine et deux exécutions. Elle révèle une limite de traçabilité du JSON seul. Elle ne permet de conclure ni à une erreur de calcul ni à la qualité des molécules.
 
-L’[essai B](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/B) répond à une autre question. Sur le modèle LSTM testé, modifier la température de 0,5 à 2,0 à graine fixe a laissé le CSV inchangé. Le [code du module][sampler] applique ce réglage dans la branche des modèles Transformer. Ce constat est distinct du signalement sur la graine.
+L’[essai B](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/B) répond à une autre question. Sur le modèle LSTM testé, modifier la température de 0,5 à 2,0 à graine fixe a laissé le CSV inchangé. Le [code du module][sampler] applique ce réglage uniquement aux modèles Transformer dans cette version. Ce constat est distinct du signalement sur la graine.
 
 ## Vérification et suivi
 

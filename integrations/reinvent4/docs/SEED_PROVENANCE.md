@@ -2,7 +2,7 @@
 
 # Two identical files. Where did 123 go?
 
-**NeoMundi Observatory** · Research note · 27 December 2026 · Version 1.0
+**NeoMundi Observatory** · Research note · 27 December 2026 · Version 1.1
 
 Molecular AI · REINVENT 4.9.34 · [MOLECULAR-02](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02) · First series on Linux CPU
 
@@ -25,13 +25,23 @@ The CSV files were byte-identical. **The launch receipt establishes that 123 was
 
 ## What to keep for review
 
-Store the original input, relevant launch parameters, software version and exported JSON with each result. Remove secrets before sharing. A colleague can then distinguish a value missing from the report from one never supplied.
+1. The exact command line used to start the run, including all arguments.
+2. The original configuration file (TOML).
+3. The exact REINVENT version.
+4. The JSON file exported by REINVENT.
+5. The output files (CSV) and their SHA-256 hashes.
+
+Keep the originals secure. Remove secrets and private paths from shared copies.
+
+**What NeoMundi automates**
+
+In MOLECULAR-02, NeoMundi creates a launch receipt (receipt.json). It records the command arguments (args) and the seed in the exported JSON (saved_seed). In run C, the arguments show 123 while the JSON says null. REINVENT alone does not produce this receipt.
 
 ## Scope and limitations
 
 This comparison covers one seed and two runs. It establishes a traceability limitation of the JSON alone. It cannot establish a computational error or assess molecular quality.
 
-[Run B](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/B) addresses a separate question. On the tested LSTM, changing temperature from 0.5 to 2.0 at a fixed seed left the CSV unchanged. The [sampler code][sampler] applies the setting in the Transformer branch. This finding is separate from the seed report.
+[Run B](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02/records/2026-12-27/B) addresses a separate question. On the tested LSTM, changing temperature from 0.5 to 2.0 at a fixed seed left the CSV unchanged. The [sampler code][sampler] applies the setting only to Transformer models in this version. This finding is separate from the seed report.
 
 ## Verification and follow-up
 

@@ -4,9 +4,21 @@
 
 **Note de recherche** · [Deux fichiers identiques. Où est passé le 123 ?](docs/SEED_PROVENANCE_FR.md)
 
-**REINVENT 4 génère des molécules, de façon reproductible. NeoMundi enregistre quelle
-exécution a produit quelles molécules — et attrape les paramètres qu'une exécution a
-déclarés sans jamais les appliquer.**
+**Dans deux essais de REINVENT 4.9.34, la même graine (123) a donné deux fichiers CSV identiques de 46 lignes de données. Le JSON indique 123 quand la valeur vient du fichier initial et null quand elle est fournie au lancement.**
+
+**À conserver pour chaque essai**
+
+1. La ligne de commande exacte du lancement, avec tous ses arguments.
+2. Le fichier de configuration initial (TOML).
+3. La version exacte de REINVENT.
+4. Le fichier JSON exporté par REINVENT.
+5. Les fichiers de résultats (CSV) et leurs empreintes SHA-256.
+
+Gardez les originaux en lieu sûr. Retirez les secrets et les chemins privés des copies partagées.
+
+**Ce que NeoMundi automatise**
+
+Dans MOLECULAR-02, NeoMundi produit un reçu de lancement (receipt.json). Il conserve les arguments de la commande (args) et la graine inscrite dans le JSON (saved_seed). Dans l’essai C, on retrouve ainsi 123 dans les arguments alors que le JSON indique null. REINVENT seul ne produit pas ce reçu.
 
 Ce connecteur lit le CSV d'échantillonnage, la configuration résolue et les métadonnées du
 prior qu'une exécution REINVENT terminée a déjà écrits. Il n'exécute jamais REINVENT, ne
@@ -127,25 +139,17 @@ compté. Sans RDKit, chaque champ de référence reste `None` — « non mesuré
 
 ## Ce que la campagne a établi, en l'exécutant
 
-🟢 **REINVENT est exactement reproductible quand on le lui demande.** Six paires
+🟢 **Reproductibilité sur l’échantillon testé.** Six paires
 d'exécutions sous graine déclarée : Jaccard 1,0, sorties identiques au bit près. Et sur 114
 paires à graines différentes ou absentes, couvrant les 3 102 molécules des 16 exécutions
 mesurées, le recouvrement était
 **0,0000 à chaque fois** — pas une molécule tirée deux fois.
 
-🔴 **Une graine passée en ligne de commande n'est pas écrite dans le compte rendu de
-l'exécution.** `reinvent -s 42` donne une sortie identique au bit près et
-`json_out_config` enregistre `"seed": null`. Une exécution parfaitement reproductible dont
-la provenance le nie.
+**Origine de la graine.** Lors de la qualification antérieure, la graine 42 fournie en ligne de commande apparaissait également sous la forme null dans le JSON. Cet essai est distinct des essais avec la graine 123 décrits plus haut.
 
-🔴 **`temperature` est acceptée, enregistrée, et inerte pour ce générateur.** `0,5` et
-`2,0` sous la même graine ont produit des molécules identiques au bit près, pendant que la
-configuration résolue enregistrait consciencieusement `0,5` et `2,0`. Confirmé dans le
-code : `setup_sampler.py` n'applique la température qu'aux modèles transformeurs.
+**Un test distinct sur la température**
 
-Les deux derniers constats sont exactement ce à quoi sert une couche d'observation
-externe : le compte rendu d'une exécution déclare des paramètres qui n'ont pas agi, et seul
-un recoupement déclaré/effectif l'attrape.
+Les essais A et B ont produit des CSV identiques avec deux températures, 0,5 et 2,0. Dans REINVENT 4.9.34, le code applique ce réglage uniquement aux modèles Transformer. Cet essai portait sur un seul modèle LSTM et une seule graine. Ce résultat est donc attendu et ne fait pas partie du signalement sur la graine. [Voir le code](https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/runmodes/setup_sampler.py#L34-L54)
 
 ## Coût
 
