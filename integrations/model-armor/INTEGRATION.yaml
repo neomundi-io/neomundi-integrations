@@ -44,35 +44,23 @@ evidence:
   # syntax tree to establish that this package imports nothing from
   # `google`, and another makes socket creation itself fail.
   #
-  # 🔴 NO CALL HAS EVER BEEN MADE TO MODEL ARMOR. The contract was
+  # Original offline qualification. See evidence/2026-12-27 for the later live check. The contract was
   # established by introspecting the message types `google-cloud-modelarmor`
   # 0.7.5 publishes, field by field, and the three fixtures were
   # serialised by that SDK itself -- which is the best available
   # substitute for a real call, and is not a real call.
   #
-  # 🟢 This connector is E2-CAPABLE BY DESIGN, and that distinguishes it
-  # from the five Shadow AI log readers in this library:
-  # `sanitizeModelResponse` screens an actual model generation, so there
-  # is text to measure. The blocker is access, not architecture.
-  #
-  # ⚠ And the access is administrative, not financial: Model Armor is
-  # free at our scale (2 million tokens per month). What is missing is a
-  # Google Cloud project with billing enabled -- a contractual
-  # engagement, recorded as a decision in the audit named above.
-  level: e1
+  level: e2
   offline_tests: 40
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
-  proof: null
+  real_observations: 1
+  observations_verified_persisted: 1
+  cost_chf: null
+  proof: evidence/2026-12-27/e2.json
   reason: >-
-    Forty offline tests, no key and no socket, replaying three real
-    `SanitizationResult` payloads serialised by `google-cloud-modelarmor`
-    0.7.5 itself. Five of them are dedicated to the single behaviour this
-    package exists for: a `PARTIAL` invocation reporting `NO_MATCH_FOUND`
-    at the top while two of three filters never executed. No observation
-    has been submitted to production: that is E2, and it needs a Google
-    Cloud project this environment does not have.
+    One Google Model Armor response on a fixed neutral control. Station submitted
+    the scanned text and filter context once to NeoMundi in production. Two
+    authenticated reads returned the same request ID and measurement version.
+    No model generation or detection benchmark. Individual debit unverified.
 
 compatibility:
   python: ["3.12", "3.13"]
@@ -81,13 +69,12 @@ compatibility:
     name: google-cloud-modelarmor
     min: "0.7.5"
     max: "<0.8"
-    # Contract read from the published protos on 2026-12-27, API v1. Not
-    # exercised against the service: see evidence.reason.
-    verified: "0.7.5 (protos introspected; no live call)"
+    # Contract read from the published protos on 2026-12-27, API v1. Live check via REST.
+    verified: "0.7.5 (protos introspected; REST call separately verified)"
   neomundi_sdk:
     min: "2.3.0"
     verified: "2.3.0"
-  measurement_version_verified: "none yet (E1)"
+  measurement_version_verified: "3.8.0"
 
 value:
   host_keeps: >-

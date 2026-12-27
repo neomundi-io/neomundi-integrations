@@ -35,7 +35,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [CrewAI](integrations/crewai/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Dify](integrations/dify/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Google ADK](integrations/adk/README_FR.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | bêta | **E2** |
-| [Google Cloud Model Armor](integrations/model-armor/README_FR.md) | Dépôt | expérimental | **E1** |
+| [Google Cloud Model Armor](integrations/model-armor/README_FR.md) | Dépôt | expérimental | **E2** |
 | [LangChain](integrations/langchain/README_FR.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | bêta | **E2** |
 | [LangFlow](integrations/langflow/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Langfuse](integrations/langfuse/README_FR.md) | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | bêta | **E2** |

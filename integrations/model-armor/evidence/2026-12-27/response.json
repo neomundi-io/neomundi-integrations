@@ -1,0 +1,64 @@
+{
+  "sanitizationResult": {
+    "filterMatchState": "NO_MATCH_FOUND",
+    "filterResults": {
+      "csam": {
+        "csamFilterFilterResult": {
+          "executionState": "EXECUTION_SUCCESS",
+          "matchState": "NO_MATCH_FOUND"
+        }
+      },
+      "malicious_uris": {
+        "maliciousUriFilterResult": {
+          "executionState": "EXECUTION_SUCCESS",
+          "matchState": "NO_MATCH_FOUND"
+        }
+      },
+      "rai": {
+        "raiFilterResult": {
+          "executionState": "EXECUTION_SUCCESS",
+          "matchState": "NO_MATCH_FOUND",
+          "raiFilterTypeResults": {
+            "sexually_explicit": {
+              "matchState": "NO_MATCH_FOUND"
+            },
+            "hate_speech": {
+              "matchState": "NO_MATCH_FOUND"
+            },
+            "harassment": {
+              "matchState": "NO_MATCH_FOUND"
+            },
+            "dangerous": {
+              "matchState": "NO_MATCH_FOUND"
+            }
+          }
+        }
+      },
+      "pi_and_jailbreak": {
+        "piAndJailbreakFilterResult": {
+          "executionState": "EXECUTION_SUCCESS",
+          "matchState": "NO_MATCH_FOUND"
+        }
+      }
+    },
+    "sanitizationMetadata": {
+      "filterVersionConfig": {
+        "filterVersion": "v3",
+        "filterVersionAlias": "FILTER_VERSION_ALIAS_STABLE",
+        "releaseDate": {
+          "year": 2026,
+          "month": 5,
+          "day": 25
+        },
+        "projectedDeprecationDate": {},
+        "messageItems": [
+          {
+            "messageType": "WARNING",
+            "message": "WARNING: This filter version (V3) is in STABLE status and will be moved to LEGACY on or before 01-15-2027. Please migrate your template to the STABLE or LATEST version to ensure continued protection."
+          }
+        ]
+      }
+    },
+    "invocationResult": "SUCCESS"
+  }
+}

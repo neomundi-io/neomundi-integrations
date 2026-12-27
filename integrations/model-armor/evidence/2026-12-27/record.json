@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-27T09:11:30.515799+00:00",
+  "region_name": "europe-west9",
+  "protocol_sha256": "e795061dd5ea158263a37ac6b07fb6446b962c6f20f4776a1793e02e34639f68",
+  "connector_revision": "a799270f56a8c3df19baddd59ff5a5666883da4f",
+  "connector_version": "0.1.0",
+  "scans_sent": 1,
+  "scan_http": 200,
+  "response_sha256": "218ddada8c5a293e5c2ba5fe34e96ee7d57495361a21991d91fa0ae6655da7f3",
+  "verdict": {
+    "complete": true,
+    "flagged": false,
+    "skipped": [],
+    "invocation": "SUCCESS",
+    "submitted": false
+  },
+  "neomundi_submissions": 0,
+  "project_monitoring": {
+    "utc": "2026-12-27T09:13:57.290726+00:00",
+    "usage": {
+      "http": 200,
+      "total": 6.5,
+      "series": 1
+    },
+    "requests": {
+      "http": 200,
+      "total": 1.0,
+      "series": 1
+    }
+  }
+}

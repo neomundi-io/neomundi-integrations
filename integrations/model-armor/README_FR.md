@@ -16,17 +16,14 @@ n'appelle jamais Model Armor et n'importe jamais son SDK.
 | --- | --- |
 | Catégorie | AI Cybersecurity — filtrage d'invites et de réponses en exécution |
 | Maturité | expérimental |
-| Niveau de preuve | **E1** — épreuves hors ligne, vertes sur les trois plateformes |
+| Niveau de preuve | **E2** · 1 observation soumise et relue |
 | Suite hors ligne | sans clé, sans socket, sans coût, **SDK Google Cloud non installé** |
 | Contrat établi depuis | `google-cloud-modelarmor` **0.7.5**, les protos publiés par l'éditeur |
-| Exécution réelle | 🔴 **aucune** — bloquée sur un projet Google Cloud, voir [`LIMITATIONS.md`](LIMITATIONS.md) §1 |
+| Exécution réelle | [Une réponse Google à Paris le 27 décembre 2026](evidence/2026-12-27/) |
 
-🔴 **Aucune observation n'a été soumise à la production depuis ce paquet.** Le
-connecteur est **capable d'E2 par conception** — il dispose du texte analysé,
-qui est mesurable — mais atteindre E2 exige un verdict Model Armor réel, donc un
-projet GCP avec facturation activée. ⚠ **Le service lui-même est gratuit à notre
-échelle** (2 millions de jetons par mois) : ce qui manque est un compte, pas un
-budget.
+Station a envoyé à NeoMundi le texte témoin et le résultat des quatre filtres.
+Deux lectures ont retrouvé la [même observation](evidence/2026-12-27/e2.json).
+Cet essai vérifie l’enregistrement. Il ne mesure pas la détection des menaces.
 
 ---
 

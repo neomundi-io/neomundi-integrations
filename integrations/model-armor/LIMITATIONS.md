@@ -5,36 +5,21 @@ this directory, this file is right and the other is a defect.
 
 ---
 
-## 1. 🔴 No call has ever been made to Model Armor
+## 1. One live check, one NeoMundi production submission
 
-The evidence level is **E1**: offline tests only. The contract was established
-from `google-cloud-modelarmor` 0.7.5's own published message types, which is the
-best available substitute for a real call — and it is not a real call.
-
-What that leaves unknown, and nobody should pretend otherwise:
-
-- **how often `PARTIAL` actually happens in production**, and on which filters.
-  The schema proves the case exists. It says nothing about its frequency, and
-  the whole value argument of this connector would be stronger or weaker
-  depending on that number;
-- why a filter gets skipped — quota, template configuration, size limit,
-  service degradation. The response says `EXECUTION_SKIPPED` and not why;
-- real latencies, real error codes, real quota behaviour;
-- whether `sanitization_metadata` carries anything useful. It is in the schema;
-  it is not populated in any fixture here because no real response exists.
-
-**Why not fixed:** reaching E2 needs a Google Cloud project with billing
-enabled. ⚠ The service itself is **free at our scale** — 2 million tokens per
-month — so what is missing is an account, not a budget. It is a decision for the
-owner, recorded in
-`neomundi-technical-architecture/architecture/VERTICALES_CYBER_MOLECULAIRE_AUDIT_2026-12-27.md`.
+The [Paris runner record](evidence/2026-12-27/) supplements the three SDK fixtures.
+On 27 December 2026 the service processed one fixed control sentence. Its
+metadata reported v3 and a change to LEGACY on or before 15 January 2027.
+This single result cannot establish how often scans are partial, why filters
+are skipped, operational latency, error rates or the reliability of detection.
+The [E2 record](evidence/2026-12-27/e2.json) covers storage and retrieval
+of a fixed control. No model generated the sentence. No campaign was run.
 
 ## 2. 🟢 This connector is E2-capable, and that is worth stating plainly
 
 Unlike the five Shadow AI log readers in this library, Model Armor's
 `sanitizeModelResponse` screens **an actual model generation**. The text exists
-and is measurable. The blocker is access, not design — which is why
-`LIMITATIONS.md` §1 names a decision rather than an architecture.
+and is measurable. A controlled sentence alone is insufficient to demonstrate this use case.
 
 ## 3. ⚠ The connector never validates Model Armor's verdict
 
