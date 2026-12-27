@@ -44,7 +44,7 @@ evidence:
   # syntax tree to establish that this package imports nothing from
   # `google`, and another makes socket creation itself fail.
   #
-  # 🔴 NO CALL HAS EVER BEEN MADE TO MODEL ARMOR. The contract was
+  # Original offline qualification. See evidence/2026-12-27 for the later live check. The contract was
   # established by introspecting the message types `google-cloud-modelarmor`
   # 0.7.5 publishes, field by field, and the three fixtures were
   # serialised by that SDK itself -- which is the best available

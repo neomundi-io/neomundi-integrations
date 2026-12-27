@@ -19,13 +19,11 @@ It never calls Model Armor and never imports its SDK.
 | Evidence level | **E1** — offline tests, green across platforms |
 | Offline test suite | no key, no socket, no cost, **Google Cloud SDK not installed** |
 | Host contract established from | `google-cloud-modelarmor` **0.7.5**, the vendor's own published protos |
-| Real execution | 🔴 **none** — blocked on a Google Cloud project, see [`LIMITATIONS.md`](LIMITATIONS.md) §1 |
+| Live check | [One Google response in Paris on 27 December 2026](evidence/2026-12-27/) |
 
-🔴 **No observation has been submitted to production from this package.** The
-connector is E2-capable by design — it holds the text that was scanned, which is
-measurable — but reaching E2 needs a real Model Armor verdict, and that needs a
-GCP project with billing enabled. ⚠ **The service itself is free at our scale**
-(2 million tokens per month): what is missing is an account, not a budget.
+All four filters processed a fixed control sentence. No NeoMundi submission.
+E2 requires a real observation submitted and read back in production.
+See [limitations](LIMITATIONS.md).
 
 ---
 

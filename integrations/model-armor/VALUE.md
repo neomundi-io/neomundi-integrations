@@ -109,6 +109,6 @@ decides. That is not modesty; it is what makes the second reading independent.
 | completeness travels in every payload | 🟢 **proven offline** |
 | the host is never imported, never called | 🟢 **proven** — syntax-tree test |
 | no usage or latency is invented | 🟢 **proven offline** |
-| any of this holds against the real service | 🔴 **unproven** — no call ever made (`LIMITATIONS.md` §1) |
+| any of this holds against the real service | one live control, no general inference (`LIMITATIONS.md` §1) |
 | `PARTIAL` is frequent enough to matter in practice | 🔴 **unknown** — the schema proves the case, not its rate |
 | disagreement between verdict and measurement is *informative* | ⚠ **unproven**, and the analogous hypothesis failed once |
