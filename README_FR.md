@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 23 connecteurs ou essayez un exemple hors ligne.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 24 connecteurs ou essayez un exemple hors ligne.
 
 [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -30,6 +30,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 
 | Guide | Installation | Maturité | Preuve |
 | --- | --- | --- | --- |
+| [Chemprop](integrations/chemprop/README_FR.md) | Dépôt | expérimental | **E1** |
 | [Cloudflare One](integrations/cloudflare-one/README_FR.md) | Dépôt | expérimental | **E1** |
 | [CrewAI](integrations/crewai/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Dify](integrations/dify/README_FR.md) | Dépôt | expérimental | **E2** |

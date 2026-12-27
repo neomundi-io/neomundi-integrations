@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 23,
+    "active": 24,
     "archived": 0,
     "evidence_e2_or_better": 18,
     "published": 9,
-    "quickstart_without_key": 22,
-    "total_qualified_compatibilities": 29,
-    "autonomous_connectors": 23,
+    "quickstart_without_key": 23,
+    "total_qualified_compatibilities": 30,
+    "autonomous_connectors": 24,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -40,10 +40,139 @@
       "nemo-guardrails"
     ],
     "Molecular AI": [
+      "chemprop",
       "reinvent4"
     ]
   },
   "integrations": [
+    {
+      "slug": "chemprop",
+      "name": "Chemprop",
+      "category": "Molecular AI",
+      "technology": {
+        "name": "Chemprop",
+        "homepage": "https://github.com/chemprop/chemprop",
+        "what_it_is": "A message-passing neural network for molecular property prediction, from the Chemprop consortium. MIT, Python >=3.11 <3.15, five CLI modes (train, predict, convert, fingerprint, hpopt). A training run writes its resolved configuration, the exact indices of its train/validation/test split, per-epoch metrics and a model checkpoint into a --save-dir. 🟢 It records both seeds and the split indices themselves, which is better than most of this field. 🔴 It records neither its own version nor any fingerprint of the data it trained on."
+      },
+      "package": {
+        "name": "chemprop-neomundi",
+        "import_name": "chemprop_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/chemprop-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 18,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0,
+        "proof": null,
+        "reason": "Eighteen offline tests over a real run's artefacts, no key and no socket, with Chemprop absent. Nothing is submitted to the NeoMundi API and nothing will be: a Chemprop artefact carries no textual generation, and the applicability of NeoMundi's behavioural signals to molecular output was measured and refuted by the REINVENT 4 study of 2026-12-26. E2 would require a different question, not a different implementation. See LIMITATIONS.md §1."
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "chemprop",
+          "min": "2.3.1",
+          "max": "<3",
+          "verified": "2.3.1 (one real training run, Ubuntu, CPU)"
+        },
+        "neomundi_sdk": {
+          "min": "none -- this connector submits nothing",
+          "verified": "none"
+        },
+        "measurement_version_verified": "none -- nothing is measured"
+      },
+      "value": {
+        "host_keeps": "Chemprop keeps the model, the training, the predictions and the artefacts themselves. This connector runs after the process has exited, reads files, and does not require Chemprop to be installed; a test reads the syntax tree to establish that the only import of it is the optional version lookup.",
+        "neomundi_adds": "An answer to \"is this result reproducible?\", with a reason. Chemprop records 40+ resolved parameters, both seeds, and the exact row indices of each partition -- then records neither its own version nor any fingerprint of the data, which annuls the indices, since they only mean something against the same row order of the same file. This connector computes the two missing fields rather than copying them: the SHA-256 of the declared data file while it is still reachable, and the installed version. It fingerprints every artefact it reads, verifies that the partitions are actually disjoint instead of trusting them, and returns `gaps` -- the named list of what the run does not record about itself.",
+        "complements_not_replaces": [
+          "Chemprop's own artefacts, metrics and checkpoints",
+          "MLflow, Weights & Biases (experiment tracking, if you already run one)",
+          "REINVENT 4 (generative design; a different question entirely)"
+        ],
+        "typical_use": [
+          "Answer, for a given run directory, whether the result can be reproduced and what is missing if not.",
+          "Fingerprint a training set at the moment a run is archived, while the file is still beside it.",
+          "Verify that a split really is disjoint, which nobody checks until a result is disputed."
+        ]
+      },
+      "entrypoint": {
+        "kind": "artefact_reader",
+        "symbol": "chemprop_neomundi.read_run",
+        "snippet": "run = read_run(\"run01\")\nprint(run.seeds, run.splits[0].sizes)\nprint(run.is_reproducible, run.gaps)\n"
+      },
+      "refusals": [
+        "The declared data file cannot be found, so no fingerprint is invented and the reason is recorded in DataReference.unreachable_because.",
+        "Chemprop is not installed, so the version is None and `version_absent_from_artefacts` stays in `gaps` -- the absence is never filled from somewhere else.",
+        "An artefact is missing, so it is simply absent: a run interrupted after its configuration was written is still worth what it holds.",
+        "Predicted property values are never read -- row count and column names only. Reading them would be reading a scientific result.",
+        "Nothing is submitted to the NeoMundi API, because nothing in these artefacts is measurable; see evidence.reason."
+      ],
+      "billing": {
+        "metered": false,
+        "note": "🔴 This connector submits nothing and therefore bills nothing, ever. It opens no socket and needs no API key. Total billed to date: 0.00 CHF, and that figure is structural rather than incidental -- see evidence.reason and LIMITATIONS.md §1."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-27",
+        "connect": {
+          "text": "Any finished Chemprop training run, through the --save-dir it already wrote -- no re-training, no configuration change, and Chemprop need not be installed.",
+          "text_fr": "Tout entraînement Chemprop terminé, par le --save-dir qu'il a déjà écrit — sans réentraîner, sans rien reconfigurer, et sans que Chemprop soit installé.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Everything. This connector has no API key, no socket and no paid path at all -- the quickstart reads a real run's artefacts and prints the verdict.",
+          "text_fr": "Tout. Ce connecteur n'a ni clé d'API, ni socket, ni chemin payant — le démarrage rapide lit les artefacts d'un run réel et affiche le verdict.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "Both seeds, the exact split indices and whether they are disjoint, the final metrics, a SHA-256 per artefact -- and `gaps`, the named list of what the run does not record about itself.",
+          "text_fr": "Les deux graines, les indices exacts de partition et s'ils sont disjoints, les métriques finales, un SHA-256 par artefact — et `gaps`, la liste nommée de ce que le run ne consigne pas sur lui-même.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "An answer to \"can this result be reproduced?\" with a reason, instead of a directory of files that looks complete.",
+          "text_fr": "Une réponse à « ce résultat est-il reproductible ? » avec sa raison, au lieu d'un répertoire de fichiers qui a l'air complet.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "Nothing. There is no textual generation in a Chemprop artefact to measure, and the applicability of NeoMundi's signals to molecular output was measured and refuted on 2026-12-26.",
+          "text_fr": "Rien. Un artefact Chemprop ne contient aucune génération textuelle à mesurer, et l'applicabilité des signaux NeoMundi aux sorties moléculaires a été mesurée et réfutée le 2026-12-26.",
+          "qualification": "proven"
+        },
+        "quickstart": {
+          "path": "examples/01_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
+        "fixture_provenance": "tests/fixtures/README.md"
+      },
+      "delivered": "2026-12-27",
+      "last_verified": "2026-12-27",
+      "directory": "integrations/chemprop",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/chemprop'"
+    },
     {
       "slug": "cloudflare-one",
       "name": "Cloudflare One",
