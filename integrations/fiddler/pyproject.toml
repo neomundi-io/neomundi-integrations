@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fiddler-neomundi"
+version = "0.1.0"
+description = "Read the spans a Fiddler application already stores, measure them with the NeoMundi API, and write the result back as Fiddler scores"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Sebastien FAVRE", email = "sebastien@neomundi.org" }]
+requires-python = ">=3.11"
+keywords = [
+    "fiddler",
+    "observability",
+    "agentic",
+    "genai",
+    "neomundi",
+    "ai-governance",
+    "llm-measurement",
+    "opentelemetry",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Monitoring",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+
+# Two dependencies, and deliberately NOT `fiddler-client`.
+#
+# 🔴 This connector speaks two REST endpoints -- `POST /v3/spans/query` and
+# `POST /v3/scores/bulk`. Fiddler's own Python client is a large surface
+# aimed at models, baselines, alerts and evaluators, and none of that is
+# used here. Pulling it in would add a vendor dependency, its transitive
+# tree and its release cadence to a package that needs an HTTP client and a
+# JSON body. `httpx` is already the NeoMundi SDK's transport, so the
+# connector adds no HTTP stack that is not there already, and the injectable
+# `transport=` is what lets the whole suite run with no socket.
+#
+# The cost of that choice is stated in LIMITATIONS.md: a breaking change to
+# the v3 contract reaches us as a failing request, not as a dependency
+# resolver conflict.
+dependencies = [
+    "httpx>=0.27,<1.0",
+    "neomundi>=2.1.0,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+notebook = [
+    "nbformat>=5.9",
+    "nbclient>=0.9",
+    "ipykernel>=6.29",
+]
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/fiddler"
+Repository = "https://github.com/neomundi-io/neomundi-integrations"
+Documentation = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/fiddler#readme"
+Changelog = "https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/fiddler/CHANGELOG.md"
+Issues = "https://github.com/neomundi-io/neomundi-integrations/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fiddler_neomundi = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

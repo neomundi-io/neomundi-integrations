@@ -140,13 +140,19 @@ value:
         OTLP/HTTP receiver, never against a real Fiddler tenant. Fiddler's
         required fiddler.span.type attribute is not set by the
         instrumentation itself -- the recipe shows the gap, then closes it
-        with a ten-line application-side SpanProcessor.
+        with a ten-line application-side SpanProcessor. The OPPOSITE
+        direction -- reading Fiddler's stored spans back out over
+        POST /v3/spans/query and measuring them -- is a separate connector,
+        integrations/fiddler, and needs no instrumentation at all.
       limits_fr: >-
         E1 hors ligne uniquement : les deux configurations tournent contre
         un récepteur OTLP/HTTP local, jamais contre un tenant Fiddler réel.
         L'attribut fiddler.span.type exigé par Fiddler n'est pas posé par
         l'instrumentation elle-même -- la recette montre l'écart, puis le
-        referme avec un SpanProcessor applicatif de dix lignes.
+        referme avec un SpanProcessor applicatif de dix lignes. Le sens
+        INVERSE -- relire les portées stockées par Fiddler via
+        POST /v3/spans/query et les mesurer -- est un connecteur distinct,
+        integrations/fiddler, et n'exige aucune instrumentation.
     - slug: validmind
       name: ValidMind
       category: AI model risk management / model validation
