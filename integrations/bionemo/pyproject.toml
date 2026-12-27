@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bionemo-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi provenance reader for NVIDIA BioNeMo's published resource registry: reports, per artefact, whether its integrity can be verified and whether it is reachable outside NVIDIA."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+# 🔴 `bionemo-core` is deliberately NOT a required dependency. It pulls
+# `torch>=2.2.1` and `ngcsdk`, and the registries it publishes are plain
+# YAML that needs neither. It is consulted lazily and optionally for one
+# thing: the installed version, which no registry file records.
+[project.optional-dependencies]
+host = [
+    "bionemo-core>=2.4.5,<3",
+]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bionemo_neomundi"]

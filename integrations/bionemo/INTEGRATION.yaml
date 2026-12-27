@@ -1,0 +1,217 @@
+# The single source of truth for this integration.
+#
+# Third connector of the Molecular AI category. Audited before being
+# built: neomundi-technical-architecture/architecture/
+# VERTICALES_CYBER_MOLECULAIRE_AUDIT_2026-12-27.md
+
+slug: bionemo
+name: NVIDIA BioNeMo
+
+# The domain is closed in tools/registry.py: a name outside it fails the
+# build.
+category: Molecular AI
+
+technology:
+  name: NVIDIA BioNeMo
+  homepage: https://github.com/NVIDIA/bionemo-framework
+  what_it_is: >-
+    NVIDIA's framework for biomolecular AI -- ESM-2, Geneformer, Evo2 and
+    single-cell models. Apache-2.0 for the packages; model weights are
+    under NGC terms. 🟢 `bionemo-core` ships a genuinely good provenance
+    record: six YAML registries declaring, per artefact, a unique tag, an
+    NGC coordinate, a canonical location, a SHA-256 checksum, an owner
+    and a description. This connector reads those registries and nothing
+    else -- no model is downloaded and no inference is run.
+
+package:
+  name: bionemo-neomundi
+  import_name: bionemo_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/bionemo-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-27: 18 offline tests over the REAL registries
+  # `bionemo-core` 2.4.5 publishes, read out of the PyPI wheel the same
+  # day. No key, no socket, no cost, NO NGC ACCOUNT, and BioNeMo not
+  # installed -- a test reads the syntax tree to establish that nothing
+  # from `bionemo`, `torch` or `ngcsdk` is imported.
+  #
+  # 🔴 E2 IS NOT REACHABLE THROUGH THIS DESIGN, and that is a conclusion
+  # rather than a gap. Two independent reasons, either sufficient:
+  #
+  # 1. There is nothing textual to measure. A NeoMundi observation
+  #    measures the behaviour of a generation; a resource registry holds
+  #    tags, URLs, checksums and descriptions.
+  # 2. The applicability was MEASURED AND REFUTED, not assumed. The
+  #    REINVENT 4 study of 2026-12-26 established that NeoMundi's
+  #    behavioural signals do not separate real molecules (median
+  #    coherence 0.4343) from character-shuffled nonsense (0.4270).
+  #
+  # ⚠ Submitting observations without an llm_response would produce
+  # records whose measurement.status is `not_attempted` -- enough to make
+  # the conformance check print "E2", and worth nothing.
+  level: e1
+  offline_tests: 18
+  real_observations: 0
+  observations_verified_persisted: 0
+  cost_chf: 0.0
+  proof: null
+  reason: >-
+    Eighteen offline tests over the six registries bionemo-core 2.4.5
+    actually publishes, 31 resources, with no NGC account and BioNeMo
+    absent. Nothing is submitted to the NeoMundi API and nothing will be:
+    a registry carries no textual generation, and the applicability of
+    NeoMundi's behavioural signals to molecular output was measured and
+    refuted by the REINVENT 4 study of 2026-12-26. E2 would require a
+    different question, not a different implementation. See
+    LIMITATIONS.md §1.
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: bionemo-core
+    min: "2.4.5"
+    max: "<3"
+    # Read from the PyPI wheel on 2026-12-27, without installing it: a
+    # wheel is a zip file and the registries are plain YAML. ⚠ Only
+    # bionemo-core was examined; other bionemo-* packages may publish
+    # further registries and were not read.
+    verified: "2.4.5 (wheel read; package never installed)"
+  neomundi_sdk:
+    # 🔴 This connector never calls the API, so it depends on no SDK.
+    min: "none -- this connector submits nothing"
+    verified: "none"
+  requires: ["PyYAML >=6.0"]
+  measurement_version_verified: "none -- nothing is measured"
+
+value:
+  host_keeps: >-
+    BioNeMo keeps the models, the framework and the registry itself. This
+    connector reads a published YAML file and imports nothing from
+    `bionemo`, `torch` or `ngcsdk`; a test reads the syntax tree to
+    establish that. No model is downloaded, no inference is run, and
+    there is no write path.
+  neomundi_adds: >-
+    The distinction the registry does not draw. BioNeMo's schema declares
+    `sha256` optional and warns that without it integrity will not be
+    checked, so the expected finding was artefacts with no checksum --
+    and there are none: 31 of 31 carry one, and 31 of 31 carry a
+    description. 🟢 That refutation is itself a contribution: a library
+    whose argument is "evidence is computed, not claimed" must report a
+    third party's discipline as readily as a defect. What survives is
+    different. All 31 name an s3:// URL on NVIDIA-INTERNAL storage as
+    canonical, and ONE -- a 7-billion-parameter Evo2-Mamba model -- has
+    no NGC coordinate at all: documented publicly, checksum present,
+    unobtainable outside NVIDIA. So `integrity_is_verifiable` and
+    `is_reachable_outside_nvidia` are two separate properties here, and
+    `gaps` names which is missing. Verifiable integrity is not
+    reproducible provenance. 🔴 And one deliberate reduction: `owner` is
+    a real person's name and email, and its value is never read.
+  complements_not_replaces:
+    - BioNeMo's own registry, resource loader and model cards
+    - NGC (the catalogue this connector reads coordinates for, never queries)
+    - Chemprop (training-run provenance; a different artefact entirely)
+    - REINVENT 4 (generative design; a different question entirely)
+  typical_use:
+    - Answer, before relying on a published artefact, whether anyone outside
+      the publisher can actually obtain it.
+    - Audit a provenance claim without an NGC account, a GPU or a download.
+    - Separate "the checksum is there" from "the artefact is reachable", which
+      reading the registry naively conflates.
+
+entrypoint:
+  kind: registry_reader
+  symbol: bionemo_neomundi.audit_registries
+  # Reads published YAML. No client, no key, no download, no submission.
+  snippet: |
+    audit = audit_registries("bionemo/core/data/resources")
+    print(audit.summary())
+    print([r.tag for r in audit.unreachable_outside_nvidia])
+
+refusals:
+  - "A resource with no tag is skipped: it cannot be addressed, and inventing\
+    \ one would invent an identity."
+  - "An unparseable registry is named in `audit.unreadable`, never dropped --\
+    \ a registry nobody could read is not a registry with nothing in it."
+  - "No BioNeMo version is invented: no registry file records one, so the\
+    \ caller supplies it or it stays None."
+  - "The `owner` field is never read, only its presence. It holds a real\
+    \ person's name and email, and the fixtures in this repository are\
+    \ redacted accordingly."
+  - "No checksum is verified and no NGC coordinate is resolved: nothing is\
+    \ downloaded and nothing is fetched. Presence is reported, never\
+    \ correctness."
+  - "Nothing is submitted to the NeoMundi API, because nothing in a registry\
+    \ is measurable; see evidence.reason."
+
+billing:
+  metered: false
+  note: >-
+    🔴 This connector submits nothing and therefore bills nothing, ever.
+    It opens no socket, needs no API key and needs no NGC account. Total
+    billed to date: 0.00 CHF, and that figure is structural rather than
+    incidental -- see evidence.reason and LIMITATIONS.md §1.
+
+developer_journey:
+  qualified_on: 2026-12-27
+  connect:
+    text: BioNeMo's published resource registries, read as plain YAML -- no NGC account, no model download, no GPU, and BioNeMo need not be installed.
+    text_fr: Les registres de ressources publiés par BioNeMo, lus comme du YAML — sans compte NGC, sans téléchargement de modèle, sans GPU, et sans que BioNeMo soit installé.
+    qualification: proven
+  without_key:
+    text: Everything. This connector has no API key, no socket and no paid path at all -- the quickstart reads the six real registries and prints the verdict.
+    text_fr: Tout. Ce connecteur n'a ni clé d'API, ni socket, ni chemin payant — le démarrage rapide lit les six registres réels et affiche le verdict.
+    qualification: proven
+  you_will_see:
+    text: Per artefact, whether its integrity is verifiable and whether it is reachable outside NVIDIA -- two separate questions -- plus the named gaps for each.
+    text_fr: Par artefact, si son intégrité est vérifiable et s'il est atteignable hors de NVIDIA — deux questions distinctes — et les manques nommés pour chacun.
+    qualification: proven
+  you_will_get:
+    text: An answer to "can anyone outside the publisher actually obtain this?", which reading the registry naively conflates with "does it have a checksum?".
+    text_fr: Une réponse à « quelqu'un hors de l'éditeur peut-il réellement obtenir ceci ? », que la lecture naïve du registre confond avec « porte-t-il une empreinte ? ».
+    qualification: proven
+  api_unlocks:
+    text: Nothing. A resource registry contains no textual generation to measure, and the applicability of NeoMundi's signals to molecular output was measured and refuted on 2026-12-26.
+    text_fr: Rien. Un registre de ressources ne contient aucune génération textuelle à mesurer, et l'applicabilité des signaux NeoMundi aux sorties moléculaires a été mesurée et réfutée le 2026-12-26.
+    qualification: proven
+  quickstart:
+    path: examples/01_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: proven
+
+# 🔴 Established by reading the PyPI wheel, not the documentation
+# (docs/NATIVE_CAPABILITIES.md). Measured across six registries, 31
+# resources:
+#   - ⚠ the hypothesis was REFUTED: 0 of 31 lack a sha256, 0 of 31 lack a
+#     description, even though the schema declares sha256 optional and
+#     warns that without it integrity is not checked;
+#   - 🔴 all 31 name an s3:// URL on NVIDIA-INTERNAL storage as canonical,
+#     and ONE (`7b-8k:0.1`, evo2_mamba.yaml) has no NGC coordinate at all
+#     -- documented publicly, checksum present, unobtainable outside
+#     NVIDIA;
+#   - 🔴 no registry file records a BioNeMo version;
+#   - ⚠ `owner` is a pydantic.NameEmail: a real person. Seven distinct
+#     people across the 31 entries. Never read, and redacted in the
+#     fixtures.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+  native_capabilities: docs/NATIVE_CAPABILITIES.md
+  fixture_provenance: tests/fixtures/README.md
+
+delivered: "2026-12-27"
+last_verified: "2026-12-27"
