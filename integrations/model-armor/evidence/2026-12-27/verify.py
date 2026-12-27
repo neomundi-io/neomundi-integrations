@@ -1,7 +1,9 @@
 """Offline replay. Run with the pinned connector source on PYTHONPATH."""
+
 import hashlib
 import json
 from pathlib import Path
+
 from model_armor_neomundi import ModelArmorRecorder, read_sanitization_result
 
 root = Path(__file__).resolve().parent
@@ -17,12 +19,17 @@ def load(name):
 
 plan = load("protocol")
 response = load("response")
-verdict = read_sanitization_result(response, text=plan["text"],
-                                    operation=plan["operation"], template=plan["template"])
+verdict = read_sanitization_result(
+    response, text=plan["text"], operation=plan["operation"], template=plan["template"]
+)
 outcome = ModelArmorRecorder(submit=False).record(verdict)
-actual = dict(complete=verdict.is_complete, flagged=verdict.flagged,
-              skipped=list(verdict.skipped_filters), invocation=verdict.invocation_result,
-              submitted=outcome.submitted)
+actual = dict(
+    complete=verdict.is_complete,
+    flagged=verdict.flagged,
+    skipped=list(verdict.skipped_filters),
+    invocation=verdict.invocation_result,
+    submitted=outcome.submitted,
+)
 if actual != record["verdict"] or outcome.submitted:
     raise ValueError("verdict mismatch")
 print(json.dumps(actual))
