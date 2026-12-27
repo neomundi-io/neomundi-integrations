@@ -145,16 +145,31 @@ def test_failed_call_submits_nothing_and_host_keeps_its_exception():
 
 
 def test_submit_false_needs_no_key_and_opens_no_socket():
-    """Criterion 5, and the free dry run: every check still runs."""
+    """Criterion 5, and the free dry run: every check still runs.
+
+    ⚠ **The outcomes are matched by content, not by position.** LiteLLM
+    runs its success hooks on a worker thread, and the order in which two
+    concurrent callbacks land is not something a caller controls. Asserting
+    `outcomes[0]` and `outcomes[1]` asserted an ordering the host does not
+    promise: it passed for weeks and failed on CI on 2026-12-27 (Python
+    3.13 / ubuntu) with the two statuses swapped.
+    """
     logger = NeoMundiLogger(submit=False)
     complete(logger)
     complete(logger, client=openai_provider(usage=None))
     outcomes = wait_for(logger, 2)
-    assert [o.status for o in outcomes] == [
-        NOT_SUBMITTED_LOCAL_ONLY,
-        NOT_SUBMITTED_UNVERIFIED_TOKEN_COUNT,
-    ]
-    assert outcomes[0].token_count == 18 and outcomes[0].latency_ms is not None
+
+    assert sorted(o.status for o in outcomes) == sorted(
+        [NOT_SUBMITTED_LOCAL_ONLY, NOT_SUBMITTED_UNVERIFIED_TOKEN_COUNT]
+    )
+
+    # The measured call, identified by its status rather than its rank.
+    measured = next(o for o in outcomes if o.status == NOT_SUBMITTED_LOCAL_ONLY)
+    assert measured.token_count == 18 and measured.latency_ms is not None
+
+    # And the refused one carries no count, which is the point of the refusal.
+    refused = next(o for o in outcomes if o.status == NOT_SUBMITTED_UNVERIFIED_TOKEN_COUNT)
+    assert refused.token_count is None
 
 
 def test_submit_false_with_a_client_opens_no_socket():
