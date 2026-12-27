@@ -5,7 +5,7 @@
     "active": 27,
     "archived": 0,
     "evidence_e2_or_better": 20,
-    "published": 9,
+    "published": 21,
     "quickstart_without_key": 26,
     "total_qualified_compatibilities": 33,
     "autonomous_connectors": 27,
@@ -61,7 +61,7 @@
         "name": "chemprop-neomundi",
         "import_name": "chemprop_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/chemprop-neomundi/"
       },
       "maturity": "experimental",
@@ -174,7 +174,7 @@
       "last_verified": "2026-12-27",
       "directory": "integrations/chemprop",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/chemprop'"
+      "install": "pip install chemprop-neomundi"
     },
     {
       "slug": "cloudflare-one",
@@ -188,7 +188,7 @@
         "name": "cloudflare-one-neomundi",
         "import_name": "cloudflare_one_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/cloudflare-one-neomundi/"
       },
       "maturity": "experimental",
@@ -289,7 +289,7 @@
       "last_verified": "2026-12-25",
       "directory": "integrations/cloudflare-one",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/cloudflare-one'"
+      "install": "pip install cloudflare-one-neomundi"
     },
     {
       "slug": "crewai",
@@ -699,7 +699,7 @@
         "name": "model-armor-neomundi",
         "import_name": "model_armor_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/model-armor-neomundi/"
       },
       "maturity": "experimental",
@@ -814,7 +814,7 @@
       "last_verified": "2026-12-27",
       "directory": "integrations/model-armor",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/model-armor'"
+      "install": "pip install model-armor-neomundi"
     },
     {
       "slug": "langchain",
@@ -954,8 +954,8 @@
         "name": "langflow-neomundi",
         "import_name": "langflow_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
-        "pypi_url": null
+        "published_on": "pypi",
+        "pypi_url": "https://pypi.org/project/langflow-neomundi/"
       },
       "maturity": "experimental",
       "evidence": {
@@ -1069,7 +1069,7 @@
       "last_verified": "2026-12-11",
       "directory": "integrations/langflow",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/langflow'"
+      "install": "pip install langflow-neomundi"
     },
     {
       "slug": "langfuse",
@@ -1349,7 +1349,7 @@
         "name": "llamaindex-neomundi",
         "import_name": "llamaindex_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/llamaindex-neomundi/"
       },
       "maturity": "experimental",
@@ -1460,7 +1460,7 @@
       "last_verified": "2026-12-11",
       "directory": "integrations/llamaindex",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex'"
+      "install": "pip install llamaindex-neomundi"
     },
     {
       "slug": "agent-framework",
@@ -1613,7 +1613,7 @@
         "name": "azure-content-safety-neomundi",
         "import_name": "azure_content_safety_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/azure-content-safety-neomundi/"
       },
       "maturity": "experimental",
@@ -1729,7 +1729,7 @@
       "last_verified": "2026-12-27",
       "directory": "integrations/azure-content-safety",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/azure-content-safety'"
+      "install": "pip install azure-content-safety-neomundi"
     },
     {
       "slug": "defender-cloud-apps",
@@ -1743,7 +1743,7 @@
         "name": "defender-cloud-apps-neomundi",
         "import_name": "defender_cloud_apps_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/defender-cloud-apps-neomundi/"
       },
       "maturity": "experimental",
@@ -1843,7 +1843,7 @@
       "last_verified": "2026-12-25",
       "directory": "integrations/defender-cloud-apps",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/defender-cloud-apps'"
+      "install": "pip install defender-cloud-apps-neomundi"
     },
     {
       "slug": "mlflow",
@@ -2157,7 +2157,7 @@
         "name": "netskope-neomundi",
         "import_name": "netskope_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/netskope-neomundi/"
       },
       "maturity": "experimental",
@@ -2256,7 +2256,7 @@
       "last_verified": "2026-12-25",
       "directory": "integrations/netskope",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/netskope'"
+      "install": "pip install netskope-neomundi"
     },
     {
       "slug": "bionemo",
@@ -2271,7 +2271,7 @@
         "name": "bionemo-neomundi",
         "import_name": "bionemo_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/bionemo-neomundi/"
       },
       "maturity": "experimental",
@@ -2389,7 +2389,7 @@
       "last_verified": "2026-12-27",
       "directory": "integrations/bionemo",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/bionemo'"
+      "install": "pip install bionemo-neomundi"
     },
     {
       "slug": "garak",
@@ -2801,7 +2801,7 @@
         "name": "opengatellm-neomundi",
         "import_name": "opengatellm_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/opengatellm-neomundi/"
       },
       "maturity": "experimental",
@@ -2916,7 +2916,7 @@
       "last_verified": "2026-12-24",
       "directory": "integrations/opengatellm",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/opengatellm'"
+      "install": "pip install opengatellm-neomundi"
     },
     {
       "slug": "otel",
@@ -3136,7 +3136,7 @@
         "name": "palo-alto-ai-access-neomundi",
         "import_name": "palo_alto_ai_access_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/palo-alto-ai-access-neomundi/"
       },
       "maturity": "experimental",
@@ -3236,7 +3236,7 @@
       "last_verified": "2026-12-25",
       "directory": "integrations/palo-alto-ai-access",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'"
+      "install": "pip install palo-alto-ai-access-neomundi"
     },
     {
       "slug": "reinvent4",
@@ -3384,7 +3384,7 @@
         "name": "squid-neomundi",
         "import_name": "squid_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/squid-neomundi/"
       },
       "maturity": "experimental",
@@ -3485,7 +3485,7 @@
       "last_verified": "2026-12-25",
       "directory": "integrations/squid",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/squid'"
+      "install": "pip install squid-neomundi"
     },
     {
       "slug": "otel-node",

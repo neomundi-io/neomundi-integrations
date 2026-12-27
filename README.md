@@ -30,32 +30,32 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 
 | Guide | Install from | Maturity | Evidence |
 | --- | --- | --- | --- |
-| [Chemprop](integrations/chemprop/README.md) | Repository | experimental | **E1** |
-| [Cloudflare One](integrations/cloudflare-one/README.md) | Repository | experimental | **E1** |
+| [Chemprop](integrations/chemprop/README.md) | [`chemprop-neomundi`](https://pypi.org/project/chemprop-neomundi/) | experimental | **E1** |
+| [Cloudflare One](integrations/cloudflare-one/README.md) | [`cloudflare-one-neomundi`](https://pypi.org/project/cloudflare-one-neomundi/) | experimental | **E1** |
 | [CrewAI](integrations/crewai/README.md) | Repository | experimental | **E2** |
 | [Dify](integrations/dify/README.md) | Repository | experimental | **E2** |
 | [Google ADK](integrations/adk/README.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | beta | **E2** |
-| [Google Cloud Model Armor](integrations/model-armor/README.md) | Repository | experimental | **E2** |
+| [Google Cloud Model Armor](integrations/model-armor/README.md) | [`model-armor-neomundi`](https://pypi.org/project/model-armor-neomundi/) | experimental | **E2** |
 | [LangChain](integrations/langchain/README.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | beta | **E2** |
-| [LangFlow](integrations/langflow/README.md) | Repository | experimental | **E2** |
+| [LangFlow](integrations/langflow/README.md) | [`langflow-neomundi`](https://pypi.org/project/langflow-neomundi/) | experimental | **E2** |
 | [Langfuse](integrations/langfuse/README.md) | [`langfuse-neomundi`](https://pypi.org/project/langfuse-neomundi/) | beta | **E2** |
 | [LiteLLM](integrations/litellm/README.md) | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | beta | **E2** |
-| [LlamaIndex](integrations/llamaindex/README.md) | Repository | experimental | **E2** |
+| [LlamaIndex](integrations/llamaindex/README.md) | [`llamaindex-neomundi`](https://pypi.org/project/llamaindex-neomundi/) | experimental | **E2** |
 | [Microsoft Agent Framework](integrations/agent-framework/README.md) | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | beta | **E2** |
-| [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README.md) | Repository | experimental | **E2** |
-| [Microsoft Defender for Cloud Apps](integrations/defender-cloud-apps/README.md) | Repository | experimental | **E1** |
+| [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README.md) | [`azure-content-safety-neomundi`](https://pypi.org/project/azure-content-safety-neomundi/) | experimental | **E2** |
+| [Microsoft Defender for Cloud Apps](integrations/defender-cloud-apps/README.md) | [`defender-cloud-apps-neomundi`](https://pypi.org/project/defender-cloud-apps-neomundi/) | experimental | **E1** |
 | [MLflow](integrations/mlflow/README.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | beta | **E2** |
 | [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
-| [Netskope](integrations/netskope/README.md) | Repository | experimental | **E1** |
-| [NVIDIA BioNeMo](integrations/bionemo/README.md) | Repository | experimental | **E1** |
+| [Netskope](integrations/netskope/README.md) | [`netskope-neomundi`](https://pypi.org/project/netskope-neomundi/) | experimental | **E1** |
+| [NVIDIA BioNeMo](integrations/bionemo/README.md) | [`bionemo-neomundi`](https://pypi.org/project/bionemo-neomundi/) | experimental | **E1** |
 | [NVIDIA garak](integrations/garak/README.md) | Repository | experimental | **E2** |
 | [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | Repository | experimental | **E2** |
 | [OpenAI Agents SDK](integrations/openai-agents/README.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | beta | **E2** |
-| [OpenGateLLM](integrations/opengatellm/README.md) | Repository | experimental | **E2** |
+| [OpenGateLLM](integrations/opengatellm/README.md) | [`opengatellm-neomundi`](https://pypi.org/project/opengatellm-neomundi/) | experimental | **E2** |
 | [OpenTelemetry](integrations/otel/README.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | beta | **E2** |
-| [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README.md) | Repository | experimental | **E1** |
+| [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README.md) | [`palo-alto-ai-access-neomundi`](https://pypi.org/project/palo-alto-ai-access-neomundi/) | experimental | **E1** |
 | [REINVENT 4](integrations/reinvent4/README.md) | Repository | experimental | **E2** |
-| [Squid](integrations/squid/README.md) | Repository | experimental | **E1** |
+| [Squid](integrations/squid/README.md) | [`squid-neomundi`](https://pypi.org/project/squid-neomundi/) | experimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README.md) | Repository | experimental | **E2** |
 
 ## Compatibilities obtained by reuse — individually visible

@@ -15,7 +15,7 @@
 | --- | --- |
 | 🟢 **Total de compatibilités qualifiées** | 33 |
 | Connecteurs autonomes (paquet dédié) | 27 |
-| Paquets publiés (PyPI / npm) | 9 |
+| Paquets publiés (PyPI / npm) | 21 |
 | Intégrations avec preuve E2+ | 20 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
@@ -215,7 +215,7 @@
 | | |
 | --- | --- |
 | Paquet | `chemprop-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/chemprop'` |
+| Installation | `pip install chemprop-neomundi` |
 | Catégorie | **Molecular AI** |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -268,7 +268,7 @@
 | | |
 | --- | --- |
 | Paquet | `cloudflare-one-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/cloudflare-one'` |
+| Installation | `pip install cloudflare-one-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.12, 3.13 |
@@ -478,7 +478,7 @@
 | | |
 | --- | --- |
 | Paquet | `model-armor-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/model-armor'` |
+| Installation | `pip install model-armor-neomundi` |
 | Catégorie | **AI Cybersecurity** |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -583,7 +583,7 @@
 | | |
 | --- | --- |
 | Paquet | `langflow-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/langflow'` |
+| Installation | `pip install langflow-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.12, 3.13 |
@@ -737,7 +737,7 @@
 | | |
 | --- | --- |
 | Paquet | `llamaindex-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex'` |
+| Installation | `pip install llamaindex-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
@@ -841,7 +841,7 @@
 | | |
 | --- | --- |
 | Paquet | `azure-content-safety-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/azure-content-safety'` |
+| Installation | `pip install azure-content-safety-neomundi` |
 | Catégorie | **AI Cybersecurity** |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -896,7 +896,7 @@
 | | |
 | --- | --- |
 | Paquet | `defender-cloud-apps-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/defender-cloud-apps'` |
+| Installation | `pip install defender-cloud-apps-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.12, 3.13 |
@@ -1052,7 +1052,7 @@
 | | |
 | --- | --- |
 | Paquet | `netskope-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/netskope'` |
+| Installation | `pip install netskope-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.12, 3.13 |
@@ -1103,7 +1103,7 @@
 | | |
 | --- | --- |
 | Paquet | `bionemo-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/bionemo'` |
+| Installation | `pip install bionemo-neomundi` |
 | Catégorie | **Molecular AI** |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -1314,7 +1314,7 @@
 | | |
 | --- | --- |
 | Paquet | `opengatellm-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/opengatellm'` |
+| Installation | `pip install opengatellm-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.12, 3.13 |
@@ -1416,7 +1416,7 @@
 | | |
 | --- | --- |
 | Paquet | `palo-alto-ai-access-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/palo-alto-ai-access'` |
+| Installation | `pip install palo-alto-ai-access-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.12, 3.13 |
@@ -1520,7 +1520,7 @@
 | | |
 | --- | --- |
 | Paquet | `squid-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/squid'` |
+| Installation | `pip install squid-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
 | Python | 3.12, 3.13 |

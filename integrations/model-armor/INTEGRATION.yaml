@@ -29,7 +29,7 @@ package:
   name: model-armor-neomundi
   import_name: model_armor_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/model-armor-neomundi/
 
 # Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.

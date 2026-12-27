@@ -23,7 +23,7 @@ package:
   name: cloudflare-one-neomundi
   import_name: cloudflare_one_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/cloudflare-one-neomundi/
 
 # Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.

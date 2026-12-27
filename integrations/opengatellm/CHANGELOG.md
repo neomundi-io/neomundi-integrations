@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (continued, 2026-12-24 evening — deep qualification + experimentation)
+Published [opengatellm-neomundi 0.1.0](https://pypi.org/project/opengatellm-neomundi/0.1.0/) on 2026-12-27.
+
+## Development notes (2026-12-24 evening — deep qualification + experimentation)
 
 - **Deep qualification, real measurements** (`docs/QUALIFICATION_PLAN.md`
   fully filled in): real concurrent load test (20 req × concurrency 5)
@@ -25,7 +27,7 @@
 - `LIMITATIONS.md` §8 (cross-instance duplicate prevention) added;
   `ARCHITECTURE_DECISION.md` §11-§12 added.
 
-## Unreleased (continued, 2026-12-24 afternoon)
+## Development notes (2026-12-24 afternoon)
 
 - **Independent readback closed.** `GET /v1/govern/{request_id}`
   (undocumented in the SDK) independently re-fetches a stored
@@ -49,7 +51,7 @@
   incl. VAT**, from OVHcloud's own public catalog price for `c3-8`
   (€0.0913/h excl. tax), not a guess.
 
-## Unreleased
+## Initial development
 
 - Repository created. Scaffolded from `neomundi-integrations/templates/integration/`,
   following that catalogue's conventions. No code yet — design only.
