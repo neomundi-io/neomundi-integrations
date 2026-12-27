@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 29 |
 | Connecteurs autonomes (paquet dédié) | 23 |
 | Paquets publiés (PyPI / npm) | 9 |
-| Intégrations avec preuve E2+ | 17 connecteur(s) + 1 compatibilité(s) |
+| Intégrations avec preuve E2+ | 18 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -1354,14 +1354,14 @@
 | Paquet | `otel-node-neomundi` 0.1.0 |
 | Installation | `git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/otel-node && npm install && npm run build && npm pack` |
 | Maturité | experimental |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Node | 22, 24 |
 | Plateformes | linux, macos, windows |
 | Cible vérifiée | `ai` 7.1.18 (bornes 7.1.18 → <8.0) |
 | SDK NeoMundi | ≥ none -- the /v1/govern wire contract, taken field for field from n8n-nodes-neomundi, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
-| `measurement_version` vérifiée | **none yet (E1)** |
+| `measurement_version` vérifiée | **3.8.0** |
 | Tests hors ligne | 8 |
-| Observations réelles | 0, dont 0 relues persistées |
+| Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
 | Livrée | None · dernière vérification 2026-12-25 |
 

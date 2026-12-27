@@ -11,8 +11,13 @@ C'est le portage Node de [`otel-neomundi`](../otel/) (Python) : même
 vocabulaire de refus, même échantillonnage déterministe, même contrat
 `/v1/govern`.
 
-> **Niveau de preuve E1** — épreuves hors ligne vertes sous Linux, macOS et
-> Windows. Rien n'a encore été soumis à la production depuis ce paquet.
+> **Niveau de preuve E2** — 3 observations réelles soumises le 2026-12-26,
+> **3/3 relues persistées** sous `measurement_version` 3.8.0, 0,09 CHF. Trois
+> appels `generateText()` réels contre un Ollama local, tracés par
+> `@ai-sdk/otel` et mesurés par **le processeur compilé de ce paquet** — et
+> non par le SDK Python, ce qui aurait prouvé autre chose. Preuve :
+> [`evidence/e2_qualification_20261226T230047Z.json`](evidence/e2_qualification_20261226T230047Z.json).
+> Plus 8 épreuves hors ligne, vertes sous Linux, macOS et Windows.
 > **Non publié sur npm** : il se construit depuis les sources.
 
 ## Cinq minutes, sans clé, sans coût

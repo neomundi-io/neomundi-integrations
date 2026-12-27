@@ -35,12 +35,20 @@ maturity: experimental
 evidence:
   # E0 nothing yet, E1 offline tests, E2 + real execution against
   # production, E3 + independently reproduced.
-  level: e1
+  #
+  # e2 reached 2026-12-26 and NOT DECLARED HERE until 2026-12-27. The probe
+  # ran, the proof was committed, and this manifest was left saying e1 with
+  # `proof: null` -- so the catalogue understated its own evidence for a day.
+  # The error ran in the safe direction, which is why nothing caught it:
+  # `check_conformance.py` verifies that a CLAIMED level is backed by a
+  # proof file, never that an EXISTING proof file is claimed. Under-claiming
+  # is invisible to it by construction.
+  level: e2
   offline_tests: 8
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
-  proof: null
+  real_observations: 3
+  observations_verified_persisted: 3
+  cost_chf: 0.09
+  proof: evidence/e2_qualification_20261226T230047Z.json
   reason: >-
     Eight offline tests, no key and no socket, each driving a REAL Vercel AI
     SDK `generateText()` call through `@ai-sdk/otel`'s own instrumentation,
@@ -50,8 +58,14 @@ evidence:
     against a stubbed /v1/govern with the request body asserted; four
     distinct API failures (network, HTTP 500, HTTP 401, non-JSON 2xx) that
     never reach the host and never leak the key; and sampleRate 0 opening
-    no socket. The runnable example runs as part of `npm test`. No
-    observation has been submitted to production yet: that is E2.
+    no socket. The runnable example runs as part of `npm test`.
+
+    And then E2, on 2026-12-26: three REAL `generateText()` calls against a
+    local Ollama (`llama3.2:3b`), traced by `@ai-sdk/otel` and measured by
+    the compiled `NeoMundiSpanProcessor` from this package -- not by the
+    Python SDK, which would have proven the wrong thing. Token counts taken
+    from what the provider published (37, 82, 36), 3/3 re-read as persisted
+    under `measurement_version` 3.8.0, 0.09 CHF. Node v24.22.1, `ai` 7.1.20.
 
 compatibility:
   # The CI matrix runs the last entry on linux, macos and windows.
@@ -68,7 +82,7 @@ compatibility:
     min: "none -- the /v1/govern wire contract, taken field for field from n8n-nodes-neomundi"
     verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
   requires: ["@opentelemetry/api >=1.9.0", "@opentelemetry/sdk-trace-base >=1.26.0"]
-  measurement_version_verified: "none yet (E1)"
+  measurement_version_verified: "3.8.0"
 
 value:
   host_keeps: >-

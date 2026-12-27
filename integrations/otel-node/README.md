@@ -10,8 +10,13 @@ OpenTelemetry GenAI spans this processor reads — no adapter code.
 This is the Node port of [`otel-neomundi`](../otel/) (Python): same refusal
 vocabulary, same deterministic sampling, same `/v1/govern` wire contract.
 
-> **Evidence level E1** — offline tests green on Linux, macOS and Windows.
-> Nothing has been submitted to production from this package yet.
+> **Evidence level E2** — 3 real observations submitted on 2026-12-26, **3/3
+> re-read as persisted** under `measurement_version` 3.8.0, 0.09 CHF. Three
+> real `generateText()` calls against a local Ollama, traced by `@ai-sdk/otel`
+> and measured by **this package's compiled processor** — not by the Python
+> SDK, which would have proven the wrong thing. Proof:
+> [`evidence/e2_qualification_20261226T230047Z.json`](evidence/e2_qualification_20261226T230047Z.json).
+> Plus 8 offline tests, green on Linux, macOS and Windows.
 > **Not published on npm**: build it from source.
 
 ## Five minutes, no key, no cost
