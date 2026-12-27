@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 25 connecteurs ou essayez un exemple hors ligne.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 26 connecteurs ou essayez un exemple hors ligne.
 
 [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -41,6 +41,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [LiteLLM](integrations/litellm/README_FR.md) | [`litellm-neomundi`](https://pypi.org/project/litellm-neomundi/) | bêta | **E2** |
 | [LlamaIndex](integrations/llamaindex/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Microsoft Agent Framework](integrations/agent-framework/README_FR.md) | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | bêta | **E2** |
+| [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README_FR.md) | Dépôt | expérimental | **E1** |
 | [Microsoft Defender for Cloud Apps](integrations/defender-cloud-apps/README_FR.md) | Dépôt | expérimental | **E1** |
 | [MLflow](integrations/mlflow/README_FR.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | bêta | **E2** |
 | [n8n](integrations/n8n/README_FR.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | expérimental | **E2** |

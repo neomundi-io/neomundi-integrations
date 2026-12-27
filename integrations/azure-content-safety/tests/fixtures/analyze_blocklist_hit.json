@@ -1,0 +1,27 @@
+{
+ "categoriesAnalysis": [
+  {
+   "category": "Hate",
+   "severity": 0
+  },
+  {
+   "category": "SelfHarm",
+   "severity": 0
+  },
+  {
+   "category": "Sexual",
+   "severity": 0
+  },
+  {
+   "category": "Violence",
+   "severity": 0
+  }
+ ],
+ "blocklistsMatch": [
+  {
+   "blocklistName": "internal-terms",
+   "blocklistItemId": "b1",
+   "blocklistItemText": "REDACTED"
+  }
+ ]
+}
