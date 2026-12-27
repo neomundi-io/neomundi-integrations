@@ -16,9 +16,8 @@ package:
   name: langflow-neomundi
   import_name: langflow_neomundi
   version: 0.1.0
-  # Installed from source today; `none` until a real distribution exists.
-  published_on: none
-  pypi_url: null
+  published_on: pypi
+  pypi_url: https://pypi.org/project/langflow-neomundi/
 
 maturity: experimental
 

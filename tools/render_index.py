@@ -435,8 +435,9 @@ def _showcase(active: list[Integration]) -> Integration:
     put the one unpublished, E1 integration in front of every reader --
     with a `pip install git+https://...` line as the first thing a developer
     sees on the library's acquisition page. Rank by what a newcomer needs:
-    installable from PyPI first, then the strongest computed evidence, then
-    the most advanced lifecycle, then the name so the choice is stable.
+    published packages first, then the strongest computed evidence, then
+    the most advanced lifecycle. On ties, keep the runnable n8n walkthrough
+    ahead of fragments that assume a host response, then sort by name.
     """
     return min(
         active,
@@ -444,6 +445,7 @@ def _showcase(active: list[Integration]) -> Integration:
             0 if i.is_published else 1,
             -EVIDENCE_RANK.get(i.evidence_level, 0),
             MATURITY_RANK.get(i.maturity, len(MATURITY_ORDER)),
+            0 if i.slug == "n8n" and i.published_on == "npm" else 1,
             i.name.lower(),
         ),
     )

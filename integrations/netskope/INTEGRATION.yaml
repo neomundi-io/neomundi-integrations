@@ -23,7 +23,7 @@ package:
   name: netskope-neomundi
   import_name: netskope_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/netskope-neomundi/
 
 maturity: experimental

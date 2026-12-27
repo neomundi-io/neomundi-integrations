@@ -135,6 +135,12 @@ address.
 ## Installing
 
 ```bash
+pip install bionemo-neomundi
+```
+
+For a source installation, use this command instead.
+
+```bash
 python -m pip install -e integrations/bionemo
 ```
 

@@ -139,6 +139,12 @@ Each has its own test:
 ## Installing
 
 ```bash
+pip install model-armor-neomundi
+```
+
+For a source installation, use this command instead.
+
+```bash
 python -m pip install -e integrations/model-armor
 ```
 

@@ -126,6 +126,12 @@ Each has its own test:
 ## Installing
 
 ```bash
+pip install azure-content-safety-neomundi
+```
+
+For a source installation, use this command instead.
+
+```bash
 python -m pip install -e integrations/azure-content-safety
 ```
 

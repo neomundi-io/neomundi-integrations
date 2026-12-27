@@ -33,7 +33,11 @@ with the call as RAG context. It reimplements nothing of the SDK.
 
 ## Install
 
-Read it from the repository until the first release lands:
+```bash
+pip install llamaindex-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex"

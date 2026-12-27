@@ -29,8 +29,13 @@ jamais le flux : il revient comme un statut nommé.
 
 ## Installation
 
-Le composant n'est pas encore dans les bundles de LangFlow, ni sur PyPI.
-Aujourd'hui, dans l'environnement où tourne LangFlow :
+Dans l’environnement Python de LangFlow, installez le composant depuis PyPI.
+
+```bash
+pip install langflow-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations#subdirectory=integrations/langflow"

@@ -180,6 +180,12 @@ Each has its own test:
 ## Installing
 
 ```bash
+pip install garak-neomundi
+```
+
+For a source installation, use this command instead.
+
+```bash
 python -m pip install -e integrations/garak
 ```
 

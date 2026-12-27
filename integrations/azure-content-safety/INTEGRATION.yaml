@@ -28,7 +28,7 @@ package:
   name: azure-content-safety-neomundi
   import_name: azure_content_safety_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/azure-content-safety-neomundi/
 
 # Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.

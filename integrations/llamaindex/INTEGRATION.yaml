@@ -16,7 +16,7 @@ package:
   import_name: llamaindex_neomundi
   version: 0.1.0
   # Built and tested, not uploaded: publication is a separate, approved act.
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/llamaindex-neomundi/
 
 maturity: experimental

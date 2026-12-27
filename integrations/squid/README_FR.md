@@ -65,8 +65,13 @@ synthèses par fournisseur `authorized` / `unauthorized`.
 
 ## Installation
 
-À lire depuis le dépôt jusqu'à la première publication (niveau de preuve
-**E1** — voir [État honnête](#état-honnête)) :
+Niveau de preuve **E1** — voir [État honnête](#état-honnête).
+
+```bash
+pip install squid-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/squid"

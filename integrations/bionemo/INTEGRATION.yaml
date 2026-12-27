@@ -27,7 +27,7 @@ package:
   name: bionemo-neomundi
   import_name: bionemo_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/bionemo-neomundi/
 
 # Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.

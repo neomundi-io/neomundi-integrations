@@ -139,6 +139,12 @@ Chacun a son test :
 ## Installation
 
 ```bash
+pip install model-armor-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 python -m pip install -e integrations/model-armor
 ```
 

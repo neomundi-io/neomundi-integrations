@@ -5,7 +5,7 @@ integration in this library.
 
 ## [0.1.0] — 2026-12-26
 
-First version. Not published to PyPI.
+First version.
 
 ### Evidence raised to E2, same day
 

@@ -30,7 +30,13 @@ A reader of one flattened Netskope event export (NDJSON, optionally gzipped) —
 
 ## Install
 
-Read it from the repository until the first release lands (evidence level **E1** — see [Honest status](#honest-status)):
+Evidence level **E1** — see [Honest status](#honest-status).
+
+```bash
+pip install netskope-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/netskope"

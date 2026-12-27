@@ -1,5 +1,7 @@
 # Changelog
 
+Published [squid-neomundi 0.1.0](https://pypi.org/project/squid-neomundi/0.1.0/) on 2026-12-27.
+
 All notable changes to this package are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow SemVer, independent of every other integration in this catalogue

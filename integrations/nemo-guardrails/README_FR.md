@@ -107,7 +107,11 @@ Sans les options, NeMo renvoie une simple chaîne et le connecteur déclare
 
 ## Installation
 
-Pour installer le paquet depuis ce dépôt, exécutez la commande suivante.
+```bash
+pip install nemo-guardrails-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 python -m pip install -e integrations/nemo-guardrails

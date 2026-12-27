@@ -24,7 +24,7 @@ package:
   name: defender-cloud-apps-neomundi
   import_name: defender_cloud_apps_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/defender-cloud-apps-neomundi/
 
 maturity: experimental

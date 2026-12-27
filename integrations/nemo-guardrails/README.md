@@ -106,7 +106,11 @@ Without the options, NeMo returns a plain string and the connector reports
 
 ## Installing
 
-To install from this repository, run the following command.
+```bash
+pip install nemo-guardrails-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 python -m pip install -e integrations/nemo-guardrails
