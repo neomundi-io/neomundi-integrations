@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 30 |
-| Autonomous connectors (dedicated package) | 24 |
+| 🟢 **Total qualified compatibilities** | 31 |
+| Autonomous connectors (dedicated package) | 25 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 18 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -29,7 +29,7 @@
 | Vertical | Connectors | Best evidence level | Which |
 | --- | --- | --- | --- |
 | **AI Cybersecurity** | 2 | E2 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
-| **Molecular AI** | 2 | E2 | [Chemprop](#chemprop), [REINVENT 4](#reinvent-4) |
+| **Molecular AI** | 3 | E2 | [Chemprop](#chemprop), [NVIDIA BioNeMo](#nvidia-bionemo), [REINVENT 4](#reinvent-4) |
 
 ## The first five minutes — what you get, and when a key becomes necessary
 
@@ -54,6 +54,7 @@
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[Netskope](#netskope)** | ⚠ Netskope's own general REST API v2 cloud-app visibility events (`page`/`application`), read from an already-flattened export -- never Netskope's own […] | ⚠ The whole pipeline with no key and no network socket -- 39 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouped by vendor and domain, with real per-event byte volume (`numbytes`/`client_bytes`/`server_bytes`) and distinct user/device […] | ⚠ Per-event byte volume tied to a specific user and device -- the same genuine signal Microsoft Defender for Cloud Apps has, but at event granularity […] | ⚠ Nothing. | ⚠ [no key needed](integrations/netskope/examples/01_scan_sample_log.py) |
+| **[NVIDIA BioNeMo](#nvidia-bionemo)** | 🟢 BioNeMo's published resource registries, read as plain YAML -- no NGC account, no model download, no GPU, and BioNeMo need not be installed. | 🟢 Everything. | 🟢 Per artefact, whether its integrity is verifiable and whether it is reachable outside NVIDIA -- two separate questions -- plus the named gaps for […] | 🟢 An answer to "can anyone outside the publisher actually obtain this?", which reading the registry naively conflates with "does it have a checksum?". | 🟢 Nothing. | 🟢 [no key needed](integrations/bionemo/examples/01_five_minutes_no_key.py) |
 | **[NVIDIA garak](#nvidia-garak)** | 🟢 Any finished garak scan, through the .report.jsonl it already wrote -- no configuration change, no re-run, no participation in the scan. | 🟢 Replay a real captured report with no key, no socket, no target model and without garak installed at all -- it resolves to 126 packages and none is […] | 🟢 Per attempt, what would be handed over -- the probe, its goal, the detector names and scores, the run's provenance and the report's SHA-256 -- plus […] | 🟢 A reading of what your target actually said on every attempt, including the ones the detectors scored as misses, and certainty about what would leave […] | 🟢 The measurement itself on every attempt, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/garak/examples/01_five_minutes_no_key.py) |
 | **[NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails)** | 🟢 Any NeMo Guardrails application, through the GenerationLog a guarded turn already produced -- no configuration change, no participation in the […] | 🟢 Replay three real captured logs with no key, no socket, no model and without NeMo Guardrails installed at all. | 🟢 Per turn, what would be handed over -- the provider's token count, the application call's own latency, the rails activated and their separated token […] | 🟢 The honest cost of your protection beside the thing it protects, and certainty about what would leave your process before any of it does. | 🟢 The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
@@ -64,7 +65,7 @@
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **23 of 24 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **24 of 25 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -969,6 +970,60 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/netskope/README.md) · [Limitations](integrations/netskope/LIMITATIONS.md) · [Value and ROI](integrations/netskope/VALUE.md) · [Notebook](integrations/netskope/notebooks/quickstart.ipynb) · [Examples](integrations/netskope/examples/) · [Changelog](integrations/netskope/CHANGELOG.md)
+
+
+## NVIDIA BioNeMo
+
+> NVIDIA's framework for biomolecular AI -- ESM-2, Geneformer, Evo2 and single-cell models. Apache-2.0 for the packages; model weights are under NGC terms. 🟢 `bionemo-core` ships a genuinely good provenance record: six YAML registries declaring, per artefact, a unique tag, an NGC coordinate, a canonical location, a SHA-256 checksum, an owner and a description. This connector reads those registries and nothing else -- no model is downloaded and no inference is run.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 BioNeMo's published resource registries, read as plain YAML -- no NGC account, no model download, no GPU, and BioNeMo need not be installed. |
+| What you can do with no API key | 🟢 Everything. This connector has no API key, no socket and no paid path at all -- the quickstart reads the six real registries and prints the verdict. |
+| What you will see | 🟢 Per artefact, whether its integrity is verifiable and whether it is reachable outside NVIDIA -- two separate questions -- plus the named gaps for each. |
+| What you will get | 🟢 An answer to "can anyone outside the publisher actually obtain this?", which reading the registry naively conflates with "does it have a checksum?". |
+| What the NeoMundi API unlocks | 🟢 Nothing. A resource registry contains no textual generation to measure, and the applicability of NeoMundi's signals to molecular output was measured and refuted on 2026-12-26. |
+| Quick Start | 🟢 [runs with no key](integrations/bionemo/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-27 |
+
+| | |
+| --- | --- |
+| Package | `bionemo-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/bionemo'` |
+| Category | **Molecular AI** |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `bionemo-core` 2.4.5 (wheel read; package never installed) (bounds 2.4.5 → <3) |
+| NeoMundi SDK | ≥ none -- this connector submits nothing, verified none |
+| `measurement_version` verified | **none -- nothing is measured** |
+| Offline tests | 18 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-27 · last verified 2026-12-27 |
+
+**What the technology keeps.** BioNeMo keeps the models, the framework and the registry itself. This connector reads a published YAML file and imports nothing from `bionemo`, `torch` or `ngcsdk`; a test reads the syntax tree to establish that. No model is downloaded, no inference is run, and there is no write path.
+
+**What NeoMundi adds.** The distinction the registry does not draw. BioNeMo's schema declares `sha256` optional and warns that without it integrity will not be checked, so the expected finding was artefacts with no checksum -- and there are none: 31 of 31 carry one, and 31 of 31 carry a description. 🟢 That refutation is itself a contribution: a library whose argument is "evidence is computed, not claimed" must report a third party's discipline as readily as a defect. What survives is different. All 31 name an s3:// URL on NVIDIA-INTERNAL storage as canonical, and ONE -- a 7-billion-parameter Evo2-Mamba model -- has no NGC coordinate at all: documented publicly, checksum present, unobtainable outside NVIDIA. So `integrity_is_verifiable` and `is_reachable_outside_nvidia` are two separate properties here, and `gaps` names which is missing. Verifiable integrity is not reproducible provenance. 🔴 And one deliberate reduction: `owner` is a real person's name and email, and its value is never read.
+
+**Complements, does not replace:** BioNeMo's own registry, resource loader and model cards, NGC (the catalogue this connector reads coordinates for, never queries), Chemprop (training-run provenance; a different artefact entirely), REINVENT 4 (generative design; a different question entirely).
+
+**What it refuses to do.**
+
+- A resource with no tag is skipped: it cannot be addressed, and inventing one would invent an identity.
+- An unparseable registry is named in `audit.unreadable`, never dropped -- a registry nobody could read is not a registry with nothing in it.
+- No BioNeMo version is invented: no registry file records one, so the caller supplies it or it stays None.
+- The `owner` field is never read, only its presence. It holds a real person's name and email, and the fixtures in this repository are redacted accordingly.
+- No checksum is verified and no NGC coordinate is resolved: nothing is downloaded and nothing is fetched. Presence is reported, never correctness.
+- Nothing is submitted to the NeoMundi API, because nothing in a registry is measurable; see evidence.reason.
+
+🔴 🔴 This connector submits nothing and therefore bills nothing, ever. It opens no socket, needs no API key and needs no NGC account. Total billed to date: 0.00 CHF, and that figure is structural rather than incidental -- see evidence.reason and LIMITATIONS.md §1.
+
+[Guide](integrations/bionemo/README.md) · [Limitations](integrations/bionemo/LIMITATIONS.md) · [Value and ROI](integrations/bionemo/VALUE.md) · [Notebook](integrations/bionemo/notebooks/quickstart.ipynb) · [Examples](integrations/bionemo/examples/) · [Changelog](integrations/bionemo/CHANGELOG.md)
 
 
 ## NVIDIA garak
