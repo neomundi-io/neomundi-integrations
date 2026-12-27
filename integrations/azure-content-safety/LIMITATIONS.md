@@ -5,33 +5,17 @@ this directory, this file is right and the other is a defect.
 
 ---
 
-## 1. 🔴 No call has ever been made to Azure AI Content Safety
+## 1. One live check
 
-The evidence level is **E1**: offline tests only. The contract was established
-from `azure-ai-contentsafety` 1.0.0's own model classes and Microsoft's REST
-reference for API version `2024-09-01` — the best available substitute for a
-real call, and not a real call.
+The [production record](evidence/e2-20261227.json) covers a single French
+answer with four zero severities and a known eight-level scale. It does not
+establish performance on harmful material, missing fields, service errors or
+alternative scales.
 
-What that leaves unknown:
+## 2. Scope
 
-- 🔴 **what `categoriesAnalysis` actually contains after a blocklist halt.**
-  Zeros, or an empty list? The documentation does not say. §3 below is built to
-  handle both and to assume neither, but the question is open;
-- how often `haltOnBlocklistHit` is set in real deployments, and therefore how
-  often §3's hazard bites;
-- real latencies, real error codes, real throttling behaviour on the F0 tier.
-
-**Why not fixed:** reaching E2 needs an Azure subscription and a Cognitive
-Services resource. ⚠ The service itself is **free at our scale** — the F0 tier
-gives 5 000 text records a month with no overage possible — so what is missing
-is an account, not a budget. It is a decision for the owner, recorded in
-`neomundi-technical-architecture/architecture/VERTICALES_CYBER_MOLECULAIRE_AUDIT_2026-12-27.md`.
-
-## 2. 🟢 This connector is E2-capable, and that is worth stating plainly
-
-Content Safety analyses **text** — a real prompt or a real generation. The text
-exists and is measurable. The blocker is access, not design, which is why §1
-names a decision rather than an architecture.
+This E2 qualification verifies submission and readback. The campaign uses a
+separate matched replay and does not submit the same text a second time for billing.
 
 ## 3. ⚠ `zeros_are_trustworthy` is a precaution, not a detection
 

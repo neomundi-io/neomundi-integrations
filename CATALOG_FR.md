@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 33 |
 | Connecteurs autonomes (paquet dédié) | 27 |
 | Paquets publiés (PyPI / npm) | 9 |
-| Intégrations avec preuve E2+ | 19 connecteur(s) + 1 compatibilité(s) |
+| Intégrations avec preuve E2+ | 20 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -844,14 +844,14 @@
 | Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/azure-content-safety'` |
 | Catégorie | **AI Cybersecurity** |
 | Maturité | experimental |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `azure-ai-contentsafety` 1.0.0 (models introspected; no live call) (bornes 1.0.0 → <2) |
+| Cible vérifiée | `azure-ai-contentsafety` 1.0.0 (models introspected; live REST check) (bornes 1.0.0 → <2) |
 | SDK NeoMundi | ≥ 2.3.0, vérifié 2.3.0 |
-| `measurement_version` vérifiée | **none yet (E1)** |
+| `measurement_version` vérifiée | **3.8.0** |
 | Tests hors ligne | 49 |
-| Observations réelles | 0, dont 0 relues persistées |
+| Observations réelles | 1, dont 1 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-27 · dernière vérification 2026-12-27 |
 

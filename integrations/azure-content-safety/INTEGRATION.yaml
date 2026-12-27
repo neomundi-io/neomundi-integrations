@@ -43,35 +43,17 @@ evidence:
   # to establish that this package imports nothing from `azure`, and
   # another makes socket creation itself fail.
   #
-  # 🔴 NO CALL HAS EVER BEEN MADE TO CONTENT SAFETY. The contract was
-  # established from the model classes `azure-ai-contentsafety` 1.0.0
-  # publishes and from Microsoft's REST reference for API 2024-09-01, and
-  # the three fixtures were serialised by that SDK itself -- the best
-  # available substitute for a real call, and not a real call.
-  #
-  # 🟢 This connector is E2-CAPABLE BY DESIGN: Content Safety analyses
-  # text, so there is something measurable. The blocker is access, not
-  # architecture.
-  #
-  # ⚠ And the access is administrative, not financial: the F0 tier gives
-  # 5 000 text records a month with NO OVERAGE POSSIBLE. What is missing
-  # is an Azure subscription -- a contractual engagement, recorded as a
-  # decision in the audit named above.
-  level: e1
+  level: e2
   offline_tests: 49
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
-  proof: null
+  real_observations: 1
+  observations_verified_persisted: 1
+  cost_chf: null
+  proof: evidence/e2-20261227.json
   reason: >-
-    Forty-nine offline tests, no key and no socket, replaying three real
-    AnalyzeTextResult payloads serialised by azure-ai-contentsafety 1.0.0
-    itself. They cover the two behaviours this package exists for: a
-    severity whose scale the response does not carry, and a severity of
-    zero that may mean "never analysed" because haltOnBlocklistHit
-    stopped the analysis and no field reports it. No observation has been
-    submitted to production: that is E2, and it needs an Azure
-    subscription this environment does not have.
+    One real Azure text analysis in France Central on F0 with EightSeverityLevels.
+    One separate production submission and two authenticated reads with matching ID.
+    No individual charge verified for the NeoMundi measurement. The scale comes
+    from the request and zero severity is not a factuality assessment.
 
 compatibility:
   python: ["3.12", "3.13"]
@@ -81,13 +63,12 @@ compatibility:
     min: "1.0.0"
     max: "<2"
     # Contract read from the SDK's model classes and the REST reference on
-    # 2026-12-27, API version 2024-09-01. Not exercised against the
-    # service: see evidence.reason.
-    verified: "1.0.0 (models introspected; no live call)"
+    # 2026-12-27, API version 2024-09-01. REST verified separately.
+    verified: "1.0.0 (models introspected; live REST check)"
   neomundi_sdk:
     min: "2.3.0"
     verified: "2.3.0"
-  measurement_version_verified: "none yet (E1)"
+  measurement_version_verified: "3.8.0"
 
 value:
   host_keeps: >-
