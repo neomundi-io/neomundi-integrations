@@ -48,13 +48,13 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [n8n](integrations/n8n/README_FR.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | expérimental | **E2** |
 | [Netskope](integrations/netskope/README_FR.md) | [`netskope-neomundi`](https://pypi.org/project/netskope-neomundi/) | expérimental | **E1** |
 | [NVIDIA BioNeMo](integrations/bionemo/README_FR.md) | [`bionemo-neomundi`](https://pypi.org/project/bionemo-neomundi/) | expérimental | **E1** |
-| [NVIDIA garak](integrations/garak/README_FR.md) | Dépôt | expérimental | **E2** |
-| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README_FR.md) | Dépôt | expérimental | **E2** |
+| [NVIDIA garak](integrations/garak/README_FR.md) | [`garak-neomundi`](https://pypi.org/project/garak-neomundi/) | expérimental | **E2** |
+| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README_FR.md) | [`nemo-guardrails-neomundi`](https://pypi.org/project/nemo-guardrails-neomundi/) | expérimental | **E2** |
 | [OpenAI Agents SDK](integrations/openai-agents/README_FR.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | bêta | **E2** |
 | [OpenGateLLM](integrations/opengatellm/README_FR.md) | [`opengatellm-neomundi`](https://pypi.org/project/opengatellm-neomundi/) | expérimental | **E2** |
 | [OpenTelemetry](integrations/otel/README_FR.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | bêta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README_FR.md) | [`palo-alto-ai-access-neomundi`](https://pypi.org/project/palo-alto-ai-access-neomundi/) | expérimental | **E1** |
-| [REINVENT 4](integrations/reinvent4/README_FR.md) | Dépôt | expérimental | **E2** |
+| [REINVENT 4](integrations/reinvent4/README_FR.md) | [`reinvent4-neomundi`](https://pypi.org/project/reinvent4-neomundi/) | expérimental | **E2** |
 | [Squid](integrations/squid/README_FR.md) | [`squid-neomundi`](https://pypi.org/project/squid-neomundi/) | expérimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E2** |
 

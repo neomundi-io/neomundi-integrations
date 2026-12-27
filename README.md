@@ -48,13 +48,13 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
 | [Netskope](integrations/netskope/README.md) | [`netskope-neomundi`](https://pypi.org/project/netskope-neomundi/) | experimental | **E1** |
 | [NVIDIA BioNeMo](integrations/bionemo/README.md) | [`bionemo-neomundi`](https://pypi.org/project/bionemo-neomundi/) | experimental | **E1** |
-| [NVIDIA garak](integrations/garak/README.md) | Repository | experimental | **E2** |
-| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | Repository | experimental | **E2** |
+| [NVIDIA garak](integrations/garak/README.md) | [`garak-neomundi`](https://pypi.org/project/garak-neomundi/) | experimental | **E2** |
+| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | [`nemo-guardrails-neomundi`](https://pypi.org/project/nemo-guardrails-neomundi/) | experimental | **E2** |
 | [OpenAI Agents SDK](integrations/openai-agents/README.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | beta | **E2** |
 | [OpenGateLLM](integrations/opengatellm/README.md) | [`opengatellm-neomundi`](https://pypi.org/project/opengatellm-neomundi/) | experimental | **E2** |
 | [OpenTelemetry](integrations/otel/README.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | beta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README.md) | [`palo-alto-ai-access-neomundi`](https://pypi.org/project/palo-alto-ai-access-neomundi/) | experimental | **E1** |
-| [REINVENT 4](integrations/reinvent4/README.md) | Repository | experimental | **E2** |
+| [REINVENT 4](integrations/reinvent4/README.md) | [`reinvent4-neomundi`](https://pypi.org/project/reinvent4-neomundi/) | experimental | **E2** |
 | [Squid](integrations/squid/README.md) | [`squid-neomundi`](https://pypi.org/project/squid-neomundi/) | experimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README.md) | Repository | experimental | **E2** |
 

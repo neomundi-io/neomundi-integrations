@@ -27,7 +27,7 @@ package:
   name: nemo-guardrails-neomundi
   import_name: nemo_guardrails_neomundi
   version: 0.1.0
-  published_on: none
+  published_on: pypi
   pypi_url: https://pypi.org/project/nemo-guardrails-neomundi/
 
 # Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.

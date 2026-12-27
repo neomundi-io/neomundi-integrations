@@ -101,7 +101,11 @@ provenance fields are simply reported as absent, never filled in.
 
 ## Installing
 
-To install from this repository, run the following command.
+```bash
+pip install reinvent4-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 python -m pip install -e integrations/reinvent4

@@ -5,7 +5,7 @@
     "active": 27,
     "archived": 0,
     "evidence_e2_or_better": 20,
-    "published": 21,
+    "published": 24,
     "quickstart_without_key": 26,
     "total_qualified_compatibilities": 33,
     "autonomous_connectors": 27,
@@ -2404,7 +2404,7 @@
         "name": "garak-neomundi",
         "import_name": "garak_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/garak-neomundi/"
       },
       "maturity": "experimental",
@@ -2520,7 +2520,7 @@
       "last_verified": "2026-12-27",
       "directory": "integrations/garak",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/garak'"
+      "install": "pip install garak-neomundi"
     },
     {
       "slug": "nemo-guardrails",
@@ -2535,7 +2535,7 @@
         "name": "nemo-guardrails-neomundi",
         "import_name": "nemo_guardrails_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/nemo-guardrails-neomundi/"
       },
       "maturity": "experimental",
@@ -2654,7 +2654,7 @@
       "last_verified": "2026-12-26",
       "directory": "integrations/nemo-guardrails",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/nemo-guardrails'"
+      "install": "pip install nemo-guardrails-neomundi"
     },
     {
       "slug": "openai-agents",
@@ -3251,7 +3251,7 @@
         "name": "reinvent4-neomundi",
         "import_name": "reinvent4_neomundi",
         "version": "0.1.0",
-        "published_on": "none",
+        "published_on": "pypi",
         "pypi_url": "https://pypi.org/project/reinvent4-neomundi/"
       },
       "maturity": "experimental",
@@ -3370,7 +3370,7 @@
       "last_verified": "2026-12-26",
       "directory": "integrations/reinvent4",
       "archived": false,
-      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'"
+      "install": "pip install reinvent4-neomundi"
     },
     {
       "slug": "squid",

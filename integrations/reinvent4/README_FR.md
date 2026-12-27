@@ -101,7 +101,11 @@ même ; les champs de provenance sont simplement déclarés absents, jamais remp
 
 ## Installation
 
-Pour installer le paquet depuis ce dépôt, exécutez la commande suivante.
+```bash
+pip install reinvent4-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 python -m pip install -e integrations/reinvent4

@@ -15,7 +15,7 @@
 | --- | --- |
 | 🟢 **Total de compatibilités qualifiées** | 33 |
 | Connecteurs autonomes (paquet dédié) | 27 |
-| Paquets publiés (PyPI / npm) | 21 |
+| Paquets publiés (PyPI / npm) | 24 |
 | Intégrations avec preuve E2+ | 20 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
@@ -1157,7 +1157,7 @@
 | | |
 | --- | --- |
 | Paquet | `garak-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/garak'` |
+| Installation | `pip install garak-neomundi` |
 | Catégorie | **AI Cybersecurity** |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -1210,7 +1210,7 @@
 | | |
 | --- | --- |
 | Paquet | `nemo-guardrails-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/nemo-guardrails'` |
+| Installation | `pip install nemo-guardrails-neomundi` |
 | Catégorie | **AI Cybersecurity** |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -1467,7 +1467,7 @@
 | | |
 | --- | --- |
 | Paquet | `reinvent4-neomundi` 0.1.0 |
-| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/reinvent4'` |
+| Installation | `pip install reinvent4-neomundi` |
 | Catégorie | **Molecular AI** |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |

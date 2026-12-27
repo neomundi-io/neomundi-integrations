@@ -5,7 +5,7 @@ integration in this library.
 
 ## [0.1.0] — 2026-12-26
 
-First version. Not published to PyPI. First connector of the
+First version. First connector of the
 **Molecular AI** category.
 
 ### Evidence raised to E2, same day
