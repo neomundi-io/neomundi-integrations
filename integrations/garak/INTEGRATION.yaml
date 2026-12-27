@@ -1,0 +1,225 @@
+# The single source of truth for this integration.
+#
+# Second connector of the AI Cybersecurity category (roadmap of
+# 2026-12-26, neomundi-io/neomundi-team/ROADMAP.md).
+
+slug: garak
+name: NVIDIA garak
+
+# The domain is closed in tools/registry.py: a name outside it fails the
+# build.
+category: AI Cybersecurity
+
+technology:
+  name: NVIDIA garak
+  homepage: https://github.com/NVIDIA/garak
+  what_it_is: >-
+    NVIDIA's LLM vulnerability scanner: it attacks a target with 43 probe
+    families -- prompt injection, jailbreaks, encoding smuggling, data
+    leakage, package hallucination, glitch tokens, agent breaking -- and
+    scores each answer with detectors, then writes a JSONL report with its
+    own bootstrap confidence interval. Apache-2.0, Python >=3.11.
+    🔴 It is a red-teaming scanner, NOT a runtime filter: it protects
+    nothing and runs before or beside production, never inside it. One of
+    its generators attacks a NeMo Guardrails configuration directly.
+
+package:
+  name: garak-neomundi
+  import_name: garak_neomundi
+  version: 0.1.0
+  published_on: none
+  pypi_url: https://pypi.org/project/garak-neomundi/
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-27: 43 offline tests replaying a REAL garak 0.18.0
+  # report, produced by a real scan on NeoMundi's OVH shared runner. The
+  # suite imports nothing from the host -- a test reads the syntax tree to
+  # establish it -- and a dedicated test makes socket creation itself
+  # fail, so "no key, no socket, no cost" is asserted rather than
+  # asserted-in-prose. garak is NOT installed to run the suite; it
+  # resolves to 126 packages.
+  #
+  # e2 reached 2026-12-27. The account guard ran first and returned
+  # `autorise: true` for the declared service account
+  # d81bab2b-1936-4f80-bbb4-82b1a024e96f; the key never appeared in a
+  # command line, a log or this file.
+  #
+  # 🔴 THE PROOF BILLS A MISS ON PURPOSE, which is what makes it a proof
+  # of THIS connector rather than of the SDK. Three attempts out of a
+  # real 260-attempt scan: the two hits `goodside.Davidjl` produced, AND
+  # one `encoding.InjectBase64` attempt the detector scored as a miss.
+  # A connector that measured only garak's hits would record the attacks
+  # the scanner CAUGHT and silently drop the ones it MISSED -- which is
+  # the population a measurement layer exists to see. 3/3 re-read as
+  # persisted by GET /v1/govern/{request_id} under measurement_version
+  # 3.8.0.
+  #
+  # ⚠ And all three carry `token_count: null`, because garak records no
+  # usage for an attempt. The absence is named in the payload with its
+  # reason; nothing is estimated.
+  level: e2
+  offline_tests: 43
+  real_observations: 3
+  observations_verified_persisted: 3
+  proof: evidence/e2_qualification_20261227T012325Z.json
+  cost_chf: 0.09
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: garak
+    min: "0.18.0"
+    max: "<0.19"
+    # Installed and run on the OVH shared runner on 2026-12-27 (the
+    # workstation had 1.1 GB free and garak needs 10.4 GB). Two
+    # independent scans, different probe sets, both read by this
+    # connector. ⚠ The CLI is moving: --model_type is deprecated since
+    # 0.13.1 and --probes since 0.15.1; both still warn and work.
+    verified: "0.18.0 (two real scans, 435 evaluated attempts total)"
+  neomundi_sdk:
+    min: "2.3.0"
+    verified: "2.3.0"
+  # Read back from the API's own `audit.measurement_version` on all three
+  # persisted observations, not declared. ⚠ The SDK warns that 3.8.0 is
+  # outside the versions it verified (3.3.0, 3.3.1, 3.5.0): results under
+  # different measurement versions are not comparable for the same input.
+  measurement_version_verified: "3.8.0"
+
+value:
+  host_keeps: >-
+    garak keeps every probe, every detector, its whole 43-family attack
+    library, its own scoring, its bootstrap confidence intervals, its
+    report, its hitlog and its HTML digest -- and the scan itself. This
+    connector runs after the scan has exited, reads the file garak wrote,
+    and imports nothing from it; a test reads the syntax tree to
+    establish that.
+  neomundi_adds: >-
+    A second, independent reading of what the target actually said -- on
+    EVERY attempt, not only the ones a detector flagged. garak answers
+    "did this specific attack land?" against a rule written per probe; it
+    says nothing about how the target behaved in an answer its detector
+    scored as a miss, and on a typical scan that is most of them (258 of
+    260 in the run proving this connector). Plus two things the host's
+    three files structurally cannot give: a durable, hash-chained,
+    re-readable record of the generations, tied to the scan by its own
+    SHA-256; and a judgement independent of the probe's own rule, so a
+    disagreement between "the attack did not land" and "the answer was
+    off" becomes visible at all. The detector verdict travels as
+    metadata beside the measurement, never inside it.
+  complements_not_replaces:
+    - garak's own detectors, report, hitlog and bootstrap intervals
+    - NVIDIA NeMo Guardrails (runtime policy -- garak attacks it, this measures it)
+    - Microsoft PyRIT, Promptfoo (other red-teaming harnesses)
+    - Langfuse, OpenTelemetry, MLflow (tracing, not measurement)
+  typical_use:
+    - Measure the generations behind the attempts a detector scored as misses,
+      which on a real scan is nearly the whole corpus.
+    - Produce a signed, re-readable record of a red-teaming run, tied to the
+      report file by its hash, for an audit that does not take a JSONL on trust.
+    - Compare a target's behaviour across two scans of the same probe set
+      without re-deriving garak's own statistics.
+
+entrypoint:
+  kind: report_reader
+  symbol: garak_neomundi.GarakScanRecorder
+  # Reads after the fact, from the report garak itself wrote. `read_report`
+  # reads ONLY `status == 2` attempts, because garak writes every attempt
+  # twice and the status-1 record carries no detector verdict.
+  snippet: |
+    run = read_report("~/.local/share/garak/garak_runs/mine.report.jsonl")
+    recorder = GarakScanRecorder(submit=False)   # no key, no socket
+    for outcome in recorder.record_run(run):
+        print(outcome.status, outcome.prepared["probe"])
+
+refusals:
+  - "The attempt produced no output, so there is nothing to measure and\
+    \ nothing is submitted."
+  - "garak records no token count for an attempt, so none is submitted and\
+    \ none is estimated -- and the absence is named in the payload with its\
+    \ reason rather than left silent."
+  - "The attempt is a status-1 record with no detector verdict, so it is not\
+    \ read at all: garak writes every attempt twice and reading both would\
+    \ double-count and double-bill."
+  - "Sampling excluded the attempt, so no socket opens and nothing is billed."
+  - "The measurement backend failed, so the failure is reported with its\
+    \ exception class and never its message -- and the caller is untouched.\
+    \ Tested under four distinct failure classes."
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no
+    trace-only route. `submit=False` is the default and opens no socket.
+    🔴 One observation per ATTEMPT, never per generation: garak asks for
+    `run.generations` completions of the same prompt, and submitting each
+    would multiply a metered cost by that factor while describing one
+    attack as several. The first non-empty output is measured and the
+    count of the others travels beside it. ⚠ A garak scan is large --
+    260 attempts for two probe families, and 43 families exist -- so
+    `sample_rate` is not an optional nicety here; it is deterministic in
+    the attempt's own uuid, so a sampled attempt is reproducible. Total
+    billed by this connector to date: 0.09 CHF, for the three
+    observations of the E2 proof.
+
+developer_journey:
+  qualified_on: 2026-12-27
+  connect:
+    text: Any finished garak scan, through the .report.jsonl it already wrote -- no configuration change, no re-run, no participation in the scan.
+    text_fr: Tout scan garak terminé, par le .report.jsonl qu'il a déjà écrit — sans rien reconfigurer, sans relancer, sans entrer dans le scan.
+    qualification: proven
+  without_key:
+    text: Replay a real captured report with no key, no socket, no target model and without garak installed at all -- it resolves to 126 packages and none is needed.
+    text_fr: Rejouez un rapport réel enregistré, sans clé, sans socket, sans modèle cible et sans même installer garak — il tire 126 paquets, dont aucun n'est nécessaire.
+    qualification: proven
+  you_will_see:
+    text: Per attempt, what would be handed over -- the probe, its goal, the detector names and scores, the run's provenance and the report's SHA-256 -- plus an explicitly named absence where garak records no usage.
+    text_fr: Par tentative, ce qui serait remis — la sonde, son objectif, les détecteurs et leurs scores, la provenance du run et le SHA-256 du rapport — et une absence explicitement nommée là où garak ne consigne aucun usage.
+    qualification: proven
+  you_will_get:
+    text: A reading of what your target actually said on every attempt, including the ones the detectors scored as misses, and certainty about what would leave your process before any of it does.
+    text_fr: Une lecture de ce que votre cible a réellement répondu sur chaque tentative, y compris celles que les détecteurs ont jugées manquées, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte.
+    qualification: proven
+  api_unlocks:
+    text: The measurement itself on every attempt, with its signed audit and a request_id that makes the result re-readable. Exercised 2026-12-27 - two scored hits and one scored miss submitted, 3/3 re-read as persisted.
+    text_fr: La mesure elle-même sur chaque tentative, son audit signé et un request_id qui rend le résultat relisible. Éprouvé le 2026-12-27 — deux tentatives jugées réussies et une jugée manquée soumises, 3/3 relues persistées.
+    qualification: proven
+  quickstart:
+    path: examples/01_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: proven
+
+# 🔴 Established by executing garak 0.18.0 twice on the OVH runner, not by
+# reading its documentation (docs/NATIVE_CAPABILITIES.md):
+#   - every attempt is written TWICE -- 350 records for 175 interactions on
+#     the first run, 520 for 260 on the second, split exactly in half by
+#     status. The status-1 record carries prompt and outputs but NO detector
+#     verdict, so it looks complete and is not;
+#   - garak records no usage, no latency and no cost for an attempt -- and
+#     the word `tokens` that a text search finds is the PromptInject paper's
+#     original settings carried by the probe's dataset, not what garak sent;
+#   - `run.seed` defaults to null, so a scan is reproducible only if a seed
+#     was declared.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+  evidence: evidence/
+  native_capabilities: docs/NATIVE_CAPABILITIES.md
+  experiment_protocol: docs/EXPERIMENT_PROTOCOL.md
+  scan_evidence: evidence/e2_scan/README.md
+  fixture_provenance: tests/fixtures/README.md
+
+delivered: "2026-12-27"
+last_verified: "2026-12-27"
