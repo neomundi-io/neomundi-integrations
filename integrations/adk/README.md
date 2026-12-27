@@ -140,8 +140,12 @@ for outcome in processor.outcomes:
 data, so does your telemetry. Decide it on purpose.
 
 ⚠ **The value `true` does NOT work for this.** It resolves to `EVENT_ONLY` --
-content on the log record, **not** on the span. Reported upstream:
+content on the log record, **not** on the span.
+
+Five unrecognized values were reported in
 [google/adk-python#8432](https://github.com/google/adk-python/issues/8432).
+
+[Does an empty trace mean the agent said nothing?](docs/TELEMETRY.md)
 
 ## What it refuses to do
 
