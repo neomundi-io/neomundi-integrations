@@ -8,6 +8,23 @@ integration in this library.
 First version. Not published to PyPI. First connector of the
 **Molecular AI** category.
 
+### Evidence raised to E2, same day
+
+Three real REINVENT runs submitted, **3/3 re-read as persisted** under
+`measurement_version` 3.8.0, 0.09 CHF. Proof:
+`evidence/e2_qualification_20261226T225643Z.json`.
+
+🔴 **Three observations, not 570.** One observation is one RUN. A proof
+that submitted one per molecule would have billed 190x more and
+misdescribed the execution.
+
+🔴 **And `treat_smiles_as_text` stayed `False` in the proof.** The
+applicability study concluded the text signals carry no chemical
+information about SMILES; flipping the flag to obtain richer-looking
+signals would have contradicted the connector's own finding. These
+observations therefore carry provenance, counts, validity, uniqueness and
+NLL statistics, and no semantic signal.
+
 ### Added
 
 - `ReinventRunRecorder` — the attachment point. Reads a finished REINVENT
@@ -54,9 +71,12 @@ First version. Not published to PyPI. First connector of the
 
 ### Known limitations at this version
 
-- Evidence level **E1**: nothing submitted to the hosted API. The campaign
-  was measured by the **local** autonomous engine, which is a different
-  series (`LIMITATIONS.md` §1 and §2).
+- Evidence level **E2** on three runs. It establishes that the path
+  reaches the API and persists; it establishes nothing about the API's
+  semantic signals on molecules, and `docs/APPLICABILITY.md` is why
+  (`LIMITATIONS.md` §1).
+- The 19-run campaign was measured by the **local** engine and is a
+  separate series from the E2 proof (`LIMITATIONS.md` §2).
 - One generator (`Reinvent`) and one run mode (`sampling`) verified;
   the other six generators and three run modes are not
   (`LIMITATIONS.md` §3).

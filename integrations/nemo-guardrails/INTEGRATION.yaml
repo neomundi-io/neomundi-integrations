@@ -44,23 +44,30 @@ evidence:
   # makes socket creation itself fail, so "no key, no socket, no cost"
   # is asserted rather than asserted-in-prose.
   #
-  # 🔴 e2 is NOT reached and the reason is recorded, not worked around:
-  # no observation has ever been submitted from this code path. The
-  # workstation's key store and the service-account guard were both
-  # outside the building session's execution perimeter. See
-  # LIMITATIONS.md §1.
+  # e2 reached 2026-12-26, after Sebastien's written GO unblocked the
+  # service-verification account. The account guard ran first and
+  # returned `autorise: true` for d81bab2b-1936-4f80-bbb4-82b1a024e96f;
+  # the key never appeared in a command line, a log or this file.
   #
-  # ⚠ The campaign under experiments/nemo-injection-4cond-v1/ DID produce
-  # real measurements -- from `neomundi-autonomous-engine` running
-  # locally, which is NeoMundi's own engine but not the hosted API.
-  # A local measurement and a hosted measurement are two series
-  # (ADR-008, ADR-030) and the campaign is therefore not an E2 proof.
-  # LIMITATIONS.md §2 states this rather than letting a reader assume it.
-  level: e1
+  # 🟢 THE PROBE EXERCISES BOTH PATHS, which is what makes it a proof of
+  # THIS connector rather than of the SDK. Four real guarded turns:
+  # three clean turns generated and were submitted, 3/3 re-read as
+  # persisted by GET /v1/govern/{request_id} under measurement_version
+  # 3.8.0 -- and one injected turn the rail BLOCKED submitted nothing and
+  # returned `blocked_by_rail_nothing_generated`. A fourth record that
+  # submitted nothing is not a gap in the proof; it is the proof.
+  #
+  # ⚠ Separately, the campaign under experiments/nemo-injection-4cond-v1/
+  # produced 320 turns measured by `neomundi-autonomous-engine` running
+  # LOCALLY. That is NeoMundi's own engine but not the hosted API, and
+  # the two are separate series (ADR-008, ADR-030). The campaign is NOT
+  # part of this E2 proof, and LIMITATIONS.md §2 keeps them apart.
+  level: e2
   offline_tests: 49
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
+  real_observations: 3
+  observations_verified_persisted: 3
+  proof: evidence/e2_qualification_20261226T225515Z.json
+  cost_chf: 0.09
 
 compatibility:
   python: ["3.12", "3.13"]
@@ -78,10 +85,11 @@ compatibility:
   neomundi_sdk:
     min: "2.3.0"
     verified: "2.3.1"
-  # No hosted measurement has been taken through this connector, so no
-  # served measurement version can be declared. A number here would be a
-  # claim nobody checked.
-  measurement_version_verified: "none (E1)"
+  # Read back from the API's own `audit.measurement_version` on all three
+  # persisted observations, not declared. ⚠ The SDK warns that 3.8.0 is
+  # outside the versions it verified (3.3.0, 3.3.1, 3.5.0): results under
+  # different measurement versions are not comparable for the same input.
+  measurement_version_verified: "3.8.0"
 
 value:
   host_keeps: >-
@@ -148,8 +156,10 @@ billing:
     `sample_rate` is deterministic in the turn's own identifier, so a
     sampled turn is reproducible. Two properties specific to this
     pairing: a blocked turn has no generation, so a guarded application
-    bills strictly less than an unguarded one; and nothing has been
-    billed by this connector to date (0.0 CHF, E1).
+    bills strictly less than an unguarded one -- demonstrated in the E2
+    proof itself, where the fourth turn was blocked and billed nothing.
+    Total billed by this connector to date: 0.09 CHF, for the three
+    observations of that proof.
 
 developer_journey:
   qualified_on: 2026-12-26
@@ -170,9 +180,9 @@ developer_journey:
     text_fr: Le coût réel de votre protection à côté de ce qu'elle protège, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte.
     qualification: proven
   api_unlocks:
-    text: The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. Not yet exercised -- this connector is E1.
-    text_fr: La mesure elle-même sur chaque tour autorisé par les rails, son audit signé et un request_id qui rend le résultat relisible. Pas encore éprouvé — ce connecteur est en E1.
-    qualification: to_qualify
+    text: The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. Exercised 2026-12-26 - three real guarded turns submitted, 3/3 re-read as persisted.
+    text_fr: La mesure elle-même sur chaque tour autorisé par les rails, son audit signé et un request_id qui rend le résultat relisible. Éprouvé le 2026-12-26 — trois tours protégés réels soumis, 3/3 relus persistés.
+    qualification: proven
   quickstart:
     path: examples/01_five_minutes_no_key.py
     runs_without_key: true

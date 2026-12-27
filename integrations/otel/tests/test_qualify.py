@@ -38,7 +38,15 @@ def _harness():
     return module
 
 
-def _ollama_like() -> httpx.Client:
+def _ollama_like() -> httpx.AsyncClient:
+    """A mock OpenAI-compatible provider standing in for Ollama.
+
+    ⚠ **Async, and that is not a style choice.** Pydantic AI's
+    `OpenAIProvider` drives `openai.AsyncOpenAI`, which rejects an
+    `httpx.Client` outright: *"Expected an instance of httpx.AsyncClient"*.
+    `httpx.MockTransport` serves both, so the handler is unchanged.
+    """
+
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content.decode("utf-8"))
         if body.get("stream"):
@@ -48,7 +56,7 @@ def _ollama_like() -> httpx.Client:
             )
         return httpx.Response(200, json=openai_body(REPORTED))
 
-    return httpx.Client(transport=httpx.MockTransport(handler))
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
 
 METADATA = {
@@ -66,41 +74,96 @@ def test_probe_loads_through_the_harness():
 
 
 def test_dry_run_records_and_sends_nothing():
+    """Three agent runs, three records, nothing on the wire."""
     module = _harness().load_probe("otel")
     recorder = Recorder()
     records = module.probe(
         make_client(recorder=recorder), submit=False, metadata=METADATA, http_client=_ollama_like()
     )
     assert recorder.count == 0
-    assert [r["phase"] for r in records] == [
-        "declared 1",
-        "declared 2",
-        "declared 3",
-        "declared 4",
-        "span usage only",
-        "stream without usage",
-    ]
+    assert [r["phase"] for r in records] == ["pydantic-ai-1", "pydantic-ai-2", "pydantic-ai-3"]
     for record in records:
         assert CONTRACT_KEYS <= set(record), record
         assert record["submitted"] is False
-    assert [r["status"] for r in records[:4]] == ["not_submitted_local_only"] * 4
-    assert all(
-        r["token_count"] == 18 and r["token_source"] == "caller_declared" for r in records[:4]
+        assert record["request_id"] is None
+
+
+def test_an_unsubmitted_outcome_is_an_outcome():
+    """🔴 The regression test for the defect that cost a day.
+
+    `Outcome.__bool__` returns `submitted`. So `outcome.status if outcome
+    else "no_outcome"` asks *was it billed?*, not *does it exist?* -- and
+    on 2026-12-26 this probe reported `no_outcome` on every dry-run turn
+    while the processor had produced every outcome correctly. The bug was
+    written up as a Pydantic AI problem. It was not.
+
+    A dry run submits nothing, so every outcome here is falsy. If a future
+    edit reintroduces `if outcome`, this test fails.
+    """
+    module = _harness().load_probe("otel")
+    records = module.probe(
+        make_client(recorder=Recorder()),
+        submit=False,
+        metadata=METADATA,
+        http_client=_ollama_like(),
     )
-    assert records[4]["status"] == "not_submitted_no_token_count"
-    assert records[4]["span_reported_usage"] is True
-    assert records[5]["status"] == "not_submitted_no_token_count"
+    assert records
+    for record in records:
+        assert record["status"] != "no_outcome", (
+            "a dry-run outcome exists and is merely unsubmitted; "
+            "reading it as absent is the __bool__ trap"
+        )
+        assert record["status"] == "not_submitted_local_only"
+        assert record["reason"] and "no outcome" not in record["reason"]
+        assert record["trace_id"] and record["span_id"]
+        assert record["operation"] == "chat"
 
 
-def test_submitted_run_carries_the_technical_metadata():
+def test_the_trap_itself_is_real_and_not_a_story():
+    """🔴 Asserted on the shipped class, so the comment above stays true.
+
+    If `Outcome.__bool__` is ever removed or changed, this test fails and
+    whoever changed it reads why the probe guards against it.
+    """
+    from otel_neomundi import Outcome
+
+    refused = Outcome(interaction_id="i", status="not_submitted_local_only", submitted=False)
+    assert refused is not None
+    assert not refused, "Outcome is falsy when unsubmitted -- this is the trap"
+    assert bool(Outcome(interaction_id="i", status="submitted", submitted=True))
+
+
+def test_every_record_names_its_host():
+    module = _harness().load_probe("otel")
+    records = module.probe(
+        make_client(recorder=Recorder()),
+        submit=False,
+        metadata=METADATA,
+        http_client=_ollama_like(),
+    )
+    for record in records:
+        assert record["host"] == "pydantic-ai own instrumentation (no adapter)"
+        assert record["wall_ms"] >= 0
+
+
+def test_a_submitted_run_bills_exactly_what_it_reports():
+    """The harness counts billed observations from these fields alone.
+
+    🔴 And a turn the processor produced NO outcome for must still be
+    `submitted=False` with no `request_id` -- never an optimistic guess.
+    """
     module = _harness().load_probe("otel")
     recorder = Recorder()
     records = module.probe(
         make_client(recorder=recorder), submit=True, metadata=METADATA, http_client=_ollama_like()
     )
-    # Four billed, two refused -- the refusals are free.
-    assert sum(r["submitted"] for r in records) == 4
-    assert recorder.count == 4
+    billed = [r for r in records if r["submitted"]]
+    assert recorder.count == len(billed)
+    for record in records:
+        if record["status"] == "no_outcome":
+            assert record["submitted"] is False
+            assert record["request_id"] is None
+            assert record["token_count"] is None
     for body in recorder.bodies():
         for key, value in METADATA.items():
             assert body["metadata"][key] == value

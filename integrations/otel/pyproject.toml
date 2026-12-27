@@ -51,6 +51,10 @@ dev = [
     "opentelemetry-util-genai>=1.1b0,<1.2",
     # The Fiddler recipe exports real OTLP/HTTP protobuf to local stubs.
     "opentelemetry-exporter-otlp-proto-http>=1.45.2,<2.0",
+    # `qualify.py` drives Pydantic AI's OWN instrumentation. The suite runs
+    # it over `httpx.MockTransport`, so no socket and no model -- but the
+    # agent, its spans and the processor are all the real thing.
+    "pydantic-ai-slim[openai]>=1.0",
 ]
 
 # The examples drive the same instrumented client, offline.

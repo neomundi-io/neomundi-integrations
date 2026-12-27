@@ -220,25 +220,53 @@ value:
         même fournisseur de trace et lit directement le span de chat de
         l'agent.
       integration_type: Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package)
-      evidence_level: e1
+      evidence_level: e2
       status: qualified
       doc: README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all
       demo: examples/06_pydantic_ai_recipe.py
+      # 🔴 A compatibility's evidence_level is DECLARED, not computed:
+      # check_conformance.py verifies a proof file for a CONNECTOR's level
+      # and does not do so here. So the level is only as good as the file
+      # named below, and that file exists precisely for that reason.
+      proof: evidence/pydantic_ai_e2_qualification_20261227T015423Z.json
       limits: >-
-        E1 offline only: both configurations run against Pydantic AI's own
-        offline stand-ins (TestModel-shaped), never a real provider account.
-        Required a real fix in this package first: an agent run's own
-        invoke_agent wrapper span was making the one real model call inside
-        it look ambiguous (processor.py's _decide(), fixed before this
-        recipe could pass).
+        E2 reached 2026-12-27: three real agent runs against a local Ollama
+        (llama3.2:3b) through Pydantic AI 2.84.0's OWN instrumentation,
+        token counts taken from what the provider published (34, 38, 39),
+        3/3 re-read as persisted under measurement_version 3.8.0, 0.09 CHF.
+        🔴 A day earlier this entry said the opposite, and the correction
+        is worth more than the result: the probe reported `no_outcome` on
+        every turn and it was written up as a Pydantic AI defect. It was
+        not. `Outcome.__bool__` returns `submitted`, so the probe's
+        `if outcome` asked "was it billed?" rather than "does it exist?"
+        and read every unsubmitted outcome as absent. The host was never
+        at fault; the spans arrived correctly the whole time. Found by
+        driving the probe over httpx.MockTransport and reading the
+        processor directly -- `records` said no_outcome three times while
+        `processor.outcomes` held three. Two regression tests now lock it,
+        one of them asserting the __bool__ trap itself.
+        ⚠ What E2 still does not establish: volume, concurrency, any
+        provider other than Ollama, or any model other than llama3.2:3b.
+        Three sequential turns is three sequential turns.
       limits_fr: >-
-        E1 hors ligne uniquement : les deux configurations tournent contre
-        les substituts hors ligne propres à Pydantic AI (de forme
-        TestModel), jamais contre un compte fournisseur réel. A exigé un
-        vrai correctif dans ce paquet au préalable : le span d'habillage
-        invoke_agent d'un run d'agent rendait ambigu l'unique vrai appel de
-        modèle qu'il entourait (_decide() dans processor.py, corrigé avant
-        que cette recette ne puisse passer).
+        E2 atteint le 2026-12-27 : trois runs d'agent réels contre un
+        Ollama local (llama3.2:3b) via l'instrumentation PROPRE de Pydantic
+        AI 2.84.0, décomptes de jetons pris de ce que le fournisseur a
+        publié (34, 38, 39), 3/3 relues persistées sous measurement_version
+        3.8.0, 0,09 CHF.
+        🔴 La veille, cette entrée disait l'inverse, et la correction vaut
+        davantage que le résultat : la sonde rapportait `no_outcome` à
+        chaque tour et cela avait été consigné comme un défaut de Pydantic
+        AI. C'en était pas un. `Outcome.__bool__` renvoie `submitted`,
+        donc le `if outcome` de la sonde demandait « a-t-elle été
+        facturée ? » et non « existe-t-elle ? », et lisait comme absente
+        toute issue non soumise. L'hôte n'y était pour rien ; les spans
+        arrivaient correctement depuis le début. Trouvé en pilotant la
+        sonde sur httpx.MockTransport et en lisant le processeur
+        directement. Deux tests de non-régression le verrouillent, dont un
+        qui éprouve le piège de `__bool__` lui-même.
+        ⚠ Ce que l'E2 n'établit toujours pas : le volume, la concurrence,
+        un autre fournisseur qu'Ollama, un autre modèle que llama3.2:3b.
     - slug: semantic-kernel
       name: Microsoft Semantic Kernel
       category: AI agent / orchestration framework

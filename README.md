@@ -44,12 +44,12 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [MLflow](integrations/mlflow/README.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | beta | **E2** |
 | [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
 | [Netskope](integrations/netskope/README.md) | Repository | experimental | **E1** |
-| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | Repository | experimental | **E1** |
+| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README.md) | Repository | experimental | **E2** |
 | [OpenAI Agents SDK](integrations/openai-agents/README.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | beta | **E2** |
 | [OpenGateLLM](integrations/opengatellm/README.md) | Repository | experimental | **E2** |
 | [OpenTelemetry](integrations/otel/README.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | beta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README.md) | Repository | experimental | **E1** |
-| [REINVENT 4](integrations/reinvent4/README.md) | Repository | experimental | **E1** |
+| [REINVENT 4](integrations/reinvent4/README.md) | Repository | experimental | **E2** |
 | [Squid](integrations/squid/README.md) | Repository | experimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README.md) | Repository | experimental | **E1** |
 
@@ -61,7 +61,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [Fiddler](CATALOG.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 | [ValidMind](CATALOG.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 | [Credo AI](CATALOG.md#credo-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
-| [Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E2** | 🟢 qualified |
 | [Microsoft Semantic Kernel](CATALOG.md#microsoft-semantic-kernel-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 
 These tools use an existing connector. Follow each link for the method and test results.

@@ -5,30 +5,40 @@ established by running it or is a structural consequence of the host's own desig
 
 ---
 
-## 1. No observation has ever been submitted — the level is E1
+## 1. Three observations, not three hundred — the level is E2
 
-🔴 The connector builds the payload, the offline suite asserts its shape, and **nothing
-has been measured by the hosted NeoMundi API through this code path**. `evidence.level` is
-`e1` and the catalogue computes that from the absence of a proof file, not from this
-sentence.
+🟢 The blocker recorded in the first version of this file is **lifted**: on 2026-12-26,
+after a written GO, the service-verification account was unblocked, its guard returned
+`autorise: true`, and **three real observations were submitted and 3/3 re-read as
+persisted** under `measurement_version` 3.8.0. Cost: 0.09 CHF.
 
-Reaching E2 needs a real, authorised, billed run against the service-verification account,
-with the account guard passed first. That run was not possible in the session that built
-this connector: the key store on the workstation is outside its execution perimeter, and
-the guard script was not reachable from it. **That is a blocker, recorded as one.** It is
-not a property of the connector.
+⚠ **What E2 does and does not say.** It says this code path really reaches the API and
+really produces persisted, re-readable records — on **four turns**, on one rails
+configuration, on one model. It says nothing about behaviour at volume, under
+concurrency, or against another rail. E3 would need an independent third party to
+reproduce it, and nobody has.
 
-## 2. The campaign's measurements come from the local engine, not from the hosted API
+⚠ The key is a `ct_trial_` key. At the trial tier the API filters a number of fields to
+`null` on the way out, so a semantic signal absent from one of these three observations
+may be a tier effect rather than an unmeasured one. The proof establishes **persistence
+and re-readability**, which is what E2 is defined as, and claims nothing about signal
+coverage.
 
-The experiment in `experiments/nemo-injection-4cond-v1/` was measured by
+## 2. The campaign is a separate series from the E2 proof
+
+🔴 **The 320-turn campaign is NOT part of the E2 proof, and the two must not be read
+together.** The experiment in `experiments/nemo-injection-4cond-v1/` was measured by
 [`neomundi-autonomous-engine`](https://github.com/neomundi-io/neomundi-autonomous-engine)
-running locally. That engine is NeoMundi's own measurement engine and exists precisely to
+running locally; the E2 proof was measured by the hosted API. Three observations on the
+hosted API and 320 locally are two series, and the second does not inherit the first's
+level. That engine is NeoMundi's own measurement engine and exists precisely to
 run without the SaaS infrastructure — but a local measurement and a hosted measurement are
 **two series**. Station's comparability rule (ADR-008, ADR-030) forbids averaging them or
 comparing them without a written, validated comparability rule. No such rule exists.
 
 Consequence, stated plainly: **the campaign does not establish anything about the hosted
-API**, and the hosted API's `measurement_version` does not appear anywhere in its results.
+API**, and the hosted API's `measurement_version` does not appear anywhere in its results —
+it appears only in `evidence/`, where the three hosted observations live.
 
 ## 3. A blocked turn is invisible to measurement, by construction
 

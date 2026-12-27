@@ -16,17 +16,25 @@ and never sits in the request path.
 | --- | --- |
 | Category | AI Cybersecurity — prompt injection & runtime detection |
 | Maturity | experimental |
-| Evidence level | **E1** — offline suite green; no real measurement submitted yet |
+| Evidence level | **E2** — 3 real observations submitted, 3/3 re-read as persisted |
 | Offline test suite | 49 tests, no key, no socket, no cost |
 | Host verified | `nemoguardrails` **0.25.0**, both engines: `IORails` (the 0.25 default) and legacy `LLMRails` |
 | Model verified | `llama3.2:3b` served by a local Ollama, 2026-12-26 |
 | NeoMundi SDK | `neomundi` 2.3.1 |
-| Real execution | 🔴 none yet — see [LIMITATIONS](LIMITATIONS.md) §1 |
+| Real execution | 🟢 2026-12-26 — 4 guarded turns: 3 submitted and persisted, 1 blocked and refused. 0.09 CHF |
+| `measurement_version` served | **3.8.0**, read back from the API's own audit |
 
-🔴 **E1 means no observation has ever been submitted from this connector.** The payload it
-would submit is built, inspectable and tested; nothing has been measured. Promoting it to
-E2 requires a real, authorised, billed run, and the catalogue computes that level from the
-proof file rather than from this sentence.
+🟢 **E2 means observations really were submitted and really were read back.** Four real
+guarded turns on 2026-12-26, against the service-verification account with its guard
+passed first: three clean turns generated and were submitted, **3/3 re-read as persisted**
+by `GET /v1/govern/{request_id}` under `measurement_version` 3.8.0 — and one injected turn
+the rail blocked submitted **nothing**, returning `blocked_by_rail_nothing_generated`.
+
+🔴 **The record that submitted nothing is the one that matters.** A connector whose
+defining behaviour is "a blocked turn is refused, nothing invented" has to prove that
+against the real API, not only in its offline suite. The proof is
+[`evidence/e2_qualification_20261226T225515Z.json`](evidence/e2_qualification_20261226T225515Z.json),
+and the catalogue computes the level from that file rather than from this sentence.
 
 ---
 

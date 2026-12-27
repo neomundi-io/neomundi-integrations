@@ -44,12 +44,12 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [MLflow](integrations/mlflow/README_FR.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | bêta | **E2** |
 | [n8n](integrations/n8n/README_FR.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | expérimental | **E2** |
 | [Netskope](integrations/netskope/README_FR.md) | Dépôt | expérimental | **E1** |
-| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README_FR.md) | Dépôt | expérimental | **E1** |
+| [NVIDIA NeMo Guardrails](integrations/nemo-guardrails/README_FR.md) | Dépôt | expérimental | **E2** |
 | [OpenAI Agents SDK](integrations/openai-agents/README_FR.md) | [`openai-agents-neomundi`](https://pypi.org/project/openai-agents-neomundi/) | bêta | **E2** |
 | [OpenGateLLM](integrations/opengatellm/README_FR.md) | Dépôt | expérimental | **E2** |
 | [OpenTelemetry](integrations/otel/README_FR.md) | [`otel-neomundi`](https://pypi.org/project/otel-neomundi/) | bêta | **E2** |
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README_FR.md) | Dépôt | expérimental | **E1** |
-| [REINVENT 4](integrations/reinvent4/README_FR.md) | Dépôt | expérimental | **E1** |
+| [REINVENT 4](integrations/reinvent4/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Squid](integrations/squid/README_FR.md) | Dépôt | expérimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E1** |
 
@@ -61,7 +61,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [Fiddler](CATALOG_FR.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
 | [ValidMind](CATALOG_FR.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
 | [Credo AI](CATALOG_FR.md#credo-ai-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
-| [Pydantic AI](CATALOG_FR.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
+| [Pydantic AI](CATALOG_FR.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E2** | 🟢 qualifiée |
 | [Microsoft Semantic Kernel](CATALOG_FR.md#microsoft-semantic-kernel-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
 
 Ces outils utilisent un connecteur existant. Chaque lien précise la méthode et les essais réalisés.

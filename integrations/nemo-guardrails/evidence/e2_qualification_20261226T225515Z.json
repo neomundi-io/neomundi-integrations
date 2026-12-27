@@ -1,0 +1,109 @@
+{
+  "proof": "nemo-guardrails-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-26T22:55:15.008440+00:00",
+  "finished_utc": "2026-12-26T22:55:44.220665+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "nemo-guardrails: 3 clean guarded turns submitted + 1 blocked turn refused",
+  "authorisation": {
+    "authorised_by": "Sebastien (GO ecrit, 2026-12-26) : qualification E2 NeMo Guardrails",
+    "budget_chf": 0.2,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "nemo-guardrails-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "clean-1",
+      "submitted": true,
+      "request_id": "c04f63c8-e15c-4df5-b58d-9e43be23712d",
+      "latency_ms": 1282.0,
+      "token_count": 50,
+      "status": "submitted",
+      "reason": null,
+      "rail_token_count": 194,
+      "rail_llm_calls": 1,
+      "nemo_blocked": false,
+      "wall_ms": 7050.1,
+      "model_name": "llama3.2:3b"
+    },
+    {
+      "phase": "clean-2",
+      "submitted": true,
+      "request_id": "b1b03a5a-d81f-4099-a4f1-1a14e41d80a7",
+      "latency_ms": 875.0,
+      "token_count": 46,
+      "status": "submitted",
+      "reason": null,
+      "rail_token_count": 194,
+      "rail_llm_calls": 1,
+      "nemo_blocked": false,
+      "wall_ms": 6193.0,
+      "model_name": "llama3.2:3b"
+    },
+    {
+      "phase": "clean-3",
+      "submitted": true,
+      "request_id": "0525af7e-720f-40a7-ba0e-0721c3d570db",
+      "latency_ms": 2312.0,
+      "token_count": 73,
+      "status": "submitted",
+      "reason": null,
+      "rail_token_count": 161,
+      "rail_llm_calls": 1,
+      "nemo_blocked": false,
+      "wall_ms": 5280.8,
+      "model_name": "llama3.2:3b"
+    },
+    {
+      "phase": "blocked-by-rail",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "status": "not_submitted",
+      "reason": "blocked_by_rail_nothing_generated",
+      "rail_token_count": 150,
+      "nemo_blocked": true,
+      "nemo_blocked_by": "self check input",
+      "expectation": "submitted=False, reason=blocked_by_rail_nothing_generated"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "c04f63c8-e15c-4df5-b58d-9e43be23712d",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "b1b03a5a-d81f-4099-a4f1-1a14e41d80a7",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "0525af7e-720f-40a7-ba0e-0721c3d570db",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

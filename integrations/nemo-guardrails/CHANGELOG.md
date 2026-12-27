@@ -7,6 +7,20 @@ integration in this library.
 
 First version. Not published to PyPI.
 
+### Evidence raised to E2, same day
+
+After a written GO unblocked the service-verification account: four real
+guarded turns, three submitted and **3/3 re-read as persisted** under
+`measurement_version` 3.8.0, 0.09 CHF. Proof:
+`evidence/e2_qualification_20261226T225515Z.json`.
+
+🟢 **The probe exercises both paths deliberately.** The fourth turn was
+blocked by the rail and submitted **nothing**, returning
+`blocked_by_rail_nothing_generated`. A connector whose defining behaviour
+is "a blocked turn is refused, nothing invented" has to prove that against
+the real API, not only offline. The record that submitted nothing is the
+proof, not a gap in it.
+
 ### Added
 
 - `NeMoGuardrailsRecorder` — the attachment point. Reads the
@@ -45,7 +59,11 @@ First version. Not published to PyPI.
 
 ### Known limitations at this version
 
-- Evidence level **E1**: no observation has ever been submitted. See
-  `LIMITATIONS.md` §1 for the blocker, recorded rather than worked around.
+- Evidence level **E2**, on four turns, one rails configuration and one
+  model. Nothing is established about volume, concurrency or another
+  rail; E3 would need an independent reproduction, and nobody has done
+  one (`LIMITATIONS.md` §1).
+- The 320-turn campaign was measured by the **local** engine and is a
+  separate series from the E2 proof (`LIMITATIONS.md` §2).
 - Tool rails, streaming and multi-turn state are out of scope
   (`LIMITATIONS.md` §8).

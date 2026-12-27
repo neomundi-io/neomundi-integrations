@@ -16,17 +16,26 @@ de rails, et ne se place jamais dans le chemin de la requête.
 | --- | --- |
 | Catégorie | AI Cybersecurity — injection de prompt et détection en runtime |
 | Maturité | expérimental |
-| Niveau de preuve | **E1** — suite hors ligne verte ; aucune mesure réelle soumise |
+| Niveau de preuve | **E2** — 3 observations réelles soumises, 3/3 relues persistées |
 | Suite hors ligne | 49 tests, sans clé, sans socket, sans coût |
 | Hôte vérifié | `nemoguardrails` **0.25.0**, les deux moteurs : `IORails` (défaut en 0.25) et `LLMRails` historique |
 | Modèle vérifié | `llama3.2:3b` servi par un Ollama local, 2026-12-26 |
 | SDK NeoMundi | `neomundi` 2.3.1 |
-| Exécution réelle | 🔴 aucune à ce jour — voir [LIMITATIONS](LIMITATIONS.md) §1 |
+| Exécution réelle | 🟢 2026-12-26 — 4 tours protégés : 3 soumis et persistés, 1 bloqué et refusé. 0,09 CHF |
+| `measurement_version` servie | **3.8.0**, relue depuis l'audit de l'API |
 
-🔴 **E1 signifie qu'aucune observation n'a jamais été soumise depuis ce connecteur.** La
-charge utile qu'il soumettrait est construite, inspectable et testée ; rien n'a été mesuré.
-Passer en E2 exige une exécution réelle, autorisée et facturée, et le catalogue calcule ce
-niveau depuis le fichier de preuve, pas depuis cette phrase.
+🟢 **E2 signifie que des observations ont réellement été soumises et réellement relues.**
+Quatre tours protégés réels le 2026-12-26, sur le compte de vérification de service avec
+son garde passé d'abord : trois tours propres ont généré et ont été soumis, **3/3 relus
+persistés** par `GET /v1/govern/{request_id}` sous `measurement_version` 3.8.0 — et un tour
+injecté que le rail a bloqué n'a **rien** soumis, en renvoyant
+`blocked_by_rail_nothing_generated`.
+
+🔴 **L'enregistrement qui n'a rien soumis est celui qui compte.** Un connecteur dont le
+comportement propre est « un tour bloqué est refusé, rien n'est inventé » doit le prouver
+contre l'API réelle, pas seulement dans sa suite hors ligne. La preuve est
+[`evidence/e2_qualification_20261226T225515Z.json`](evidence/e2_qualification_20261226T225515Z.json),
+et le catalogue calcule le niveau depuis ce fichier, pas depuis cette phrase.
 
 ---
 

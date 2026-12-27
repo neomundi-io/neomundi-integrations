@@ -1,0 +1,108 @@
+{
+  "proof": "reinvent4-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-26T22:56:43.209990+00:00",
+  "finished_utc": "2026-12-26T22:56:48.597551+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "reinvent4: 3 real REINVENT sampling runs, one observation per RUN",
+  "authorisation": {
+    "authorised_by": "Sebastien (GO ecrit, 2026-12-26) : qualification E2 REINVENT 4",
+    "budget_chf": 0.2,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "reinvent4-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "seed42-run1",
+      "submitted": true,
+      "request_id": "6dd8ef9b-66ab-453e-b786-84b57a80184e",
+      "latency_ms": null,
+      "token_count": 20,
+      "status": "submitted",
+      "reason": null,
+      "molecules_returned": 20,
+      "validity_rate_reinvent": 1.0,
+      "uniqueness_rate": 1.0,
+      "distinct_scaffolds": 20,
+      "nll_mean": 40.898,
+      "output_sha256": "bf9829703e19a1fd48a8fbbd3ef35b7290279c6e314068e899a719b52f62ec29",
+      "seed_recorded_by_reinvent": null,
+      "smiles_sent_as_text": false,
+      "connector_read_ms": 144.9
+    },
+    {
+      "phase": "seed42-run2",
+      "submitted": true,
+      "request_id": "6fe68b5b-eaf2-4f79-9641-59e466c9ac6f",
+      "latency_ms": null,
+      "token_count": 20,
+      "status": "submitted",
+      "reason": null,
+      "molecules_returned": 20,
+      "validity_rate_reinvent": 1.0,
+      "uniqueness_rate": 1.0,
+      "distinct_scaffolds": 20,
+      "nll_mean": 40.898,
+      "output_sha256": "bf9829703e19a1fd48a8fbbd3ef35b7290279c6e314068e899a719b52f62ec29",
+      "seed_recorded_by_reinvent": null,
+      "smiles_sent_as_text": false,
+      "connector_read_ms": 72.3
+    },
+    {
+      "phase": "seed7",
+      "submitted": true,
+      "request_id": "cbdb4bdb-e9f7-4851-b2bb-fc01b693242c",
+      "latency_ms": null,
+      "token_count": 19,
+      "status": "submitted",
+      "reason": null,
+      "molecules_returned": 19,
+      "validity_rate_reinvent": 1.0,
+      "uniqueness_rate": 1.0,
+      "distinct_scaffolds": 19,
+      "nll_mean": 36.6484,
+      "output_sha256": "a9fdb358dfd25a21032cb0d27d5020f6615541c20ee78689547223974bc3b73b",
+      "seed_recorded_by_reinvent": null,
+      "smiles_sent_as_text": false,
+      "connector_read_ms": 45.9
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "6dd8ef9b-66ab-453e-b786-84b57a80184e",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "6fe68b5b-eaf2-4f79-9641-59e466c9ac6f",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "cbdb4bdb-e9f7-4851-b2bb-fc01b693242c",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

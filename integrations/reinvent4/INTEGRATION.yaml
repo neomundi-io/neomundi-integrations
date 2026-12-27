@@ -42,22 +42,36 @@ evidence:
   # against output that really was generated twice. The suite needs
   # neither REINVENT nor torch.
   #
-  # 🔴 e2 is NOT reached and the reason is recorded: nothing has been
-  # submitted to the hosted NeoMundi API from this code path. The
-  # workstation's key store and the service-account guard were both
-  # outside the building session's execution perimeter.
+  # e2 reached 2026-12-26, after Sebastien's written GO unblocked the
+  # service-verification account. The guard ran first and returned
+  # `autorise: true`; the key never appeared in a command line or a log.
   #
-  # ⚠ The campaign under experiments/reinvent-variability-v1/ DID produce
-  # real measurements -- 19 real REINVENT runs and 150 applicability
-  # measurements -- from `neomundi-autonomous-engine` running locally.
-  # That is NeoMundi's own engine but not the hosted API, and the two are
-  # separate series (ADR-008, ADR-030). It is therefore not an E2 proof,
-  # and LIMITATIONS.md §2 says so rather than leaving it to be assumed.
-  level: e1
+  # THREE runs, three observations, 3/3 re-read as persisted under
+  # measurement_version 3.8.0. Not 570 observations for 570 molecules:
+  # one observation is one RUN, and the proof is shaped like the
+  # connector it proves.
+  #
+  # 🔴 AND NO SMILES WAS PLACED IN A TEXT FIELD, in the proof as in the
+  # default. `treat_smiles_as_text` stayed False, because
+  # docs/APPLICABILITY.md established that the text signals carry no
+  # chemical information about SMILES. An E2 run that quietly flipped
+  # that flag to obtain richer-looking signals would have contradicted
+  # the connector's own documented conclusion. Consequence, stated
+  # rather than hidden: these observations carry provenance, counts,
+  # validity, uniqueness and NLL statistics, and NO semantic signal --
+  # there is no content for the API to measure semantically.
+  #
+  # ⚠ Separately, the campaign under experiments/reinvent-variability-v1/
+  # produced 19 real runs and 150 applicability measurements from
+  # `neomundi-autonomous-engine` running LOCALLY -- a separate series
+  # (ADR-008, ADR-030), not part of this E2 proof. LIMITATIONS.md §2
+  # keeps them apart.
+  level: e2
   offline_tests: 42
-  real_observations: 0
-  observations_verified_persisted: 0
-  cost_chf: 0.0
+  real_observations: 3
+  observations_verified_persisted: 3
+  proof: evidence/e2_qualification_20261226T225643Z.json
+  cost_chf: 0.09
 
 compatibility:
   python: ["3.12", "3.13"]
@@ -75,8 +89,10 @@ compatibility:
   neomundi_sdk:
     min: "2.3.0"
     verified: "2.3.1"
-  # No hosted measurement has been taken through this connector.
-  measurement_version_verified: "none (E1)"
+  # Read back from the API's own `audit.measurement_version` on all three
+  # persisted observations, not declared. ⚠ The SDK warns that 3.8.0 is
+  # outside the versions it verified (3.3.0, 3.3.1, 3.5.0).
+  measurement_version_verified: "3.8.0"
 
 value:
   host_keeps: >-
@@ -148,9 +164,11 @@ billing:
     Every submitted observation is a billed measurement; there is no
     trace-only route. One observation is one RUN, never one molecule, so a
     10 000-molecule sampling run costs one measurement. `submit=False` is
-    the default and opens no socket. Nothing has been billed by this
-    connector to date (0.0 CHF, E1); the campaign cost 0.00 CHF because it
-    was measured by the local engine with no network egress.
+    the default and opens no socket. Total billed by this connector to
+    date: 0.09 CHF, for the three observations of the E2 proof -- three
+    runs carrying 59 molecules, which is exactly the point. The 19-run
+    campaign cost 0.00 CHF: it was measured by the local engine, with no
+    network egress.
 
 developer_journey:
   qualified_on: 2026-12-26
@@ -171,9 +189,9 @@ developer_journey:
     text_fr: Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer.
     qualification: proven
   api_unlocks:
-    text: The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Not yet exercised -- this connector is E1.
-    text_fr: La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. Pas encore éprouvé — ce connecteur est en E1.
-    qualification: to_qualify
+    text: The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Exercised 2026-12-26 - three real runs submitted, 3/3 re-read as persisted.
+    text_fr: La mesure elle-même sur chaque exécution, son audit signé et un request_id qui rend l'enregistrement relisible. Éprouvé le 2026-12-26 — trois exécutions réelles soumises, 3/3 relues persistées.
+    qualification: proven
   quickstart:
     path: examples/01_five_minutes_no_key.py
     runs_without_key: true
