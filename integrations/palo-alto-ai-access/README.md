@@ -30,7 +30,13 @@ A reader of a downloaded Strata Logging Service "AI Conversation Log" batch file
 
 ## Install
 
-Read it from the repository until the first release lands (evidence level **E1** — see [Honest status](#honest-status)):
+Evidence level **E1** — see [Honest status](#honest-status).
+
+```bash
+pip install palo-alto-ai-access-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/palo-alto-ai-access"

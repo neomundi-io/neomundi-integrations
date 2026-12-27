@@ -132,6 +132,12 @@ propriété du format, pas un raccourci.
 ## Installation
 
 ```bash
+pip install chemprop-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 python -m pip install -e integrations/chemprop
 ```
 

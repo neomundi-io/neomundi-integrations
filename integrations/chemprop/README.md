@@ -132,6 +132,12 @@ artefact format, not a shortcut.
 ## Installing
 
 ```bash
+pip install chemprop-neomundi
+```
+
+For a source installation, use this command instead.
+
+```bash
 python -m pip install -e integrations/chemprop
 ```
 

@@ -31,6 +31,12 @@ Un lecteur d'un export d'évènements Netskope déjà aplati (NDJSON, éventuell
 ## Installation
 
 ```bash
+pip install netskope-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/netskope"
 ```
 

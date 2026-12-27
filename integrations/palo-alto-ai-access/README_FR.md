@@ -31,6 +31,12 @@ Un lecteur d'un fichier de lot « AI Conversation Log » du Strata Logging Servi
 ## Installation
 
 ```bash
+pip install palo-alto-ai-access-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/palo-alto-ai-access"
 ```
 

@@ -41,8 +41,13 @@ an answer is true.
 
 ## Install
 
-The component is not yet in LangFlow's bundles, nor on PyPI. Today, in the
-environment LangFlow runs in:
+Install the component from PyPI in the Python environment that runs LangFlow.
+
+```bash
+pip install langflow-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations#subdirectory=integrations/langflow"

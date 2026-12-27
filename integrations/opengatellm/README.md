@@ -57,8 +57,13 @@ aggregate-only) and `GET /v1/usage` (REST, daily-aggregated) alternatives.
 
 ## Install
 
-Read it from the repository until the first release lands (evidence
-level **E2** — see [Honest status](#honest-status)):
+Evidence level **E2** — see [Honest status](#honest-status).
+
+```bash
+pip install opengatellm-neomundi
+```
+
+For a source installation, use this command instead.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/opengatellm"

@@ -32,6 +32,12 @@ Un lecteur d'une réponse Microsoft Graph `aggregatedAppsDetails` (ou d'un fichi
 ## Installation
 
 ```bash
+pip install defender-cloud-apps-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/defender-cloud-apps"
 ```
 

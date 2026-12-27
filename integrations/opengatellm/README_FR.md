@@ -62,8 +62,13 @@ Prometheus, agrégé uniquement ; `GET /v1/usage`, REST, agrégé par jour).
 
 ## Installation
 
-Depuis le dépôt, jusqu'à la première version publiée
-(niveau de preuve **E2** — voir [État honnête](#état-honnête)) :
+Niveau de preuve **E2** — voir [État honnête](#état-honnête).
+
+```bash
+pip install opengatellm-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/opengatellm"

@@ -34,7 +34,11 @@ Rien du SDK n'est réimplémenté.
 
 ## Installation
 
-Depuis le dépôt, jusqu'à la première version publiée :
+```bash
+pip install llamaindex-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
 
 ```bash
 pip install "git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/llamaindex"

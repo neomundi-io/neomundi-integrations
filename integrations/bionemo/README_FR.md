@@ -135,6 +135,12 @@ Ce connecteur ne lit que **si** le champ était présent
 ## Installation
 
 ```bash
+pip install bionemo-neomundi
+```
+
+Pour travailler depuis les sources, utilisez cette autre commande.
+
+```bash
 python -m pip install -e integrations/bionemo
 ```
 
