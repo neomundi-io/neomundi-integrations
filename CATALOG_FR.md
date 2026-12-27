@@ -267,7 +267,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `cloudflare-one-neomundi` 0.1.0 |
+| Paquet | `cloudflare-one-neomundi` 0.1.1 |
 | Installation | `pip install cloudflare-one-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -582,7 +582,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `langflow-neomundi` 0.1.0 |
+| Paquet | `langflow-neomundi` 0.1.1 |
 | Installation | `pip install langflow-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -736,7 +736,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `llamaindex-neomundi` 0.1.0 |
+| Paquet | `llamaindex-neomundi` 0.1.1 |
 | Installation | `pip install llamaindex-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -895,7 +895,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `defender-cloud-apps-neomundi` 0.1.0 |
+| Paquet | `defender-cloud-apps-neomundi` 0.1.1 |
 | Installation | `pip install defender-cloud-apps-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -1051,7 +1051,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `netskope-neomundi` 0.1.0 |
+| Paquet | `netskope-neomundi` 0.1.1 |
 | Installation | `pip install netskope-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -1313,7 +1313,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `opengatellm-neomundi` 0.1.0 |
+| Paquet | `opengatellm-neomundi` 0.1.1 |
 | Installation | `pip install opengatellm-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -1415,7 +1415,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `palo-alto-ai-access-neomundi` 0.1.0 |
+| Paquet | `palo-alto-ai-access-neomundi` 0.1.1 |
 | Installation | `pip install palo-alto-ai-access-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |
@@ -1519,7 +1519,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `squid-neomundi` 0.1.0 |
+| Paquet | `squid-neomundi` 0.1.1 |
 | Installation | `pip install squid-neomundi` |
 | Maturité | experimental |
 | Niveau de preuve | **E1** — offline tests, green across platforms |

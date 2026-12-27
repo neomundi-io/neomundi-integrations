@@ -19,7 +19,7 @@ from netskope_neomundi.parser import ParseError, extract_domain, parse_line
 from netskope_neomundi.pipeline import ScanResult, scan_file
 from netskope_neomundi.risk import AccessPolicy, RiskQualifier, RiskReport, VendorSummary
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "AIdomainClassifier",

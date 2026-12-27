@@ -267,7 +267,7 @@
 
 | | |
 | --- | --- |
-| Package | `cloudflare-one-neomundi` 0.1.0 |
+| Package | `cloudflare-one-neomundi` 0.1.1 |
 | Install | `pip install cloudflare-one-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |
@@ -582,7 +582,7 @@
 
 | | |
 | --- | --- |
-| Package | `langflow-neomundi` 0.1.0 |
+| Package | `langflow-neomundi` 0.1.1 |
 | Install | `pip install langflow-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -736,7 +736,7 @@
 
 | | |
 | --- | --- |
-| Package | `llamaindex-neomundi` 0.1.0 |
+| Package | `llamaindex-neomundi` 0.1.1 |
 | Install | `pip install llamaindex-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -895,7 +895,7 @@
 
 | | |
 | --- | --- |
-| Package | `defender-cloud-apps-neomundi` 0.1.0 |
+| Package | `defender-cloud-apps-neomundi` 0.1.1 |
 | Install | `pip install defender-cloud-apps-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |
@@ -1051,7 +1051,7 @@
 
 | | |
 | --- | --- |
-| Package | `netskope-neomundi` 0.1.0 |
+| Package | `netskope-neomundi` 0.1.1 |
 | Install | `pip install netskope-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |
@@ -1313,7 +1313,7 @@
 
 | | |
 | --- | --- |
-| Package | `opengatellm-neomundi` 0.1.0 |
+| Package | `opengatellm-neomundi` 0.1.1 |
 | Install | `pip install opengatellm-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -1415,7 +1415,7 @@
 
 | | |
 | --- | --- |
-| Package | `palo-alto-ai-access-neomundi` 0.1.0 |
+| Package | `palo-alto-ai-access-neomundi` 0.1.1 |
 | Install | `pip install palo-alto-ai-access-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |
@@ -1519,7 +1519,7 @@
 
 | | |
 | --- | --- |
-| Package | `squid-neomundi` 0.1.0 |
+| Package | `squid-neomundi` 0.1.1 |
 | Install | `pip install squid-neomundi` |
 | Maturity | experimental |
 | Evidence level | **E1** — offline tests, green across platforms |

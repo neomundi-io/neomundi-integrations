@@ -20,7 +20,7 @@ a conclusion from any score.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 #: What this package was built and verified against. `measurement_version`
 #: is not restated: the SDK owns it (`neomundi.API_CONTRACT`).

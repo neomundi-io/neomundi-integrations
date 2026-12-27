@@ -2,6 +2,10 @@
 
 Published [opengatellm-neomundi 0.1.0](https://pypi.org/project/opengatellm-neomundi/0.1.0/) on 2026-12-27.
 
+## 0.1.1
+
+Correct the PyPI installation instructions. The package is available with `pip install opengatellm-neomundi`. No runtime changes.
+
 ## Development notes (2026-12-24 evening — deep qualification + experimentation)
 
 - **Deep qualification, real measurements** (`docs/QUALIFICATION_PLAN.md`

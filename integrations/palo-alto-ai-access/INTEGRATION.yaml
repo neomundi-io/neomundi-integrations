@@ -22,7 +22,7 @@ technology:
 package:
   name: palo-alto-ai-access-neomundi
   import_name: palo_alto_ai_access_neomundi
-  version: 0.1.0
+  version: 0.1.1
   published_on: pypi
   pypi_url: https://pypi.org/project/palo-alto-ai-access-neomundi/
 

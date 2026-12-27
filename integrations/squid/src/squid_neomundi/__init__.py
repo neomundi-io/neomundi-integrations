@@ -17,7 +17,7 @@ from squid_neomundi.pipeline import ScanResult, scan_once
 from squid_neomundi.risk import AccessPolicy, RiskQualifier, RiskReport, VendorSummary
 from squid_neomundi.tailer import AccessLogTailer, TailResult
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "AIdomainClassifier",

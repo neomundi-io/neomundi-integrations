@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cloudflare-one-neomundi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Shadow AI network-discovery connector for Cloudflare One (Gateway/DLP): classifies Logpush gateway_http/gateway_network records against a known-AI-service domain list, entirely locally, with no NeoMundi API call."
 readme = "README.md"
 license = "Apache-2.0"

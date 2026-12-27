@@ -15,7 +15,7 @@ technology:
 package:
   name: langflow-neomundi
   import_name: langflow_neomundi
-  version: 0.1.0
+  version: 0.1.1
   published_on: pypi
   pypi_url: https://pypi.org/project/langflow-neomundi/
 
