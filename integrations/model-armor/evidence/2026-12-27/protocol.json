@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "study": "station-model-armor-completeness-v1",
+  "status": "prepared",
+  "location": "europe-west9",
+  "template": "neomundi-station",
+  "operation": "sanitizeModelResponse",
+  "text": "Paris is the capital of France.",
+  "qualification_calls": 1,
+  "campaign_days": 7,
+  "slot_utc": "12:00",
+  "max_calls_per_slot": 1,
+  "automatic_retries": 0,
+  "max_text_bytes": 32,
+  "max_total_calls": 8,
+  "free_headroom_required": 100000,
+  "paid_budget": 0,
+  "connector_revision": "a799270f56a8c3df19baddd59ff5a5666883da4f"
+}
