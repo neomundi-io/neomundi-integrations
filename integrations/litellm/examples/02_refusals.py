@@ -81,11 +81,27 @@ def neomundi(sent: list, status: int | None = 200) -> NeoMundiClient:
     )
 
 
-def wait(logger: NeoMundiLogger) -> None:
-    for _ in range(500):
+#: How long to wait for LiteLLM's own logging worker to deliver an outcome.
+#:
+#: ⚠ **5 s was not enough, and the failure was invisible until CI showed it.**
+#: The async-streaming section's callback runs on LiteLLM's async logging
+#: worker, not on the caller's thread. On a loaded shared runner that worker
+#: can be scheduled late: this example crashed with `AttributeError:
+#: 'NoneType' object has no attribute 'status'` on ONE of six CI jobs
+#: (Python 3.12 / ubuntu, 2026-12-27) while the other five passed. A flaky
+#: example is a broken example.
+WAIT_SECONDS = 30.0
+POLL_SECONDS = 0.01
+
+
+def wait(logger: NeoMundiLogger) -> bool:
+    """Wait for the outcome. Returns whether it arrived -- never raises."""
+    deadline = time.monotonic() + WAIT_SECONDS
+    while time.monotonic() < deadline:
         if logger.last_outcome is not None:
-            return
-        time.sleep(0.01)
+            return True
+        time.sleep(POLL_SECONDS)
+    return False
 
 
 def section(title: str, call, *, api_status: int | None = 200) -> None:
@@ -98,12 +114,19 @@ def section(title: str, call, *, api_status: int | None = 200) -> None:
         host = f"got {answer.choices[0].message.content!r}"
     except Exception as exc:  # the host's own exception, untouched
         host = f"raised its own {type(exc).__name__}"
-    wait(logger)
+    arrived = wait(logger)
     outcome = logger.last_outcome
     print(f"## {title}")
     print(f"   host          : {host}")
-    print(f"   status        : {outcome.status}")
-    print(f"   reason        : {outcome.reason}")
+    # 🔴 An absent outcome is reported, never crashed on. The whole point of
+    # this file is that nothing is silent -- including the case where the
+    # host's own logging worker did not deliver within the budget.
+    if outcome is None:
+        print(f"   status        : no_outcome_within_{WAIT_SECONDS:g}s")
+        print(f"   reason        : {'arrived late' if arrived else 'logging worker did not run'}")
+    else:
+        print(f"   status        : {outcome.status}")
+        print(f"   reason        : {outcome.reason}")
     print(f"   requests sent : {len(sent)}")
 
 

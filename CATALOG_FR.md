@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 28 |
 | Connecteurs autonomes (paquet dédié) | 22 |
 | Paquets publiés (PyPI / npm) | 9 |
-| Intégrations avec preuve E2+ | 16 connecteur(s) + 0 compatibilité(s) |
+| Intégrations avec preuve E2+ | 16 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -77,7 +77,7 @@
 | **[Fiddler](#fiddler-opentelemetry)** | AI observability / model monitoring | Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à la surface d'observabilité OTLP de Fiddler, sans paquet supplémentaire ni seconde […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[ValidMind](#validmind-opentelemetry)** | AI model risk management / model validation | Rattacher les trois références d'une mesure NeoMundi (request_id, trace_id, measurement_version) au dossier de validation du bon modèle, via le cadre […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[Credo AI](#credo-ai-opentelemetry)** | AI governance / GRC (risk, evidence and controls) | Rattacher une mesure NeoMundi comme preuve sur une exigence de contrôle de cas d'usage Credo AI existante -- et, séparément, sur un modèle -- via le […] | Reuse via the official pycredoai SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
-| **[Pydantic AI](#pydantic-ai-opentelemetry)** | AI agent framework (Python) | Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce […] | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
+| **[Pydantic AI](#pydantic-ai-opentelemetry)** | AI agent framework (Python) | Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce […] | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) | **E2** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[Microsoft Semantic Kernel](#microsoft-semantic-kernel-opentelemetry)** | AI agent / orchestration framework | Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions […] | Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 
 ---
@@ -163,13 +163,13 @@
 | Catégorie | AI agent framework (Python) |
 | Type d'intégration | Reuse via Pydantic AI's own OpenTelemetry instrumentation (no dedicated package) |
 | Réutilise | [OpenTelemetry](#opentelemetry) (integrations/otel/) |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Statut | 🟢 qualifiée |
 | Documentation | [README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all](integrations/otel/README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all) |
 | Démonstration reproductible | [examples/06_pydantic_ai_recipe.py](integrations/otel/examples/06_pydantic_ai_recipe.py) |
 | Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
 
-🔴 E1 hors ligne uniquement : les deux configurations tournent contre les substituts hors ligne propres à Pydantic AI (de forme TestModel), jamais contre un compte fournisseur réel. A exigé un vrai correctif dans ce paquet au préalable : le span d'habillage invoke_agent d'un run d'agent rendait ambigu l'unique vrai appel de modèle qu'il entourait (_decide() dans processor.py, corrigé avant que cette recette ne puisse passer).
+🔴 E2 atteint le 2026-12-27 : trois runs d'agent réels contre un Ollama local (llama3.2:3b) via l'instrumentation PROPRE de Pydantic AI 2.84.0, décomptes de jetons pris de ce que le fournisseur a publié (34, 38, 39), 3/3 relues persistées sous measurement_version 3.8.0, 0,09 CHF. 🔴 La veille, cette entrée disait l'inverse, et la correction vaut davantage que le résultat : la sonde rapportait `no_outcome` à chaque tour et cela avait été consigné comme un défaut de Pydantic AI. C'en était pas un. `Outcome.__bool__` renvoie `submitted`, donc le `if outcome` de la sonde demandait « a-t-elle été facturée ? » et non « existe-t-elle ? », et lisait comme absente toute issue non soumise. L'hôte n'y était pour rien ; les spans arrivaient correctement depuis le début. Trouvé en pilotant la sonde sur httpx.MockTransport et en lisant le processeur directement. Deux tests de non-régression le verrouillent, dont un qui éprouve le piège de `__bool__` lui-même. ⚠ Ce que l'E2 n'établit toujours pas : le volume, la concurrence, un autre fournisseur qu'Ollama, un autre modèle que llama3.2:3b.
 
 
 ## Microsoft Semantic Kernel (OpenTelemetry)

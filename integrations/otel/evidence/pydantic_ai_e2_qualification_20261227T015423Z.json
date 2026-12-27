@@ -1,0 +1,105 @@
+{
+  "proof": "otel-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-27T01:54:23.889304+00:00",
+  "finished_utc": "2026-12-27T01:54:30.925638+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "otel / Pydantic AI compatibility: 3 real agent runs against a local Ollama",
+  "authorisation": {
+    "authorised_by": "Sebastien Lecca (GO ecrit 2026-12-26) : compatibilite Pydantic AI",
+    "budget_chf": 0.15,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "otel-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "pydantic-ai-1",
+      "submitted": true,
+      "request_id": "daa021f8-7458-4b79-96ac-08200e0bcad7",
+      "latency_ms": 441.0754,
+      "token_count": 34,
+      "status": "submitted",
+      "reason": null,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "openai",
+      "operation": "chat",
+      "trace_id": "d131e8d965a8b191f8ce099b73deead3",
+      "span_id": "7078d0b067c0d48a",
+      "wall_ms": 685.8,
+      "host": "pydantic-ai own instrumentation (no adapter)"
+    },
+    {
+      "phase": "pydantic-ai-2",
+      "submitted": true,
+      "request_id": "b64ebbe7-1970-461c-929f-e78a95f7fae6",
+      "latency_ms": 326.1004,
+      "token_count": 38,
+      "status": "submitted",
+      "reason": null,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "openai",
+      "operation": "chat",
+      "trace_id": "0eff206e1890f9374ce9a6692a441e81",
+      "span_id": "4651e92e5bef09c7",
+      "wall_ms": 399.4,
+      "host": "pydantic-ai own instrumentation (no adapter)"
+    },
+    {
+      "phase": "pydantic-ai-3",
+      "submitted": true,
+      "request_id": "6be58931-c680-4dd1-a70c-30cec76f92ff",
+      "latency_ms": 282.2838,
+      "token_count": 39,
+      "status": "submitted",
+      "reason": null,
+      "token_source": "caller_declared",
+      "model_name": "llama3.2:3b",
+      "provider": "openai",
+      "operation": "chat",
+      "trace_id": "53e9f1697bed594efd173ee27b6baa72",
+      "span_id": "169571d8cad4286a",
+      "wall_ms": 351.5,
+      "host": "pydantic-ai own instrumentation (no adapter)"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "daa021f8-7458-4b79-96ac-08200e0bcad7",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "b64ebbe7-1970-461c-929f-e78a95f7fae6",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "6be58931-c680-4dd1-a70c-30cec76f92ff",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

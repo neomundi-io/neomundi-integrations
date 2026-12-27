@@ -30,33 +30,33 @@ Neither is a dependency of the shipped package.
 
 ---
 
-🔴 **THIS PROBE DOES NOT CURRENTLY PRODUCE A PROOF, AND THE REASON IS
-RECORDED RATHER THAN GUESSED AT.** Run on 2026-12-26 against
-`pydantic-ai` 2.84.0 and `otel-neomundi` 0.1.0, it reports `no_outcome`
-for every turn: `processor.outcomes` is empty when read.
+🔴 **A DEFECT LIVED HERE FOR A DAY, AND IT WAS THIS FILE'S, NOT THE
+HOST'S.** Run on 2026-12-26 this probe reported `no_outcome` on every
+turn, and the write-up blamed Pydantic AI, then the span pipeline, then
+"the presence of a second span processor". All three were wrong.
 
-What was established, by execution, in a single process:
+`Outcome.__bool__` returns `self.submitted`. So `outcome.status if
+outcome else "no_outcome"` asks *"was it billed?"*, not *"does it
+exist?"* -- and every refusal, every dry run, every legitimately
+unsubmitted outcome read as absent. The processor had produced the
+outcome correctly the whole time.
 
-* the spans DO arrive at the tracer provider, in the expected order --
-  `chat llama3.2:3b` (`gen_ai.operation.name='chat'`), then
-  `invoke_agent agent`, then `neomundi.interaction`;
-* the IDENTICAL wiring, written inline in a scratch script, produces one
-  outcome every time -- whether at module scope or inside a function;
-* calling `probe()` from that same proven-good process produces none;
-* it is not the module name, not the working directory, not
-  `import neomundi` first, not function scope, and not the number of
-  turns: each of those was isolated and ruled out;
-* `force_flush()` before reading does not change it, so it is not a race
-  with the processor's own `on_end` dispatch.
+Established 2026-12-27 by driving the probe over `httpx.MockTransport`
+and reading the processor directly: `records` said `no_outcome` three
+times while `processor.outcomes` held three
+`not_submitted_local_only`. One line of instrumentation, after a day of
+hypotheses about the host.
 
-The one difference not yet eliminated is the presence of a SECOND span
-processor in the scratch script, whose synchronous export appeared to
-change the outcome. That is a lead, not a cause.
+⚠ **The lesson that outlives this fix**: a dataclass whose truthiness
+means something other than "exists" will be misread, including by the
+person who wrote it. Every read below now tests `outcome is not None`,
+and `tests/test_qualify.py` locks that -- the trap itself is asserted,
+so a future `if outcome` cannot quietly come back.
 
-**Consequence, deliberately:** the Pydantic AI compatibility stays at
-**E1**. A flaky probe is not a proof, and a declared E2 that a reader
-cannot reproduce would be worse than no E2 at all. This file is kept
-because the diagnostic trail above is the useful half of the work.
+🔴 **What this does NOT yet mean.** The Pydantic AI compatibility stays
+at **E1** until this probe has run against a real provider and the
+observations have been re-read as persisted. The defect is fixed; the
+proof is not written. Those are different claims.
 """
 
 from __future__ import annotations
@@ -77,17 +77,25 @@ QUESTIONS = [
 ]
 
 
-def _agent_and_provider():
+def _agent_and_provider(http_client: Any | None = None):
+    """Build the agent. `http_client` replaces the transport, nothing else.
+
+    🔴 It exists so the offline suite can drive this probe against a mock
+    OpenAI-compatible provider without a socket. Everything downstream --
+    Pydantic AI's own instrumentation, the span pipeline, the processor --
+    is the real thing. A probe whose logic is only ever exercised on a
+    machine that happens to run Ollama is a probe nobody can review.
+    """
     from opentelemetry.sdk.trace import TracerProvider
     from pydantic_ai import Agent
     from pydantic_ai.models.instrumented import InstrumentationSettings
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
 
-    model = OpenAIChatModel(
-        MODEL,
-        provider=OpenAIProvider(base_url=f"{OLLAMA}/v1", api_key="ollama"),
-    )
+    provider_kwargs: dict[str, Any] = {"base_url": f"{OLLAMA}/v1", "api_key": "ollama"}
+    if http_client is not None:
+        provider_kwargs["http_client"] = http_client
+    model = OpenAIChatModel(MODEL, provider=OpenAIProvider(**provider_kwargs))
     tracer_provider = TracerProvider()
     agent = Agent(model)
     # Pydantic AI's OWN instrumentation. No adapter, no wrapper: its spans
@@ -96,10 +104,16 @@ def _agent_and_provider():
     return agent, tracer_provider
 
 
-def probe(client: Any, *, submit: bool, metadata: dict[str, Any]) -> list[dict[str, Any]]:
+def probe(
+    client: Any,
+    *,
+    submit: bool,
+    metadata: dict[str, Any],
+    http_client: Any | None = None,
+) -> list[dict[str, Any]]:
     from otel_neomundi import NeoMundiSpanProcessor
 
-    agent, tracer_provider = _agent_and_provider()
+    agent, tracer_provider = _agent_and_provider(http_client)
     processor = NeoMundiSpanProcessor(
         client if submit else None,
         tracer_provider=tracer_provider,
@@ -126,26 +140,31 @@ def probe(client: Any, *, submit: bool, metadata: dict[str, Any]) -> list[dict[s
             interaction.declare(token_count=total)
         wall_ms = round((time.perf_counter() - started) * 1000, 1)
 
-        # Flushing before reading is correct practice, and it is NOT what
-        # makes this probe work -- see the module docstring: it was tried
-        # as a fix for the open defect and changed nothing.
+        # Correct practice, and -- as the docstring records -- never what
+        # the old defect was about.
         processor.force_flush()
         outcome = processor.outcomes[-1] if processor.outcomes else None
         records.append(
             {
                 "phase": f"pydantic-ai-{index}",
-                "submitted": bool(outcome.submitted) if outcome else False,
-                "request_id": outcome.request_id if outcome else None,
-                "latency_ms": outcome.latency_ms if outcome else None,
-                "token_count": outcome.token_count if outcome else None,
-                "status": outcome.status if outcome else "no_outcome",
-                "reason": outcome.reason if outcome else "processor produced no outcome",
-                "token_source": outcome.token_source if outcome else None,
-                "model_name": outcome.model_name if outcome else None,
-                "provider": outcome.provider if outcome else None,
-                "operation": outcome.operation if outcome else None,
-                "trace_id": outcome.trace_id if outcome else None,
-                "span_id": outcome.span_id if outcome else None,
+                # 🔴 `is not None`, never `if outcome`: `Outcome.__bool__`
+                # returns `submitted`, so a plain truth test reads every
+                # refusal as a missing outcome. That exact mistake cost a
+                # day and a wrong bug report against Pydantic AI.
+                "submitted": bool(outcome.submitted) if outcome is not None else False,
+                "request_id": outcome.request_id if outcome is not None else None,
+                "latency_ms": outcome.latency_ms if outcome is not None else None,
+                "token_count": outcome.token_count if outcome is not None else None,
+                "status": outcome.status if outcome is not None else "no_outcome",
+                "reason": (
+                    outcome.reason if outcome is not None else "processor produced no outcome"
+                ),
+                "token_source": outcome.token_source if outcome is not None else None,
+                "model_name": outcome.model_name if outcome is not None else None,
+                "provider": outcome.provider if outcome is not None else None,
+                "operation": outcome.operation if outcome is not None else None,
+                "trace_id": outcome.trace_id if outcome is not None else None,
+                "span_id": outcome.span_id if outcome is not None else None,
                 "wall_ms": wall_ms,
                 "host": "pydantic-ai own instrumentation (no adapter)",
             }

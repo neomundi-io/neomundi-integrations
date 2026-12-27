@@ -11,6 +11,40 @@ Version bump and release are the owner's to authorize, same as 0.2.0 was.
 
 ### Fixed
 
+- 🔴 **`qualify.py` read `if outcome` where it meant `if outcome is not None`, and
+  blamed the host for a day.** `Outcome.__bool__` returns `self.submitted`, so a
+  plain truth test asks *"was it billed?"*, not *"does it exist?"* — and every
+  refusal, every dry run and every legitimately unsubmitted outcome read as absent.
+  On 2026-12-26 the probe therefore reported `no_outcome` on all three Pydantic AI
+  turns and the failure was written up, in this repository, as a **Pydantic AI
+  defect**. It was not one. The processor had produced all three outcomes correctly;
+  the spans had arrived in the right order the whole time.
+
+  Found on 2026-12-27 by driving the probe over `httpx.MockTransport` and reading
+  the processor directly: `records` said `no_outcome` three times while
+  `processor.outcomes` held three `not_submitted_local_only`. One line of
+  instrumentation after a day of hypotheses about the host.
+
+  🟢 **Consequence**: with the read fixed, the Pydantic AI compatibility reached
+  **E2** the same day — three real agent runs against a local Ollama, provider
+  token counts (34, 38, 39), 3/3 re-read as persisted, 0.09 CHF. Proof:
+  `evidence/pydantic_ai_e2_qualification_20261227T015423Z.json`.
+
+  ⚠ **The lesson is kept, not just the fix.** A dataclass whose truthiness means
+  something other than "exists" will be misread, including by whoever wrote it.
+  `tests/test_qualify.py` now asserts both halves: that the probe never reads an
+  unsubmitted outcome as missing, and that `Outcome` really is falsy when
+  unsubmitted — so the trap itself is documented by a test rather than by a comment.
+
+- **`qualify.py` can now be driven offline.** `probe()` and `_agent_and_provider()`
+  take an `http_client`, so the suite exercises the probe's real logic over
+  `httpx.MockTransport` — no socket, no model. ⚠ It must be an `httpx.AsyncClient`:
+  Pydantic AI's `OpenAIProvider` drives `openai.AsyncOpenAI`, which rejects a sync
+  client outright. (And Pydantic AI already deprecates `httpx.AsyncClient` in favour
+  of `httpx2.AsyncClient` for v3.) A probe whose logic is only ever exercised on a
+  machine that happens to run Ollama is a probe nobody can review.
+
+
 - **An agent framework's own wrapper span no longer makes a single real model call
   "ambiguous".** Measured against `pydantic-ai` 2.83.0 (H9): an agent run closes an
   `invoke_agent` span — carrying `gen_ai.operation.name` but no provider identity —

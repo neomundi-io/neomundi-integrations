@@ -61,7 +61,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [Fiddler](CATALOG.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 | [ValidMind](CATALOG.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 | [Credo AI](CATALOG.md#credo-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
-| [Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
+| [Pydantic AI](CATALOG.md#pydantic-ai-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E2** | 🟢 qualified |
 | [Microsoft Semantic Kernel](CATALOG.md#microsoft-semantic-kernel-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 
 These tools use an existing connector. Follow each link for the method and test results.
