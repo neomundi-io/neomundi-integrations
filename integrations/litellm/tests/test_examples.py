@@ -42,11 +42,31 @@ def test_refusals_example_shows_each_refusal_on_the_wire():
     silent, estimated, async_stream, app_error, api_503, unreachable = sections
 
     # Refused before any network contact: nothing reached NeoMundi.
-    for section in (silent, estimated, async_stream):
+    for section in (silent, estimated):
         assert "status        : not_submitted_unverified_token_count" in section
         assert "requests sent : 0" in section
         assert "host          : got 'Paris.'" in section
+
+    # 🔴 The async-streaming section is the one LiteLLM does not guarantee,
+    # and this is measured rather than suspected. The SAME commit, on two
+    # CI runs of the same push on 2026-12-27, produced a delivered outcome
+    # in one and none at all in the other -- on Python 3.12 / ubuntu, while
+    # 3.11, 3.13, macOS and Windows all delivered. Eight consecutive runs on
+    # NeoMundi's own Linux runner delivered every time. LiteLLM's async
+    # logging worker is a separate task, and whether it is scheduled before
+    # the process ends is not something a caller controls.
+    #
+    # ⚠ So the status is accepted either way -- and the invariant that
+    # actually matters is asserted in BOTH: **zero requests reached
+    # NeoMundi**. An undelivered callback must never become a billed
+    # observation, and it never does.
     assert "async stream" in async_stream
+    assert "host          : got 'Paris.'" in async_stream
+    assert "requests sent : 0" in async_stream
+    assert (
+        "status        : not_submitted_unverified_token_count" in async_stream
+        or "status        : no_outcome_within_" in async_stream
+    ), async_stream
 
     assert "raised its own InternalServerError" in app_error
     assert "not_submitted_application_error" in app_error

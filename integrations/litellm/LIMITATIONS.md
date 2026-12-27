@@ -84,6 +84,34 @@ Measured with an OpenAI-compatible mock that sent a usage chunk:
 to check it against. Lifting this needs LiteLLM to expose the raw usage
 chunk to loggers; it is not worked around here.
 
+### 2b. 🔴 And the async-stream callback is not guaranteed to run **at all**
+
+Established on 2026-12-27, and worth separating from the refusal above: for
+an async stream the logger's callback runs on LiteLLM's own async logging
+worker, and whether that worker is scheduled before the process ends is not
+something a caller controls.
+
+| where | result |
+| --- | --- |
+| the **same commit**, two CI runs of one push | one delivered the outcome, one delivered **none** |
+| CI, Python 3.11 / 3.13, macOS, Windows | delivered |
+| CI, Python 3.12 / ubuntu | the run that failed |
+| NeoMundi's own Linux runner, 8 consecutive runs | delivered every time |
+
+Waiting longer does not fix it: the budget in `examples/02_refusals.py` was
+raised from 5 s to **30 s** and the failing run still saw nothing. It is not
+slowness, it is a callback that did not run.
+
+🟢 **What holds in both cases, and it is the one that matters: zero requests
+reach NeoMundi.** An undelivered callback cannot become a billed observation.
+The example reports `no_outcome_within_30s` explicitly rather than crashing,
+and `tests/test_examples.py` asserts `requests sent : 0` whichever way the
+worker goes.
+
+⚠ So: do not build a billing or audit expectation on an async-streamed call
+being logged. It may simply not be — and that is LiteLLM's scheduling, not
+this logger's.
+
 ## 3. Latency is LiteLLM's wall-clock delta, and includes LiteLLM
 
 `latency_ms` is `end_time − start_time` as LiteLLM hands them to the hook —
