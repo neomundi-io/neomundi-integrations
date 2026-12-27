@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 29 |
-| Autonomous connectors (dedicated package) | 23 |
+| 🟢 **Total qualified compatibilities** | 30 |
+| Autonomous connectors (dedicated package) | 24 |
 | Published packages (PyPI / npm) | 9 |
 | Integrations with E2+ evidence | 18 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -29,7 +29,7 @@
 | Vertical | Connectors | Best evidence level | Which |
 | --- | --- | --- | --- |
 | **AI Cybersecurity** | 2 | E2 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
-| **Molecular AI** | 1 | E2 | [REINVENT 4](#reinvent-4) |
+| **Molecular AI** | 2 | E2 | [Chemprop](#chemprop), [REINVENT 4](#reinvent-4) |
 
 ## The first five minutes — what you get, and when a key becomes necessary
 
@@ -39,6 +39,7 @@
 
 | SDK / Connector | What you can connect | What you can do with no API key | What you will see | What you will get | What the NeoMundi API unlocks | Quick Start |
 | --- | --- | --- | --- | --- | --- | --- |
+| **[Chemprop](#chemprop)** | 🟢 Any finished Chemprop training run, through the --save-dir it already wrote -- no re-training, no configuration change, and Chemprop need not be […] | 🟢 Everything. | 🟢 Both seeds, the exact split indices and whether they are disjoint, the final metrics, a SHA-256 per artefact -- and `gaps`, the named list of what […] | 🟢 An answer to "can this result be reproduced?" with a reason, instead of a directory of files that looks complete. | 🟢 Nothing. | 🟢 [no key needed](integrations/chemprop/examples/01_five_minutes_no_key.py) |
 | **[Cloudflare One](#cloudflare-one)** | ⚠ Cloudflare Gateway's own `gateway_http`/`gateway_network` Logpush datasets, read locally from an exported batch file -- never fetched from R2/S3 by […] | ⚠ The whole pipeline with no key and no network socket -- 55 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with real per-record user and device identity (`Email`/`UserID`/`DeviceID`) […] | ⚠ A policy baseline with real user attribution -- which AI vendors are reached, by whom, and whether each is authorized -- a genuine advantage over […] | ⚠ Nothing. | ⚠ [no key needed](integrations/cloudflare-one/examples/01_scan_sample_logs.py) |
 | **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | ⚠ The measurement of every model call a crew task makes, submitted and re-read as persisted against a real model on 2026-12-11. | 🔴 [key required](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
@@ -63,7 +64,7 @@
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **22 of 23 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **23 of 24 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -189,6 +190,59 @@
 | Logo | ⚠ Logo not shown: usage not authorised yet — pending the owner's decision. |
 
 🔴 E1 offline only: both configurations run against a minimal ChatCompletionClientBase stand-in, never a real provider account. One wiring detail is specific to this host: its tracer binds to the global OpenTelemetry provider at import time, so trace.set_tracer_provider(...) must run before semantic_kernel's diagnostics module is first imported -- set afterwards, every span silently goes nowhere. Measured directly before the recipe was fixed.
+
+
+## Chemprop
+
+> A message-passing neural network for molecular property prediction, from the Chemprop consortium. MIT, Python >=3.11 <3.15, five CLI modes (train, predict, convert, fingerprint, hpopt). A training run writes its resolved configuration, the exact indices of its train/validation/test split, per-epoch metrics and a model checkpoint into a --save-dir. 🟢 It records both seeds and the split indices themselves, which is better than most of this field. 🔴 It records neither its own version nor any fingerprint of the data it trained on.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any finished Chemprop training run, through the --save-dir it already wrote -- no re-training, no configuration change, and Chemprop need not be installed. |
+| What you can do with no API key | 🟢 Everything. This connector has no API key, no socket and no paid path at all -- the quickstart reads a real run's artefacts and prints the verdict. |
+| What you will see | 🟢 Both seeds, the exact split indices and whether they are disjoint, the final metrics, a SHA-256 per artefact -- and `gaps`, the named list of what the run does not record about itself. |
+| What you will get | 🟢 An answer to "can this result be reproduced?" with a reason, instead of a directory of files that looks complete. |
+| What the NeoMundi API unlocks | 🟢 Nothing. There is no textual generation in a Chemprop artefact to measure, and the applicability of NeoMundi's signals to molecular output was measured and refuted on 2026-12-26. |
+| Quick Start | 🟢 [runs with no key](integrations/chemprop/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-27 |
+
+| | |
+| --- | --- |
+| Package | `chemprop-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/chemprop'` |
+| Category | **Molecular AI** |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `chemprop` 2.3.1 (one real training run, Ubuntu, CPU) (bounds 2.3.1 → <3) |
+| NeoMundi SDK | ≥ none -- this connector submits nothing, verified none |
+| `measurement_version` verified | **none -- nothing is measured** |
+| Offline tests | 18 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | no |
+| Delivered | 2026-12-27 · last verified 2026-12-27 |
+
+**What the technology keeps.** Chemprop keeps the model, the training, the predictions and the artefacts themselves. This connector runs after the process has exited, reads files, and does not require Chemprop to be installed; a test reads the syntax tree to establish that the only import of it is the optional version lookup.
+
+**What NeoMundi adds.** An answer to "is this result reproducible?", with a reason. Chemprop records 40+ resolved parameters, both seeds, and the exact row indices of each partition -- then records neither its own version nor any fingerprint of the data, which annuls the indices, since they only mean something against the same row order of the same file. This connector computes the two missing fields rather than copying them: the SHA-256 of the declared data file while it is still reachable, and the installed version. It fingerprints every artefact it reads, verifies that the partitions are actually disjoint instead of trusting them, and returns `gaps` -- the named list of what the run does not record about itself.
+
+**Complements, does not replace:** Chemprop's own artefacts, metrics and checkpoints, MLflow, Weights & Biases (experiment tracking, if you already run one), REINVENT 4 (generative design; a different question entirely).
+
+**What it refuses to do.**
+
+- The declared data file cannot be found, so no fingerprint is invented and the reason is recorded in DataReference.unreachable_because.
+- Chemprop is not installed, so the version is None and `version_absent_from_artefacts` stays in `gaps` -- the absence is never filled from somewhere else.
+- An artefact is missing, so it is simply absent: a run interrupted after its configuration was written is still worth what it holds.
+- Predicted property values are never read -- row count and column names only. Reading them would be reading a scientific result.
+- Nothing is submitted to the NeoMundi API, because nothing in these artefacts is measurable; see evidence.reason.
+
+🔴 🔴 This connector submits nothing and therefore bills nothing, ever. It opens no socket and needs no API key. Total billed to date: 0.00 CHF, and that figure is structural rather than incidental -- see evidence.reason and LIMITATIONS.md §1.
+
+[Guide](integrations/chemprop/README.md) · [Limitations](integrations/chemprop/LIMITATIONS.md) · [Value and ROI](integrations/chemprop/VALUE.md) · [Notebook](integrations/chemprop/notebooks/quickstart.ipynb) · [Examples](integrations/chemprop/examples/) · [Changelog](integrations/chemprop/CHANGELOG.md)
 
 
 ## Cloudflare One

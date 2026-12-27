@@ -1,0 +1,13 @@
+smiles,y
+CCO,0.1
+CCC,0.2
+CCCC,0.35
+c1ccccc1,0.5
+CC(=O)O,0.25
+CCN,0.15
+CCCCO,0.4
+c1ccncc1,0.45
+CCOC,0.3
+CC(C)O,0.22
+CCCCC,0.5
+CCCN,0.18
