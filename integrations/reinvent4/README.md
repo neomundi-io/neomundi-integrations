@@ -101,7 +101,7 @@ provenance fields are simply reported as absent, never filled in.
 
 ## Installing
 
-The package is **not published**. Install it from this repository:
+To install from this repository, run the following command.
 
 ```bash
 python -m pip install -e integrations/reinvent4
