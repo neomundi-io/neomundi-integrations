@@ -52,7 +52,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [Palo Alto AI Access Security](integrations/palo-alto-ai-access/README_FR.md) | Dépôt | expérimental | **E1** |
 | [REINVENT 4](integrations/reinvent4/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Squid](integrations/squid/README_FR.md) | Dépôt | expérimental | **E1** |
-| [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E1** |
+| [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E2** |
 
 ## Compatibilités obtenues par réutilisation — visibles individuellement
 
