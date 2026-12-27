@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "azure-content-safety-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for Microsoft Azure AI Content Safety: carries the severity scale and the blocklist-halt caveat that the response itself omits."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 `azure-ai-contentsafety` is deliberately NOT a dependency. This
+# connector imports nothing from it: the result is read structurally, by
+# key, in both the REST camelCase and SDK snake_case spellings. The
+# offline suite therefore needs no Azure package and no credentials.
+[project.optional-dependencies]
+host = [
+    "azure-ai-contentsafety>=1.0.0,<2",
+]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/azure_content_safety_neomundi"]

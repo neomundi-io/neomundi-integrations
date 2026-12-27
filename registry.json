@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 25,
+    "active": 26,
     "archived": 0,
     "evidence_e2_or_better": 18,
     "published": 9,
-    "quickstart_without_key": 24,
-    "total_qualified_compatibilities": 31,
-    "autonomous_connectors": 25,
+    "quickstart_without_key": 25,
+    "total_qualified_compatibilities": 32,
+    "autonomous_connectors": 26,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -36,6 +36,7 @@
   ],
   "categories": {
     "AI Cybersecurity": [
+      "azure-content-safety",
       "garak",
       "nemo-guardrails"
     ],
@@ -1467,6 +1468,137 @@
       "directory": "integrations/agent-framework",
       "archived": false,
       "install": "pip install agent-framework-neomundi"
+    },
+    {
+      "slug": "azure-content-safety",
+      "name": "Microsoft Azure AI Content Safety",
+      "category": "AI Cybersecurity",
+      "technology": {
+        "name": "Microsoft Azure AI Content Safety",
+        "homepage": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview",
+        "what_it_is": "Microsoft's managed content moderation service. For text, a single synchronous call scores an input against four harm categories -- Hate, SelfHarm, Sexual, Violence -- on a four- or eight-level severity scale, and optionally matches it against named blocklists. GA API version 2024-09-01; SDK azure-ai-contentsafety 1.0.0, MIT. 🔴 The response is two fields and carries no output type, no request id, no timestamp and no echo of the input -- so a stored severity is an integer whose scale nobody recorded."
+      },
+      "package": {
+        "name": "azure-content-safety-neomundi",
+        "import_name": "azure_content_safety_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/azure-content-safety-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 49,
+        "real_observations": 0,
+        "observations_verified_persisted": 0,
+        "cost_chf": 0.0,
+        "proof": null,
+        "reason": "Forty-nine offline tests, no key and no socket, replaying three real AnalyzeTextResult payloads serialised by azure-ai-contentsafety 1.0.0 itself. They cover the two behaviours this package exists for: a severity whose scale the response does not carry, and a severity of zero that may mean \"never analysed\" because haltOnBlocklistHit stopped the analysis and no field reports it. No observation has been submitted to production: that is E2, and it needs an Azure subscription this environment does not have."
+      },
+      "compatibility": {
+        "python": [
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "azure-ai-contentsafety",
+          "min": "1.0.0",
+          "max": "<2",
+          "verified": "1.0.0 (models introspected; no live call)"
+        },
+        "neomundi_sdk": {
+          "min": "2.3.0",
+          "verified": "2.3.0"
+        },
+        "measurement_version_verified": "none yet (E1)"
+      },
+      "value": {
+        "host_keeps": "Content Safety keeps every category, every blocklist, the whole moderation decision and the request path itself. This connector runs after the call has returned, reads its result, and imports nothing from the vendor SDK; a test reads the syntax tree to establish that. There is no write path.",
+        "neomundi_adds": "The two facts that make a stored severity mean something, neither of which is in the response. First the SCALE: a severity is 0/2/4/6 under FourSeverityLevels and 0..7 under EightSeverityLevels, the response carries no outputType, and a 4 is therefore medium on one scale and a different band on the other -- so the scale travels in every payload, and when it was not declared no band is named and the raw integer is carried with a warning. Second, WHETHER A ZERO CAN BE TRUSTED: haltOnBlocklistHit stops the harm analysis and no field reports it, so a zero beside a blocklist hit is marked untrustworthy unless the caller declared otherwise. Plus a durable, hash-chained, re-readable record tied to the api version and the text the caller supplied, since the response carries no id and no timestamp; and a second, independent reading of the generation that passed. 🔴 And one deliberate reduction: the matched blocklist term is never submitted, at any setting.",
+        "complements_not_replaces": [
+          "Content Safety's own categories, blocklists and moderation decision",
+          "Google Cloud Model Armor (the comparable service; it DOES publish a skipped-filter state)",
+          "NVIDIA NeMo Guardrails (in-process runtime policy, not a managed service)",
+          "NVIDIA garak, Microsoft PyRIT (red teaming, not runtime moderation)"
+        ],
+        "typical_use": [
+          "Keep an audit record of moderated traffic whose severities are still interpretable a year later, because the scale was stored with them.",
+          "Flag the moderation results where a severity of zero may mean the analysis never ran.",
+          "Measure the generations Content Safety let through, which its four categories say nothing behavioural about."
+        ]
+      },
+      "entrypoint": {
+        "kind": "verdict_reader",
+        "symbol": "azure_content_safety_neomundi.ContentSafetyRecorder",
+        "snippet": "analysis = read_analysis(result, scale=FOUR_LEVELS, text=model_answer)\nrecorder = ContentSafetyRecorder(submit=False)   # no key, no socket\nprint(recorder.record(analysis).prepared)\n"
+      },
+      "refusals": [
+        "The caller recorded nothing of what was analysed, so there is nothing to measure and nothing is submitted -- Azure's response carries no echo of its own input.",
+        "The severity scale was not declared, so no band is named and the raw integer travels with a warning: a 4 is medium under FourSeverityLevels and a different band under EightSeverityLevels.",
+        "A severity impossible on the declared scale is reported as not interpretable rather than rounded into a band.",
+        "No band is invented for the eight-level scale, because Microsoft publishes none and a severity vocabulary is not ours to write.",
+        "Azure reports no token count and no latency, so neither is submitted and neither is estimated; both absences are named with their reason.",
+        "The matched blocklist term is never submitted, at any setting: it is the organisation's own policy content, and often the sensitive string the blocklist exists to catch.",
+        "The measurement backend failed, so the failure is reported with its exception class and never its message, and nothing reaches the caller. Tested under four distinct failure classes."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket, and nothing has been billed by this connector to date (0.00 CHF). `sample_rate` is deterministic in the analysed text, so a sampled interaction is reproducible. ⚠ Separately, the host's own cost is not a factor at a qualification's scale: the F0 tier includes 5 000 text records per month and cannot accrue overage."
+      },
+      "developer_journey": {
+        "qualified_on": "2026-12-27",
+        "connect": {
+          "text": "Any finished Content Safety analysis, through the AnalyzeTextResult it already returned -- no re-analysis, no configuration change, no participation in the request path.",
+          "text_fr": "Toute analyse Content Safety terminée, par l'AnalyzeTextResult qu'elle a déjà renvoyé — sans réanalyser, sans rien reconfigurer, sans entrer dans le chemin de la requête.",
+          "qualification": "proven"
+        },
+        "without_key": {
+          "text": "Replay three real results with no key, no socket, no Azure subscription and without the vendor SDK installed at all.",
+          "text_fr": "Rejouez trois résultats réels sans clé, sans socket, sans abonnement Azure et sans même installer le SDK de l'éditeur.",
+          "qualification": "proven"
+        },
+        "you_will_see": {
+          "text": "Per analysis, the severities with the scale that makes them readable, the bands when that scale was declared, whether a zero can be trusted -- and an explicitly named absence where Azure reports no usage and no latency.",
+          "text_fr": "Par analyse, les sévérités avec le barème qui les rend lisibles, les paliers quand ce barème a été déclaré, si un zéro est fiable — et une absence explicitement nommée là où Azure ne consigne ni usage ni latence.",
+          "qualification": "proven"
+        },
+        "you_will_get": {
+          "text": "A moderation record that still means something a year later, and never reads a severity of zero as clean when the analysis may not have run.",
+          "text_fr": "Un enregistrement de modération qui veut encore dire quelque chose un an plus tard, et qui ne lit jamais une sévérité nulle comme propre quand l'analyse n'a peut-être pas tourné.",
+          "qualification": "proven"
+        },
+        "api_unlocks": {
+          "text": "The measurement itself on the generation Content Safety let through, with its signed audit and a request_id that makes the result re-readable. NOT YET EXERCISED - no Azure subscription.",
+          "text_fr": "La mesure elle-même sur la génération que Content Safety a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun abonnement Azure.",
+          "qualification": "to_qualify"
+        },
+        "quickstart": {
+          "path": "examples/01_five_minutes_no_key.py",
+          "runs_without_key": true,
+          "qualification": "proven"
+        }
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
+        "fixture_provenance": "tests/fixtures/README.md"
+      },
+      "delivered": "2026-12-27",
+      "last_verified": "2026-12-27",
+      "directory": "integrations/azure-content-safety",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/azure-content-safety'"
     },
     {
       "slug": "defender-cloud-apps",

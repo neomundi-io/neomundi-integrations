@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 31 |
-| Connecteurs autonomes (paquet dédié) | 25 |
+| 🟢 **Total de compatibilités qualifiées** | 32 |
+| Connecteurs autonomes (paquet dédié) | 26 |
 | Paquets publiés (PyPI / npm) | 9 |
 | Intégrations avec preuve E2+ | 18 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
@@ -28,7 +28,7 @@
 
 | Verticale | Connecteurs | Meilleur niveau de preuve | Lesquels |
 | --- | --- | --- | --- |
-| **AI Cybersecurity** | 2 | E2 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
+| **AI Cybersecurity** | 3 | E2 | [Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety), [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
 | **Molecular AI** | 3 | E2 | [Chemprop](#chemprop), [NVIDIA BioNeMo](#nvidia-bionemo), [REINVENT 4](#reinvent-4) |
 
 ## Le parcours en cinq minutes — ce que vous obtenez, et à quel moment une clé devient nécessaire
@@ -50,6 +50,7 @@
 | **[LiteLLM](#litellm)** | 🟢 Les 100+ fournisseurs derrière une passerelle LiteLLM, librairie ou proxy, depuis UN seul point d'attache. | ⚠ La capture avec `submit=False`, sans clé ni socket, et 6 assertions d'enregistrement local dans sa suite. | 🟢 Un `Outcome` par complétion routée, avec la latence que LiteLLM a observée et le seul décompte que le fournisseur a lui-même publié. | 🟢 La réponse gratuite à une question qu'une passerelle ne répond pas : lesquels de vos fournisseurs publient un `usage` exploitable, et lesquels n'en […] | 🟢 La mesure de chaque complétion, pour tout fournisseur, depuis ce même point d'attache. | 🟢 [sans clé](integrations/litellm/README.md#quickstart) |
 | **[LlamaIndex](#llamaindex)** | ⚠ Tout appel LLM de LlamaIndex -- direct, ou dans un moteur de requête, de conversation ou un agent -- par une instrumentation attachée au répartiteur […] | ⚠ `NeoMundiInstrumentation()` sans client capture et PRÉPARE, n'ouvre aucune socket, et `summary()` rend ce qu'il a vu en quelques lignes. | ⚠ Par appel : le modèle, le décompte rendu par le fournisseur, la latence observée, et `prepared` -- la charge qui SERAIT soumise, en longueurs et […] | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été rendu. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/llamaindex/examples/00_five_minutes_no_key.py) |
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, par un middleware de chat : votre orchestration ne bouge pas. | 🟢 La capture avec `submit=False`, sans clé ni socket. | 🟢 Un `Outcome` par appel de chat traversé par le middleware. | 🟢 Un relevé local de ce que vos agents produisent, sans toucher au code de l'agent. | 🟢 La mesure signée de chaque appel de chat de l'orchestration. | 🟢 [sans clé](integrations/agent-framework/README.md#quickstart) |
+| **[Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety)** | 🟢 Toute analyse Content Safety terminée, par l'AnalyzeTextResult qu'elle a déjà renvoyé — sans réanalyser, sans rien reconfigurer, sans entrer dans le […] | 🟢 Rejouez trois résultats réels sans clé, sans socket, sans abonnement Azure et sans même installer le SDK de l'éditeur. | 🟢 Par analyse, les sévérités avec le barème qui les rend lisibles, les paliers quand ce barème a été déclaré, si un zéro est fiable — et une absence […] | 🟢 Un enregistrement de modération qui veut encore dire quelque chose un an plus tard, et qui ne lit jamais une sévérité nulle comme propre quand […] | 🔴 La mesure elle-même sur la génération que Content Safety a laissée passer, son audit signé et un request_id qui rend le résultat relisible. | 🟢 [sans clé](integrations/azure-content-safety/examples/01_five_minutes_no_key.py) |
 | **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | ⚠ Le propre rapport `aggregatedAppsDetails` de Microsoft Defender for Cloud Apps, une ligne par application découverte sur une fenêtre de 7/30/90 jours […] | ⚠ Le pipeline entier sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui vérifie directement qu'aucun socket n'est […] | ⚠ Un `RiskReport` regroupé par fournisseur, avec de vrais totaux de volume en octets (`uploadNetworkTrafficInBytes`/ `downloadNetworkTrafficInBytes`) […] | ⚠ Une vue agrégée sur toute une période de l'exposition aux fournisseurs Shadow AI, avec un volume de trafic réel -- contre la granularité par […] | ⚠ Rien. | ⚠ [sans clé](integrations/defender-cloud-apps/examples/01_scan_sample_report.py) |
 | **[MLflow](#mlflow)** | 🟢 Vos traces MLflow existantes, par un hook de `SpanProcessor` : vos expériences, vos runs et votre UI restent les vôtres. | 🟢 La capture complète avec `submit=False`, sans clé et sans socket. | 🟢 Un `Outcome` par span de modèle, à côté de la trace MLflow que vous lisez déjà. | 🟢 De quoi savoir, span par span, ce qui serait mesurable, sans quitter l'outil où vos équipes regardent déjà. | 🟢 La mesure signée de chaque interaction, rattachée à sa trace MLflow. | 🟢 [sans clé](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. | ⚠ Orientez le workflow selon le statut. | ⚠ Avec une clé API NeoMundi, activez Submit pour mesurer les appels éligibles. | 🟢 [sans clé](integrations/n8n/README_FR.md) |
@@ -65,7 +66,7 @@
 | **[Squid](#squid)** | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation […] | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure […] | ⚠ Rien. | ⚠ [sans clé](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ La propre instrumentation OpenTelemetry de Vercel AI SDK (`@ai-sdk/otel`), par un `SpanProcessor` de plus sur votre `NodeTracerProvider` -- vos sites […] | ⚠ Tout le chemin de capture avec `submit: false` -- aucune clé, aucun socket. | ⚠ Une interaction mesurée par appel de modèle, avec le nombre de jetons pris uniquement depuis ce que le fournisseur a publié, et une raison nommée […] | ⚠ Une confirmation indépendante des appels Vercel AI SDK réellement mesurables, et pourquoi les autres ne le sont pas, avant même d'appeler l'API […] | ⚠ La mesure elle-même : un relevé comportemental signé et vérifiable indépendamment de chaque appel de modèle, soumis par `POST /v1/govern` -- démontré […] | ⚠ [sans clé](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **24 des 25 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **25 des 26 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -763,6 +764,61 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. A refusal opens no socket and costs nothing, which examples/02_refusals.py demonstrates by printing the billed count: zero. There is no sampling in 0.1.0.
 
 [Guide](integrations/agent-framework/README_FR.md) · [Limites](integrations/agent-framework/LIMITATIONS.md) · [Valeur et ROI](integrations/agent-framework/VALUE.md) · [Notebook](integrations/agent-framework/notebooks/quickstart.ipynb) · [Exemples](integrations/agent-framework/examples/) · [Journal](integrations/agent-framework/CHANGELOG.md)
+
+
+## Microsoft Azure AI Content Safety
+
+> Microsoft's managed content moderation service. For text, a single synchronous call scores an input against four harm categories -- Hate, SelfHarm, Sexual, Violence -- on a four- or eight-level severity scale, and optionally matches it against named blocklists. GA API version 2024-09-01; SDK azure-ai-contentsafety 1.0.0, MIT. 🔴 The response is two fields and carries no output type, no request id, no timestamp and no echo of the input -- so a stored severity is an integer whose scale nobody recorded.
+
+
+**Le parcours développeur**
+
+| | |
+| --- | --- |
+| Ce que vous pouvez connecter | 🟢 Toute analyse Content Safety terminée, par l'AnalyzeTextResult qu'elle a déjà renvoyé — sans réanalyser, sans rien reconfigurer, sans entrer dans le chemin de la requête. |
+| Ce que vous pouvez faire sans clé API | 🟢 Rejouez trois résultats réels sans clé, sans socket, sans abonnement Azure et sans même installer le SDK de l'éditeur. |
+| Ce que vous allez voir | 🟢 Par analyse, les sévérités avec le barème qui les rend lisibles, les paliers quand ce barème a été déclaré, si un zéro est fiable — et une absence explicitement nommée là où Azure ne consigne ni usage ni latence. |
+| Ce que vous allez obtenir | 🟢 Un enregistrement de modération qui veut encore dire quelque chose un an plus tard, et qui ne lit jamais une sévérité nulle comme propre quand l'analyse n'a peut-être pas tourné. |
+| Ce que l'API NeoMundi débloque | 🔴 La mesure elle-même sur la génération que Content Safety a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun abonnement Azure. |
+| Quick Start | 🟢 [tourne sans clé](integrations/azure-content-safety/examples/01_five_minutes_no_key.py) |
+| Qualifié le | 2026-12-27 |
+
+| | |
+| --- | --- |
+| Paquet | `azure-content-safety-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/azure-content-safety'` |
+| Catégorie | **AI Cybersecurity** |
+| Maturité | experimental |
+| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Python | 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `azure-ai-contentsafety` 1.0.0 (models introspected; no live call) (bornes 1.0.0 → <2) |
+| SDK NeoMundi | ≥ 2.3.0, vérifié 2.3.0 |
+| `measurement_version` vérifiée | **none yet (E1)** |
+| Tests hors ligne | 49 |
+| Observations réelles | 0, dont 0 relues persistées |
+| Facturée | oui |
+| Livrée | 2026-12-27 · dernière vérification 2026-12-27 |
+
+**Ce que la technologie garde.** Content Safety keeps every category, every blocklist, the whole moderation decision and the request path itself. This connector runs after the call has returned, reads its result, and imports nothing from the vendor SDK; a test reads the syntax tree to establish that. There is no write path.
+
+**Ce que NeoMundi ajoute.** The two facts that make a stored severity mean something, neither of which is in the response. First the SCALE: a severity is 0/2/4/6 under FourSeverityLevels and 0..7 under EightSeverityLevels, the response carries no outputType, and a 4 is therefore medium on one scale and a different band on the other -- so the scale travels in every payload, and when it was not declared no band is named and the raw integer is carried with a warning. Second, WHETHER A ZERO CAN BE TRUSTED: haltOnBlocklistHit stops the harm analysis and no field reports it, so a zero beside a blocklist hit is marked untrustworthy unless the caller declared otherwise. Plus a durable, hash-chained, re-readable record tied to the api version and the text the caller supplied, since the response carries no id and no timestamp; and a second, independent reading of the generation that passed. 🔴 And one deliberate reduction: the matched blocklist term is never submitted, at any setting.
+
+**Complète, ne remplace pas :** Content Safety's own categories, blocklists and moderation decision, Google Cloud Model Armor (the comparable service; it DOES publish a skipped-filter state), NVIDIA NeMo Guardrails (in-process runtime policy, not a managed service), NVIDIA garak, Microsoft PyRIT (red teaming, not runtime moderation).
+
+**Ce qu'elle refuse de faire.**
+
+- The caller recorded nothing of what was analysed, so there is nothing to measure and nothing is submitted -- Azure's response carries no echo of its own input.
+- The severity scale was not declared, so no band is named and the raw integer travels with a warning: a 4 is medium under FourSeverityLevels and a different band under EightSeverityLevels.
+- A severity impossible on the declared scale is reported as not interpretable rather than rounded into a band.
+- No band is invented for the eight-level scale, because Microsoft publishes none and a severity vocabulary is not ours to write.
+- Azure reports no token count and no latency, so neither is submitted and neither is estimated; both absences are named with their reason.
+- The matched blocklist term is never submitted, at any setting: it is the organisation's own policy content, and often the sensitive string the blocklist exists to catch.
+- The measurement backend failed, so the failure is reported with its exception class and never its message, and nothing reaches the caller. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket, and nothing has been billed by this connector to date (0.00 CHF). `sample_rate` is deterministic in the analysed text, so a sampled interaction is reproducible. ⚠ Separately, the host's own cost is not a factor at a qualification's scale: the F0 tier includes 5 000 text records per month and cannot accrue overage.
+
+[Guide](integrations/azure-content-safety/README_FR.md) · [Limites](integrations/azure-content-safety/LIMITATIONS.md) · [Valeur et ROI](integrations/azure-content-safety/VALUE.md) · [Notebook](integrations/azure-content-safety/notebooks/quickstart.ipynb) · [Exemples](integrations/azure-content-safety/examples/) · [Journal](integrations/azure-content-safety/CHANGELOG.md)
 
 
 ## Microsoft Defender for Cloud Apps
