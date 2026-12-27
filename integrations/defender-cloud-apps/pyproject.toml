@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "defender-cloud-apps-neomundi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Shadow AI discovery connector for Microsoft Defender for Cloud Apps: classifies Cloud App Discovery's aggregated per-app report against a known-AI-service reference list, metadata only, with no NeoMundi API call."
 readme = "README.md"
 license = "Apache-2.0"

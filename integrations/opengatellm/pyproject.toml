@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opengatellm-neomundi"
-version = "0.1.0"
+version = "0.1.1"
 description = "External, non-intrusive NeoMundi measurement connector for OpenGateLLM (the open-source engine behind DINUM's Albert API)."
 readme = "README.md"
 license = "Apache-2.0"

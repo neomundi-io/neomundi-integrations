@@ -29,7 +29,7 @@ from palo_alto_ai_access_neomundi.risk import (
     VendorSummary,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "AIdomainClassifier",

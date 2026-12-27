@@ -7,6 +7,10 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow SemVer, independent of every other integration in this catalogue
 (see `../../CONTRIBUTING.md` → Versioning and release).
 
+## 0.1.1
+
+Correct the PyPI installation instructions. The package is available with `pip install cloudflare-one-neomundi`. No runtime changes.
+
 ## [0.1.0] — 2026-12-25
 
 ### Added

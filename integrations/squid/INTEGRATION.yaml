@@ -20,7 +20,7 @@ technology:
 package:
   name: squid-neomundi
   import_name: squid_neomundi
-  version: 0.1.0
+  version: 0.1.1
   published_on: pypi
   pypi_url: https://pypi.org/project/squid-neomundi/
 
