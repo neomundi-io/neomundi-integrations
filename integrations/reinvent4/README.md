@@ -2,8 +2,23 @@
 
 [Français](README_FR.md) · [Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) · [What it adds](VALUE.md) · [Native capabilities](docs/NATIVE_CAPABILITIES.md) · [Applicability](docs/APPLICABILITY.md) · [Protocol](docs/EXPERIMENT_PROTOCOL.md)
 
-**REINVENT 4 generates molecules, reproducibly. NeoMundi records which execution produced
-which molecules — and catches the parameters a run declared but never applied.**
+**Research note** · [Two identical files. Where did 123 go?](docs/SEED_PROVENANCE.md)
+
+**In two REINVENT 4.9.34 runs, the same seed (123) produced identical CSVs with 46 data rows. The JSON shows 123 when the value comes from the input file and null when supplied on the command line.**
+
+**Keep for each run**
+
+1. The exact command line used to start the run, including all arguments.
+2. The original configuration file (TOML).
+3. The exact REINVENT version.
+4. The JSON file exported by REINVENT.
+5. The output files (CSV) and their SHA-256 hashes.
+
+Keep the originals secure. Remove secrets and private paths from shared copies.
+
+**What NeoMundi automates**
+
+In MOLECULAR-02, NeoMundi creates a launch receipt (receipt.json). It records the command arguments (args) and the seed in the exported JSON (saved_seed). In run C, the arguments show 123 while the JSON says null. REINVENT alone does not produce this receipt.
 
 This connector reads the sampling CSV, the resolved configuration and the prior checkpoint
 a finished REINVENT run already wrote. It never runs REINVENT, never re-derives its
@@ -142,23 +157,16 @@ for "unknown".
 Three findings, each reproducible from this directory
 ([docs/NATIVE_CAPABILITIES.md](docs/NATIVE_CAPABILITIES.md)):
 
-🟢 **REINVENT is exactly reproducible when told to be.** Six run pairs under a declared
+🟢 **Reproducibility in the tested sample.** Six run pairs under a declared
 seed: Jaccard 1.0, byte-identical output. And across 114 pairs with different or absent
 seeds, covering 3 102 molecules, the overlap was **0.0000 every time** — not one
 molecule drawn twice.
 
-🔴 **A command-line seed is not written into the run's own record.** `reinvent -s 42` gives
-byte-identical output and `json_out_config` records `"seed": null`. A perfectly reproducible
-run whose provenance denies it.
+**Seed provenance.** In the earlier qualification with seed 42 supplied on the command line, the exported JSON also recorded a null seed. This is separate from the runs with seed 123 described above.
 
-🔴 **`temperature` is accepted, recorded, and inert for this generator.** `0.5` and `2.0`
-under the same seed produced byte-identical molecules, while the resolved configuration
-dutifully recorded `0.5` and `2.0`. Confirmed in the source: `setup_sampler.py` applies
-temperature only to transformer models.
+**A separate temperature test**
 
-The second and third are what an external observation layer is for: the run's own record
-declares parameters that did not act, and only a declared-versus-effective cross-check
-catches it.
+Runs A and B produced identical CSVs at temperatures of 0.5 and 2.0. In REINVENT 4.9.34 the code applies this setting only to Transformer models. This test covered one LSTM model and one seed. The result is expected and is separate from the seed report. [See the code](https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/runmodes/setup_sampler.py#L34-L54)
 
 ## Cost
 

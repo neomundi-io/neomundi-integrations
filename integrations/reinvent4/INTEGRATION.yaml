@@ -105,14 +105,11 @@ value:
     (6/6 run pairs identical), and it ships genuinely good model
     provenance in its checkpoints.
   neomundi_adds: >-
-    The declared-versus-effective cross-check, which found two real
-    provenance defects in an afternoon: `temperature` is accepted,
-    validated, echoed into the resolved configuration and never applied
-    for this generator (0.5 and 2.0 under one seed gave byte-identical
-    molecules, confirmed in setup_sampler.py), while a seed passed as
-    `reinvent -s 42` makes a run byte-identical and is recorded as
-    `"seed": null`. The run's own record is therefore wrong in both
-    directions, and neither defect is visible from inside a single run.
+    Comparing launch arguments, exported JSON and CSV reveals what a
+    reviewer cannot recover from the JSON alone. In REINVENT 4.9.34,
+    the CLI seed 123 was exported as null (upstream issue #379).
+    Two temperature values on the tested LSTM produced identical files
+    at one fixed seed. See LIMITATIONS for the scope and raw records.
     Added to that: a durable, hash-chained, re-readable record across
     runs, where REINVENT leaves a CSV in a directory; and cross-run
     comparison (Jaccard over canonical SMILES) as a first-class object,
@@ -185,8 +182,8 @@ developer_journey:
     text_fr: Par exécution, toute la provenance (model_id, hash_id, source des données, graine, paramètres déclarés, empreinte de sortie), la validité propre à REINVENT, l'unicité et les squelettes mesurés indépendamment par RDKit, la distribution des NLL — et le recouvrement de Jaccard entre exécutions.
     qualification: proven
   you_will_get:
-    text: The declared-versus-effective cross-check that found a parameter REINVENT records but never applies, and a seed it applies but never records.
-    text_fr: Le recoupement déclaré/effectif qui a trouvé un paramètre que REINVENT enregistre sans l'appliquer, et une graine qu'il applique sans l'enregistrer.
+    text: Check whether the exported JSON preserves the seed supplied at launch.
+    text_fr: Vérifier si le JSON conserve la graine fournie au lancement.
     qualification: proven
   api_unlocks:
     text: The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. Exercised 2026-12-26 - three real runs submitted, 3/3 re-read as persisted.
