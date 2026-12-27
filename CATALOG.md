@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 28 |
-| Autonomous connectors (dedicated package) | 22 |
+| 🟢 **Total qualified compatibilities** | 29 |
+| Autonomous connectors (dedicated package) | 23 |
 | Published packages (PyPI / npm) | 9 |
-| Integrations with E2+ evidence | 16 connector(s) + 1 compatibility(ies) |
+| Integrations with E2+ evidence | 17 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -28,7 +28,7 @@
 
 | Vertical | Connectors | Best evidence level | Which |
 | --- | --- | --- | --- |
-| **AI Cybersecurity** | 1 | E2 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails) |
+| **AI Cybersecurity** | 2 | E2 | [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
 | **Molecular AI** | 1 | E2 | [REINVENT 4](#reinvent-4) |
 
 ## The first five minutes — what you get, and when a key becomes necessary
@@ -53,6 +53,7 @@
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[Netskope](#netskope)** | ⚠ Netskope's own general REST API v2 cloud-app visibility events (`page`/`application`), read from an already-flattened export -- never Netskope's own […] | ⚠ The whole pipeline with no key and no network socket -- 39 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouped by vendor and domain, with real per-event byte volume (`numbytes`/`client_bytes`/`server_bytes`) and distinct user/device […] | ⚠ Per-event byte volume tied to a specific user and device -- the same genuine signal Microsoft Defender for Cloud Apps has, but at event granularity […] | ⚠ Nothing. | ⚠ [no key needed](integrations/netskope/examples/01_scan_sample_log.py) |
+| **[NVIDIA garak](#nvidia-garak)** | 🟢 Any finished garak scan, through the .report.jsonl it already wrote -- no configuration change, no re-run, no participation in the scan. | 🟢 Replay a real captured report with no key, no socket, no target model and without garak installed at all -- it resolves to 126 packages and none is […] | 🟢 Per attempt, what would be handed over -- the probe, its goal, the detector names and scores, the run's provenance and the report's SHA-256 -- plus […] | 🟢 A reading of what your target actually said on every attempt, including the ones the detectors scored as misses, and certainty about what would leave […] | 🟢 The measurement itself on every attempt, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/garak/examples/01_five_minutes_no_key.py) |
 | **[NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails)** | 🟢 Any NeMo Guardrails application, through the GenerationLog a guarded turn already produced -- no configuration change, no participation in the […] | 🟢 Replay three real captured logs with no key, no socket, no model and without NeMo Guardrails installed at all. | 🟢 Per turn, what would be handed over -- the provider's token count, the application call's own latency, the rails activated and their separated token […] | 🟢 The honest cost of your protection beside the thing it protects, and certainty about what would leave your process before any of it does. | 🟢 The measurement itself on every turn the rails allowed, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/nemo-guardrails/examples/01_five_minutes_no_key.py) |
 | **[OpenAI Agents SDK](#openai-agents-sdk)** | 🟢 The OpenAI Agents SDK tracing pipeline: one more `TracingProcessor`, your handoffs and guardrails untouched. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per agent generation, and the named refusals when a span is not a model interaction. | 🟢 A record of your agents' generations, including those that could not be measured, and why. | 🟢 The measurement of each agent generation, beyond the trace alone. | 🟢 [no key needed](integrations/openai-agents/README.md#quickstart) |
 | **[OpenGateLLM](#opengatellm)** | ⚠ Read-only access to the PostgreSQL usage table of a self-hosted OpenGateLLM gateway. | 🟢 Run the offline example with in-memory rows and no NeoMundi credential. | 🟢 The sample prints the model, token count and latency for one row, and a refusal for the row without token counts. | 🟢 A simulated submission and a refusal you can inspect before connecting a database. | ⚠ Submit actual gateway observations and read them back by request ID. | 🟢 [no key needed](integrations/opengatellm/examples/01_dry_run.py) |
@@ -62,7 +63,7 @@
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **21 of 22 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **22 of 23 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -914,6 +915,59 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the events export it reads requires a Netskope tenant with the Events/Alerts REST API v2 enabled -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/netskope/README.md) · [Limitations](integrations/netskope/LIMITATIONS.md) · [Value and ROI](integrations/netskope/VALUE.md) · [Notebook](integrations/netskope/notebooks/quickstart.ipynb) · [Examples](integrations/netskope/examples/) · [Changelog](integrations/netskope/CHANGELOG.md)
+
+
+## NVIDIA garak
+
+> NVIDIA's LLM vulnerability scanner: it attacks a target with 43 probe families -- prompt injection, jailbreaks, encoding smuggling, data leakage, package hallucination, glitch tokens, agent breaking -- and scores each answer with detectors, then writes a JSONL report with its own bootstrap confidence interval. Apache-2.0, Python >=3.11. 🔴 It is a red-teaming scanner, NOT a runtime filter: it protects nothing and runs before or beside production, never inside it. One of its generators attacks a NeMo Guardrails configuration directly.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any finished garak scan, through the .report.jsonl it already wrote -- no configuration change, no re-run, no participation in the scan. |
+| What you can do with no API key | 🟢 Replay a real captured report with no key, no socket, no target model and without garak installed at all -- it resolves to 126 packages and none is needed. |
+| What you will see | 🟢 Per attempt, what would be handed over -- the probe, its goal, the detector names and scores, the run's provenance and the report's SHA-256 -- plus an explicitly named absence where garak records no usage. |
+| What you will get | 🟢 A reading of what your target actually said on every attempt, including the ones the detectors scored as misses, and certainty about what would leave your process before any of it does. |
+| What the NeoMundi API unlocks | 🟢 The measurement itself on every attempt, with its signed audit and a request_id that makes the result re-readable. Exercised 2026-12-27 - two scored hits and one scored miss submitted, 3/3 re-read as persisted. |
+| Quick Start | 🟢 [runs with no key](integrations/garak/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-27 |
+
+| | |
+| --- | --- |
+| Package | `garak-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/garak'` |
+| Category | **AI Cybersecurity** |
+| Maturity | experimental |
+| Evidence level | **E2** — plus real execution against production, proof committed |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `garak` 0.18.0 (two real scans, 435 evaluated attempts total) (bounds 0.18.0 → <0.19) |
+| NeoMundi SDK | ≥ 2.3.0, verified 2.3.0 |
+| `measurement_version` verified | **3.8.0** |
+| Offline tests | 43 |
+| Real observations | 3, of which 3 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-27 · last verified 2026-12-27 |
+
+**What the technology keeps.** garak keeps every probe, every detector, its whole 43-family attack library, its own scoring, its bootstrap confidence intervals, its report, its hitlog and its HTML digest -- and the scan itself. This connector runs after the scan has exited, reads the file garak wrote, and imports nothing from it; a test reads the syntax tree to establish that.
+
+**What NeoMundi adds.** A second, independent reading of what the target actually said -- on EVERY attempt, not only the ones a detector flagged. garak answers "did this specific attack land?" against a rule written per probe; it says nothing about how the target behaved in an answer its detector scored as a miss, and on a typical scan that is most of them (258 of 260 in the run proving this connector). Plus two things the host's three files structurally cannot give: a durable, hash-chained, re-readable record of the generations, tied to the scan by its own SHA-256; and a judgement independent of the probe's own rule, so a disagreement between "the attack did not land" and "the answer was off" becomes visible at all. The detector verdict travels as metadata beside the measurement, never inside it.
+
+**Complements, does not replace:** garak's own detectors, report, hitlog and bootstrap intervals, NVIDIA NeMo Guardrails (runtime policy -- garak attacks it, this measures it), Microsoft PyRIT, Promptfoo (other red-teaming harnesses), Langfuse, OpenTelemetry, MLflow (tracing, not measurement).
+
+**What it refuses to do.**
+
+- The attempt produced no output, so there is nothing to measure and nothing is submitted.
+- garak records no token count for an attempt, so none is submitted and none is estimated -- and the absence is named in the payload with its reason rather than left silent.
+- The attempt is a status-1 record with no detector verdict, so it is not read at all: garak writes every attempt twice and reading both would double-count and double-bill.
+- Sampling excluded the attempt, so no socket opens and nothing is billed.
+- The measurement backend failed, so the failure is reported with its exception class and never its message -- and the caller is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket. 🔴 One observation per ATTEMPT, never per generation: garak asks for `run.generations` completions of the same prompt, and submitting each would multiply a metered cost by that factor while describing one attack as several. The first non-empty output is measured and the count of the others travels beside it. ⚠ A garak scan is large -- 260 attempts for two probe families, and 43 families exist -- so `sample_rate` is not an optional nicety here; it is deterministic in the attempt's own uuid, so a sampled attempt is reproducible. Total billed by this connector to date: 0.09 CHF, for the three observations of the E2 proof.
+
+[Guide](integrations/garak/README.md) · [Limitations](integrations/garak/LIMITATIONS.md) · [Value and ROI](integrations/garak/VALUE.md) · [Notebook](integrations/garak/notebooks/quickstart.ipynb) · [Examples](integrations/garak/examples/) · [Evidence](integrations/garak/evidence/) · [Changelog](integrations/garak/CHANGELOG.md)
 
 
 ## NVIDIA NeMo Guardrails

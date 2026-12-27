@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "garak-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for NVIDIA garak: reads the report a finished scan already wrote and measures the generations the scanner elicited -- every attempt, not only the hits."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 `garak` is deliberately NOT a dependency. This connector imports
+# nothing from it: it reads a JSONL report structurally, by key. garak
+# pulls 126 packages -- transformers, datasets, pyarrow, boto3, langchain
+# among them -- and none of that belongs in an offline test suite.
+[project.optional-dependencies]
+host = [
+    "garak>=0.18.0,<0.19",
+]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/garak_neomundi"]
