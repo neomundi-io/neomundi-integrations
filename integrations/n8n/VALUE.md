@@ -62,7 +62,17 @@ calls you want to monitor before enabling submission.
   nothing else.
 - 🔴 **Not a latency instrument.** The latency is a workflow bracket and
   includes n8n's overhead — measured at 7506 ms for a 3-token completion.
-- ⚠ **Not a third-party-verifiable record yet.** The four observations of
-  the E2 proof carry **no RGC contract**, because emission is frozen
-  upstream. With a key they are re-readable; without one they are not
-  verifiable at all.
+- 🟢 **A third-party-verifiable record — since 2026-12-28, and no longer
+  the open gap it was.** Twenty observations taken through the published node
+  were given contracts and then checked on the keyless route
+  `GET /v1/rgc/verify/{request_id}`: **20/20** answered `valid`, with matching
+  payload digests, a valid signature and a reprojection that matches the
+  current code. **No authorisation header was sent.**
+  ⚠ Two conditions, and they are not fine print. Reading the **observation**
+  still needs a key — the readback route refuses without one. And the contract
+  has to be **emitted** first, which needs a key: the keyless route answers
+  only for receipts someone has already sealed. Nobody conjures a proof for a
+  measurement no one sealed.
+  🔴 The **four** observations of the 2026-12-01 proof still carry no
+  contract and still return `404`. That is kept, dated, in `LIMITATIONS.md`
+  §4 — a limitation that is erased is a limitation that is hidden.
