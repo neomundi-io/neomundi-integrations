@@ -1057,11 +1057,11 @@
 | Evidence level | **E2** — plus real execution against production, proof committed |
 | Node | 20, 22, 24 |
 | Platforms | linux, macos, windows |
-| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0) |
+| Target verified | `n8n` 2.50.20 (bounds 2.19.0 → <3.0) |
 | NeoMundi SDK | ≥ none -- zero run-time dependencies by n8n's verification rules, verified wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
-| `measurement_version` verified | **3.5.0 (E2, 2026-12-01)** |
+| `measurement_version` verified | **3.8.0 (E2, 2026-12-28)** |
 | Offline tests | 142 |
-| Real observations | 4, of which 4 re-read as persisted |
+| Real observations | 20, of which 20 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-12-23 · last verified 2026-12-23 |
 
