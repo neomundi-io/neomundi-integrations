@@ -166,14 +166,24 @@ evidence:
     does: no mission is declared successful, `succeeded` being null in
     all eleven manifests by construction of the type; the cross-arm
     comparison nominal/temperature was REFUSED by the comparator
-    (`mission_ids_differ`), so the controlled behavioural variation
-    remains UNANSWERED -- the 0 beside that refusal is not a measured
-    absence of drift; the n8n instance was local and isolated, not
+    (`mission_ids_differ`), and the 0 beside that refusal is not a
+    measured absence of drift; the n8n instance was local and isolated, not
     hosted, so nothing here speaks to a hosted or loaded n8n; and
     `core/mission.js` is NOT in the published 0.1.1, so a third party
     cannot reproduce the manifest layer from npm today. That last point
     is also why this stays e2 and not e3: no third party has reproduced
     anything.
+    🔴 SECOND DEFECT, and the most useful finding of the campaign: the
+    controlled behavioural variation IS measured, and then DROPPED before
+    the comparison. The token counts show it plainly -- 151/117 identical
+    across all SEVEN executions at temperature 0, against 152/120,
+    151/189 and 153/151 across the THREE at temperature 1.0. But
+    `tokenCount` appears in NO step of ANY mission manifest: the field is
+    not carried. The comparator reads manifests, so it is structurally
+    unable to see the one quantity that varied. This field first said the
+    variation "remains unanswered", which made an omission in transport
+    look like a limit of design. Closing it is one field added to the
+    manifest, not another instrument.
     🔴 DEFECT FOUND by this qualification, and not fixed here: the
     automatic token detection does not read Ollama's NATIVE
     `/api/generate`, which returns `prompt_eval_count` rather than
