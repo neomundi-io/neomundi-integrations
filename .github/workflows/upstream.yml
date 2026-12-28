@@ -49,20 +49,30 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev,examples]"
-          python -m pip install --upgrade $(python ../../tools/upstream_targets.py .)
+          python -m pip install "pyyaml>=6.0"
+          # Assigned first: a failure inside $(...) as an argument is ignored.
+          targets=$(python ../../tools/upstream_targets.py .)
+          if [ -n "$targets" ]; then
+            python -m pip install --upgrade $targets
+          fi
           python -m pip list
       - name: Tests
         id: tests
         working-directory: integrations/${{ matrix.slug }}
         run: pytest -q
 
-      - name: Open an issue when the latest upstream breaks us
+      - name: Open an issue when the tests fail or could not run
         if: failure()
         uses: actions/github-script@v7
         with:
           script: |
             const slug = '${{ matrix.slug }}';
-            const title = `upstream drift: ${slug} fails against the latest release`;
+            // An install failure says nothing about the integration itself.
+            const testsFailed = '${{ steps.tests.outcome }}' === 'failure';
+            const title = testsFailed
+              ? `upstream drift: ${slug} fails against the latest release`
+              : `drift watch: ${slug} could not be tested`;
+            const run = `[Failing run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`;
             const existing = await github.rest.issues.listForRepo({
               owner: context.repo.owner, repo: context.repo.repo,
               state: 'open', labels: 'upstream-drift',
@@ -72,15 +82,18 @@ jobs:
               owner: context.repo.owner, repo: context.repo.repo,
               title,
               labels: ['upstream-drift', `integration:${slug}`],
-              body: [
-                `The scheduled run of \`${slug}\` against the **latest** published`,
-                `version of its host technology failed, while the pinned bounds in`,
-                `\`integrations/${slug}/INTEGRATION.yaml\` still pass on CI.`,
+              body: (testsFailed ? [
+                `The tests of \`${slug}\` fail with the **latest** published versions`,
+                'of the upstream packages it installs.',
                 '',
-                `[Failing run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+                run,
                 '',
-                'This is a real finding, not noise: users installing today get that',
-                'latest version. Either widen the verified bounds after fixing the',
-                'integration, or state the incompatibility in its LIMITATIONS.md.',
-              ].join('\n'),
+                'Either widen the verified bounds after fixing the integration, or',
+                'state the incompatibility in its LIMITATIONS.md.',
+              ] : [
+                `The drift watch stopped before running the tests of \`${slug}\`.`,
+                'This does not show whether the integration works.',
+                '',
+                run,
+              ]).join('\n'),
             });
