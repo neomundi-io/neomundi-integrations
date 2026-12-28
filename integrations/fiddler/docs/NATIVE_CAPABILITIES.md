@@ -86,11 +86,18 @@ verifiable by someone with no access to the Fiddler deployment.
 
 ## Commercial terms, as published
 
+Read from `fiddler.ai/pricing` itself on 2026-12-28, not from an aggregator —
+the feature lines below are the page's own.
+
 | plan | what it includes | how you get it |
 | --- | --- | --- |
-| Free | real-time guardrails (hallucination, toxicity, PII/PHI, prompt injection, jailbreak). **No observability.** | "Request demo" |
-| Developer | $0.002 per trace — unified observability across agentic and predictive systems, tests and experiments, custom evaluators and bring-your-own-judge, RBAC, SSO | "Request demo" |
-| Enterprise | custom, VPC or on-premises | "Contact sales" |
+| Free | real-time guardrails only: "protects against hallucinations, Toxicity, PII/PHI, Prompt Injection, and Jailbreak attempts", "latency of <80ms", "powered by contextual and task specific Fiddler Centor Models". 🔴 **No observability and no tracing.** | "Request demo" |
+| Developer | $0.002 per trace. Everything in Free, plus "unified AI observability, including tests and experiments, for agentic and predictive systems", "custom evaluators and bring your own judge", "visualization-driven insights", "role based access control and SSO", "SaaS deployment" | "Request demo" |
+| Enterprise | everything in Developer, plus enterprise-grade guardrails and scalability, "flexible deployment: SaaS, VPC, or on-premise", white-glove support, a named CSM | "Contact sales" |
+
+🔴 **Observability — the thing this connector reads — starts at Developer.** The
+Free plan cannot be a source of spans at all: it has none. ⚠ The `<80ms` latency
+and the model naming are Fiddler's own claims, quoted, not measured by us.
 
 🔴 **There is no self-serve sign-up on any plan**, which is the blockage this
 connector is stuck behind — see [`FEASIBILITY.md`](FEASIBILITY.md) §5.
