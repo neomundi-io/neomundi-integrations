@@ -98,3 +98,9 @@ connector is stuck behind — see [`FEASIBILITY.md`](FEASIBILITY.md) §5.
 Rate limits published for the endpoints this connector uses: `POST /v3/spans/query`
 at **10 req/s and 120 req/min**; GenAI bulk deletes at 5 req/s and 100 req/day
 (not called here).
+
+⚠ **Read as defaults, not as a contract.** Fiddler states these are "default
+limits and are deployment-overridable -- your Fiddler administrator can tune
+them per environment, and rate limiting can be enabled or disabled per
+deployment". And `POST /v3/scores/bulk` appears in **no** category of that
+table: there is no published limit for the write-back.

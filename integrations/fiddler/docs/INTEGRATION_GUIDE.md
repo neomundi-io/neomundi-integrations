@@ -127,7 +127,8 @@ open that Fiddler application.
 
 | | |
 | --- | --- |
-| Fiddler's limit on the read | **10 req/s, 120 req/min** on `POST /v3/spans/query`; a 429 comes back as an outcome with `Retry-After` on the response |
+| Fiddler's **default** limit on the read | 10 req/s, 120 req/min on `POST /v3/spans/query`; a 429 comes back as an outcome with `Retry-After` on the response. ⚠ A **default**: an administrator can tune it per environment, and rate limiting can be disabled per deployment |
+| Fiddler's limit on the write-back | ⚠ **none published.** `POST /v3/scores/bulk` is in no category of Fiddler's rate-limit table, so the write-back's throughput cannot be predicted from the documentation — measure it on your own deployment |
 | page size | max **200** per request, clamped by the connector |
 | offset | max **10 000**; past that, narrow the window by time rather than paging |
 | NeoMundi cost | one billed observation per submitted span. `summary.billed_observations` is the number that matters, and `submit=False` gives it for free |

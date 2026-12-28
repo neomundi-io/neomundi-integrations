@@ -169,10 +169,15 @@ portées. Deux leviers existent, et le premier est celui à utiliser d'abord :
   deux fois retient les mêmes traces. Un tirage est rejouable plutôt qu'un pile ou face que
   personne ne peut reproduire. `sample_rate=0.0` n'ouvre aucune connexion.
 
-Lire Fiddler ne coûte rien côté NeoMundi, mais ce n'est pas gratuit côté Fiddler : le point
-d'entrée de requête de portées est limité à **10 req/s et 120 req/min**, et l'offre
-Developer facture **0,002 $ par trace** ingérée. Ce connecteur n'ingère rien — il lit — mais
-les conditions de votre offre vous lient à Fiddler.
+Lire Fiddler ne coûte rien côté NeoMundi, mais ce n'est pas gratuit côté Fiddler : la limite
+**par défaut** du point d'entrée de requête de portées est de 10 req/s et 120 req/min, et
+l'offre Developer facture **0,002 $ par trace** ingérée. Ce connecteur n'ingère rien — il
+lit — mais les conditions de votre offre vous lient à Fiddler.
+
+⚠ Ces limites sont des **valeurs par défaut qu'un administrateur Fiddler peut régler par
+environnement**, et la limitation peut être désactivée par déploiement — à traiter comme un
+point de départ, pas comme un contrat. Et `POST /v3/scores/bulk` ne publie **aucune limite** :
+le débit de la réécriture n'est pas prévisible depuis la documentation.
 
 ---
 

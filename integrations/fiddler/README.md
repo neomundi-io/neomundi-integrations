@@ -167,9 +167,14 @@ controls exist and the first one is the one to use first:
   `sample_rate=0.0` opens no socket at all.
 
 Reading Fiddler costs nothing on the NeoMundi side, but it is not free on Fiddler's: the
-span query endpoint is rate-limited to **10 req/s and 120 req/min**, and the Developer plan
+span query endpoint's **default** limit is 10 req/s and 120 req/min, and the Developer plan
 bills **$0.002 per trace** ingested. This connector ingests nothing — it reads — but your
 plan's terms are between you and Fiddler.
+
+⚠ Those limits are **defaults that a Fiddler administrator can tune per environment**, and
+rate limiting can be disabled per deployment — so treat the numbers as a starting point,
+not a contract. And `POST /v3/scores/bulk` carries **no published limit at all**: the
+write-back's throughput cannot be predicted from the documentation.
 
 ---
 

@@ -198,7 +198,26 @@ stronger.
 
 ---
 
-## 11. Platform and version coverage
+## 11. The rate limits are defaults, and one endpoint publishes none
+
+Fiddler's published table gives `POST /v3/spans/query` **10 req/s and 120
+req/min** -- and says in the same breath that these are "default limits and are
+deployment-overridable", tunable per environment, with rate limiting itself
+switchable per deployment.
+
+⚠ So the numbers quoted in this integration's documents are a **starting
+point**, not a contract, and a window sized against them on one deployment may
+behave differently on another.
+
+🔴 **And `POST /v3/scores/bulk` appears in no category of that table.** There is
+no published limit for the write-back at all. The connector batches at the
+documented 100 scores per request and reports a 429 as an outcome, but **it
+cannot tell you in advance how many spans an hour you can write back to.** That
+has to be measured on the deployment.
+
+---
+
+## 12. Platform and version coverage
 
 The suite is exercised on the Python versions and platforms declared in
 `INTEGRATION.yaml`. Nothing in this package is platform-specific: it is an
