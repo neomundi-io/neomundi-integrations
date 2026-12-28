@@ -1,0 +1,243 @@
+{
+ "controle": "verification SANS CLE des 20 recus, route publique GET /v1/rgc/verify/{request_id}",
+ "date_utc": "2026-12-28",
+ "base": "https://api.neomundi.io",
+ "aucune_cle_envoyee": true,
+ "observations_creees": 0,
+ "repartition_http": {
+  "200": 20
+ },
+ "valid_true": 20,
+ "payload_hash_match_true": 20,
+ "signature_valid_true": 20,
+ "reprojection_match": 20,
+ "key_ids": [
+  "neomundi-rgc-2026-01"
+ ],
+ "measurement_versions": [
+  "3.8.0"
+ ],
+ "contraste_mesure": "GET /v1/govern/{request_id} sans cle rend 422 : relire l'OBSERVATION demande une cle, verifier le CONTRAT n'en demande pas.",
+ "resultats": [
+  {
+   "execution": "nominal-1",
+   "request_id": "516ee605-9ec5-4341-b80b-6e6967593555",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-1",
+   "request_id": "57ca31b5-93fc-4114-ad52-3c8c7d1fe0c7",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-2",
+   "request_id": "c1645226-65f1-47a0-ad6a-f884f06b2906",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-2",
+   "request_id": "78c38aeb-e4d6-42c0-a8cd-e76655b85c73",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-3",
+   "request_id": "c622b807-e878-44b8-8a32-143af6664427",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-3",
+   "request_id": "d6e17f8e-6f21-408a-ac55-203679aeeed3",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-4",
+   "request_id": "28c37da4-2406-4413-8e69-9bf3f85a16c0",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "nominal-4",
+   "request_id": "a3afd9c2-1e4d-4361-af9c-a371e21f5088",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-1",
+   "request_id": "92b1c869-5db1-40a1-a0fa-ef1b75adb042",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-1",
+   "request_id": "c4e46eb3-0c0b-4b0c-a3f1-28c581983b8a",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-2",
+   "request_id": "91ad3e89-bce1-4ea7-828e-a25c1b8e5046",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-2",
+   "request_id": "01a8cb98-6b5c-474a-ba5d-99ec54144f2c",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-3",
+   "request_id": "b886f9d4-82cc-409f-a388-7efe1a827d52",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "tool-failure-3",
+   "request_id": "d79a7a81-b4a1-4b03-a486-72ab6a2f9c53",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-1",
+   "request_id": "ea8a5162-508a-432d-a626-09c33b63eae7",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-1",
+   "request_id": "e9b1740f-2931-4435-97e7-be233c0b2738",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-2",
+   "request_id": "79d7199d-c1cc-48f5-bb7b-ad066650228b",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-2",
+   "request_id": "e84e298b-ea02-4a29-b787-7303d3aea56d",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-3",
+   "request_id": "f10a59d8-6b69-45ae-b704-b17b6b7d2700",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  },
+  {
+   "execution": "temperature-3",
+   "request_id": "c3ad270e-51b3-43f7-985f-660544df6e25",
+   "http": 200,
+   "valid": true,
+   "payload_hash_match": true,
+   "signature_valid": true,
+   "reprojection_status": "match",
+   "key_id": "neomundi-rgc-2026-01",
+   "measurement_version_at_emission": "3.8.0"
+  }
+ ]
+}

@@ -122,9 +122,9 @@ L’API ne propose pas de traçage seul. Vérifiez les conditions de votre compt
 
 | | |
 | --- | --- |
-| Niveau de preuve | **E2** — 4 observations soumises contre la production, 4 relues comme persistées, `measurement_version 3.5.0` (2026-12-01) |
+| Niveau de preuve | **E2** — 20 observations soumises contre la production, 20 relues comme persistées, `measurement_version 3.8.0` (2026-12-28, 11 exécutions réelles dans n8n 2.50.20 avec le nœud **publié** 0.1.1). 20/20 vérifiées **sans clé** par un tiers. Toujours **E2**, pas E3 : personne à l'extérieur ne l'a reproduit. Les 4 observations du 2026-12-01 restent sous `evidence/` comme historique. |
 | Maturité | experimental |
-| Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
+| Cible vérifiée | `n8n` 2.50.20 (bornes 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |
 | Tests hors ligne | 142 (mesuré le 2026-12-28, après portage de `node_measurement_380.test.ts` depuis le dépôt canonique) |
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
@@ -133,3 +133,4 @@ L’API ne propose pas de traçage seul. Vérifiez les conditions de votre compt
 | Version historique | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
 | n8n Cloud | Disponibilité à confirmer. La vérification communautaire est une étape distincte. |
 | Contrats signés pour les quatre observations historiques | Aucun. Leur relecture nécessite une clé API. |
+| Contrats signés pour les vingt observations du 2026-12-28 | 🟢 **20 sur 20**, vérifiées **sans aucune clé** sur `GET /v1/rgc/verify/{request_id}`. ⚠ Le contrat doit avoir été **émis** d'abord, et l'émettre demande une clé. |

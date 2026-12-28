@@ -93,10 +93,10 @@ evidence:
   # production, E3 + independently reproduced.
   level: e2
   offline_tests: 142
-  real_observations: 4
-  observations_verified_persisted: 4
-  cost_chf: 0.12
-  proof: evidence/e2_qualification_20261201T203138Z.json
+  real_observations: 20
+  observations_verified_persisted: 20
+  cost_chf: 0.60
+  proof: evidence/e2_qualification_n8n_reel_20261228.json
   reason: >-
     The 142 offline tests use synthetic items and no live credentials.
     A separate package check installs the tarball and exercises the
@@ -130,7 +130,51 @@ evidence:
     setTimeout/clearTimeout pair and moved to `AbortSignal.timeout`. The
     earlier run attested a transport that no longer ships, so it was
     repeated rather than carried over; it is kept under `evidence/` because
-    evidence outlives the code it attests.
+    evidence outlives the code it attests. (4) QUALIFIED ON A REAL n8n ON
+    2026-12-28, and this is the proof the level now rests on: eleven
+    executions of one 12-node agentic workflow inside n8n 2.50.20, driven
+    by n8n's own CLI, with the PUBLISHED node 0.1.1 installed from npm --
+    not a local build. Four arms, one parameter changed per arm: four
+    identical passes, three with a tool that fails against a frozen
+    ledger, three at temperature 1.0, and one negative control with
+    submission off. 20 observations were submitted and all 20 were
+    re-read as persisted at measurement version 3.8.0, then verified
+    independently: 20/20 valid with matching payload digests under key
+    `neomundi-rgc-2026-01`. The token counts were read AUTOMATICALLY from
+    the model response -- 151 and 117 -- with no declaration. 12 actions
+    declared `executed` WITHOUT an attesting request id were downgraded
+    and 10 were attested; in the negative-control arm, where no receipt
+    exists, BOTH declared actions are downgraded instead of one, which is
+    what establishes that attestation cannot be manufactured.
+    🔴 The first verification pass verified only 11 of 20: three calls per
+    receipt chained with no pause hit the API rate limit. The
+    observations were on record -- re-read 200 moments later -- and a
+    paced pass verified all twenty. BOTH passes are published; the
+    rate-limited result is not discarded, and re-verifying created no new
+    observation.
+    🔴 What this does NOT establish, stated at the same level as what it
+    does: no mission is declared successful, `succeeded` being null in
+    all eleven manifests by construction of the type; the cross-arm
+    comparison nominal/temperature was REFUSED by the comparator
+    (`mission_ids_differ`), so the controlled behavioural variation
+    remains UNANSWERED -- the 0 beside that refusal is not a measured
+    absence of drift; the n8n instance was local and isolated, not
+    hosted, so nothing here speaks to a hosted or loaded n8n; and
+    `core/mission.js` is NOT in the published 0.1.1, so a third party
+    cannot reproduce the manifest layer from npm today. That last point
+    is also why this stays e2 and not e3: no third party has reproduced
+    anything.
+    🔴 DEFECT FOUND by this qualification, and not fixed here: the
+    automatic token detection does not read Ollama's NATIVE
+    `/api/generate`, which returns `prompt_eval_count` rather than
+    `usage.total_tokens`. The node refuses rather than inventing a count,
+    which is correct, but an author wiring that endpoint measures nothing
+    and is given no obvious reason why. The OpenAI-compatible endpoint
+    `/v1/chat/completions` works. Raw data, protocol and both
+    verification passes:
+    https://github.com/neomundi-io/neomundi-use-cases/tree/f56bd43c2b38baeecc84c322451cbcae091796e0/evidence/n8n-mission-agentique/qualification
+    🔴 The cost above is DERIVED, not re-measured: 20 observations at the
+    unit price measured on 2026-12-01 (0.12 CHF for 4).
 
 compatibility:
   # 🔴 No `python` key: there is no Python in this integration. The
@@ -141,7 +185,7 @@ compatibility:
     name: n8n
     min: "2.19.0"
     max: "<3.0"
-    verified: "2.50.5"
+    verified: "2.50.20"
   neomundi_sdk:
     # 🔴 None, and it is not an omission. n8n's verification guidelines
     # forbid run-time dependencies, so the node speaks the documented wire
@@ -149,7 +193,7 @@ compatibility:
     min: "none -- zero run-time dependencies by n8n's verification rules"
     verified: "wire contract of neomundi-python-sdk-v2 (POST /v1/govern)"
   requires: []
-  measurement_version_verified: "3.5.0 (E2, 2026-12-01)"
+  measurement_version_verified: "3.8.0 (E2, 2026-12-28)"
 
 value:
   host_keeps: >-

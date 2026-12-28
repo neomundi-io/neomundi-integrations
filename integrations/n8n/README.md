@@ -311,9 +311,9 @@ The API has no trace-only route. Check your account terms before enabling submis
 
 | | |
 | --- | --- |
-| Evidence level | **E2** — 4 observations submitted against production, 4 re-read as persisted, `measurement_version 3.5.0` (2026-12-01) |
+| Evidence level | **E2** — 20 observations submitted against production, 20 re-read as persisted, `measurement_version 3.8.0` (2026-12-28, 11 real executions in n8n 2.50.20 with the **published** node 0.1.1). 20/20 verified **without a key** by a third party. Still **E2**, not E3: nobody outside has reproduced it. The 4 observations of 2026-12-01 are kept under `evidence/` as history. |
 | Maturity | experimental |
-| Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
+| Target verified | `n8n` 2.50.20 (bounds 2.19.0 → <3.0); the shipped-source claims were measured on 2.50.5 and the stream limits on `n8n-workflow` 3.4.1 |
 | Node | ≥ 20.19 |
 | Offline tests | 142 (measured 2026-12-28, after porting `node_measurement_380.test.ts` from the canonical repository) |
 | Run-time dependencies | **zero**, by n8n's verification rules |

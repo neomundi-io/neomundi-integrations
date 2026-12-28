@@ -57,7 +57,7 @@ uses synthetic credentials and a simulated API to check the header, local
 mode and refusal paths. A complete test of editor entry, encrypted storage
 and retrieval of a real API key remains outstanding.
 
-## 4. 🔴 These four observations carry no RGC contract
+## 4. 🟢 Lifted for the twenty receipts of 2026-12-28 — 🔴 still true for the four of 2026-12-01
 
 Checked the same day on the public, keyless route
 `GET /v1/rgc/verify/{request_id}`, with `curl`: **HTTP 404, "No RGC
@@ -69,8 +69,27 @@ upstream ordering decision. So:
 
 - these observations are verifiable **with a key**, by re-reading them;
 - they are **not** verifiable by a third party **without** one;
-- `items_signes` is **0**, and no Evidence Pack dossier built on these four
-  may say otherwise.
+- `items_signes` is **0** for these four, and no Evidence Pack dossier built
+  on them may say otherwise.
+
+🟢 **And this is no longer the integration's general state.** On
+2026-12-28, twenty observations taken through the published node were given
+contracts and then verified on the same keyless route: **20/20 HTTP 200**,
+`valid: true`, `payload_hash_match: true`, `signature_valid: true`,
+`reprojection_status: match`, key `neomundi-rgc-2026-01`, measurement version
+`3.8.0`. No authorisation header was sent.
+
+⚠ **What that does and does not mean.** Reading the **observation** still
+needs a key (`GET /v1/govern/{request_id}` answers `422` without one).
+Verifying the **contract** does not. But the contract has to be **emitted**
+first, and emitting it needs a key — so the keyless route answers only for
+receipts whose contract someone has already emitted. A third party cannot
+conjure a contract for an observation nobody has sealed.
+
+🔴 **The probe can say no**, which is why twenty identical `200`s are a
+measurement and not an artefact: a well-formed but unknown `request_id`
+returns **404** on that same route, and a wrong host returns no response at
+all. Relevé: [`evidence/verification_sans_cle_20261228.json`](evidence/verification_sans_cle_20261228.json).
 
 ⚠ The instrument matters: a `Python-urllib` agent is refused by Cloudflare
 with **403**, and a refusal is not a verdict. An unreadable response must
