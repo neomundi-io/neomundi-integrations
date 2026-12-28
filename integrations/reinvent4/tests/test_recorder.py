@@ -128,7 +128,9 @@ class TestProvenanceTravels:
         assert metadata["reinvent_output_sha256"]
         assert metadata["reinvent_sample_strategy"] == "multinomial"
 
-    def test_cli_seed_missing_from_config_is_unknown(self, seed42_run1_path, config_path, fake_client):
+    def test_cli_seed_missing_from_config_is_unknown(
+        self, seed42_run1_path, config_path, fake_client
+    ):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         recorder(submit=True, client_factory=lambda: fake_client).record(run)
         metadata = fake_client.calls[0]["metadata"]
