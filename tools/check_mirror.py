@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -59,10 +60,28 @@ PYPI = "https://pypi.org/pypi/{paquet}/json"
 TIMEOUT = 30
 
 
+#: Reprises sur la lecture du canonique. 🔴 Ce ne sont PAS des reprises de
+#: complaisance : un injoignable reste un refus apres la derniere. Elles
+#: existent parce que raw.githubusercontent.com a refuse DEUX fois en vingt
+#: minutes le 2026-12-28, sur des fichiers differents a chaque fois, sans la
+#: moindre derive -- et une barriere qui refuse souvent pour une raison
+#: etrangere a ce qu'elle garde finit par etre ignoree quand elle a raison.
+REPRISES = 3
+ATTENTE_REPRISE = 2.0
+
+
 def _lire(url: str) -> bytes:
     requete = urllib.request.Request(url, headers={"User-Agent": "neomundi-check-mirror"})
-    with urllib.request.urlopen(requete, timeout=TIMEOUT) as reponse:  # noqa: S310
-        return reponse.read()
+    derniere: Exception | None = None
+    for essai in range(REPRISES):
+        try:
+            with urllib.request.urlopen(requete, timeout=TIMEOUT) as reponse:  # noqa: S310
+                return reponse.read()
+        except (urllib.error.URLError, OSError) as exc:
+            derniere = exc
+            if essai + 1 < REPRISES:
+                time.sleep(ATTENTE_REPRISE * (essai + 1))
+    raise derniere
 
 
 def version_servie(integration: registry.Integration) -> tuple[str | None, str | None]:
