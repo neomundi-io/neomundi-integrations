@@ -4,7 +4,7 @@
 
 **Research note** · [Two identical files. Where did 123 go?](docs/SEED_PROVENANCE.md)
 
-**In two REINVENT 4.9.34 runs, the same seed (123) produced identical CSVs with 46 data rows. The JSON shows 123 when the value comes from the input file and null when supplied on the command line.**
+**In two REINVENT 4.9.34 runs, both launch records specify 123 and both CSVs contain the same 46 data rows. The JSON shows 123 when the value comes from the input file and null when supplied on the command line.**
 
 **Keep for each run**
 
@@ -16,9 +16,9 @@
 
 Keep the originals secure. Remove secrets and private paths from shared copies.
 
-**What NeoMundi automates**
+**What the MOLECULAR-02 campaign records**
 
-In MOLECULAR-02, NeoMundi creates a launch receipt (receipt.json). It records the command arguments (args) and the seed in the exported JSON (saved_seed). In run C, the arguments show 123 while the JSON says null. REINVENT alone does not produce this receipt.
+The campaign tools, separate from this connector, create a launch receipt (receipt.json). It records the command arguments (args) and the seed in the exported JSON (saved_seed). In run C, the arguments show 123 while the JSON says null. REINVENT alone does not produce this receipt.
 
 This connector reads the sampling CSV, the resolved configuration and the prior checkpoint
 a finished REINVENT run already wrote. It never runs REINVENT, never re-derives its
@@ -154,7 +154,7 @@ for "unknown".
 
 ## What the capability study found, by running it
 
-Three findings, each reproducible from this directory
+See the capability study
 ([docs/NATIVE_CAPABILITIES.md](docs/NATIVE_CAPABILITIES.md)):
 
 🟢 **Reproducibility in the tested sample.** Six run pairs under a declared
@@ -177,8 +177,9 @@ sampling run costs one measurement, not ten thousand.
 ## Refusals
 
 1. The run produced no molecules, so there is nothing to observe and nothing is submitted.
-2. The configuration recorded no seed, so the run is reported as unseeded — **the seed is
-   never inferred** from two outputs happening to match.
+2. `reinvent_seeded` is true when the configuration records a seed (including zero).
+   If the file, key or value is missing, both `reinvent_seed` and `reinvent_seeded` are null.
+   Older clients must preserve null as unknown. These fields cannot confirm what ran.
 3. RDKit is absent, so uniqueness, scaffolds and the reference check are reported as not
    measured, never as zero.
 4. A SMILES is never placed in a text field unless `treat_smiles_as_text=True` was set

@@ -83,8 +83,7 @@ class RunProvenance:
     resolved_config: dict[str, object] = field(default_factory=dict)
     run_type: str | None = None
     generator: str | None = None
-    #: The seed REINVENT actually ran under. `None` means it ran unseeded,
-    #: which is a fact about reproducibility, not a missing field.
+    #: Seed recorded in the exported configuration. None means unknown.
     seed: int | None = None
     device: str | None = None
     sample_strategy: str | None = None

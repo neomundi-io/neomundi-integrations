@@ -66,7 +66,7 @@ handles their CSV headers structurally — every generator writes `SMILES`, `SMI
 and `NLL` — but *handles the header* and *was verified against the generator* are different
 claims, and only the first is true for them.
 
-🔴 **The §4.2 finding about `temperature` does not transfer.** It is inert for *this*
+🔴 **The finding about `temperature` does not transfer.** It is inert for *this*
 generator precisely because the parameter is implemented for transformers. On Mol2Mol it
 presumably works, and this connector has not checked.
 

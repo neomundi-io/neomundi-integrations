@@ -5,7 +5,7 @@ Three artefacts, all of them the host's own output:
 * the **sampling CSV** (`SMILES, SMILES_state, NLL`, plus generator-specific
   columns) -- `reinvent.runmodes.samplers.run_sampling.HEADERS` at v4.9;
 * the **resolved configuration** REINVENT writes when `json_out_config` is
-  set -- the authoritative record of what actually ran, including the seed;
+  set. It can omit a seed supplied at launch.
 * the **prior checkpoint**, which carries a uuid4 `model_id`, an xxhash
   `hash_id`, the training data source and a creation date.
 
@@ -159,9 +159,7 @@ def read_run(
         resolved_config=config,
         run_type=config.get("run_type"),
         generator=checkpoint.get("model_type"),
-        # `seed: null` is REINVENT saying it ran unseeded. Preserved as
-        # None, because "no seed" is the single most important fact about
-        # whether a run can be reproduced.
+        # Keep missing and null seeds unknown, including possible CLI overrides.
         seed=config.get("seed"),
         device=config.get("device"),
         sample_strategy=params.get("sample_strategy"),
