@@ -553,7 +553,7 @@
   "first_pass_verified": 11,
   "first_pass_note": "The first verification pass verified 11 of 20: three calls per receipt chained with no pause hit the API rate limit. The observations were on record - re-read 200 moments later. A paced pass (1500 ms) verified all of them. BOTH passes are published; the rate-limited result is not discarded."
  },
- "note": "Qualification of the agentic mission layer on a REAL n8n engine. Eleven executions of the same 12-node workflow across four arms, one parameter changed per arm. The token counts were read automatically from the model response with no declaration. ATTESTATION: 12 actions declared executed WITHOUT an attesting request id were downgraded, 10 were attested. The no-submit arm is the negative control: with no receipt, BOTH declared actions are downgraded instead of one. NOT ESTABLISHED, and stated here rather than elsewhere: no mission is declared successful - succeeded is null in all eleven manifests and the type forbids anything else; the cross-arm comparison nominal/temperature was REFUSED by the comparator (mission_ids_differ), so the controlled behavioural variation remains unanswered; the n8n instance was local and isolated, not hosted; and core/mission.js is NOT in the published 0.1.1, so a third party cannot reproduce the manifest layer from npm today. DEFECT FOUND: automatic token detection does not read Ollama's native /api/generate, which returns prompt_eval_count rather than usage.total_tokens - the node refuses rather than inventing a count, which is correct, but measures nothing.",
+ "note": "Qualification of the agentic mission layer on a REAL n8n engine. Eleven executions of the same 12-node workflow across four arms, one parameter changed per arm. The token counts were read automatically from the model response with no declaration. ATTESTATION: all 22 recorded actions were DECLARED executed and the status retained is attempted for all twenty-two -- ZERO kept executed. Two gates, both mandatory: 12 supplied no observation id and were downgraded for want of attestation; the other 10 carried a real receipt and were refused anyway on no_decision. A receipt is necessary and not sufficient. The no-submit arm is the negative control: with no receipt, BOTH declared actions fail the first gate instead of one. NOT ESTABLISHED, and stated here rather than elsewhere: no mission is declared successful - succeeded is null in all eleven manifests and the type forbids anything else; the cross-arm comparison nominal/temperature was REFUSED by the comparator (mission_ids_differ), and the controlled behavioural variation IS measured in the token counts but is NOT carried into the manifest, so the comparator cannot see it -- see controlled_variation; the n8n instance was local and isolated, not hosted; and core/mission.js is NOT in the published 0.1.1, so a third party cannot reproduce the manifest layer from npm today. DEFECT FOUND: automatic token detection does not read Ollama's native /api/generate, which returns prompt_eval_count rather than usage.total_tokens - the node refuses rather than inventing a count, which is correct, but measures nothing.",
  "data": "https://github.com/neomundi-io/neomundi-use-cases/tree/f56bd43c2b38baeecc84c322451cbcae091796e0/evidence/n8n-mission-agentique/qualification",
  "keyless_third_party_verification": {
   "route": "GET /v1/rgc/verify/{request_id}",
@@ -568,5 +568,46 @@
   "proof": "verification_sans_cle_20261228.json",
   "note": "This LIFTS, for these twenty, the limitation recorded for the four observations of 2026-12-01, which carried no RGC contract and returned 404. Reading the OBSERVATION still needs a key; verifying the CONTRACT does not. The contract must be emitted first, and emitting it needs a key -- so the keyless route answers only for receipts whose contract someone has already emitted."
  },
- "supersedes": null
+ "supersedes": null,
+ "attestation_gates": {
+  "actions_recorded": 22,
+  "declared_executed": 22,
+  "kept_executed": 0,
+  "final_status": {
+   "attempted": 22
+  },
+  "downgraded_no_attestation": 12,
+  "downgraded_attested_but_no_decision": 10,
+  "note": "A receipt is necessary and not sufficient. Re-derived from the eleven manifests. An earlier wording said '12 downgraded, 10 attested', which implied the ten had passed; both numbers were right and the implication was not."
+ },
+ "controlled_variation": {
+  "measured": true,
+  "visible_in": "token counts read automatically from the model response",
+  "temperature_0": {
+   "executions": 7,
+   "classify": 151,
+   "draft": 117,
+   "identical": true
+  },
+  "temperature_1_0": {
+   "executions": 3,
+   "pairs": [
+    [
+     152,
+     120
+    ],
+    [
+     151,
+     189
+    ],
+    [
+     153,
+     151
+    ]
+   ],
+   "identical": false
+  },
+  "carried_into_manifest": false,
+  "why_it_matters": "tokenCount appears in no step of any mission manifest. The comparator reads manifests, so it cannot see the one quantity that varied. The gap is 'measured, then dropped before comparison' -- one field added to the manifest closes it. The cross-arm comparison was separately refused on mission_ids_differ."
+ }
 }

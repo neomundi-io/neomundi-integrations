@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -59,10 +60,28 @@ PYPI = "https://pypi.org/pypi/{paquet}/json"
 TIMEOUT = 30
 
 
+#: Reprises sur la lecture du canonique. 🔴 Ce ne sont PAS des reprises de
+#: complaisance : un injoignable reste un refus apres la derniere. Elles
+#: existent parce que raw.githubusercontent.com a refuse DEUX fois en vingt
+#: minutes le 2026-12-28, sur des fichiers differents a chaque fois, sans la
+#: moindre derive -- et une barriere qui refuse souvent pour une raison
+#: etrangere a ce qu'elle garde finit par etre ignoree quand elle a raison.
+REPRISES = 3
+ATTENTE_REPRISE = 2.0
+
+
 def _lire(url: str) -> bytes:
     requete = urllib.request.Request(url, headers={"User-Agent": "neomundi-check-mirror"})
-    with urllib.request.urlopen(requete, timeout=TIMEOUT) as reponse:  # noqa: S310
-        return reponse.read()
+    derniere: Exception | None = None
+    for essai in range(REPRISES):
+        try:
+            with urllib.request.urlopen(requete, timeout=TIMEOUT) as reponse:  # noqa: S310
+                return reponse.read()
+        except (urllib.error.URLError, OSError) as exc:
+            derniere = exc
+            if essai + 1 < REPRISES:
+                time.sleep(ATTENTE_REPRISE * (essai + 1))
+    raise derniere
 
 
 def version_servie(integration: registry.Integration) -> tuple[str | None, str | None]:
@@ -168,6 +187,8 @@ def main() -> int:
             return 2
 
     refuse = False
+    derives = False
+    injoignables = False
     declares = 0
     for integration in sorted(active, key=lambda i: i.slug):
         if not isinstance(integration.data.get("mirror_of"), dict):
@@ -180,12 +201,32 @@ def main() -> int:
         for probleme in problemes:
             print(f"        - {probleme}")
         refuse |= bool(durs)
+        # 🔴 Un injoignable n'est PAS une derive. Les deux refusent -- on ne
+        # peut pas prouver l'absence de derive sans lire le canonique --, mais
+        # les confondre envoie chercher une derive qui n'existe pas, et apprend
+        # a tenir le refus pour « juste du reseau ». Mesure le 2026-12-28 :
+        # quatre fichiers en HTTPError ont ete annonces comme une derive.
+        injoignables |= any("unreachable" in p for p in durs)
+        derives |= any("unreachable" not in p for p in durs)
 
     if declares == 0:
         print("no integration declares `mirror_of`: nothing to compare")
         return 0
     if refuse:
-        print("\nREFUSED: a mirror has drifted from its canonical repository.")
+        if derives and injoignables:
+            cause = (
+                "a mirror has drifted from its canonical repository, "
+                "and another canonical file could not be read"
+            )
+        elif derives:
+            cause = "a mirror has drifted from its canonical repository"
+        else:
+            cause = (
+                "a canonical file could not be read, so NO drift is "
+                "proven either way -- re-run; if it persists, the "
+                "canonical repository or its path is wrong"
+            )
+        print(f"\nREFUSED: {cause}.")
         return 1
     print(f"\nok: {declares} mirror(s) match their canonical repository.")
     return 0
