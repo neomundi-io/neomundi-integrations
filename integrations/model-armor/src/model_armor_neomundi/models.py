@@ -117,7 +117,7 @@ class ScanVerdict:
         """
         if self.invocation_result != INVOCATION_SUCCESS:
             return False
-        return all(f.ran for f in self.filters)
+        return bool(self.filters) and all(f.ran for f in self.filters)
 
     @property
     def skipped_filters(self) -> tuple[str, ...]:

@@ -34,6 +34,7 @@ __all__ = [
     "NeoMundiCallbackHandler",
     "Outcome",
     "OUTCOMES",
+    "SUBMISSION_UNKNOWN",
     "SUBMITTED",
     "SKIPPED_SAMPLING",
     "NOT_SUBMITTED_NO_TOKEN_COUNT",
@@ -53,6 +54,7 @@ NOT_SUBMITTED_NO_TOKEN_COUNT = "not_submitted_no_token_count"
 NOT_SUBMITTED_APPLICATION_ERROR = "not_submitted_application_error"
 #: ``submit=False``. Latency was measured locally, nothing left the process.
 NOT_SUBMITTED_LOCAL_ONLY = "not_submitted_local_only"
+SUBMISSION_UNKNOWN = "submission_unknown"
 #: The measurement API could not be reached, or refused the submission.
 NOT_SUBMITTED_TRANSPORT_ERROR = "not_submitted_transport_error"
 #: A defect in this handler. Reported, never raised into the host chain.
@@ -64,6 +66,7 @@ OUTCOMES = (
     NOT_SUBMITTED_NO_TOKEN_COUNT,
     NOT_SUBMITTED_APPLICATION_ERROR,
     NOT_SUBMITTED_LOCAL_ONLY,
+    SUBMISSION_UNKNOWN,
     NOT_SUBMITTED_TRANSPORT_ERROR,
     NOT_SUBMITTED_INTERNAL_ERROR,
 )
@@ -82,7 +85,7 @@ class Outcome:
 
     run_id: str
     status: str
-    submitted: bool = False
+    submitted: bool | None = False
     request_id: str | None = None
     latency_ms: float | None = None
     token_count: int | None = None
@@ -423,7 +426,7 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
         autres = [o for o in resultats if o not in prets and o not in soumis and o not in refuses]
 
         lignes = []
-        if soumis:
+        if soumis or any(o.submitted is None for o in resultats):
             lignes.append(f"NeoMundi: {len(resultats)} LLM call(s) seen, {len(soumis)} measured.")
         else:
             lignes.append(
@@ -444,7 +447,7 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
             lignes.append("  cannot be measured no token count was declared, and none is invented")
         for o in autres:
             lignes.append(f"  {o.status}")
-        if not soumis:
+        if not soumis and all(o.submitted is False for o in resultats):
             lignes.append(
                 "What activation adds: the measurement itself -- NeoMundi's signals on "
                 "this interaction, their signed audit, and a request_id that makes the "
@@ -692,7 +695,18 @@ class NeoMundiCallbackHandler(BaseCallbackHandler):
         # response and on stream completion. Warning again would emit two
         # identical RuntimeWarnings for one drift. The version is still
         # recorded on the Outcome below, which is this integration's job.
-        submitted = bool(getattr(record, "submitted", False))
+        submitted = getattr(record, "submitted", None)
+        if not isinstance(submitted, bool):
+            self._record(
+                Outcome(
+                    run_id=str(run_id),
+                    status=SUBMISSION_UNKNOWN,
+                    submitted=None,
+                    reason="The SDK returned no boolean submission status.",
+                    request_id=getattr(record, "request_id", None),
+                )
+            )
+            return
         status = SUBMITTED if submitted else NOT_SUBMITTED_LOCAL_ONLY
         self._record(
             Outcome(

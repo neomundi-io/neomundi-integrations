@@ -187,3 +187,12 @@ class TestRobustness:
         )
         assert analysis.categories[0].category == "Weapons"
         assert analysis.categories[0].band == "low"
+
+
+def test_absent_blocklist_and_missing_severity_are_unknown():
+    for obj in ({}, {"blocklistsMatch": None}, {"blocklists_match": None}):
+        result = read_analysis({**obj, "categoriesAnalysis": [{"category": "Hate"}]})
+        assert result.blocklist_matched is None
+        assert result.categories[0].is_zero is None
+        assert result.zeros_are_trustworthy is False
+    assert read_analysis({"blocklistsMatch": []}).blocklist_matched is False

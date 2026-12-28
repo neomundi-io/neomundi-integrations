@@ -58,28 +58,40 @@ def _as_int(value: Any) -> int | None:
         return None
 
 
+def _flag(value: Any) -> bool | None:
+    return value if isinstance(value, bool) else None
+
+
 def _rail_verdict(rail: Any) -> RailVerdict:
     actions: list[str] = []
     own_tokens = 0
     own_calls = 0
-    for action in getattr(rail, "executed_actions", None) or ():
+    executed = getattr(rail, "executed_actions", None)
+    calls_known = executed is not None
+    tokens_known = True
+    for action in executed or ():
         name = getattr(action, "action_name", None)
         if name:
             actions.append(str(name))
-        for call in getattr(action, "llm_calls", None) or ():
+        calls = getattr(action, "llm_calls", None)
+        if calls is None:
+            calls_known = False
+        for call in calls or ():
             own_calls += 1
             total = _as_int(getattr(call, "total_tokens", None))
             if total is not None:
                 own_tokens += total
+            else:
+                tokens_known = False
     return RailVerdict(
         rail_type=str(getattr(rail, "type", "") or ""),
         name=str(getattr(rail, "name", "") or ""),
-        blocked=bool(getattr(rail, "stop", False)),
+        blocked=_flag(getattr(rail, "stop", None)),
         decisions=tuple(str(d) for d in (getattr(rail, "decisions", None) or ())),
         duration_s=getattr(rail, "duration", None),
         actions=tuple(actions),
-        own_token_count=own_tokens,
-        own_llm_calls=own_calls,
+        own_token_count=own_tokens if calls_known and tokens_known else None,
+        own_llm_calls=own_calls if calls_known else None,
     )
 
 
@@ -109,18 +121,21 @@ def extract(log: Any) -> GuardedInteraction:
     rails = tuple(_rail_verdict(rail) for rail in (getattr(log, "activated_rails", None) or ()))
     blocked_by = next((rail.name for rail in rails if rail.blocked), None)
 
-    llm_calls = getattr(log, "llm_calls", None) or ()
+    llm_calls = getattr(log, "llm_calls", None)
+    tokens_known = llm_calls is not None
     app = _application_call(llm_calls)
 
     rail_calls = 0
     rail_tokens = 0
-    for call in llm_calls:
+    for call in llm_calls or ():
         if call is app:
             continue
         rail_calls += 1
         total = _as_int(getattr(call, "total_tokens", None))
         if total is not None:
             rail_tokens += total
+        else:
+            tokens_known = False
 
     stats = getattr(log, "stats", None)
     total_duration_ms = _seconds_to_ms(getattr(stats, "total_duration", None))
@@ -131,15 +146,16 @@ def extract(log: Any) -> GuardedInteraction:
             getattr(stats, "output_rails_duration", None),
         ]
         present = [float(p) for p in parts if p is not None]
-        if present:
+        if len(present) == len(parts):
             rail_duration_ms = sum(present) * 1000.0
 
     if app is None:
         return GuardedInteraction(
             rails=rails,
             blocked_by=blocked_by,
-            rail_token_count=rail_tokens,
-            rail_llm_calls=rail_calls,
+            rail_token_count=rail_tokens if tokens_known else None,
+            rails_reported=getattr(log, "activated_rails", None) is not None,
+            rail_llm_calls=rail_calls if llm_calls is not None else None,
             rail_duration_ms=rail_duration_ms,
             total_duration_ms=total_duration_ms,
         )
@@ -153,12 +169,13 @@ def extract(log: Any) -> GuardedInteraction:
         latency_ms=_seconds_to_ms(getattr(app, "duration", None)),
         model_name=getattr(app, "llm_model_name", None),
         provider=getattr(app, "llm_provider_name", None),
-        from_cache=bool(getattr(app, "from_cache", False)),
+        from_cache=_flag(getattr(app, "from_cache", None)),
         downstream_request_id=getattr(app, "request_id", None),
         rails=rails,
         blocked_by=blocked_by,
-        rail_token_count=rail_tokens,
-        rail_llm_calls=rail_calls,
+        rail_token_count=rail_tokens if tokens_known else None,
+        rails_reported=getattr(log, "activated_rails", None) is not None,
+        rail_llm_calls=rail_calls if llm_calls is not None else None,
         rail_duration_ms=rail_duration_ms,
         total_duration_ms=total_duration_ms,
     )

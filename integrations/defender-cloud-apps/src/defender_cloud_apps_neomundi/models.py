@@ -46,8 +46,10 @@ class DiscoveredAppDetail:
     upload_bytes: int | None
     download_bytes: int | None
 
+    tags_reported: bool = True
+
     @property
-    def sanctioned(self) -> bool:
+    def sanctioned(self) -> bool | None:
         """True only when Microsoft's own `tags` carries the literal `"Sanctioned"`.
 
         The confirmed example payload in Microsoft's own reference page
@@ -58,7 +60,7 @@ class DiscoveredAppDetail:
         `risk.py`'s disagreement check is one-directional for the same
         reason.
         """
-        return "Sanctioned" in self.tags
+        return "Sanctioned" in self.tags if self.tags_reported else None
 
 
 def parse_defender_datetime(raw: str) -> datetime:

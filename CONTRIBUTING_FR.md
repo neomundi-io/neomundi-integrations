@@ -6,6 +6,14 @@ Une intégration est acceptée quand elle est **utile, honnête et prouvable**.
 Ce document dit précisément ce que ces trois mots veulent dire ici, pour que
 personne n'ait à deviner ni à débattre.
 
+## Préserver les données manquantes
+
+Chaque connecteur distingue un résultat négatif, un zéro ou une liste vide d’une information absente. Conserver la valeur inconnue sous la forme `null`, expliquer pourquoi un champ est omis ou refuser la mesure si une donnée indispensable manque. Conserver les valeurs observées `false` et `0`. Préciser la source de chaque affirmation. Une configuration exportée établit ce qui a été enregistré. L’exécution et son effet exigent des preuves distinctes.
+
+Un total exige toutes ses composantes. Signaler les comptages partiels. Les réglages locaux et les compteurs d’événements observés peuvent avoir des valeurs initiales définies. Tester selon le cas le champ absent, `null`, zéro, faux et les entrées complètes. Exécuter `python -m pytest tools/test_missing_observations.py` et les tests hors ligne du connecteur. Le contrôle automatique repère certaines conversions courantes. Relire aussi les conditions, agrégats et usages en aval.
+
+Voir le [guide de migration](MISSING_OBSERVATIONS.md).
+
 ---
 
 ## La forme d'une intégration

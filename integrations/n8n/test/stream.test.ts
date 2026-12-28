@@ -432,7 +432,8 @@ test('une charge entierement vide produit des `null`, pas une exception', () => 
   assert.equal(s.measurement.status, null);
   assert.equal(s.measurement.signalsStale, null);
   assert.equal(s.governance.decision, null);
-  assert.deepEqual(s.changed, []);
+  assert.equal(s.changed, null);
+  assert.deepEqual(normaliseRuntimeSignal({ changed: [] }).changed, []);
   assert.equal(s.enforcement.applied, false);
 });
 

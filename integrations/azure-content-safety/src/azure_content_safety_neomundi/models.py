@@ -74,13 +74,13 @@ class CategoryResult:
         named, because Microsoft publishes no band table for it and this
         package will not write one.
         """
-        if not self.is_interpretable or self.scale != FOUR_LEVELS:
+        if self.severity is None or not self.is_interpretable or self.scale != FOUR_LEVELS:
             return None
-        return FOUR_LEVEL_BANDS.get(int(self.severity or 0))
+        return FOUR_LEVEL_BANDS.get(self.severity)
 
     @property
-    def is_zero(self) -> bool:
-        return self.severity == 0
+    def is_zero(self) -> bool | None:
+        return None if self.severity is None else self.severity == 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,9 +106,13 @@ class AnalysisResult:
     halt_on_blocklist_hit: bool | None = None
     api_version: str | None = None
 
+    blocklist_reported: bool = False
+
     @property
-    def blocklist_matched(self) -> bool:
-        return bool(self.blocklist_hits)
+    def blocklist_matched(self) -> bool | None:
+        if self.blocklist_hits:
+            return True
+        return False if self.blocklist_reported else None
 
     @property
     def scale_is_known(self) -> bool:
@@ -132,11 +136,11 @@ class AnalysisResult:
         `halt_on_blocklist_hit=True` — in which case every severity of 0
         here may mean "not analysed" rather than "clean".
 
-        ⚠ When the caller declares nothing, this is `True` on any
-        blocklist hit: not knowing is treated as the unsafe case, because
+        ⚠ When the caller declares nothing, this is `True` on a
+        blocklist hit or missing blocklist result: not knowing is treated as the unsafe case, because
         the alternative is reading an unanalysed input as clean.
         """
-        if not self.blocklist_matched:
+        if self.blocklist_matched is False:
             return False
         return self.halt_on_blocklist_hit is not False
 

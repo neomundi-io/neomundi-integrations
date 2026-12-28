@@ -6,6 +6,14 @@ An integration is accepted when it is **useful, honest and provable**. This
 document says exactly what those three words mean here, so nobody has to
 guess and nobody has to argue.
 
+## Preserve missing observations
+
+Every connector must distinguish an observed negative, zero or empty list from missing evidence. Preserve unknown values as null, omit unsupported fields with an explicit reason, or refuse a measurement when a required input is missing. Keep recorded zero and false unchanged. Report the source of each claim. A field in an exported configuration establishes what was recorded. Execution and effect require separate evidence.
+
+A total requires all contributing values. Label partial counts explicitly. Local control settings and counts of observed events can have defined defaults. Test missing keys, explicit null, zero, false and complete inputs as applicable. Run `python -m pytest tools/test_missing_observations.py` and the connector's offline suite. The static check detects common fallback expressions. Review conditional logic, aggregates and downstream clients separately.
+
+See [the migration guide](MISSING_OBSERVATIONS.md).
+
 ---
 
 ## The shape of an integration

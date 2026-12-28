@@ -78,9 +78,10 @@ def read_analysis(
             )
         )
 
-    raw_hits = _get(payload, "blocklists_match", "blocklistsMatch") or ()
+    raw_hits = _get(payload, "blocklists_match", "blocklistsMatch")
+    reported = isinstance(raw_hits, (list, tuple))
     hits: list[BlocklistHit] = []
-    for entry in raw_hits:
+    for entry in raw_hits if reported else ():
         hits.append(
             BlocklistHit(
                 blocklist_name=_as_str(_get(entry, "blocklist_name", "blocklistName")),
@@ -92,6 +93,7 @@ def read_analysis(
     return AnalysisResult(
         categories=tuple(sorted(categories, key=lambda c: c.category)),
         blocklist_hits=tuple(hits),
+        blocklist_reported=reported,
         scale=scale,
         text=text,
         halt_on_blocklist_hit=halt_on_blocklist_hit,

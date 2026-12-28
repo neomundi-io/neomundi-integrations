@@ -272,9 +272,10 @@ class GarakScanRecorder:
         total = len(self.outcomes)
         submitted = sum(1 for o in self.outcomes if o.submitted)
         empty = sum(1 for o in self.outcomes if o.reason == "attempt_produced_no_output")
+        unknown = sum(1 for o in self.outcomes if o.attempt is None or o.attempt.hit is None)
         hits = sum(1 for o in self.outcomes if o.attempt and o.attempt.hit)
         return (
-            f"{total} attempt(s) read, {submitted} submitted, {empty} with no output. "
+            f"{total} attempt(s) read, {submitted} submitted, {empty} with no output. {unknown} unknown verdict(s). "
             f"garak scored {hits} of them as hits -- its verdict, recorded beside the "
             f"measurement and never inside it."
         )

@@ -63,7 +63,7 @@ class VendorSummary:
     event_count: int
     distinct_users: int
     distinct_conversations: int
-    dlp_matched_count: int
+    dlp_matched_count: int | None
     sanctioned_count: int
     unsanctioned_count: int
     tolerated_count: int
@@ -72,7 +72,7 @@ class VendorSummary:
     authorized_by_policy: bool
 
     @property
-    def disagrees_with_palo_alto(self) -> bool:
+    def disagrees_with_palo_alto(self) -> bool | None:
         """True when our policy and Palo Alto's own verdict point opposite ways.
 
         Flags, for example, a domain our `AccessPolicy` does not
@@ -82,6 +82,13 @@ class VendorSummary:
         which is the whole point of surfacing it rather than silently
         picking one verdict over the other.
         """
+        known = self.sanctioned_count + self.unsanctioned_count + self.tolerated_count
+        if known < self.event_count:
+            if self.authorized_by_policy and self.unsanctioned_count:
+                return True
+            if not self.authorized_by_policy and (self.unsanctioned_count or self.tolerated_count):
+                return False
+            return None
         if self.authorized_by_policy:
             return self.unsanctioned_count > 0
         return self.sanctioned_count == self.event_count and self.event_count > 0
@@ -121,7 +128,9 @@ class RiskQualifier:
                 event_count=len(records),
                 distinct_users=len(user_keys),
                 distinct_conversations=len(conversation_keys),
-                dlp_matched_count=sum(1 for r in records if r.dlp_matched),
+                dlp_matched_count=sum(1 for r in records if r.dlp_matched)
+                if all(r.dlp_matched is not None for r in records)
+                else None,
                 sanctioned_count=sum(1 for r in records if r.app_classification == "Sanctioned"),
                 unsanctioned_count=sum(
                     1 for r in records if r.app_classification == "Unsanctioned"

@@ -135,3 +135,14 @@ def test_no_events_gives_an_empty_report():
     assert report.authorized == ()
     assert report.unauthorized == ()
     assert report.total_events == 0
+
+
+def test_unknown_dlp_verdict_cannot_be_counted_as_a_negative():
+    for value in (None, "UNKNOWN"):
+        events = [
+            _classified(verdict=value, app_classification=None),
+            _classified(verdict="MATCHED"),
+        ]
+        summary = RiskQualifier(AccessPolicy()).qualify(events).unauthorized[0]
+        assert summary.dlp_matched_count is None
+        assert summary.disagrees_with_palo_alto is None
