@@ -195,14 +195,18 @@ def main() -> int:
         return 0
     if refuse:
         if derives and injoignables:
-            cause = ("a mirror has drifted from its canonical repository, "
-                     "and another canonical file could not be read")
+            cause = (
+                "a mirror has drifted from its canonical repository, "
+                "and another canonical file could not be read"
+            )
         elif derives:
             cause = "a mirror has drifted from its canonical repository"
         else:
-            cause = ("a canonical file could not be read, so NO drift is "
-                     "proven either way -- re-run; if it persists, the "
-                     "canonical repository or its path is wrong")
+            cause = (
+                "a canonical file could not be read, so NO drift is "
+                "proven either way -- re-run; if it persists, the "
+                "canonical repository or its path is wrong"
+            )
         print(f"\nREFUSED: {cause}.")
         return 1
     print(f"\nok: {declares} mirror(s) match their canonical repository.")
