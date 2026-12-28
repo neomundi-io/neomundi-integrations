@@ -168,6 +168,8 @@ def main() -> int:
             return 2
 
     refuse = False
+    derives = False
+    injoignables = False
     declares = 0
     for integration in sorted(active, key=lambda i: i.slug):
         if not isinstance(integration.data.get("mirror_of"), dict):
@@ -180,12 +182,28 @@ def main() -> int:
         for probleme in problemes:
             print(f"        - {probleme}")
         refuse |= bool(durs)
+        # 🔴 Un injoignable n'est PAS une derive. Les deux refusent -- on ne
+        # peut pas prouver l'absence de derive sans lire le canonique --, mais
+        # les confondre envoie chercher une derive qui n'existe pas, et apprend
+        # a tenir le refus pour « juste du reseau ». Mesure le 2026-12-28 :
+        # quatre fichiers en HTTPError ont ete annonces comme une derive.
+        injoignables |= any("unreachable" in p for p in durs)
+        derives |= any("unreachable" not in p for p in durs)
 
     if declares == 0:
         print("no integration declares `mirror_of`: nothing to compare")
         return 0
     if refuse:
-        print("\nREFUSED: a mirror has drifted from its canonical repository.")
+        if derives and injoignables:
+            cause = ("a mirror has drifted from its canonical repository, "
+                     "and another canonical file could not be read")
+        elif derives:
+            cause = "a mirror has drifted from its canonical repository"
+        else:
+            cause = ("a canonical file could not be read, so NO drift is "
+                     "proven either way -- re-run; if it persists, the "
+                     "canonical repository or its path is wrong")
+        print(f"\nREFUSED: {cause}.")
         return 1
     print(f"\nok: {declares} mirror(s) match their canonical repository.")
     return 0
