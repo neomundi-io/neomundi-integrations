@@ -40,6 +40,15 @@ jobs:
       - name: A published package does not deny being published
         run: python tools/check_pypi_consistency.py --source
 
+      # 🔴 Un MIROIR qui derive de son depot canonique, et personne ne le
+      # voit. Mesure du 2026-12-28 : le catalogue declarait `n8n-nodes-neomundi`
+      # 0.1.0 pendant que npm en servait 0.1.1, et deux epreuves du depot
+      # canonique manquaient ici. Aucun controle ne couvrait cela --
+      # `check_pypi_consistency` verifie si la PROSE nie sa propre
+      # publication, ce qui est une autre question.
+      - name: A mirror has not drifted from its canonical repository
+        run: python tools/check_mirror.py
+
       # The index is generated, so a stale index is a defect, not a chore.
       - name: The generated index is current
         run: python tools/render_index.py --check

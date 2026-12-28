@@ -51,6 +51,31 @@ jobs:
       version: ${{ steps.declared.outputs.version }}
       package: ${{ steps.declared.outputs.package }}
     steps:
+      # 🔴 CE DEPOT N EST PLUS LE PUBLIEUR, et ce refus est la pour qu on ne
+      # le redevienne pas par inadvertance.
+      #
+      # Mesure du 2026-12-28 : DEUX depots etaient cables pour publier le
+      # meme nom npm. npm sert `0.1.1` avec une attestation de provenance
+      # SLSA qui nomme `neomundi-io/n8n-nodes-neomundi`, et la publication de
+      # confiance y est enregistree. Le catalogue, lui, etait reste a 0.1.0 --
+      # c est exactement ce que deux publieurs produisent.
+      #
+      # 🟢 `integrations/n8n` est desormais declare MIROIR dans son
+      # INTEGRATION.yaml, et `tools/check_mirror.py` refuse sa derive. La
+      # publication se fait depuis le depot canonique, et depuis lui seul.
+      #
+      # ⚠ Ce garde-fou n est pas une suppression : la mecanique reste lisible
+      # et reversible si la decision change un jour. Ce qu il interdit, c est
+      # de publier sans l avoir decide.
+      - name: This repository is no longer the publisher
+        run: |
+          echo "REFUSED: the canonical publisher is neomundi-io/n8n-nodes-neomundi." >&2
+          echo "integrations/n8n is a declared mirror -- see its INTEGRATION.yaml," >&2
+          echo "key mirror_of, and tools/check_mirror.py which refuses its drift." >&2
+          echo "npm serves the published version from that repository, with SLSA" >&2
+          echo "provenance. Publishing from here would create a second publisher." >&2
+          exit 1
+
       - name: The dispatch must come from main
         if: github.ref != 'refs/heads/main'
         run: |

@@ -4,6 +4,42 @@ All notable changes to `n8n-nodes-neomundi`.
 
 ## Unreleased
 
+### Consolidation — this directory is a declared MIRROR
+
+🔴 **The canonical source is `neomundi-io/n8n-nodes-neomundi`, not this
+directory.** npm serves the published version from that repository, with a
+SLSA provenance attestation naming it, and trusted publishing is registered
+there.
+
+Measured on 2026-12-28, and it is why the declaration became necessary: the
+catalogue declared **0.1.0** while npm served **0.1.1** as `latest`, and two
+test files of the canonical repository were absent here. A reader installed
+one version and read the entry for another.
+
+- `mirror_of` declared in `INTEGRATION.yaml`: the canonical repository, why it
+  is canonical, the single path translation (`core/` -> `src/core/`) and the
+  exact files compared.
+- Version aligned on what npm serves: **0.1.1**.
+- `test/node_measurement_380.test.ts` ported from the canonical repository,
+  with its import paths adapted to this layout. **142 offline tests**, all
+  green.
+- 🔴 `test/layout.test.ts` is **deliberately not ported**: it asserts
+  `repository.directory === undefined` and sources at the repository *root*.
+  It would be false in a mirror, and porting it would have added a test that
+  lies.
+- 🔴 **This repository is no longer a publisher.** Two repositories were wired
+  to publish the same npm name, which is exactly what produces a version
+  drift. `release-npm.yml` now refuses, names the canonical publisher, and
+  stays readable and reversible.
+- 🟢 New control `tools/check_mirror.py`, wired into CI: it refuses a declared
+  version that the index does not serve, and any compared file that has
+  diverged. Both branches were exercised before wiring — the control refuses
+  with exit code 1 on each, and accepts the aligned state.
+- `LIMITATIONS.md` §20: the five things NeoMundi structurally refuses, with
+  where each refusal is written, and what each means for an n8n workflow.
+  🔴 Including: a signed receipt is not proof that the mission succeeded.
+
+
 ### Package and local trial
 
 - Check the NeoMundi API credential with a read-only Govern request.

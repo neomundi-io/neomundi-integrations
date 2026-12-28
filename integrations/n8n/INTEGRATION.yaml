@@ -28,9 +28,9 @@ technology:
 package:
   name: n8n-nodes-neomundi
   import_name: n8n-nodes-neomundi
-  version: 0.1.0
+  version: 0.1.1
   published_on: npm
-  npm_url: https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0
+  npm_url: https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.1
   pypi_url: null
 
 publication:
@@ -40,6 +40,44 @@ publication:
   outillee_par: .github/workflows/release-npm.yml
   verification_communautaire: non_confirmee
   n8n_cloud: non_confirme
+
+# 🔴 LA SOURCE CANONIQUE EST L AUTRE DEPOT, et ce n est pas un detail
+# d organisation : npm sert `0.1.1` avec une attestation de provenance SLSA
+# qui nomme `neomundi-io/n8n-nodes-neomundi`, et la publication de confiance
+# est enregistree la-bas. Ce repertoire en est un MIROIR.
+#
+# ⚠ Mesure du 2026-12-28, et c est ce qui a rendu la declaration necessaire :
+# le catalogue declarait 0.1.0 pendant que npm servait 0.1.1, et deux
+# epreuves du depot canonique manquaient ici. Les huit modules du coeur
+# etaient identiques a l octet ; la derive portait sur la VERSION et sur la
+# COUVERTURE, pas sur la logique.
+#
+# 🟢 La difference de DISPOSITION est deliberee et legitime : le depot
+# canonique porte `core/` a la racine, ce repertoire porte `src/core/`.
+# `tools/check_mirror.py` compare donc le contenu apres cette seule
+# translation, et il refuse toute autre difference.
+#
+# 🔴 `test/layout.test.ts` du depot canonique n est PAS porte ici, et ce
+# n est pas un oubli : il affirme `repository.directory === undefined` et
+# des sources a la RACINE. Il serait faux dans un miroir, et le porter
+# aurait ajoute une epreuve qui ment.
+mirror_of:
+  depot: neomundi-io/n8n-nodes-neomundi
+  pourquoi_canonique: >-
+    npm sert la version publiee depuis ce depot, avec attestation de
+    provenance SLSA ; la publication de confiance y est enregistree.
+  translation: core/ -> src/core/, nodes/ -> src/nodes/, credentials/ -> src/credentials/
+  fichiers_compares:
+    - core/action.ts
+    - core/decide.ts
+    - core/locate.ts
+    - core/outcome.ts
+    - core/shape.ts
+    - core/stream.ts
+    - core/submit.ts
+    - core/tokens.ts
+  non_porte:
+    - test/layout.test.ts
 
 #: 🔴 MIT, and the ONLY directory of this repository that is. Everything
 #: else -- the shared tooling and the nine Python integrations -- stays
@@ -54,13 +92,13 @@ evidence:
   # E0 nothing yet, E1 offline tests, E2 + real execution against
   # production, E3 + independently reproduced.
   level: e2
-  offline_tests: 137
+  offline_tests: 142
   real_observations: 4
   observations_verified_persisted: 4
   cost_chf: 0.12
   proof: evidence/e2_qualification_20261201T203138Z.json
   reason: >-
-    The 137 offline tests use synthetic items and no live credentials.
+    The 142 offline tests use synthetic items and no live credentials.
     A separate package check installs the tarball and exercises the
     exported node with simulated credentials and HTTP responses.
     The tests guard what matters most: n8n's `tokenUsageEstimate` is

@@ -315,7 +315,7 @@ The API has no trace-only route. Check your account terms before enabling submis
 | Maturity | experimental |
 | Target verified | `n8n` 2.50.5 (bounds 2.19.0 → <3.0); the stream limits were measured on `n8n` 3.4.1's shipped source |
 | Node | ≥ 20.19 |
-| Offline tests | 137 (measured 2026-12-08) |
+| Offline tests | 142 (measured 2026-12-28, after porting `node_measurement_380.test.ts` from the canonical repository) |
 | Run-time dependencies | **zero**, by n8n's verification rules |
 | Licence | **MIT** — this directory only; the repository is Apache-2.0 (see [NOTICE](https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/n8n/NOTICE)) |
 | n8n's own scanner | 🟢 **passes** `@n8n/scan-community-package` |
