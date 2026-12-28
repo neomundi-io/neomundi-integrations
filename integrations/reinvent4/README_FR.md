@@ -4,7 +4,7 @@
 
 **Note de recherche** · [Deux fichiers identiques. Où est passé le 123 ?](docs/SEED_PROVENANCE_FR.md)
 
-**Dans deux essais de REINVENT 4.9.34, la même graine (123) a donné deux fichiers CSV identiques de 46 lignes de données. Le JSON indique 123 quand la valeur vient du fichier initial et null quand elle est fournie au lancement.**
+**Dans deux essais de REINVENT 4.9.34, les deux lancements indiquent 123 et les deux CSV contiennent les mêmes 46 lignes de données. Le JSON indique 123 quand la valeur vient du fichier initial et null quand elle est fournie au lancement.**
 
 **À conserver pour chaque essai**
 
@@ -16,9 +16,9 @@
 
 Gardez les originaux en lieu sûr. Retirez les secrets et les chemins privés des copies partagées.
 
-**Ce que NeoMundi automatise**
+**Ce que la campagne MOLECULAR-02 enregistre**
 
-Dans MOLECULAR-02, NeoMundi produit un reçu de lancement (receipt.json). Il conserve les arguments de la commande (args) et la graine inscrite dans le JSON (saved_seed). Dans l’essai C, on retrouve ainsi 123 dans les arguments alors que le JSON indique null. REINVENT seul ne produit pas ce reçu.
+Les outils de la campagne, distincts de ce connecteur, produisent un reçu de lancement (receipt.json). Il conserve les arguments de la commande (args) et la graine inscrite dans le JSON (saved_seed). Dans l’essai C, on retrouve ainsi 123 dans les arguments alors que le JSON indique null. REINVENT seul ne produit pas ce reçu.
 
 Ce connecteur lit le CSV d'échantillonnage, la configuration résolue et les métadonnées du
 prior qu'une exécution REINVENT terminée a déjà écrits. Il n'exécute jamais REINVENT, ne
@@ -137,6 +137,17 @@ python -m pip install -e "integrations/reinvent4[provenance]"   # lire le model_
 la validité d'une molécule, **les deux réponses sont conservées** et le désaccord est
 compté. Sans RDKit, chaque champ de référence reste `None` — « non mesuré », jamais « zéro ».
 
+## Ce que le connecteur transmet
+
+| Champ | Contenu |
+| --- | --- |
+| `model_name` | Identifiant du modèle lu dans le fichier du modèle |
+| `metadata.reinvent_*` | Type d’exécution, générateur, graine enregistrée, appareil, stratégie, température, quantité demandée, empreinte du CSV et version |
+| | Nombre de molécules, validité, unicité, squelettes distincts, désaccords et statistiques de vraisemblance |
+| `response_length` | Longueur totale des chaînes SMILES. Leur texte reste local par défaut. |
+
+Une mesure indisponible reste à `null`.
+
 ## Ce que la campagne a établi, en l'exécutant
 
 🟢 **Reproductibilité sur l’échantillon testé.** Six paires
@@ -160,8 +171,9 @@ aucun socket, rien de facturé. Une exécution est une observation : un échanti
 ## Refus
 
 1. L'exécution n'a produit aucune molécule : il n'y a rien à observer, rien n'est soumis.
-2. La configuration n'enregistre aucune graine : l'exécution est déclarée sans graine — la
-   graine **n'est jamais déduite** de deux sorties qui coïncident.
+2. `reinvent_seeded` vaut `true` si la configuration indique une graine, même zéro.
+   Si le fichier, le champ ou la valeur manque, `reinvent_seed` et `reinvent_seeded` valent `null`.
+   Les clients doivent conserver cet état inconnu. Ces champs ne prouvent pas que la graine a été appliquée.
 3. RDKit est absent : unicité, squelettes et contrôle de référence sont déclarés non
    mesurés, jamais zéro.
 4. Un SMILES n'est jamais placé dans un champ textuel sauf si `treat_smiles_as_text=True`

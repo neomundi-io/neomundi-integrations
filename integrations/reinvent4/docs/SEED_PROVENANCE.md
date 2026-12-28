@@ -45,11 +45,11 @@ This comparison covers one seed and two runs. It establishes a traceability limi
 
 ## Verification and follow-up
 
-Open the [launch receipt][receipt] and compare `args` and `saved_seed` for A and C. In a complete copy of the [campaign directory](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02), run `python verify.py` with Python 3.11 or later. The [verifier][verify] checks the archived files offline without rerunning the model.
+Open the [launch receipt][receipt] and compare `args` and `saved_seed` for A and C. In a complete copy of the [campaign directory](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02), run `python verify.py` with Python 3.11 or later. The [verifier][verify] checks the archived files offline without rerunning the model. It checks integrity and consistency against the receipt. It cannot independently establish whether the recorded command ran or the seed was applied.
 
 [REINVENT4 report #379][issue] · As of 27 December, clarification of export semantics from the maintainers is pending. NeoMundi observation without independent replication.
 
-**Suggested citation** · NeoMundi Observatory (2026). *Two identical files. Where did 123 go?* Research note, MOLECULAR-02, v1.0.
+**Suggested citation** · NeoMundi Observatory (2026). *Two identical files. Where did 123 go?* Research note, MOLECULAR-02, v1.1.
 
 [code]: https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/Reinvent.py#L133-L150
 [sampler]: https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/runmodes/setup_sampler.py#L34-L54

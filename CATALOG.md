@@ -1544,7 +1544,7 @@
 **What it refuses to do.**
 
 - The run produced no molecules, so there is nothing to observe and nothing is submitted.
-- The configuration recorded no seed, so the run is reported unseeded -- the seed is NEVER inferred from two outputs happening to match, even when they are byte-identical. The gap is the finding.
+- A missing or null configuration seed leaves seed and seeded null. Matching outputs cannot establish the seed.
 - RDKit is absent, so uniqueness, scaffolds and the independent reference check are reported as not measured, never as zero.
 - A SMILES is never placed in a text field unless treat_smiles_as_text was set deliberately -- the applicability study established that the text signals carry no chemical information about SMILES, so the default is a conclusion rather than a precaution.
 - The measurement backend failed, so the failure is reported with its exception class and never its message, and the calling script is untouched. Tested under four distinct failure classes.

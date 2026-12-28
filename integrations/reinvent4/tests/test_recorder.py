@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from reinvent4_neomundi import ReinventRunRecorder, read_run
 
@@ -126,12 +128,34 @@ class TestProvenanceTravels:
         assert metadata["reinvent_output_sha256"]
         assert metadata["reinvent_sample_strategy"] == "multinomial"
 
-    def test_an_unseeded_run_is_declared_unseeded(self, seed42_run1_path, config_path, fake_client):
+    def test_cli_seed_missing_from_config_is_unknown(
+        self, seed42_run1_path, config_path, fake_client
+    ):
         run = read_run(seed42_run1_path, config_path=config_path, with_rdkit=False)
         recorder(submit=True, client_factory=lambda: fake_client).record(run)
         metadata = fake_client.calls[0]["metadata"]
-        assert metadata["reinvent_seeded"] is False
+        assert metadata["reinvent_seeded"] is None
         assert metadata["reinvent_seed"] is None
+
+    @pytest.mark.parametrize(
+        ("config", "expected_seed", "expected_flag"),
+        [(None, None, None), ({}, None, None), ({"seed": 0}, 0, True), ({"seed": 123}, 123, True)],
+    )
+    def test_only_recorded_seed_is_reported(
+        self, tmp_path, seed42_run1_path, fake_client, config, expected_seed, expected_flag
+    ):
+        path = None
+        if config is not None:
+            path = tmp_path / "config.json"
+            path.write_text(json.dumps(config), encoding="utf-8")
+        run = read_run(seed42_run1_path, config_path=path, with_rdkit=False)
+        prepared = recorder().record(run).prepared
+        assert prepared["seed"] == expected_seed
+        assert prepared["seeded"] is expected_flag
+        recorder(submit=True, client_factory=lambda: fake_client).record(run)
+        metadata = json.loads(json.dumps(fake_client.calls[0]["metadata"]))
+        assert metadata["reinvent_seed"] == expected_seed
+        assert metadata["reinvent_seeded"] is expected_flag
 
 
 @needs_rdkit

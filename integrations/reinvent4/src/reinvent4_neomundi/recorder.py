@@ -162,7 +162,9 @@ class ReinventRunRecorder:
             "model_hash_id": p.model_hash_id,
             "model_data_source": p.model_data_source,
             "seed": p.seed,
-            "seeded": p.seed is not None,
+            # Only the exported configuration is visible here. A missing
+            # value leaves command-line provenance unknown.
+            "seeded": True if p.seed is not None else None,
             "device": p.device,
             "sample_strategy": p.sample_strategy,
             "temperature": p.temperature,

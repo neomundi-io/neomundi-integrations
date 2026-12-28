@@ -45,11 +45,11 @@ L’[essai B](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af
 
 ## Vérification et suivi
 
-Ouvrez le [reçu de lancement][receipt] et comparez les champs `args` et `saved_seed` de A et C. Dans une copie complète du [dossier de campagne](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02), lancez `python verify.py` avec Python 3.11 ou ultérieur. Le [vérificateur][verify] contrôle les fichiers archivés hors ligne, sans relancer le modèle.
+Ouvrez le [reçu de lancement][receipt] et comparez les champs `args` et `saved_seed` de A et C. Dans une copie complète du [dossier de campagne](https://github.com/neomundi-io/neomundi-station-public/tree/7b10af979fde2846f1bcbc694610e765ddb70085/campagnes/molecular-02), lancez `python verify.py` avec Python 3.11 ou ultérieur. Le [vérificateur][verify] contrôle les fichiers archivés hors ligne, sans relancer le modèle. Il vérifie leur intégrité et leur cohérence avec le reçu. Il ne prouve ni l’exactitude du récit du lancement ni l’application effective de la graine.
 
 [Signalement REINVENT4 #379][issue] · Au 27 décembre, la portée attendue de l’export reste à préciser par les mainteneurs. Observation de NeoMundi, sans réplication indépendante.
 
-**Citation suggérée** · Observatoire NeoMundi (2026). *Deux fichiers identiques. Où est passé le 123 ?* Note de recherche, MOLECULAR-02, v1.0.
+**Citation suggérée** · Observatoire NeoMundi (2026). *Deux fichiers identiques. Où est passé le 123 ?* Note de recherche, MOLECULAR-02, v1.1.
 
 [code]: https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/Reinvent.py#L133-L150
 [sampler]: https://github.com/MolecularAI/REINVENT4/blob/0f075b349ed22015e0406350c6f426701bb0815d/reinvent/runmodes/setup_sampler.py#L34-L54
