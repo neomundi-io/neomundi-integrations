@@ -370,3 +370,41 @@ contending for the same local Ollama, so these two figures mix n8n's own
 overhead with evaluator contention. The pass/fail verdicts above do not depend
 on that; the latency and signal-count figures do, and are not a clean
 measurement of the node inside n8n.
+
+---
+
+## 20. 🔴 Five things NeoMundi structurally refuses to do, and this node will not either
+
+These are **not** gaps waiting for a release. They are refusals written into
+the instrument's own reference architecture and repeated on every public
+surface. A workflow author asking for any of them is asking for a different
+product, and the honest answer is to say so rather than to roadmap it.
+
+| 🔴 NeoMundi does not … | where the refusal is written |
+| --- | --- |
+| …provide a **threshold, an alert, an SLA engine or a drift measurement** | `ARCHITECTURE_FONCTIONNELLE_REFERENCE_2026-12-26.md` §1.2 of `neomundi-technical-architecture` |
+| …say that an AI response was **true** | `TECHNICAL_ARCHITECTURE.md` §8, rule 1 |
+| …**authorise, block, reroute or modify** any flow | `neomundi-measurement-interoperability` README §20 — `governance_boundary.execution_permission_changed` is **always** `false` |
+| …replace the **consumer's policy engine** | idem |
+| …offer a **trace-only route**: closing a trace **is** a billed measurement | `TECHNICAL_ARCHITECTURE.md` §8, rule 3 |
+
+### What that means for an n8n workflow, concretely
+
+- **The `IF` node is your alerting.** This node reports a measurement; the
+  decision to alert, retry or stop is the workflow's, and stays the
+  workflow's. That is the division of responsibility, not a missing feature.
+- 🔴 **A signed receipt is not proof that the mission succeeded.** It proves
+  that a measurement was taken, is attributable and can be verified by a third
+  party. Whether the booking was really made, the email really sent, the
+  refund really issued — that is the ledger's answer, never NeoMundi's. The
+  booking use case states the same boundary: *« The ledger remains the
+  authority for recorded actions. »*
+- 🔴 **There is no "observe everything now, measure later".** Every submitted
+  observation is billed, so a workflow that measures twenty steps produces
+  twenty billed observations. There is no mission tariff. Size the window
+  first — **Submit** off reports what *would* be submitted and opens no
+  socket.
+- **Drift over time is not computed here.** Two executions can be compared
+  (see the mission manifest and the pass comparator), but no trend, no
+  baseline and no regression threshold is produced by the instrument. A
+  threshold is a judgement, and judgements belong to the consumer.

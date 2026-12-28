@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-neomundi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check model usage in n8n, reject estimated token counts and optionally submit a measurement to NeoMundi.",
   "author": {
     "name": "Sebastien FAVRE",

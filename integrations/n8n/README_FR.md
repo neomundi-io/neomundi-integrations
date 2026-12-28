@@ -126,7 +126,7 @@ L’API ne propose pas de traçage seul. Vérifiez les conditions de votre compt
 | Maturité | experimental |
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | Node | ≥ 20.19 |
-| Tests hors ligne | 137 (mesuré le 2026-12-08) |
+| Tests hors ligne | 142 (mesuré le 2026-12-28, après portage de `node_measurement_380.test.ts` depuis le dépôt canonique) |
 | Dépendances d'exécution | **zéro**, par les règles de vérification de n8n |
 | Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
 | Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |

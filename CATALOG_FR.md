@@ -1051,7 +1051,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `n8n-nodes-neomundi` 0.1.0 (version historique de ce dépôt) |
+| Paquet | `n8n-nodes-neomundi` 0.1.1 (version historique de ce dépôt) |
 | Installation | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Guide actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé) |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -1060,7 +1060,7 @@
 | Cible vérifiée | `n8n` 2.50.5 (bornes 2.19.0 → <3.0) |
 | SDK NeoMundi | ≥ none -- zero run-time dependencies by n8n's verification rules, vérifié wire contract of neomundi-python-sdk-v2 (POST /v1/govern) |
 | `measurement_version` vérifiée | **3.5.0 (E2, 2026-12-01)** |
-| Tests hors ligne | 137 |
+| Tests hors ligne | 142 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-23 · dernière vérification 2026-12-23 |
