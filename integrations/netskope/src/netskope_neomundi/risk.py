@@ -70,12 +70,12 @@ class RiskReport:
 
 
 def _event_bytes(event: NetworkAIAccessEvent) -> int | None:
-    """`numbytes` when present, else `client_bytes + server_bytes` when at
-    least one of those is present, else `None` -- never invented as `0`."""
+    """`numbytes` when present, else `client_bytes + server_bytes` when
+    both components are present, else `None` -- never invented as `0`."""
     if event.numbytes is not None:
         return event.numbytes
-    if event.client_bytes is not None or event.server_bytes is not None:
-        return (event.client_bytes or 0) + (event.server_bytes or 0)
+    if event.client_bytes is not None and event.server_bytes is not None:
+        return event.client_bytes + event.server_bytes
     return None
 
 
@@ -102,7 +102,7 @@ class RiskQualifier:
                 event_count=len(group),
                 distinct_users=len(user_keys),
                 distinct_devices=len(device_keys),
-                total_bytes=sum(byte_values) if byte_values else None,
+                total_bytes=sum(byte_values) if len(byte_values) == len(group) else None,
                 first_seen=min(e.timestamp for e in group),
                 last_seen=max(e.timestamp for e in group),
                 authorized_by_policy=is_authorized,

@@ -253,3 +253,12 @@ def test_les_metadonnees_sont_rendues_par_CLE_jamais_par_valeur():
     )
     assert p["metadata_keys"] == ("env", "tenant")
     assert "secret-a-ne-pas-fuir" not in repr(dict(p))
+
+
+def test_missing_submission_receipt_is_unknown(monkeypatch):
+    monkeypatch.setattr(LocalTrace, "close", lambda self: object())
+    h = NeoMundiCallbackHandler(submit=False)
+    run_chat(h, model="gpt-4o-mini", result=resultat(), prompt=PROMPT)
+    assert h.outcomes[-1].submitted is None
+    assert h.outcomes[-1].status == "submission_unknown"
+    assert "nothing left" not in h.summary()

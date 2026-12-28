@@ -176,3 +176,11 @@ class TestRobustness:
         assert verdict.invocation_result is None
         assert verdict.filter_match_state is None
         assert verdict.is_complete is False
+
+
+def test_missing_filters_do_not_establish_a_clean_verdict():
+    from model_armor_neomundi.models import ScanVerdict
+
+    result = ScanVerdict(invocation_result="SUCCESS", filter_match_state="NO_MATCH_FOUND")
+    assert result.is_complete is False
+    assert result.flagged is None

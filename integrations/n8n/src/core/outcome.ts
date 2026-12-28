@@ -327,5 +327,5 @@ export interface RuntimeSignal {
    * repris tel quel -- c'est la seule base sur laquelle une bifurcation se
    * declenche utilement.
    */
-  readonly changed: readonly string[];
+  readonly changed: readonly string[] | null;
 }

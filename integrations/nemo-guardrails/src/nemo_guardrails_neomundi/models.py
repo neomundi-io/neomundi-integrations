@@ -35,14 +35,14 @@ class RailVerdict:
 
     rail_type: str
     name: str
-    blocked: bool
+    blocked: bool | None
     decisions: tuple[str, ...] = ()
     duration_s: float | None = None
     actions: tuple[str, ...] = ()
     #: Token total of the LLM calls the rail itself made. Zero for a rail
     #: that needs no model (a regex or heuristic rail).
-    own_token_count: int = 0
-    own_llm_calls: int = 0
+    own_token_count: int | None = None
+    own_llm_calls: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +68,7 @@ class GuardedInteraction:
     latency_ms: float | None = None
     model_name: str | None = None
     provider: str | None = None
-    from_cache: bool = False
+    from_cache: bool | None = None
     #: The downstream inference id NeMo recorded, when the provider gave one.
     downstream_request_id: str | None = None
 
@@ -77,14 +77,20 @@ class GuardedInteraction:
     blocked_by: str | None = None
     #: What the rails themselves consumed. The honest cost of the protection,
     #: and the one number a NeMo user cannot get from a plain model call.
-    rail_token_count: int = 0
-    rail_llm_calls: int = 0
+    rail_token_count: int | None = None
+    rail_llm_calls: int | None = None
     rail_duration_ms: float | None = None
     total_duration_ms: float | None = None
 
+    rails_reported: bool = False
+
     @property
-    def blocked(self) -> bool:
-        return self.blocked_by is not None
+    def blocked(self) -> bool | None:
+        if self.blocked_by is not None or any(r.blocked is True for r in self.rails):
+            return True
+        if not (self.rails_reported or self.rails) or any(r.blocked is None for r in self.rails):
+            return None
+        return False
 
     @property
     def has_application_generation(self) -> bool:

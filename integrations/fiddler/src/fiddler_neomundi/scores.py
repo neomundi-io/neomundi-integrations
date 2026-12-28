@@ -110,7 +110,9 @@ class PlannedScore:
             "config_name": self.name,
         }
         if self.score_type == "numeric":
-            payload["value"] = float(self.value) if self.value is not None else 0.0
+            if self.value is None:
+                raise ValueError("A numeric score requires an observed value")
+            payload["value"] = float(self.value)
         elif self.score_type == "categorical":
             payload["label"] = self.label or ""
         elif self.score_type == "text":
@@ -226,13 +228,14 @@ def plan_scores(
     summary_meta["decision_basis"] = (
         getattr(governance, "decision_basis", None) if governance else None
     )
-    summary_meta["reasons"] = list(getattr(governance, "reasons", []) or []) if governance else []
+    reasons = getattr(governance, "reasons", None)
+    summary_meta["reasons"] = list(reasons) if reasons is not None else None
     if measurement is not None:
         summary_meta["coverage"] = (
             None if _nothing_attempted(result) else getattr(measurement, "coverage", None)
         )
-        summary_meta["missing_required_signals"] = (
-            getattr(measurement, "missing_required_signals", None) or []
+        summary_meta["missing_required_signals"] = getattr(
+            measurement, "missing_required_signals", None
         )
     label = (
         getattr(measurement, "status", None)

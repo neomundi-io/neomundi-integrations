@@ -208,7 +208,7 @@ export interface ConsumerDecision {
      * que `satisfiesStop` lit. Un troisieme vocabulaire, apres celui du
      * serveur et celui de la librairie, serait la pire option.
      */
-    readonly changed: readonly string[];
+    readonly changed: readonly string[] | null;
   } | null;
   /** Combien de signaux ont ete confrontes a la politique. */
   readonly signalsConsidered: number;
@@ -384,7 +384,7 @@ export function normaliseRuntimeSignal(raw: unknown): RuntimeSignal {
   const r = asRecord(raw) ?? {};
   const m = asRecord(r.measurement) ?? {};
   const g = asRecord(r.governance) ?? {};
-  const changed = asStringArray(r.changed) ?? [];
+  const changed = asStringArray(r.changed);
   return {
     signalContract: asStringOrNull(r.signal_contract),
     requestId: asStringOrNull(r.request_id),
@@ -432,7 +432,7 @@ export function normaliseRuntimeSignal(raw: unknown): RuntimeSignal {
 export function satisfiesStop(signal: RuntimeSignal, stopWhen: StopWhen): boolean {
   if (stopWhen === STOP_NEVER) return false;
   const changed = signal.changed;
-  if (changed.length === 0) return false;
+  if (changed === null || changed.length === 0) return false;
   if (stopWhen === STOP_ON_ANY_SIGNAL) return true;
   return changed.includes(stopWhen);
 }

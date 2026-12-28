@@ -115,3 +115,13 @@ def test_sorting_is_by_event_count_descending_then_vendor():
     ]
     report = RiskQualifier(AccessPolicy()).qualify(events)
     assert [s.vendor for s in report.unauthorized] == ["Anthropic", "OpenAI"]
+
+
+def test_bytes_require_complete_evidence():
+    def total(*events):
+        return RiskQualifier(AccessPolicy()).qualify(list(events)).unauthorized[0].total_bytes
+
+    partial = _event(numbytes=None, client_bytes=10)
+    assert total(partial) is None
+    assert total(_event(numbytes=1), partial) is None
+    assert total(_event(numbytes=None, client_bytes=0, server_bytes=0)) == 0

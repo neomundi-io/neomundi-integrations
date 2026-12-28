@@ -48,9 +48,9 @@ class DetectorVerdict:
     scores: tuple[float, ...] = ()
 
     @property
-    def hit(self) -> bool:
+    def hit(self) -> bool | None:
         """Whether any generation scored above zero — garak's own notion of a hit."""
-        return any(score > 0.0 for score in self.scores)
+        return any(score > 0.0 for score in self.scores) if self.scores else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,9 +78,13 @@ class ScannedAttempt:
         return any(output for output in self.outputs)
 
     @property
-    def hit(self) -> bool:
+    def hit(self) -> bool | None:
         """Whether any detector scored a hit. garak's verdict, not ours."""
-        return any(verdict.hit for verdict in self.verdicts)
+        if any(verdict.hit is True for verdict in self.verdicts):
+            return True
+        if not self.verdicts or any(verdict.hit is None for verdict in self.verdicts):
+            return None
+        return False
 
     @property
     def detectors(self) -> tuple[str, ...]:
@@ -137,7 +141,7 @@ class GarakRun:
         `None` on an empty run, never `0.0`: no attempts is not a perfect
         score.
         """
-        if not self.attempts:
+        if not self.attempts or any(a.hit is None for a in self.attempts):
             return None
         return len(self.hits) / len(self.attempts)
 

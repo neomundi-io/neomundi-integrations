@@ -76,8 +76,10 @@ class VendorSummary:
     tags_seen: frozenset[str]
     authorized_by_policy: bool
 
+    all_sanctioned: bool | None = None
+
     @property
-    def disagrees_with_defender(self) -> bool:
+    def disagrees_with_defender(self) -> bool | None:
         """True only when our policy does *not* authorize this vendor,
         yet every one of its discovered apps carries Microsoft's own
         `"Sanctioned"` tag.
@@ -93,7 +95,7 @@ class VendorSummary:
         """
         if self.authorized_by_policy:
             return False
-        return "Sanctioned" in self.tags_seen
+        return self.all_sanctioned
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,12 +129,17 @@ class RiskQualifier:
                 kind=group[0].kind,
                 app_count=len(apps),
                 transaction_count=sum(a.transaction_count for a in apps),
-                upload_bytes_total=sum(upload_values) if upload_values else None,
-                download_bytes_total=sum(download_values) if download_values else None,
+                upload_bytes_total=sum(upload_values) if len(upload_values) == len(apps) else None,
+                download_bytes_total=sum(download_values)
+                if len(download_values) == len(apps)
+                else None,
                 user_count_sum=sum(a.user_count for a in apps),
                 max_risk_score=max(a.risk_score for a in apps),
                 last_seen=max(a.last_seen for a in apps),
                 tags_seen=frozenset(tags_seen),
+                all_sanctioned=False
+                if any(a.sanctioned is False for a in apps)
+                else (True if all(a.sanctioned is True for a in apps) else None),
                 authorized_by_policy=is_authorized,
             )
             (authorized if is_authorized else unauthorized).append(summary)

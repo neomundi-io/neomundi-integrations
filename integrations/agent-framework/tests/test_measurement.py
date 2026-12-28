@@ -253,3 +253,12 @@ def test_an_unknown_status_cannot_be_constructed():
 
 def test_every_declared_outcome_is_unique():
     assert len(set(OUTCOMES)) == len(OUTCOMES)
+
+
+def test_missing_stream_flag_is_unknown(recording_client):
+    from types import SimpleNamespace
+
+    mw = NeoMundiChatMiddleware(client=recording_client, submit=False)
+    for context, expected in [(SimpleNamespace(), None), (SimpleNamespace(stream=False), False)]:
+        mw._measure("test", context, 1.0)
+        assert mw.last_outcome.stream is expected

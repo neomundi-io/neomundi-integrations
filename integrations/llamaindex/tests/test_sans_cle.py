@@ -93,3 +93,14 @@ def test_nothing_is_attached_twice_and_detaching_is_clean():
     inst.uninstrument()
     inst.uninstrument()
     assert (len(dispatcher.event_handlers), len(dispatcher.span_handlers)) == before
+
+
+def test_missing_submission_receipt_is_unknown(monkeypatch, instrument, no_network):
+    from llamaindex_neomundi.local import LocalTrace
+
+    monkeypatch.setattr(LocalTrace, "close", lambda self: object())
+    inst = instrument()
+    UsageLLM(reply_raw=usage_raw()).complete("Example")
+    assert inst.last_outcome.submitted is None
+    assert inst.last_outcome.status == "submission_unknown"
+    assert "nothing left" not in inst.summary()

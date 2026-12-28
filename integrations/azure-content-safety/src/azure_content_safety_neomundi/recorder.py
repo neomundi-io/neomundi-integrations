@@ -165,11 +165,15 @@ class ContentSafetyRecorder:
             "acs_blocklist_matched": analysis.blocklist_matched,
             "acs_blocklist_names": sorted(
                 {h.blocklist_name for h in analysis.blocklist_hits if h.blocklist_name}
-            ),
+            )
+            if analysis.blocklist_matched is not None
+            else None,
             # ⚠ Deliberately NOT the matched terms: a blocklist item is an
             # organisation's own policy content, and often the sensitive
             # string itself. Names and ids only.
-            "acs_blocklist_item_ids": [h.item_id for h in analysis.blocklist_hits if h.item_id],
+            "acs_blocklist_item_ids": [h.item_id for h in analysis.blocklist_hits if h.item_id]
+            if analysis.blocklist_matched is not None
+            else None,
             "acs_zeros_are_trustworthy": analysis.zeros_are_trustworthy,
             "acs_halt_on_blocklist_hit": analysis.halt_on_blocklist_hit,
             "acs_api_version": analysis.api_version,
@@ -194,7 +198,9 @@ class ContentSafetyRecorder:
                 "an integer on an unknown scale -- 4 is 'medium' under FourSeverityLevels "
                 "and something else under EightSeverityLevels"
             )
-        if not analysis.zeros_are_trustworthy:
+        if analysis.blocklist_matched is None:
+            warnings.append("blocklist result unavailable. A missing result cannot rule out a hit.")
+        elif not analysis.zeros_are_trustworthy:
             warnings.append(
                 "a blocklist matched and haltOnBlocklistHit was not declared false, so "
                 "harm analysis may never have run -- a severity of 0 below may mean "

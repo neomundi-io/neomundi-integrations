@@ -60,6 +60,7 @@ __all__ = [
     "NeoMundiInstrumentation",
     "Outcome",
     "OUTCOMES",
+    "SUBMISSION_UNKNOWN",
     "SUBMITTED",
     "SKIPPED_SAMPLING",
     "NOT_SUBMITTED_NO_TOKEN_COUNT",
@@ -79,6 +80,7 @@ NOT_SUBMITTED_NO_TOKEN_COUNT = "not_submitted_no_token_count"
 NOT_SUBMITTED_APPLICATION_ERROR = "not_submitted_application_error"
 #: No client, or `submit=False`: captured and prepared locally, nothing sent.
 NOT_SUBMITTED_LOCAL_ONLY = "not_submitted_local_only"
+SUBMISSION_UNKNOWN = "submission_unknown"
 #: The measurement API could not be reached, or refused the submission.
 NOT_SUBMITTED_TRANSPORT_ERROR = "not_submitted_transport_error"
 #: A defect in this package. Reported, never raised into the host.
@@ -90,6 +92,7 @@ OUTCOMES = (
     NOT_SUBMITTED_NO_TOKEN_COUNT,
     NOT_SUBMITTED_APPLICATION_ERROR,
     NOT_SUBMITTED_LOCAL_ONLY,
+    SUBMISSION_UNKNOWN,
     NOT_SUBMITTED_TRANSPORT_ERROR,
     NOT_SUBMITTED_INTERNAL_ERROR,
 )
@@ -114,7 +117,7 @@ class Outcome:
 
     span_id: str
     status: str
-    submitted: bool = False
+    submitted: bool | None = False
     request_id: str | None = None
     latency_ms: float | None = None
     token_count: int | None = None
@@ -487,7 +490,7 @@ class NeoMundiInstrumentation:
         submitted = [o for o in outcomes if o.submitted]
         lines = [
             f"NeoMundi: {len(outcomes)} LLM call(s) seen, {len(submitted)} measured."
-            if submitted
+            if submitted or any(o.submitted is None for o in outcomes)
             else f"NeoMundi: {len(outcomes)} LLM call(s) seen. Local only -- nothing left this process."
         ]
         for o in outcomes:
@@ -753,7 +756,18 @@ class NeoMundiInstrumentation:
             )
             return
 
-        submitted = bool(getattr(record, "submitted", False))
+        submitted = getattr(record, "submitted", None)
+        if not isinstance(submitted, bool):
+            self._record(
+                Outcome(
+                    span_id=span_id,
+                    status=SUBMISSION_UNKNOWN,
+                    submitted=None,
+                    reason="The SDK returned no boolean submission status.",
+                    request_id=getattr(record, "request_id", None),
+                )
+            )
+            return
         audit = getattr(getattr(record, "result", None), "audit", None)
         self._record(
             Outcome(

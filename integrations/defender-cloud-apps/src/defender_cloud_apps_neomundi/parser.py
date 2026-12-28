@@ -39,7 +39,7 @@ def _parse_row(obj: dict) -> DiscoveredAppDetail:
     if not isinstance(domains_raw, list):
         raise ParseError(f"'domains' must be a list, got {type(domains_raw).__name__}")
 
-    tags_raw = obj.get("tags") or []
+    tags_raw = obj.get("tags") if obj.get("tags") is not None else []
     if not isinstance(tags_raw, list):
         raise ParseError(f"'tags' must be a list, got {type(tags_raw).__name__}")
 
@@ -47,6 +47,7 @@ def _parse_row(obj: dict) -> DiscoveredAppDetail:
         id=str(_require(obj, "id")),
         display_name=str(_require(obj, "displayName")),
         tags=tuple(str(t) for t in tags_raw),
+        tags_reported=obj.get("tags") is not None,
         risk_score=int(_require(obj, "riskScore")),
         transaction_count=int(_require(obj, "transactionCount")),
         ip_address_count=int(_require(obj, "ipAddressCount")),

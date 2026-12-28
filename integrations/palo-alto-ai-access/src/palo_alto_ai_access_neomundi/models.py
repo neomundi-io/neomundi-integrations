@@ -58,13 +58,13 @@ class AIConversationLogRecord:
     channel: str | None
 
     @property
-    def dlp_matched(self) -> bool:
+    def dlp_matched(self) -> bool | None:
         """True only when Palo Alto's own DLP scan reports a match.
 
         `verdict` is `None` when the field was absent (no DLP profile
         applied to this request) -- never treated as "not matched".
         """
-        return self.verdict == "MATCHED"
+        return {"MATCHED": True, "NOT_MATCHED": False}.get(self.verdict)
 
 
 def parse_palo_alto_datetime(raw: str) -> datetime:

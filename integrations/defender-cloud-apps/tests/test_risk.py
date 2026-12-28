@@ -183,3 +183,21 @@ def test_sorting_is_by_app_count_descending_then_vendor(app_row_factory, envelop
     ]
     report = RiskQualifier(AccessPolicy()).qualify(classified)
     assert [s.vendor for s in report.unauthorized] == ["Anthropic", "OpenAI"]
+
+
+def test_partial_app_group_does_not_claim_a_total_or_known_policy(
+    app_row_factory, envelope_factory
+):
+    rows, _ = parse_report(
+        envelope_factory(
+            [
+                app_row_factory(id="a", tags=["Sanctioned"], uploadNetworkTrafficInBytes=0),
+                app_row_factory(id="b", tags=None, uploadNetworkTrafficInBytes=None),
+            ]
+        )
+    )
+    assert rows[1].sanctioned is None
+    apps = [_classify(row, "OpenAI", "chatgpt.com") for row in rows]
+    summary = RiskQualifier(AccessPolicy()).qualify(apps).unauthorized[0]
+    assert summary.upload_bytes_total is None
+    assert summary.disagrees_with_defender is None

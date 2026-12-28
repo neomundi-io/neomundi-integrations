@@ -281,3 +281,11 @@ def test_the_writer_closes_only_the_client_it_owns():
     writer.close()
     assert not client.is_closed
     client.close()
+
+
+def test_numeric_payload_never_substitutes_zero():
+    from fiddler_neomundi.scores import PlannedScore
+
+    with pytest.raises(ValueError, match="observed value"):
+        PlannedScore("score", "span", "numeric").as_payload()
+    assert PlannedScore("score", "span", "numeric", value=0).as_payload()["value"] == 0

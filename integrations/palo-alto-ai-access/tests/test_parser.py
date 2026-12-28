@@ -30,10 +30,10 @@ def test_dlp_matched_true_when_verdict_matched(conversation_record_factory):
     assert record.dlp_matched is True
 
 
-def test_dlp_matched_false_when_verdict_absent(conversation_record_factory):
+def test_dlp_matched_unknown_when_verdict_absent(conversation_record_factory):
     record = parse_line(conversation_record_factory(verdict={}))
     assert record.verdict is None
-    assert record.dlp_matched is False
+    assert record.dlp_matched is None
 
 
 def test_missing_identity_fields_become_none(conversation_record_factory):

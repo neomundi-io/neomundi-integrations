@@ -103,7 +103,7 @@ class Outcome:
     token_source: str | None = None
     latency_ms: float | None = None
     model_name: str | None = None
-    stream: bool = False
+    stream: bool | None = None
     measurement_version: str | None = None
     measurement_version_verified: bool | None = None
     reason: str | None = None
@@ -290,7 +290,8 @@ class NeoMundiChatMiddleware(ChatMiddleware):
     # -------------------------------------------------------- measuring
 
     def _measure(self, call_id: str, context: Any, latency_ms: float) -> None:
-        stream = bool(getattr(context, "stream", False))
+        raw_stream = getattr(context, "stream", None)
+        stream = raw_stream if isinstance(raw_stream, bool) else None
         result = getattr(context, "result", None)
 
         if stream and not self._measure_streaming:

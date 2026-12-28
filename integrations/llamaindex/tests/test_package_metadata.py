@@ -36,7 +36,8 @@ def test_contract_floors_match_the_declared_dependencies():
 
 
 def test_outcomes_are_a_closed_set_of_distinct_names():
-    assert len(OUTCOMES) == len(set(OUTCOMES)) == 7
+    assert len(OUTCOMES) == len(set(OUTCOMES)) == 8
+    assert "submission_unknown" in OUTCOMES
 
 
 def test_public_surface_is_exported():

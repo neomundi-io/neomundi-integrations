@@ -139,3 +139,14 @@ class TestRobustness:
         run = read_report(only)
         assert run.count == 3
         assert run.provenance.garak_version is None
+
+
+def test_no_detector_result_is_unknown_including_the_rate():
+    from garak_neomundi.models import DetectorVerdict, GarakRun, RunProvenance, ScannedAttempt
+
+    unknown = ScannedAttempt("one", 1, "test")
+    assert unknown.hit is None
+    assert DetectorVerdict("demo").hit is None
+    negative = ScannedAttempt("two", 2, "test", verdicts=(DetectorVerdict("demo", (0.0,)),))
+    assert negative.hit is False
+    assert GarakRun(RunProvenance(), (negative, unknown)).hit_rate is None

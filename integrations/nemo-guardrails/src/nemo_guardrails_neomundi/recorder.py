@@ -265,11 +265,17 @@ class NeMoGuardrailsRecorder:
         no_count = sum(
             1 for o in self.outcomes if o.reason == "no_token_count_reported_by_provider"
         )
-        rail_tokens = sum(
-            (o.interaction.rail_token_count if o.interaction else 0) for o in self.outcomes
+        counts = [o.interaction.rail_token_count if o.interaction else None for o in self.outcomes]
+        rail_tokens = (
+            sum(n for n in counts if n is not None) if counts and None not in counts else None
+        )
+        cost = (
+            f"The rails themselves consumed {rail_tokens} token(s)."
+            if rail_tokens is not None
+            else "Total rail token consumption is unknown."
         )
         return (
             f"{total} turn(s) read: {submitted} submitted, {blocked} blocked by a rail "
             f"(nothing generated, nothing measured), {no_count} without a provider token "
-            f"count. The rails themselves consumed {rail_tokens} token(s)."
+            f"count. {cost}"
         )

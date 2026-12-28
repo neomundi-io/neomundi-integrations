@@ -163,3 +163,25 @@ class TestStructuralReading:
         assert i.has_application_generation is False
         assert i.rail_llm_calls == 1
         assert i.rail_token_count == 150
+
+
+def test_missing_flags_and_incomplete_totals_are_unknown():
+    from types import SimpleNamespace as Record
+
+    empty = extract(Record())
+    assert empty.rail_token_count is None and empty.rail_llm_calls is None
+    assert empty.blocked is None
+    calls = [Record(task="general"), Record(total_tokens=5), Record(total_tokens=None)]
+    partial = extract(Record(activated_rails=[Record()], llm_calls=calls))
+    assert partial.rail_token_count is None
+    assert partial.rails[0].blocked is None and partial.blocked is None
+    assert partial.from_cache is None
+    assert partial.rails[0].own_token_count is None
+    known = extract(
+        Record(
+            activated_rails=[Record(stop=False)],
+            llm_calls=[Record(task="general", from_cache=False)],
+        )
+    )
+    assert known.from_cache is False and known.blocked is False
+    assert known.rail_token_count == 0
