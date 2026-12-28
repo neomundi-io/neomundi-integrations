@@ -13,8 +13,8 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 33 |
-| Autonomous connectors (dedicated package) | 27 |
+| 🟢 **Total qualified compatibilities** | 34 |
+| Autonomous connectors (dedicated package) | 28 |
 | Published packages (PyPI / npm) | 24 |
 | Integrations with E2+ evidence | 20 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
@@ -43,6 +43,7 @@
 | **[Cloudflare One](#cloudflare-one)** | ⚠ Cloudflare Gateway's own `gateway_http`/`gateway_network` Logpush datasets, read locally from an exported batch file -- never fetched from R2/S3 by […] | ⚠ The whole pipeline with no key and no network socket -- 55 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with real per-record user and device identity (`Email`/`UserID`/`DeviceID`) […] | ⚠ A policy baseline with real user attribution -- which AI vendors are reached, by whom, and whether each is authorized -- a genuine advantage over […] | ⚠ Nothing. | ⚠ [no key needed](integrations/cloudflare-one/examples/01_scan_sample_logs.py) |
 | **[CrewAI](#crewai)** | ⚠ CrewAI crews, through its event listeners. | 🔴 Nothing is testable from PyPI: the package is not published there. | 🔴 To qualify. | 🔴 To qualify. | ⚠ The measurement of every model call a crew task makes, submitted and re-read as persisted against a real model on 2026-12-11. | 🔴 [key required](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Any LLM node of a Dify workflow, through the NeoMundi tool placed after it: map the node's text and usage, no code. | ⚠ With no key the tool runs in free local mode: it names what cannot be measured and returns the payload that WOULD be sent, opening no socket. | ⚠ Workflow variables -- status, submitted, request_id, decision, measurement_status, stability_score -- plus the result as JSON and a one-line summary. | ⚠ A workflow that can branch on its own measurement, with no code, and an explicit refusal whenever a call cannot be measured honestly. | ⚠ The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/dify/examples/00_five_minutes_no_key.py) |
+| **[Fiddler](#fiddler)** | ⚠ One Fiddler application, by its UUID, over Fiddler's own REST API v3 with a read-only service-account key. | ⚠ `submit=False` reads Fiddler and reports, span by span, what WOULD be measured and what is refused -- while opening no NeoMundi socket and billing […] | ⚠ The exact request body sent to POST /v3/spans/query, the exact score rows that would reach POST /v3/scores/bulk, and for every span either its token […] | ⚠ The number that actually matters before any money moves: summary.billed_observations -- how many billed measurements this window would produce, which […] | ⚠ The measurement itself, and the signals written back onto the Fiddler span. | ⚠ [no key needed](integrations/fiddler/README.md#quickstart) |
 | **[Google ADK](#google-adk)** | ⚠ Google ADK, through its `before_model_callback` / `after_model_callback`: two callbacks that return `None`, so the model call runs unchanged, and […] | ⚠ The key-free path is `otel-neomundi`'s, which this package depends on: the Quick Start builds a `NeoMundiSpanProcessor(submit=False)`. | ⚠ One `Outcome` per measured model turn in `processor.outcomes`, on the application side, and `mailbox.refused` counting the turns that ran unmeasured. | ⚠ An ADK agent whose model turns are measured without being altered, with the token count taken from the provider's response and never estimated. | ⚠ Submission with `submit=True`: each turn becomes an observation on the NeoMundi API. | ⚠ [no key needed](integrations/adk/README.md#use) |
 | **[Google Cloud Model Armor](#google-cloud-model-armor)** | 🟢 Any finished Model Armor call, through the SanitizationResult it already returned -- no template change, no re-scan, no participation in the request […] | 🟢 Replay three real verdicts with no key, no socket, no Google Cloud project and without the vendor SDK installed at all. | 🟢 Per scan, whether it was complete, which filters were skipped, what each one found -- and an explicitly named absence where Model Armor reports no […] | 🟢 Certainty that an incomplete scan will never read as a clean one, in the payload and in anything stored from it. | 🔴 The measurement itself on the generation Model Armor let through, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/model-armor/examples/01_five_minutes_no_key.py) |
 | **[LangChain](#langchain)** | 🟢 Any LangChain chain or agent, through a `CallbackHandler` passed in `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` captures and PREPARES, with no key and no socket, and `summary()` prints the record as one readable sentence. | ⚠ Per call: the model, the declared token count, the latency observed, and `prepared`, the payload that WOULD be submitted, in lengths and never in […] | ⚠ Enough to know what you would hand over BEFORE handing it over, and an explicit refusal when no token count was declared. | 🟢 The measurement itself: the signals, their signed audit, and the `request_id` that makes the result re-readable. | ⚠ [no key needed](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
@@ -67,7 +68,7 @@
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **26 of 27 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **27 of 28 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -120,7 +121,7 @@
 | Reproducible demo | [examples/03_fiddler_recipe.py](integrations/otel/examples/03_fiddler_recipe.py) |
 | Logo | ⚠ Logo not shown: usage not authorised yet — pending the owner's decision. |
 
-🔴 E1 offline only: both stub configurations run against a local OTLP/HTTP receiver, never against a real Fiddler tenant. Fiddler's required fiddler.span.type attribute is not set by the instrumentation itself -- the recipe shows the gap, then closes it with a ten-line application-side SpanProcessor.
+🔴 E1 offline only: both stub configurations run against a local OTLP/HTTP receiver, never against a real Fiddler tenant. Fiddler's required fiddler.span.type attribute is not set by the instrumentation itself -- the recipe shows the gap, then closes it with a ten-line application-side SpanProcessor. The OPPOSITE direction -- reading Fiddler's stored spans back out over POST /v3/spans/query and measuring them -- is a separate connector, integrations/fiddler, and needs no instrumentation at all.
 
 
 ## ValidMind (OpenTelemetry)
@@ -404,6 +405,59 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. Without a key, with Submit off, or outside the sample, nothing is sent and nothing is billed.
 
 [Guide](integrations/dify/README.md) · [Limitations](integrations/dify/LIMITATIONS.md) · [Value and ROI](integrations/dify/VALUE.md) · [Notebook](integrations/dify/notebooks/quickstart.ipynb) · [Examples](integrations/dify/examples/) · [Changelog](integrations/dify/CHANGELOG.md)
+
+
+## Fiddler
+
+> An AI observability, evaluation and governance platform for agentic and predictive systems: OpenTelemetry trace ingestion, a trace explorer, LLM-as-a-judge evaluators, guardrails, custom metrics and alerting.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | ⚠ One Fiddler application, by its UUID, over Fiddler's own REST API v3 with a read-only service-account key. Nothing is installed in your application and nothing is redeployed. |
+| What you can do with no API key | ⚠ `submit=False` reads Fiddler and reports, span by span, what WOULD be measured and what is refused -- while opening no NeoMundi socket and billing nothing. And with no Fiddler key either, example 01 runs the whole read path over a real socket against a local stub: 6 spans, 2 measurable, 4 refused for 4 distinct reasons, 0.00 CHF. |
+| What you will see | ⚠ The exact request body sent to POST /v3/spans/query, the exact score rows that would reach POST /v3/scores/bulk, and for every span either its token count with the provenance of how it was read, or a named refusal with its reason. |
+| What you will get | ⚠ The number that actually matters before any money moves: summary.billed_observations -- how many billed measurements this window would produce, which is never the span count. |
+| What the NeoMundi API unlocks | ⚠ The measurement itself, and the signals written back onto the Fiddler span. Without a NeoMundi key the connector reads and qualifies; it does not measure. |
+| Quick Start | ⚠ [runs with no key](integrations/fiddler/README.md#quickstart) |
+| Qualified on | 2026-12-28 |
+
+| | |
+| --- | --- |
+| Package | `fiddler-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/fiddler'` |
+| Maturity | experimental |
+| Evidence level | **E1** — offline tests, green across platforms |
+| Python | 3.11, 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Fiddler REST API v3 -- POST /v3/spans/query and POST /v3/scores/bulk` contract per the OpenAPI documents Fiddler serves at docs.fiddler.ai/sdk-api/rest-api/spans/query-spans and .../scores/bulk-create-scores, plus the attribute reference at docs.fiddler.ai/integrations/agentic-ai/attributes, all read 2026-12-28 -- not exercised against a real Fiddler tenant (see LIMITATIONS.md) (bounds unverified → unverified) |
+| NeoMundi SDK | ≥ 2.1.0, verified 2.3.0 |
+| `measurement_version` verified | **none -- no real execution** |
+| Offline tests | 129 |
+| Real observations | 0, of which 0 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-28 · last verified 2026-12-28 |
+
+**What the technology keeps.** Fiddler keeps everything it already measures: the full span tree of a multi-agent workflow, tool-call arguments, results, failures and retries, token usage and latency, its own LLM-as-a-judge evaluators and guardrails, its custom metrics, its alerts and the Trace Explorer the developer already has open.
+
+**What NeoMundi adds.** An independently verifiable behavioural measurement of the model calls inside those stored traces, obtained WITHOUT touching the application -- no instrumentation added, no span re-emitted, nothing redeployed -- and written back onto the same Fiddler span as scores, with one numeric score per signal the server declared measured and NO score for the others.
+
+**Complements, does not replace:** Fiddler, otel-neomundi, OpenTelemetry.
+
+**What it refuses to do.**
+
+- A span that is not an llm span is not one prompt and one completion, so nothing is submitted.
+- A span whose own OTel status is Error carries no complete interaction, so nothing is submitted.
+- A token count that is absent, or that does not parse to a positive integer, is refused -- never estimated.
+- A signal the server did not declare measured is written back as no numeric score, not as its conventional value.
+- Sampling at zero opens no socket and bills nothing.
+- A Fiddler or NeoMundi failure is reported as an outcome and never reaches your application.
+
+🔴 Every submitted observation is a billed NeoMundi measurement; there is no trace-only route. A Fiddler window can hold a great many spans, so submit=False -- which reads Fiddler, reports what WOULD be submitted and opens no NeoMundi socket -- is the first control to use, and sample_rate, deterministic in the Fiddler trace id, is the second. Reading Fiddler costs nothing on the NeoMundi side; Fiddler's own plan terms are between you and Fiddler.
+
+[Guide](integrations/fiddler/README.md) · [Limitations](integrations/fiddler/LIMITATIONS.md) · [Value and ROI](integrations/fiddler/VALUE.md) · [Notebook](integrations/fiddler/notebooks/quickstart.ipynb) · [Examples](integrations/fiddler/examples/) · [Changelog](integrations/fiddler/CHANGELOG.md)
 
 
 ## Google ADK

@@ -1,0 +1,238 @@
+# The single source of truth for this integration.
+#
+# The library index, the catalogue and the badges are GENERATED from this file
+# and its siblings. `tools/check_conformance.py` validates it and refuses
+# claims it cannot verify.
+
+slug: fiddler
+name: Fiddler
+technology:
+  name: Fiddler
+  homepage: https://www.fiddler.ai/
+  what_it_is: >-
+    An AI observability, evaluation and governance platform for agentic and
+    predictive systems: OpenTelemetry trace ingestion, a trace explorer,
+    LLM-as-a-judge evaluators, guardrails, custom metrics and alerting.
+
+runtime: python
+
+package:
+  name: fiddler-neomundi
+  import_name: fiddler_neomundi
+  version: 0.1.0
+  # Built and tested, deliberately not published: the package has never met a
+  # real Fiddler tenant (see evidence.reason), and the index renders a
+  # copyable `pip install` from this field.
+  published_on: none
+  pypi_url: https://pypi.org/project/fiddler-neomundi/
+
+# Package lifecycle, not evidence. Experimental: the request bodies and the
+# score shape are a contract with an API this package has never called for
+# real.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  level: e1
+  offline_tests: 129
+  real_observations: 0
+  observations_verified_persisted: 0
+  cost_chf: 0.0
+  reason: >-
+    E1, and the reason it is not E2 is an ACCESS GATE, not an engineering
+    one. Fiddler publishes no self-serve sign-up: on fiddler.ai/pricing (read
+    2026-12-28) all three plans -- Free, Developer at $0.002 per trace,
+    Enterprise -- carry the call to action "Request demo" or "Contact
+    sales". There is no route to a tenant, not even an empty one, that does
+    not go through Fiddler's sales team, and contacting Fiddler was outside
+    this mission's scope. So no span has ever been read from a real Fiddler
+    application by this connector and no score has ever been written to one.
+    What IS established: 129 offline tests and three self-asserting examples
+    exercise every request body, every refusal, the paging walk and the
+    withholding rule against local stubs and mock transports that answer in
+    the shape Fiddler's own OpenAPI documents declare. The blockage is
+    consigned as a blockage in LIMITATIONS.md section 1, and the exact key
+    and minimum permission that would close it are in
+    docs/INTEGRATION_GUIDE.md.
+
+compatibility:
+  python: ["3.11", "3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: Fiddler REST API v3 -- POST /v3/spans/query and POST /v3/scores/bulk
+    min: "unverified"
+    max: "unverified"
+    verified: >-
+      contract per the OpenAPI documents Fiddler serves at
+      docs.fiddler.ai/sdk-api/rest-api/spans/query-spans and
+      .../scores/bulk-create-scores, plus the attribute reference at
+      docs.fiddler.ai/integrations/agentic-ai/attributes, all read
+      2026-12-28 -- not exercised against a real Fiddler tenant (see
+      LIMITATIONS.md)
+  neomundi_sdk:
+    min: "2.1.0"
+    verified: "2.3.0"
+  # No measurement version was served to this connector: nothing was ever
+  # submitted from a real Fiddler span. The offline suite replays a captured
+  # production response under 3.3.1, which describes the fixture and not a
+  # run.
+  measurement_version_verified: "none -- no real execution"
+
+# What this connector hands back to its host, out of what the API answered.
+# 🔴 Every name is a field the API serves; none is invented here.
+#
+# This one surfaces the closing aggregate, because the write-back exists for
+# exactly that: the Fiddler span receives the decision, its basis, the
+# server's reasons, the measurement status, which signals were measured, which
+# were NOT and why, and the numeric signals themselves.
+#
+# `measurement_context_id` is deliberately absent: it lives in the
+# X-Measurement-Context RESPONSE HEADER, which this connector does not read.
+signals_surfaced:
+  - decision
+  - decision_basis
+  - reasons
+  - measurement_status
+  - measured_signals
+  - unmeasured_signals
+  - stability_score
+
+value:
+  host_keeps: >-
+    Fiddler keeps everything it already measures: the full span tree of a
+    multi-agent workflow, tool-call arguments, results, failures and retries,
+    token usage and latency, its own LLM-as-a-judge evaluators and
+    guardrails, its custom metrics, its alerts and the Trace Explorer the
+    developer already has open.
+  neomundi_adds: >-
+    An independently verifiable behavioural measurement of the model calls
+    inside those stored traces, obtained WITHOUT touching the application --
+    no instrumentation added, no span re-emitted, nothing redeployed -- and
+    written back onto the same Fiddler span as scores, with one numeric score
+    per signal the server declared measured and NO score for the others.
+  complements_not_replaces:
+    - Fiddler
+    - otel-neomundi
+    - OpenTelemetry
+  typical_use:
+    - Measure the model calls in a window of agent traffic that has already happened, without touching the agent.
+    - See NeoMundi's signals next to Fiddler's own evaluator scores, on the span you already have open.
+    - Size a window for free before paying for it, with submit=False.
+    - Answer an audit with signed records a third party can verify without access to your Fiddler deployment.
+
+entrypoint:
+  kind: pipeline
+  symbol: fiddler_neomundi.FiddlerMeasurementPipeline
+  snippet: |
+    reader = FiddlerSpanReader(base_url=..., api_key=..., application_id=...)
+    pipeline = FiddlerMeasurementPipeline(reader, client=None, submit=False)  # free
+    outcomes, summary = pipeline.run(start_time=..., end_time=...)
+
+refusals:
+  - A span that is not an llm span is not one prompt and one completion, so nothing is submitted.
+  - A span whose own OTel status is Error carries no complete interaction, so nothing is submitted.
+  - A token count that is absent, or that does not parse to a positive integer, is refused -- never estimated.
+  - A signal the server did not declare measured is written back as no numeric score, not as its conventional value.
+  - Sampling at zero opens no socket and bills nothing.
+  - A Fiddler or NeoMundi failure is reported as an outcome and never reaches your application.
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed NeoMundi measurement; there is no
+    trace-only route. A Fiddler window can hold a great many spans, so
+    submit=False -- which reads Fiddler, reports what WOULD be submitted and
+    opens no NeoMundi socket -- is the first control to use, and sample_rate,
+    deterministic in the Fiddler trace id, is the second. Reading Fiddler
+    costs nothing on the NeoMundi side; Fiddler's own plan terms are between
+    you and Fiddler.
+
+# The developer journey, cell by cell, each with its qualification.
+#
+# 🔴 `qualification` has a precise meaning, and it ENGAGES:
+#   proven     -- exercised against the PUBLISHED artefact, in a clean
+#                 environment, on the date the block declares
+#   declared   -- stated by the author and covered by the repository suite,
+#                 but not exercised from a published artefact
+#   to_qualify -- announced and not yet exercised. ⚠ Never an acquired fact
+#
+# ⚠ Nothing here is `proven`, and that is correct rather than modest: the
+# package is not published, so nothing CAN have been exercised from a
+# published artefact. Every cell is `declared` -- covered by the 129-test
+# suite and by three examples that assert their own expected pattern -- and
+# the one cell that depends on a real tenant is `to_qualify`.
+developer_journey:
+  qualified_on: 2026-12-28
+  connect:
+    text: >-
+      One Fiddler application, by its UUID, over Fiddler's own REST API v3
+      with a read-only service-account key. Nothing is installed in your
+      application and nothing is redeployed.
+    text_fr: >-
+      Une application Fiddler, par son UUID, via l'API REST v3 de Fiddler
+      avec une clé de compte de service en lecture seule. Rien n'est installé
+      dans votre application et rien n'est redéployé.
+    qualification: declared
+  without_key:
+    text: >-
+      `submit=False` reads Fiddler and reports, span by span, what WOULD be
+      measured and what is refused -- while opening no NeoMundi socket and
+      billing nothing. And with no Fiddler key either, example 01 runs the
+      whole read path over a real socket against a local stub: 6 spans, 2
+      measurable, 4 refused for 4 distinct reasons, 0.00 CHF.
+    text_fr: >-
+      `submit=False` lit Fiddler et rapporte, portée par portée, ce qui
+      SERAIT mesuré et ce qui est refusé -- sans ouvrir aucune connexion
+      NeoMundi ni rien facturer. Et sans clé Fiddler non plus, l'exemple 01
+      exécute tout le chemin de lecture sur une vraie socket contre un stub
+      local : 6 portées, 2 mesurables, 4 refusées pour 4 motifs distincts,
+      0,00 CHF.
+    qualification: declared
+  you_will_see:
+    text: >-
+      The exact request body sent to POST /v3/spans/query, the exact score
+      rows that would reach POST /v3/scores/bulk, and for every span either
+      its token count with the provenance of how it was read, or a named
+      refusal with its reason.
+    text_fr: >-
+      Le corps exact de la requête envoyée à POST /v3/spans/query, les lignes
+      de score exactes qui atteindraient POST /v3/scores/bulk, et pour chaque
+      portée soit son compte de jetons avec la provenance de sa lecture, soit
+      un refus nommé avec son motif.
+    qualification: declared
+  you_will_get:
+    text: >-
+      The number that actually matters before any money moves:
+      summary.billed_observations -- how many billed measurements this window
+      would produce, which is never the span count.
+    text_fr: >-
+      Le nombre qui compte vraiment avant toute dépense :
+      summary.billed_observations -- combien de mesures facturées cette
+      fenêtre produirait, ce qui n'est jamais le nombre de portées.
+    qualification: declared
+  api_unlocks:
+    text: >-
+      The measurement itself, and the signals written back onto the Fiddler
+      span. Without a NeoMundi key the connector reads and qualifies; it does
+      not measure.
+    text_fr: >-
+      La mesure elle-même, et les signaux réécrits sur la portée Fiddler.
+      Sans clé NeoMundi le connecteur lit et qualifie ; il ne mesure pas.
+    qualification: declared
+  quickstart:
+    path: README.md#quickstart
+    runs_without_key: true
+    qualification: declared
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+
+delivered: 2026-12-28
+last_verified: 2026-12-28

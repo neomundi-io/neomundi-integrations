@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 27 connectors or start with an offline example.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 28 connectors or start with an offline example.
 
 [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
@@ -34,6 +34,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [Cloudflare One](integrations/cloudflare-one/README.md) | [`cloudflare-one-neomundi`](https://pypi.org/project/cloudflare-one-neomundi/) | experimental | **E1** |
 | [CrewAI](integrations/crewai/README.md) | Repository | experimental | **E2** |
 | [Dify](integrations/dify/README.md) | Repository | experimental | **E2** |
+| [Fiddler](integrations/fiddler/README.md) | Repository | experimental | **E1** |
 | [Google ADK](integrations/adk/README.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | beta | **E2** |
 | [Google Cloud Model Armor](integrations/model-armor/README.md) | [`model-armor-neomundi`](https://pypi.org/project/model-armor-neomundi/) | experimental | **E2** |
 | [LangChain](integrations/langchain/README.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | beta | **E2** |
