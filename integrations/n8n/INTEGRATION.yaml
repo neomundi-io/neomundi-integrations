@@ -141,11 +141,21 @@ evidence:
     re-read as persisted at measurement version 3.8.0, then verified
     independently: 20/20 valid with matching payload digests under key
     `neomundi-rgc-2026-01`. The token counts were read AUTOMATICALLY from
-    the model response -- 151 and 117 -- with no declaration. 12 actions
-    declared `executed` WITHOUT an attesting request id were downgraded
-    and 10 were attested; in the negative-control arm, where no receipt
-    exists, BOTH declared actions are downgraded instead of one, which is
-    what establishes that attestation cannot be manufactured.
+    the model response -- 151 and 117 -- with no declaration.
+    🔴 ATTESTATION, and the earlier wording of this field understated it:
+    all 22 recorded actions were DECLARED `executed`, and the status
+    actually retained is `attempted` for all twenty-two -- ZERO kept
+    `executed`. The node asks two questions and an action must pass both:
+    12 supplied no observation id at all and were downgraded for want of
+    attestation; the other 10 carried a real receipt and were refused
+    anyway on `no_decision` -- "we would not know which decision this
+    action follows from". A receipt is NECESSARY and NOT SUFFICIENT. The
+    previous text read "12 downgraded ... and 10 were attested", which was
+    numerically right and implied those ten had passed; it was caught by a
+    contradiction between two independent counts (22/0 against 12/10), not
+    by re-reading. In the negative-control arm, where no receipt exists,
+    BOTH declared actions fail the first gate instead of one, which is what
+    establishes that attestation cannot be manufactured.
     🔴 The first verification pass verified only 11 of 20: three calls per
     receipt chained with no pause hit the API rate limit. The
     observations were on record -- re-read 200 moments later -- and a
