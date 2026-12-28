@@ -21,6 +21,7 @@ instrumentation, re-emits no span, and never sits in a request path.
 | NeoMundi SDK | `neomundi` 2.3.0 |
 | Real execution | 🔴 **none** — see the blockage below, which is an access gate and not an engineering one |
 | `measurement_version` served | none; the offline suite replays a captured response under 3.3.1 |
+| Clean-environment reproduction | 🟢 2026-12-28 — fresh shallow clone of this branch, new `venv`, `pip install -e integrations/fiddler` (`neomundi` 2.3.1, `httpx` 0.29.0): all three examples exit 0, **129/129 tests pass**, and `examples/01_five_minutes_no_key.py` prints the block below **character for character** |
 
 🔴 **The blockage, stated first because it changes what this package is worth today.**
 Fiddler publishes **no self-serve sign-up**. On `fiddler.ai/pricing` (read 2026-12-28) all

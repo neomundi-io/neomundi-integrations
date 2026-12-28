@@ -46,6 +46,19 @@ First release. Not published to PyPI.
 - No `id` on a written score, so Fiddler's own deterministic UUID v5 upsert
   applies and a repeated write does not duplicate rows.
 
+### Verified
+
+- 🟢 **2026-12-28, clean environment.** A fresh shallow clone of the delivery
+  branch, a new `venv`, and `pip install -e integrations/fiddler` pulling
+  `neomundi` 2.3.1 and `httpx` 0.29.0 — different releases from the authoring
+  machine's. All three examples exit 0, **129/129 tests pass**, and
+  `examples/01_five_minutes_no_key.py` prints the block documented in the README
+  character for character.
+- ⚠ That is reproduction from the **source tree**, not from a published
+  artefact. `developer_journey` therefore stays `declared` rather than `proven`:
+  the package is not on PyPI, so nothing *can* have been exercised from a
+  published artefact, and claiming otherwise would overstate it.
+
 ### Known limitations
 
 - 🔴 **Evidence level E1. No real Fiddler tenant was ever reached**, because

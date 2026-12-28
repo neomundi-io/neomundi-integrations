@@ -22,6 +22,7 @@ dans un chemin de requête.
 | SDK NeoMundi | `neomundi` 2.3.0 |
 | Exécution réelle | 🔴 **aucune** — voir le blocage ci-dessous : c'est une barrière d'accès, pas une difficulté technique |
 | `measurement_version` servie | aucune ; la suite hors ligne rejoue une réponse capturée sous 3.3.1 |
+| Reproduction en environnement vierge | 🟢 2026-12-28 — clone neuf superficiel de cette branche, `venv` neuf, `pip install -e integrations/fiddler` (`neomundi` 2.3.1, `httpx` 0.29.0) : les trois exemples sortent en 0, **129/129 épreuves passent**, et `examples/01_five_minutes_no_key.py` affiche le bloc ci-dessous **caractère pour caractère** |
 
 🔴 **Le blocage, énoncé en premier parce qu'il change ce que vaut ce paquet aujourd'hui.**
 Fiddler ne publie **aucune inscription en libre-service**. Sur `fiddler.ai/pricing` (lu le
