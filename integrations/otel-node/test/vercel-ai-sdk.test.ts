@@ -146,3 +146,23 @@ test('submitted end to end against a stub /v1/govern, with a real-shaped respons
     globalThis.fetch = originalFetch;
   }
 });
+
+test('preserves the generating model on cache hits and the legacy fallback on misses', async () => {
+  const { processor, provider } = freshProcessorAndProvider({ submit: false });
+  for (const [cached, origin, expected] of [
+    [false, 'B', 'B'], [true, 'A', 'A'], [true, undefined, undefined], [false, undefined, 'B'],
+  ] as const) {
+    await processor.interaction(async (interaction) => {
+      const span = provider.getTracer('cache-origin').startSpan('chat B', {
+        attributes: { 'gen_ai.operation.name': 'chat', 'gen_ai.provider.name': 'example',
+          'gen_ai.request.model': 'B', 'gen_ai.response.cached': cached },
+      });
+      if (origin) span.setAttribute('gen_ai.response.model', origin);
+      span.end();
+      interaction.declare({ tokenCount: 1 });
+    });
+    assert.equal(processor.lastOutcome?.operation, 'chat');
+    assert.equal(processor.lastOutcome?.modelName, expected);
+  }
+  await provider.shutdown();
+});

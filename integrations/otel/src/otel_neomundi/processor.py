@@ -177,6 +177,7 @@ class _Observed:
     end_ns: int | None
     error: bool
     operation: str | None
+    cached: bool
     request_model: str | None
     response_model: str | None
     provider: str | None
@@ -206,6 +207,7 @@ def _observe(span: ReadableSpan) -> _Observed:
         end_ns=span.end_time,
         error=getattr(status, "status_code", None) is StatusCode.ERROR,
         operation=_as_str(attributes.get(_OPERATION)),
+        cached=attributes.get("gen_ai.response.cached") is True,
         request_model=_as_str(attributes.get(_REQUEST_MODEL)),
         response_model=_as_str(attributes.get(_RESPONSE_MODEL)),
         provider=provider,
@@ -780,7 +782,7 @@ class NeoMundiSpanProcessor(SpanProcessor):
         base.update(
             trace_id=f"{span.trace_id:032x}",
             span_id=f"{span.span_id:016x}",
-            model_name=span.response_model or span.request_model,
+            model_name=span.response_model or (None if span.cached else span.request_model),
             provider=span.provider,
             operation=span.operation,
             span_reported_usage=span.reported_usage,
