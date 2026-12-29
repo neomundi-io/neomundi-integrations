@@ -1067,7 +1067,7 @@
 
 **Ce que la technologie garde.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
 
-**Ce que NeoMundi ajoute.** Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
+**Ce que NeoMundi ajoute.** NeoMundi Agentic Metrology. La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. [Exemple et disponibilité sur npm](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology). Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
 
 **Complète, ne remplace pas :** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
 

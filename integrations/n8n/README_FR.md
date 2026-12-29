@@ -4,7 +4,9 @@ Votre fournisseur a-t-il indiqué combien de jetons le modèle a utilisés ? Vé
 
 **[Guide d’installation actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé)** · [n8n-nodes-neomundi sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
 
-Ce dossier conserve la version historique **0.1.0** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. La disponibilité sur n8n Cloud reste à confirmer.
+Ce dossier conserve la version historique **0.1.1** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. La disponibilité sur n8n Cloud reste à confirmer.
+
+**NeoMundi Agentic Metrology.** La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. [Exemple et disponibilité sur npm](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology).
 
 ## 1. Installer le nœud sur votre instance n8n
 
