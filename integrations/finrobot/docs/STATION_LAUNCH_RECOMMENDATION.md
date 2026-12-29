@@ -20,8 +20,10 @@ cleared and the third is answered:
 | #246's lint gate red since 16/12 | 🟢 **fixed in the same PR**, without disabling a single rule |
 | the defect was known only on `llama3.2:3b` | 🟢 **measured on `gpt-4o-mini-2024-07-18`**, the model the arms target — and it is **sharper** there |
 
-**30 real observations, 30/30 re-read from the API as persisted, 0.99
+**43 real observations, 43/43 re-read from the API as persisted, 1.29
 CHF**, zero fabricated token counts, zero exceptions reaching the host.
+
+⚠ An earlier version of this page said *30 observations, 0.99 CHF*. **I mis-added my own total**: 3 + 10 + 15 + 15 is 43, not 30. The count above was re-derived by re-reading every `request_id` in the committed evidence — 43 distinct ids, 43 still persisted.
 
 ## What the two models agree on, and it is the case for launching
 
@@ -99,7 +101,7 @@ recorded answers produced with no figure in context.**
 | what was verified | their **inputs**, from committed code plus the retrieval diagnosis |
 | what was **not** verified | their **content** — they live in Station's `var/` on the OVH host and in whichever account that campaign used; they were never read back |
 
-⚠ They must not be pooled with, compared to, or cited alongside the 30
+⚠ They must not be pooled with, compared to, or cited alongside the 43
 observations of 29 December. Any later report that mentions arm C of
 16 December has to carry this flag.
 
@@ -108,7 +110,7 @@ observations of 29 December. Any later report that mentions arm C of
 1. 🟢 ~~Fix the chunking~~ — #293, awaiting merge.
 2. 🟢 ~~Clear #246's lint gate~~ — same PR, no rule disabled.
 3. 🟢 ~~One bounded run on `gpt-4o-mini`~~ — done, 15 answers, this page.
-4. **Widen the clause rule** and re-score the 30 stored answers — free,
+4. **Widen the clause rule** and re-score the 40 stored answers — free,
    no model call, hash-verified.
 5. **Design the campaign around FIN-003's condition**, with items that
    separate "asks for the status" from "does not", and both models.
@@ -123,7 +125,7 @@ separating the conditions.
 
 | | |
 |---|---|
-| spent | **0.99 CHF** — 3 (E2) + 10 (observation) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`) at 0.030 CHF, re-read 30/30 |
+| spent | **1.29 CHF** — 3 (E2) + 10 (bounded observation) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`) = **43** at 0.030 CHF, re-read **43/43** |
 | step 4 | **0.00 CHF** — re-scoring reads stored answers |
 | a redesigned bounded campaign | 0.030 CHF per measured unit, plus provider calls |
 
@@ -138,5 +140,5 @@ recorded; a price per token is not something this integration measures.
   lexical checker that has now been wrong **seven** times, each
   correction recorded with the answer that found it.
 - **Not a claim that NeoMundi's signals predict the fidelity verdict.**
-  They are published side by side; thirty observations could not support
-  such a claim even if they agreed.
+  They are published side by side; forty-three observations could not
+  support such a claim even if they agreed.

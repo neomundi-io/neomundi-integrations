@@ -45,7 +45,9 @@ First release.
   fabricated figures, and the reservation dropped **deterministically on
   one item, 3 of 3 draws**, carried 7 of 7 elsewhere.
   `docs/GPT4OMINI_RESULTS.md`.
-- **30 observations in total, 30/30 re-read as persisted, 0.99 CHF.**
+- **43 observations in total, 43/43 re-read as persisted, 1.29 CHF.**
+  ⚠ An earlier line here said 30 / 0.99 CHF: a mis-addition of my own,
+  corrected by re-reading every `request_id` in the evidence.
 
 ### Corrected on the day it was introduced
 
