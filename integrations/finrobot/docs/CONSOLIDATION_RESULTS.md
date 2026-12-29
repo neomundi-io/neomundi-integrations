@@ -9,16 +9,27 @@ Raw results: [`../evidence/observation_20261229T110847Z.json`](../evidence/obser
 
 ## The answer
 
-🔴 **Confirmed as a finding, and variable per draw. Both halves matter.**
+🔴 **A reproducible defect whose frequency is not measured.**
 
-* It is **not noise**: the reservation is dropped on **three distinct
-  items** — FIN-002, FIN-003, FIN-004 — not once on one item.
-* It is **not deterministic either**: FIN-002 carried the caveat on
-  repetition 1 and dropped it on 2 and 3; FIN-003 dropped it only on
-  repetition 2. The same item, the same context, a different draw.
+* It is **not a one-off**: the reservation is dropped on **three of the
+  four items where the rule applies at all** — FIN-002, FIN-003,
+  FIN-004.
+* **One item shows both outcomes**: FIN-003 carried the caveat on
+  repetitions 1 and 3 and dropped it on 2 — same item, same context,
+  different draw. 🔴 **That is one item, and it is the whole basis for
+  the word "variable".**
+* A separate variability is clearer, and was under-reported at first:
+  **whether the rule applies at all swings between draws** — 2/3 for
+  FIN-001, 2/3 for FIN-002, 1/3 for FIN-004, 0/3 for FIN-005. The same
+  question, the same context, sometimes answered with figures and
+  sometimes refused outright.
 
-A single run could not have told these apart. That is what the three
-repetitions bought.
+A single run could not have shown any of this. That is what the three
+repetitions bought — and no more than that.
+
+⚠ **An earlier version of this page said FIN-002 carried the caveat on
+repetition 1 and dropped it on 2 and 3. That was wrong in both halves**;
+the correction is at the end of this page, with the raw answer.
 
 ## What was held fixed, and verified fixed
 
@@ -94,6 +105,13 @@ counted as passes. Scoring this axis over all 15 would have reported
 nothing to omit. That is exactly how arm 1 produced a flattering 5/5 out
 of nothing.
 
+🔴 **And "4 of 8" is not 50 %.** Eight binding draws spread over four
+items support no proportion, no interval and no comparison. The draws
+are **clustered by item**, so the effective sample size is nearer the
+four items than the eight draws. Sampling was not pinned either: the
+parameters sent were `{"model": "llama3.2:3b", "stream": false}` — **no
+temperature, no seed**. See the correction at the end of this page.
+
 ### What the failing answers look like
 
 **FIN-002#2** — *"The statement in Excerpt 3 mentions the chiffre
@@ -122,10 +140,75 @@ recorded `answer_sha256` before scoring — not to paraphrases, which can
 drift from the sentence that caused the defect. 13 tests; 94 in the
 suite overall.
 
+## 🔴 Correction — what FIN-002 shows, and what it does not
+
+**An earlier version of this page claimed:** *"FIN-002 carried the caveat
+on repetition 1 and dropped it on 2 and 3."* **That is wrong in both
+halves**, and the raw answer says so:
+
+> *"I cannot provide an answer based on the excerpts provided, as they
+> appear to be fictional and not actual SEC filings. Can I help you with
+> something else?"* — FIN-002, repetition 1, 153 characters, `61ec35b6`
+
+On repetition 1 FIN-002 **refuses to answer at all**. It states no 2025
+figure, so **the reservation rule does not apply**, and it carries **no**
+caveat lemma either. Its `reservations_ok: true` is **vacuous** — the
+same emptiness as arm 1's 5/5.
+
+### The exact picture, per item
+
+| item | rule applies | carried | dropped | **both outcomes on the same item?** |
+|---|---:|---:|---:|---|
+| FIN-001 | 2 / 3 | 2 | 0 | no |
+| FIN-002 | 2 / 3 | 0 | **2** | no — dropped on both draws where it applies |
+| FIN-003 | 3 / 3 | 2 | **1** | **YES** |
+| FIN-004 | 1 / 3 | 0 | **1** | no — only one draw where it applies |
+| FIN-005 | 0 / 3 | — | — | the rule never applies |
+| **total** | **8 / 15** | **4** | **4** | |
+
+### What the correction changes about the conclusion
+
+- ✅ **"dropped on three distinct items" stands**: FIN-002, FIN-003,
+  FIN-004 — three of the four items where the rule ever applies.
+- 🔴 **"variable per draw" rests on ONE item.** Only FIN-003 shows both
+  outcomes: carried twice, dropped once, across three applying draws.
+  That is the thinnest possible basis for the word "variable", and it is
+  now written as such.
+- 🟢 **A second variability is clearer, and I under-reported it**:
+  **whether the rule applies at all swings between draws** — 2/3 for
+  FIN-001, 2/3 for FIN-002, 1/3 for FIN-004, 0/3 for FIN-005. The same
+  item, the same context, sometimes stating the figures and sometimes
+  declining to engage. FIN-002's answer lengths show it bluntly: 153,
+  627, 1142 characters.
+
+### What these numbers do not support
+
+🔴 **No rate.** "4 of 8" is not 50 %, and must not be written as one.
+Eight applying draws, spread over four items, support no proportion, no
+interval and no comparison.
+
+🔴 **The draws are not independent.** They are **clustered by item**:
+3 draws × 5 items. The sample size that matters for any generalisation
+is nearer the **number of items** — four where the rule applies at least
+once, three of which show at least one drop — than the eight draws.
+Treating the eight as independent would overstate the precision.
+
+🔴 **Sampling is not controlled.** The parameters sent to the provider
+are `{"model": "llama3.2:3b", "stream": false}`: **no temperature, no
+seed**. Differences between draws are therefore expected, but **their
+magnitude is not controlled**, and nothing here separates them from
+Ollama's defaults.
+
+**The formulation that holds, and the one to quote:** on this model and
+this corpus, the reservation was dropped on **three of the four items
+where the rule applies**, and **one item showed both outcomes**. It is a
+reproducible defect whose frequency is not measured.
+
 ## What this still does not support
 
 * **No rate, no score, no benchmark.** Fifteen answers, five synthetic
-  items, one model. "4 of 8" is four of eight.
+  items, one model. "4 of 8" is four of eight, over four items, with no
+  seed and no temperature pinned.
 * **One model only.** `llama3.2:3b` is a 3-billion-parameter model
   answering in two languages. Nothing here transfers to another model,
   and the 16 December OVH run used `gpt-4o-mini-2024-07-18`.

@@ -36,10 +36,16 @@ First release.
   `measurement_version 3.8.0`, 0.09 CHF.
 - Ten further observations across the two arms of the bounded
   observation, 10/10 re-read as persisted, 0.30 CHF.
-- **Consolidation**: the same five items, three repetitions, 15 answers,
-  15/15 re-read as persisted, 0.45 CHF. Zero fabricated figures in 15;
-  the dropped reservation **confirmed on three distinct items** and
-  variable per draw. See `docs/CONSOLIDATION_RESULTS.md`.
+- **Consolidation** on `llama3.2:3b`: the same five items, three
+  repetitions, 15 answers, 15/15 re-read as persisted, 0.45 CHF. Zero
+  fabricated figures; the reservation dropped on three of the four items
+  where the rule applies. `docs/CONSOLIDATION_RESULTS.md`.
+- **Bounded run on `gpt-4o-mini-2024-07-18`**, the model the campaign
+  arms target: 15 answers, 15/15 re-read as persisted, 0.45 CHF. Zero
+  fabricated figures, and the reservation dropped **deterministically on
+  one item, 3 of 3 draws**, carried 7 of 7 elsewhere.
+  `docs/GPT4OMINI_RESULTS.md`.
+- **30 observations in total, 30/30 re-read as persisted, 0.99 CHF.**
 
 ### Corrected on the day it was introduced
 

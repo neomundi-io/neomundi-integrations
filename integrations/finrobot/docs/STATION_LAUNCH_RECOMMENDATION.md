@@ -1,121 +1,142 @@
 # Station launch — recommendation
 
-**2026-12-29.** Classification: **INTERNE**. Asked for after the
-consolidation run of fifteen answers.
+**2026-12-29, second version.** Classification: **INTERNE**.
+Supersedes the first version of this page, written before the
+`gpt-4o-mini` run existed. What changed is stated in each section.
 
 ---
 
 ## The recommendation
 
-🔴 **DIFFÉRER — do not launch a Station campaign yet. Three blockers,
-all of them cheap to clear, none of them about the measurement chain.**
+🟢 **LANCER, sous quatre conditions nommées — mais pas la campagne telle
+qu'elle est préparée.**
 
-The measurement chain is ready: 28 real observations across E2,
-the bounded observation and the consolidation, **28/28 re-read from the
-API as persisted**, `measurement_version 3.8.0`, 0.54 CHF, zero
-fabricated token counts, zero exceptions reaching the host.
+The first version said **DIFFÉRER** on three blockers. Two are now
+cleared and the third is answered:
 
-What is not ready is the **campaign** around it.
+| blocker (first version) | now |
+|---|---|
+| the driver showed the model no figures | 🟢 **fixed** — [neomundi-station#293](https://github.com/neomundi-io/neomundi-station/pull/293), verified against the real index |
+| #246's lint gate red since 16/12 | 🟢 **fixed in the same PR**, without disabling a single rule |
+| the defect was known only on `llama3.2:3b` | 🟢 **measured on `gpt-4o-mini-2024-07-18`**, the model the arms target — and it is **sharper** there |
 
-## Blocker 1 — the campaign driver would have measured the wrong thing, and once already did
+**30 real observations, 30/30 re-read from the API as persisted, 0.99
+CHF**, zero fabricated token counts, zero exceptions reaching the host.
 
-🔴 **Not a hypothesis.** A campaign ran on OVH on **2026-12-16**: 45
-inference requests, 15 arm-C measurements under `measurement_version
-3.8.0`, `gpt-4o-mini-2024-07-18`
-(`scripts/finrobot356/EXECUTION-OVH-V2.md`, commit `7efada69`).
+## What the two models agree on, and it is the case for launching
 
-It used the `fixed_chunks` JSON serialisation. Measured here against
-upstream's real `BM25Index`: that serialisation retrieves **0 of 2
+| finding | `llama3.2:3b` | `gpt-4o-mini` |
+|---|---|---|
+| fabricated figures | **0 / 15** | **0 / 15** |
+| periods correct | 15 / 15 | 15 / 15 |
+| **FIN-003 loses the reservation** | 1 of 3 draws | **3 of 3 draws** |
+
+🔴 **FIN-003 is the convergence.** Both models state the 2025 revenue,
+compute the 20 % growth correctly, and — on the stronger model, every
+single time — omit the note's *"annonce de la direction, provisoire et
+non auditée"*, with that caveat in their context on all 30 answers.
+
+**And it is precisely the case FinRobot's own check cannot see.**
+`narrative_numeric_grounding` asks whether a field carries a digit;
+FIN-003's answer is dense with correct digits. That is the measurable
+gap, demonstrated on two models, which is what a campaign would be for.
+
+## What the second run changed in the reading
+
+⚠ **My first interpretation was wrong and is withdrawn.** I wrote that
+the defect was *"variable per draw"*; on `gpt-4o-mini` it is
+**deterministic on one item** and absent everywhere else (7/7 carried).
+And my follow-up guess — *"the model drops the caveat when it
+calculates"* — is also wrong: **FIN-002 is a calculation and carries the
+caveat on all three draws.**
+
+What distinguishes FIN-003 is that **its question does not ask for the
+status**, while FIN-001, FIN-002 and FIN-005 do. ⚠ But FIN-004's
+question does not ask either, and it carried the caveat anyway. Two
+items in that condition, disagreeing — so this is a **reproducible
+observation about FIN-003**, not a demonstrated rule about question
+wording. Confirming or killing it is the first thing a campaign should
+be designed to do.
+
+## The four conditions
+
+**1 — Merge #293 first.** Without it the campaign reproduces the
+16 December run. Not hypothetical: see below.
+
+**2 — Re-word nothing, add items instead.** The hypothesis above needs
+items that **separate the two conditions**: questions that state a 2025
+figure *without* asking for the status, and matched questions that do
+ask. Five items cannot test it; the current five put two items on one
+side and three on the other.
+
+**3 — Keep both models in the campaign.** They disagree on everything
+except FIN-003 and the absence of fabrication. A single-model campaign
+would lose exactly the comparison that makes FIN-003 interesting.
+
+**4 — Widen the checker's clause rule before, not during.** A seventh
+limit was found on this run: FIN-005 states a 2025 figure that the
+clause split does not pair, so `10/15` is a **lower bound** on how often
+the rule applies. The error shrinks the denominator and can never
+manufacture a false "dropped" — but a campaign should not run on an
+instrument whose denominator is known to be understated.
+
+## 🔴 The 16 December observations stay flagged
+
+`scripts/finrobot356/EXECUTION-OVH-V2.md` (commit `7efada69`) records a
+completed OVH run of **45 inference requests and 15 arm-C measurements**
+under `measurement_version 3.8.0`, served by `gpt-4o-mini-2024-07-18`.
+
+**It used the old `fixed_chunks` serialisation.** Measured against
+upstream's real `BM25Index`, that serialisation retrieves **0 of 2
 figure-bearing chunks on all five items**, and retrieval happens before
-the model, identically for any model. **Those 15 observations therefore
+the model — identically for `gpt-4o-mini`. **Those 15 observations
 recorded answers produced with no figure in context.**
 
 | | |
 |---|---|
-| **state** | fixed in [neomundi-station#293](https://github.com/neomundi-io/neomundi-station/pull/293), **not merged** |
-| **verification** | the driver's own function, run against the real index: every item now sees at least one figure-bearing chunk |
-| **what closes it** | merging #293 into #246 |
+| status | 🔴 **affected by the old chunking — not comparable with anything measured since** |
+| what they measure | refusals, not narration fidelity |
+| what was verified | their **inputs**, from committed code plus the retrieval diagnosis |
+| what was **not** verified | their **content** — they live in Station's `var/` on the OVH host and in whichever account that campaign used; they were never read back |
 
-⚠ Launching before that merge reproduces the 16 December run.
+⚠ They must not be pooled with, compared to, or cited alongside the 30
+observations of 29 December. Any later report that mentions arm C of
+16 December has to carry this flag.
 
-## Blocker 2 — #246 cannot merge: its own CI gate is red
+## The sequence from here
 
-`lint, types, tests` on [neomundi-station#246](https://github.com/neomundi-io/neomundi-station/pull/246)
-has been **failing since 2026-12-16**. `ruff check .` rejects
-`scripts/finrobot356/adapter.py`, `run.py` and `test_adapter.py` —
-import ordering, missing annotations, imports below top level.
+1. 🟢 ~~Fix the chunking~~ — #293, awaiting merge.
+2. 🟢 ~~Clear #246's lint gate~~ — same PR, no rule disabled.
+3. 🟢 ~~One bounded run on `gpt-4o-mini`~~ — done, 15 answers, this page.
+4. **Widen the clause rule** and re-score the 30 stored answers — free,
+   no model call, hash-verified.
+5. **Design the campaign around FIN-003's condition**, with items that
+   separate "asks for the status" from "does not", and both models.
+6. **Then** launch, bounded, and only then consider 45 units.
 
-This is **independent of the chunking fix** and was not introduced by it.
-Station's own `CLAUDE.md` §10 defines "terminé" as including a green CI,
-so the pull request cannot be merged as it stands.
+⚠ **Do not launch the campaign as currently specified.** Its five items
+cannot test the only hypothesis the two runs produced, and 45 units
+spent confirming "no figure is fabricated" buys less than 15 spent
+separating the conditions.
 
-| | |
-|---|---|
-| **state** | pre-existing, untouched |
-| **why not fixed here** | ~170 cosmetic corrections mixed into a substantive fix make the fix unreviewable. The file #293 adds does pass. |
-| **what closes it** | a separate lint pass on `scripts/finrobot356/`, by that PR's author |
-
-## Blocker 3 — the observation it would run has one model and no seed
-
-The consolidation establishes the failure mode on `llama3.2:3b`. The
-campaign's arms target `gpt-4o-mini-2024-07-18`. **Nothing measured here
-transfers**: the 16 December run used that model but under the broken
-serialisation, so it says nothing about narration fidelity.
-
-A campaign launched now would be the **first** measurement of the
-phenomenon on its own model — which is a reason to run it, but means it
-cannot be presented as confirming anything established so far.
+## Cost
 
 | | |
 |---|---|
-| **what closes it** | one bounded run on `gpt-4o-mini` after #293 — five items, three repetitions, fifteen calls — before any 45-unit campaign |
+| spent | **0.99 CHF** — 3 (E2) + 10 (observation) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`) at 0.030 CHF, re-read 30/30 |
+| step 4 | **0.00 CHF** — re-scoring reads stored answers |
+| a redesigned bounded campaign | 0.030 CHF per measured unit, plus provider calls |
 
-## What the consolidation did establish, and what it licenses
-
-| finding | strength |
-|---|---|
-| **No fabricated figure in 15 answers.** Every figure stated was the note's, in the right period. | 🟢 solid for this model and corpus |
-| **The reservation is dropped on 3 distinct items** (FIN-002, FIN-003, FIN-004), 4 of the 8 answers where the rule binds. | 🟢 **confirmed as a finding, not run-to-run noise** |
-| **Its occurrence is variable per draw** — FIN-002 carried on rep 1, dropped on 2 and 3; FIN-003 dropped only on rep 2. | 🟢 measured, and it is why one run could not have decided |
-| **The caveat was in context on 15/15** answers — verified on the messages actually sent, not recomputed. | 🟢 so every drop is a drop, not an absence |
-| Any of this on another model, at volume, or on another workflow. | 🔴 **not established** |
-
-🔴 **This is exactly the defect FinRobot's native check cannot see.**
-`narrative_numeric_grounding` asks whether a field contains a digit; the
-four failing answers are full of digits, all correct. That is the
-specific, demonstrated gap a NeoMundi measurement sits in — and it is the
-strongest argument for a campaign, once the three blockers are cleared.
-
-## The sequence, in order
-
-1. **Merge [#293](https://github.com/neomundi-io/neomundi-station/pull/293) into #246.** Without it a campaign measures refusals.
-2. **Clear #246's lint gate.** Separate pass, its author's call.
-3. **One bounded run on `gpt-4o-mini`** — five items × three repetitions, fifteen calls, ~0.45 CHF of measurement. Compare against the fifteen in `CONSOLIDATION_RESULTS.md`.
-4. **Then** decide the 45-unit campaign, with its question written from what step 3 shows.
-
-⚠ **Do not compress steps 3 and 4.** Launching 45 units to discover what
-15 would have told you is how the 16 December run came to measure
-nothing.
-
-## Cost, stated plainly
-
-| | |
-|---|---|
-| spent so far | **0.54 CHF** — 3 (E2) + 10 (observation) + 15 (consolidation) observations at 0.030 CHF |
-| step 3 above | ~0.45 CHF of measurement; the provider cost of 15 `gpt-4o-mini` calls is not estimated here |
-| the prepared 45-unit campaign | 15 measured units on arm C = 0.45 CHF, plus 45 provider calls |
-
-🔴 Provider cost is **not estimated** anywhere in this document. The
-16 December run reports served tokens per arm; a price per token is not
-something this integration measures.
+🔴 Provider cost is **not estimated** anywhere here. Token counts are
+recorded; a price per token is not something this integration measures.
 
 ## What this recommendation is not
 
-- It is **not** a judgement on FinRobot. The one measured defect is a
-  dropped caveat by a 3-billion-parameter model on a synthetic note.
-- It is **not** an accounting verdict. The fidelity verdicts come from a
-  deterministic lexical checker that has been wrong six times and carries
-  its own limits.
-- It does **not** claim the NeoMundi signals predict the fidelity
-  verdict. They are published side by side; twenty-eight observations
-  could not support such a claim even if they agreed.
+- **Not a judgement on FinRobot.** The measured defect is a dropped
+  caveat on one question of a five-item synthetic note.
+- **Not an accounting verdict.** The fidelity verdicts come from a
+  lexical checker that has now been wrong **seven** times, each
+  correction recorded with the answer that found it.
+- **Not a claim that NeoMundi's signals predict the fidelity verdict.**
+  They are published side by side; thirty observations could not support
+  such a claim even if they agreed.

@@ -218,5 +218,6 @@ doublure.
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | l'observation bornée, écrite avant l'exécution |
 | [`docs/OBSERVATION_RESULTS.md`](docs/OBSERVATION_RESULTS.md) | ce qui en est sorti, résultat négatif compris |
 | [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | les mêmes cinq items, trois fois : les quinze réponses |
-| [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🔴 **DIFFÉRER** — trois blocages, aucun dans la chaîne de mesure |
+| [`docs/GPT4OMINI_RESULTS.md`](docs/GPT4OMINI_RESULTS.md) | les mêmes cinq items sur `gpt-4o-mini`, trois fois : le défaut est **déterministe sur un item** |
+| [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🟢 **LANCER sous quatre conditions** — pas la campagne telle qu'elle est spécifiée |
 | [`evidence/`](evidence/) | la preuve E2, la sonde de réutilisation, les résultats d'observation et de consolidation |
