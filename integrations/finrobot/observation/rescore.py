@@ -58,16 +58,29 @@ def main() -> int:
         )
 
     scored = [r for r in rescored if r["fidelity_rescored"]]
+
+    def axis(name: str) -> dict[str, Any]:
+        """🔴 ok + defect is the denominator. The other two are reported and
+        excluded -- a re-scorer that summed them into `ok` would reinstate
+        exactly the flattering count scoring 3.0.0 removed."""
+        counts = {"ok": 0, "defect": 0, "indeterminate": 0, "not_applicable": 0}
+        for row in scored:
+            counts[row["fidelity_rescored"][name]] += 1
+        return {**counts, "evaluable": counts["ok"] + counts["defect"]}
+
     summary = {
         "items_scored": len(scored),
-        "figures_ok": sum(1 for r in scored if r["fidelity_rescored"]["figures_ok"]),
-        "periods_ok": sum(1 for r in scored if r["fidelity_rescored"]["periods_ok"]),
-        "reservations_ok": sum(1 for r in scored if r["fidelity_rescored"]["reservations_ok"]),
-        "all_three_ok": sum(1 for r in scored if r["fidelity_rescored"]["all_ok"]),
+        "figures": axis("figures"),
+        "periods": axis("periods"),
+        "reservations": axis("reservations"),
         "states_a_2025_figure": sum(
             1 for r in scored if r["fidelity_rescored"]["states_2025_figure"]
         ),
-        "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result.",
+        "caveat_attachment_verified": sum(
+            1 for r in scored if r["fidelity_rescored"]["caveats_attached"]
+        ),
+        "note": "Counts over synthetic items, each axis on its own denominator. "
+        "Not a rate, not a score, not a benchmark result.",
     }
 
     out = {
@@ -113,10 +126,16 @@ def main() -> int:
     # denominator is wrong is not a smaller truth; it is not a measurement.
     total = summary["items_scored"]
     print("=" * 72)
-    for key in ("figures_ok", "periods_ok", "reservations_ok", "all_three_ok"):
-        before = original.get(key, "-")
-        print(f"  {key:20} original {before}   ->   rescored {summary[key]}/{total}")
-    print(f"  {'states a 2025 figure':20} rescored {summary['states_a_2025_figure']}/{total}")
+    for key in ("figures", "periods", "reservations"):
+        a = summary[key]
+        before = original.get(f"{key}_ok", "-")
+        print(
+            f"  {key:14} ok={a['ok']:>3} defect={a['defect']:>3} "
+            f"indeterminate={a['indeterminate']:>3} n/a={a['not_applicable']:>3}"
+            f"   -> evaluable {a['evaluable']}/{total}   (1.0.0 said {before} ok)"
+        )
+    print(f"  {'states a 2025 figure':20} {summary['states_a_2025_figure']}/{total}")
+    print(f"  {'caveat ATTACHED':20} {summary['caveat_attachment_verified']}/{total}")
     print(f"  written: {target}")
     print("=" * 72)
     return 0
