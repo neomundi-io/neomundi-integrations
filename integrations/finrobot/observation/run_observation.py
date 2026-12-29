@@ -757,10 +757,17 @@ def main() -> int:
     parser.add_argument("--run-id", default="finrobot-356-obs-1")
     parser.add_argument("--chunking", choices=CHUNKING, default="json")
     parser.add_argument(
+        "--retrieval",
+        choices=RETRIEVAL,
+        default="bm25",
+        help="bm25: upstream's ranking, the production path. "
+        "fixed: ranking neutralised so every question sees the same excerpts",
+    )
+    parser.add_argument(
         "--top-k",
         type=int,
         default=8,
-        help="chunks retrieved per question; 1 with --chunking single",
+        help="chunks retrieved per question",
     )
     parser.add_argument(
         "--temperature", type=float, default=None, help="pinned when given; absent otherwise"
