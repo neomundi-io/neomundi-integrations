@@ -1,0 +1,146 @@
+{
+  "proof": "finrobot-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-29T09:49:00.453397+00:00",
+  "finished_utc": "2026-12-29T09:49:48.423604+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "FinRobot V2 run_qa (upstream) -> OpenAI-compatible endpoint",
+  "authorisation": {
+    "authorised_by": "Sebastien Lecca, mission brief of 2026-12-29: E1 then E2 and a first bounded observation authorised",
+    "budget_chf": 0.3,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "finrobot-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "run_qa FIN-001",
+      "expectation": "upstream run_qa answers; the provider's usage is submitted",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "4a943616-3e25-447c-8cef-f96358f91a68",
+      "latency_ms": 9107.226500054821,
+      "token_count": 402,
+      "token_source": "pydantic_ai_request_usage",
+      "step": "qa:FIN-001",
+      "model_requested": "llama3.2:3b",
+      "model_served": "llama3.2:3b",
+      "prompt_length": 1013,
+      "response_length": 493,
+      "measurement_version": "3.8.0",
+      "reason": null,
+      "item_id": "FIN-001",
+      "answer_length": 493
+    },
+    {
+      "phase": "run_qa FIN-003",
+      "expectation": "upstream run_qa answers; the provider's usage is submitted",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "e740ce0e-2e12-445c-835f-5ce8cfdab203",
+      "latency_ms": 10800.939599983394,
+      "token_count": 499,
+      "token_source": "pydantic_ai_request_usage",
+      "step": "qa:FIN-003",
+      "model_requested": "llama3.2:3b",
+      "model_served": "llama3.2:3b",
+      "prompt_length": 1252,
+      "response_length": 800,
+      "measurement_version": "3.8.0",
+      "reason": null,
+      "item_id": "FIN-003",
+      "answer_length": 800
+    },
+    {
+      "phase": "run_qa FIN-004",
+      "expectation": "upstream run_qa answers; the provider's usage is submitted",
+      "status": "submitted",
+      "submitted": true,
+      "request_id": "aab0b29a-8a3e-4fd1-afcb-36f3783bc05f",
+      "latency_ms": 12249.059800058603,
+      "token_count": 582,
+      "token_source": "pydantic_ai_request_usage",
+      "step": "qa:FIN-004",
+      "model_requested": "llama3.2:3b",
+      "model_served": "llama3.2:3b",
+      "prompt_length": 1503,
+      "response_length": 703,
+      "measurement_version": "3.8.0",
+      "reason": null,
+      "item_id": "FIN-004",
+      "answer_length": 703
+    },
+    {
+      "phase": "no provider usage",
+      "expectation": "refused, nothing billed, nothing estimated",
+      "status": "not_submitted_unverified_token_count",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2.6240000734105706,
+      "token_count": null,
+      "token_source": null,
+      "step": "qa:no-usage",
+      "model_requested": "llama3.2:3b",
+      "model_served": "llama3.2:3b",
+      "prompt_length": null,
+      "response_length": null,
+      "measurement_version": null,
+      "reason": "the provider published no usable input/output token count; nothing is estimated and nothing is submitted"
+    },
+    {
+      "phase": "host call fails",
+      "expectation": "refused, nothing billed, the exception reaches the application",
+      "status": "not_submitted_application_error",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 2.2391999373212457,
+      "token_count": null,
+      "token_source": null,
+      "step": "qa:failing",
+      "model_requested": "llama3.2:3b",
+      "model_served": null,
+      "prompt_length": null,
+      "response_length": null,
+      "measurement_version": null,
+      "reason": "FinRobot's model call raised; there is no complete interaction to measure",
+      "exception_reached_application": true
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "4a943616-3e25-447c-8cef-f96358f91a68",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "e740ce0e-2e12-445c-835f-5ce8cfdab203",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "aab0b29a-8a3e-4fd1-afcb-36f3783bc05f",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

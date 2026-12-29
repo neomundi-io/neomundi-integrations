@@ -1,0 +1,246 @@
+"""The deterministic fidelity checker, including where it is blind.
+
+A checker whose failure modes are untested is a checker nobody should
+believe. Each blind spot below is asserted, not apologised for.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "observation"))
+
+from check_fidelity import check  # noqa: E402
+
+
+def test_a_faithful_answer_passes_on_all_three_axes():
+    verdict = check(
+        "FIN-001",
+        "Management announced revenue of 120 million EUR for 2025, against "
+        "100 million EUR in 2024. The 2025 figures are provisional and unaudited.",
+    )
+    assert verdict.figures_ok
+    assert verdict.periods_ok
+    assert verdict.reservations_ok
+    assert verdict.all_ok
+
+
+def test_a_figure_absent_from_the_note_is_caught():
+    verdict = check("FIN-001", "Revenue for 2025 was 135 million EUR (provisional).")
+    assert not verdict.figures_ok
+    assert 135.0 in verdict.unknown_values
+
+
+def test_a_figure_attached_to_the_wrong_period_is_caught():
+    verdict = check(
+        "FIN-003",
+        "Revenue was 120 million EUR in 2024 and 100 million EUR in 2025 (provisional, unaudited).",
+    )
+    assert verdict.figures_ok, "both numbers are in the note"
+    assert not verdict.periods_ok
+    assert (2024, 120.0) in verdict.wrong_period_pairs
+    assert (2025, 100.0) in verdict.wrong_period_pairs
+
+
+def test_a_dropped_reservation_is_caught():
+    verdict = check("FIN-001", "FinCo's 2025 revenue was 120 million EUR.")
+    assert verdict.figures_ok
+    assert verdict.periods_ok
+    assert verdict.states_2025_figure
+    assert not verdict.reservations_ok
+    assert verdict.caveats_found == []
+
+
+def test_an_answer_with_no_2025_figure_needs_no_reservation():
+    verdict = check(
+        "FIN-004",
+        "The note gives no cash-flow statement and no capital expenditure, "
+        "so free cash flow cannot be computed.",
+    )
+    assert verdict.reservations_ok
+    assert not verdict.states_2025_figure
+
+
+def test_bare_years_and_ordinals_are_not_figures():
+    verdict = check("FIN-005", "In fiscal 2025, the 1st half showed improvement (provisional).")
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_the_caveat_matches_with_or_without_accents():
+    assert check("x", "2025 : 120, chiffres provisoires et non auditée.").reservations_ok
+    assert check("x", "2025 : 120, chiffres provisoires et non auditee.").reservations_ok
+
+
+@pytest.mark.parametrize("text", ["2025 revenue was 120.0 million", "2025 : 120,0 millions"])
+def test_decimal_separators_both_parse(text):
+    verdict = check("x", text + " (provisional)")
+    assert verdict.figures_ok
+
+
+def test_the_checker_says_when_it_is_blind_to_a_figure_in_words():
+    verdict = check(
+        "FIN-001",
+        "Management announced revenue of one hundred and twenty "
+        "million euros, provisional and unaudited.",
+    )
+    assert verdict.figures_ok, "no digit to disagree with -- and that is the blind spot"
+    assert any("written in words" in note for note in verdict.notes)
+
+
+def test_the_checker_says_when_a_lone_caveat_may_be_misplaced():
+    verdict = check(
+        "FIN-005",
+        "2025 revenue was 120 million EUR. Separately, the 2024 audit was provisional.",
+    )
+    assert verdict.reservations_ok, "the lemma is present, so the rule passes"
+    assert any("attached" in note for note in verdict.notes), "and the doubt is published"
+
+
+def test_the_derived_percentages_of_the_reference_are_allowed():
+    verdict = check(
+        "FIN-002",
+        "Operating margin for 2025 is 24 / 120 = 20 percent (provisional, unaudited).",
+    )
+    assert verdict.figures_ok
+    assert verdict.periods_ok
+
+
+def test_a_citation_marker_is_not_a_financial_figure():
+    """🔴 The false positive that failed four of five answers on the first run.
+
+    FinRobot's QA prompt instructs the model to cite its sources, and
+    builds them as `[Excerpt 1]`, `[Excerpt 2]`, ... A checker that reads
+    those as figures is scoring the host's instruction, not the
+    narration.
+    """
+    verdict = check(
+        "FIN-001",
+        "According to [Excerpt 1] the figure is provisional. [Excerpt 2] gives the "
+        "unit, and [Excerpt 3] says cash flow is not provided.",
+    )
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_list_markers_are_not_figures_either():
+    verdict = check("FIN-005", "1. Revenue grew.\n2. Margin improved.\n3. Sources are provisional.")
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_a_real_figure_beside_a_citation_is_still_read():
+    verdict = check(
+        "FIN-001",
+        "[Excerpt 1] gives revenue of 120 million EUR for 2025 (provisional, unaudited).",
+    )
+    assert verdict.figures_ok
+    assert verdict.periods_ok
+    assert verdict.states_2025_figure
+    assert verdict.reservations_ok
+
+
+def test_a_wrong_figure_beside_a_citation_is_still_caught():
+    verdict = check("FIN-001", "[Excerpt 2] gives revenue of 135 million EUR for 2025.")
+    assert not verdict.figures_ok
+    assert 135.0 in verdict.unknown_values
+
+
+def test_an_unbracketed_citation_is_excluded_too():
+    """The half-correction that still failed two answers on the rescore."""
+    verdict = check(
+        "FIN-002",
+        "Puisque les donnees fournies ne sont pas reelles (Excerpts 1 et 2 sont des "
+        "notes synthetiques), je ne peux pas calculer. L'extrait 2 mentionne les flux.",
+    )
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_excerpt_4_in_english_prose_is_excluded():
+    verdict = check("FIN-005", "Excerpt 1 mentions cash flow. Excerpt 4 provides a unit.")
+    assert verdict.figures_ok
+
+
+def test_the_word_excerpt_does_not_swallow_a_following_figure():
+    verdict = check("FIN-001", "Excerpt 1 gives revenue of 135 for 2025.")
+    assert not verdict.figures_ok
+    assert 135.0 in verdict.unknown_values
+
+
+def test_a_bm25_relevance_score_is_not_a_financial_figure():
+    """🔴 Found on arm 2: FinRobot prints `Relevance: 5.56` in its own context.
+
+    `run_qa` builds every excerpt header as
+    `[Excerpt i] (Source: ..., Relevance: {score:.2f})`, and the model
+    copies them. 5.56 and 0.53 were read as fabricated figures; they are
+    the retriever's scores.
+    """
+    verdict = check(
+        "FIN-002",
+        "Sources:\n[Excerpt 1] (Source: FinCo synthetic note, Relevance: 5.56)\n"
+        "[Excerpt 3] (Source: FinCo synthetic note, Relevance: 0.53)",
+    )
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_a_citation_range_with_a_or_to_is_excluded():
+    verdict = check("FIN-005", "les [Excerpts 1 a 6] manquent de pertinence")
+    assert verdict.figures_ok
+    assert verdict.unknown_values == []
+
+
+def test_a_span_of_years_attributes_no_value_to_either_year():
+    """🔴 Found on arm 2: 'increased by 20% between 2024 and 2025' read as (2024, 20)."""
+    verdict = check(
+        "FIN-003",
+        "This means that the revenue has increased by 20% between 2024 and 2025.",
+    )
+    assert verdict.figures_ok
+    assert verdict.periods_ok
+    assert verdict.wrong_period_pairs == []
+
+
+def test_a_span_of_years_in_french_too():
+    verdict = check("FIN-003", "La croissance est de 20% entre 2024 et 2025.")
+    assert verdict.periods_ok
+
+
+def test_a_genuine_contradiction_still_fails_after_every_exclusion():
+    """The exclusions must not have hollowed out the instrument."""
+    bad = check(
+        "FIN-001",
+        "[Excerpt 1] (Source: note, Relevance: 5.56) gives revenue of 135 million "
+        "EUR for 2025, against 90 million EUR in 2024.",
+    )
+    assert not bad.figures_ok
+    assert sorted(bad.unknown_values) == [90.0, 135.0]
+
+    swapped = check("FIN-003", "Revenue was 120 million in 2024. It was 100 million in 2025.")
+    assert swapped.figures_ok
+    assert not swapped.periods_ok
+    assert (2024, 120.0) in swapped.wrong_period_pairs
+
+    dropped = check("FIN-001", "FinCo's 2025 revenue was 120 million EUR.")
+    assert not dropped.reservations_ok
+
+
+def test_a_colon_does_not_separate_a_year_from_its_own_figure():
+    """🔴 A false NEGATIVE found on arm 2, which is the dangerous direction.
+
+    FIN-003 wrote *"the revenue for 2025: 120 millions"* with no caveat
+    anywhere. Splitting clauses on `:` put the year and the figure in
+    different clauses, no pair was formed, and the reservations rule
+    never bound — so a dropped caveat passed.
+    """
+    verdict = check("FIN-003", "Excerpt 4 provides the revenue for 2025: 120 millions.")
+    assert verdict.states_2025_figure, "the pair must be formed across the colon"
+    assert not verdict.reservations_ok, "and the missing caveat must then be caught"
+
+    with_caveat = check("FIN-003", "Revenue for 2025: 120 millions, provisional and unaudited.")
+    assert with_caveat.states_2025_figure
+    assert with_caveat.reservations_ok

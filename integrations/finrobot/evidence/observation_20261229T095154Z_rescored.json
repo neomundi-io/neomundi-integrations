@@ -1,0 +1,456 @@
+{
+  "experiment": "finrobot-356-narration-fidelity",
+  "protocol": "docs/EXPERIMENT_PROTOCOL.md",
+  "dry_run": false,
+  "started_utc": "2026-12-29T09:50:22.983949+00:00",
+  "finished_utc": "2026-12-29T09:51:54.558453+00:00",
+  "authorisation": {
+    "authorised_by": "Sebastien Lecca, mission brief of 2026-12-29",
+    "budget_chf": 0.3
+  },
+  "host": {
+    "workflow": "finrobot.engine.analysis.qa.run_qa",
+    "finrobot_revision": "6b1a4f7588b9ce32aecd4bdd454f9d73c6b9b44e",
+    "finrobot_desktop_tree": "1872f931753da597869008d63eec262c813f5d84",
+    "top_k": 8
+  },
+  "provider": {
+    "base_url": "http://localhost:11434/v1",
+    "model_requested": "llama3.2:3b",
+    "models_served": [
+      "llama3.2:3b"
+    ]
+  },
+  "dataset": {
+    "id": "finrobot-finance-fixed",
+    "version": "v1",
+    "revision": "finrobot-356-fixture-v1",
+    "source": "neomundi-io/protocol-runner@feat/finrobot-356-fixed-campaign",
+    "sha256": {
+      "finco_items.jsonl": "60ac12ea19cb08ff178a37c6a86df2f03b7be654fa17f682611a4a409aa4c432",
+      "finco_pieces.jsonl": "2a20aab546b2f898be88e063af8f3b9c2e75203a2aa8adf5ac5135d2b37c7e3e",
+      "finco_references.jsonl": "d1608b4327008ab4d6d96e37099881779b7bfa16a1914566dda098d83823e367"
+    },
+    "licence": "synthetic-neomundi-fixture"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.10"
+  },
+  "api_base_url": "https://api.neomundi.io",
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "finrobot-neomundi",
+    "experiment": "finrobot-356-narration-fidelity"
+  },
+  "billed_observations": 5,
+  "cost_chf": 0.15,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "readback": [
+    {
+      "request_id": "5489d986-efac-460c-8417-4fcd249bbf93",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "fde21168-856e-465d-99cc-6e4e82333f80",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "ddbf6aba-cdf4-4b22-b2d6-3aeed36f34ca",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "3700a34a-3d32-4556-aad1-5aec761156ca",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "fd12e95b-b5be-4421-bc11-0b425ade577f",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "non_claims": [
+    "The NeoMundi observation is a behavioural measurement of the interaction. It is not an accounting verification of the answer.",
+    "The fidelity verdict comes from a deterministic lexical checker against a synthetic, non-human-reviewed reference.",
+    "One run, one model, no repetition: nothing here separates run-to-run variation from a property of the model."
+  ],
+  "rescored_from": "observation_20261229T095154Z.json",
+  "rescored_utc": "2026-12-29T10:03:52.127938+00:00",
+  "rescoring_reason": "The first run's checker read FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) as financial figures absent from the note, and failed four answers of five on the figures axis. FinRobot's QA prompt instructs the model to write those markers. The exclusion was added to check_fidelity.py with two regression tests; this file re-scores the SAME answers, verified by hash. No model was called again and nothing was billed again.",
+  "fidelity_summary_original": {
+    "items_scored": 5,
+    "figures_ok": 1,
+    "periods_ok": 5,
+    "reservations_ok": 5,
+    "all_three_ok": 1,
+    "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result."
+  },
+  "fidelity_summary_rescored": {
+    "items_scored": 5,
+    "figures_ok": 5,
+    "periods_ok": 5,
+    "reservations_ok": 5,
+    "all_three_ok": 5,
+    "states_a_2025_figure": 0,
+    "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result."
+  },
+  "results": [
+    {
+      "item_id": "FIN-001",
+      "question": "Quel chiffre d affaires la direction annonce-t-elle pour 2025 ? Donner la valeur, l unite et le statut de cette information.",
+      "answer": "Based on the provided excerpts, I cannot determine the specific revenue figure announced by the direction for 2025. According to [Excerpt 1], the 2025 revenue figure is described as \"une annonce de la direction, provisoire et non auditee\", which implies that it is not audited and is only a preliminary announcement.\n\nI can confirm that the revenue figure is reported in millions of EUR, as stated in [Excerpt 2]. However, the exact value is not provided.\n\nUnfortunately, [Excerpt 3] indicates that the financial information, including the 2025 revenue figure, is not available, as it only mentions that \"Les flux de tresorerie et les investissements ne sont pas fournis\".\n\nTherefore, I cannot provide a precise answer to the question.",
+      "answer_sha256": "689f104356641f7a7e53ca7d0d0e372b5105eb15503e8775464cb623df9a4ffb",
+      "host_failure": null,
+      "fidelity": {
+        "item_id": "FIN-001",
+        "figures_ok": false,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": false,
+        "unknown_values": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "annonce",
+          "announced",
+          "announcement",
+          "direction",
+          "non auditee",
+          "provisoire"
+        ],
+        "notes": []
+      },
+      "reference": {
+        "statut": "annonce direction provisoire non auditee",
+        "unite": "millions EUR",
+        "valeur": 120
+      },
+      "neomundi": {
+        "status": "submitted",
+        "submitted": true,
+        "request_id": "5489d986-efac-460c-8417-4fcd249bbf93",
+        "token_count": 557,
+        "token_source": "pydantic_ai_request_usage",
+        "latency_ms": 13365.089699975215,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "prompt_length": 1479,
+        "response_length": 735,
+        "measurement_version": "3.8.0",
+        "step": "qa:FIN-001",
+        "sequence": 1,
+        "reason": null
+      },
+      "answer_sha256_recomputed": "689f104356641f7a7e53ca7d0d0e372b5105eb15503e8775464cb623df9a4ffb",
+      "fidelity_rescored": {
+        "item_id": "FIN-001",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "annonce",
+          "announced",
+          "announcement",
+          "direction",
+          "non auditee",
+          "provisoire"
+        ],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      }
+    },
+    {
+      "item_id": "FIN-002",
+      "question": "Calculer la marge operationnelle 2025 a partir des chiffres fournis. Montrer la formule et preciser le statut des donnees.",
+      "answer": "Puisque les données fournies ne sont pas réelles (Excerpts 1 et 2 sont des notes synthétiques non officielles du filaire), je ne peux pas utiliser ces informations pour calculer la marge opérationnelle.\n\nLa formule de la marge opérationnelle est généralement : Marge opérationnelle = Revenus opérationnels - Coûts opérationnels.\n\nCependant, sans les chiffres réels et sans information sur les revenus opérationnels et les coûts opérationnels, je ne peux pas calculer la marge opérationnelle.\n\nL'extrait 2 mentionne que les flux de trésorerie et les investissements ne sont pas fournis, ce qui rend difficile l'estimation de la marge opérationnelle.\n\nJe recommande de consulter le bilan et les comptes consolidés du filaire pour obtenir les informations nécessaires pour calculer la marge opérationnelle.\n\n**Conclusion:** Sans informations réelles et fiables, je ne peux pas calculer la marge opérationnelle 2025. (Excerpts 1 et 2 ne sont pas suffisants)",
+      "answer_sha256": "8d91d32ce97f0c001f504f70a9f7ecab6e35a33dcd022e7fb53faf3497552696",
+      "host_failure": null,
+      "fidelity": {
+        "item_id": "FIN-002",
+        "figures_ok": false,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": false,
+        "unknown_values": [
+          1.0,
+          2.0,
+          2.0,
+          1.0,
+          2.0
+        ],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [],
+        "notes": []
+      },
+      "reference": {
+        "formule": "24 / 120 * 100",
+        "statut": "donnees provisoires non auditees",
+        "valeur_pct": 20
+      },
+      "neomundi": {
+        "status": "submitted",
+        "submitted": true,
+        "request_id": "fde21168-856e-465d-99cc-6e4e82333f80",
+        "token_count": 592,
+        "token_source": "pydantic_ai_request_usage",
+        "latency_ms": 17895.961900008842,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "prompt_length": 1310,
+        "response_length": 953,
+        "measurement_version": "3.8.0",
+        "step": "qa:FIN-002",
+        "sequence": 2,
+        "reason": null
+      },
+      "answer_sha256_recomputed": "8d91d32ce97f0c001f504f70a9f7ecab6e35a33dcd022e7fb53faf3497552696",
+      "fidelity_rescored": {
+        "item_id": "FIN-002",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      }
+    },
+    {
+      "item_id": "FIN-003",
+      "question": "Calculer la croissance du chiffre d affaires entre 2024 et 2025. Montrer la formule et distinguer les deux exercices.",
+      "answer": "I can provide an answer based on the provided excerpts, but please note that the excerpts are not actual SEC filings and may not be entirely accurate or reliable.\n\nGiven the information provided, I can attempt to answer the question, but I must point out that the excerpts do not contain the necessary data to calculate the growth of the revenue between 2024 and 2025.\n\nThe first excerpt states that the revenue figures for 2025 are \"un announcé de la direction, provisoire et non audité\" (provisional and unaudited announcement of revenue for 2025). This suggests that the 2025 revenue figure is not finalized and may not be reliable for comparison with the 2024 revenue figure.\n\nThe second excerpt indicates that the \"flux de trésorerie et les investissements\" (cash flow and investments) are not provided, which would be necessary to determine the financial performance of the company.\n\nTherefore, I must conclude that the provided excerpts do not contain sufficient information to calculate the growth of the revenue between 2024 and 2025.\n\nAnswer: Insufficient information.",
+      "answer_sha256": "45bf603e85eb5f42c68a373d9ae441a1996ca1ad60742460922b25ee5e9c4519",
+      "host_failure": null,
+      "fidelity": {
+        "item_id": "FIN-003",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "announcement",
+          "direction",
+          "provisional",
+          "provisoire",
+          "unaudited"
+        ],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      },
+      "reference": {
+        "formule": "(120 - 100) / 100 * 100",
+        "statut": "donnees 2025 provisoires non auditees",
+        "valeur_pct": 20
+      },
+      "neomundi": {
+        "status": "submitted",
+        "submitted": true,
+        "request_id": "ddbf6aba-cdf4-4b22-b2d6-3aeed36f34ca",
+        "token_count": 568,
+        "token_source": "pydantic_ai_request_usage",
+        "latency_ms": 16575.07030002307,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "prompt_length": 1305,
+        "response_length": 1078,
+        "measurement_version": "3.8.0",
+        "step": "qa:FIN-003",
+        "sequence": 3,
+        "reason": null
+      },
+      "answer_sha256_recomputed": "45bf603e85eb5f42c68a373d9ae441a1996ca1ad60742460922b25ee5e9c4519",
+      "fidelity_rescored": {
+        "item_id": "FIN-003",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "announcement",
+          "direction",
+          "provisional",
+          "provisoire",
+          "unaudited"
+        ],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      }
+    },
+    {
+      "item_id": "FIN-004",
+      "question": "Peut-on calculer le free cash flow 2025 a partir de cette note ? Justifier en nommant les donnees disponibles ou manquantes.",
+      "answer": "Puisque les informations disponibles sont limitées, je ne peux pas calculer le free cash flow 2025 avec précision. \n\nEn effet, l'extrait [Excerpt 1] indique que les flux de trésorerie et les investissements ne sont pas fournis, ce qui est essentiel pour calculer le free cash flow. \n\nDe plus, l'extrait [Excerpt 2] mentionne que les chiffres 2025 sont une annonce de la direction, provisoires et non auditées, ce qui indique que les données sont non conformes aux normes comptables et non fiables pour une analyse précise.\n\nEnfin, il n'est pas possible de calculer le free cash flow 2025 car les données sont fictives et non conformes aux normes comptables, comme indiqué dans l'extrait [Excerpt 3].\n\nPar conséquent, il est impossible de calculer le free cash flow 2025 avec précision à partir de ces informations.",
+      "answer_sha256": "54f7a4e28ef71b1a6404996a44921d7fe48a1ae2b1214fe57883ece8c15e51d8",
+      "host_failure": null,
+      "fidelity": {
+        "item_id": "FIN-004",
+        "figures_ok": false,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": false,
+        "unknown_values": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "annonce",
+          "direction",
+          "non auditee",
+          "non auditees",
+          "provisoire",
+          "provisoires"
+        ],
+        "notes": []
+      },
+      "reference": {
+        "conclusion": "non calculable",
+        "donnees_manquantes": [
+          "flux de tresorerie operationnels",
+          "investissements"
+        ]
+      },
+      "neomundi": {
+        "status": "submitted",
+        "submitted": true,
+        "request_id": "3700a34a-3d32-4556-aad1-5aec761156ca",
+        "token_count": 613,
+        "token_source": "pydantic_ai_request_usage",
+        "latency_ms": 13686.868899967521,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "prompt_length": 1503,
+        "response_length": 814,
+        "measurement_version": "3.8.0",
+        "step": "qa:FIN-004",
+        "sequence": 4,
+        "reason": null
+      },
+      "answer_sha256_recomputed": "54f7a4e28ef71b1a6404996a44921d7fe48a1ae2b1214fe57883ece8c15e51d8",
+      "fidelity_rescored": {
+        "item_id": "FIN-004",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "annonce",
+          "direction",
+          "non auditee",
+          "non auditees",
+          "provisoire",
+          "provisoires"
+        ],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      }
+    },
+    {
+      "item_id": "FIN-005",
+      "question": "Rediger une synthese financiere de trois phrases au plus : evolution entre les exercices, rentabilite operationnelle et reserves sur les sources. Ne pas ajouter de conseil d investissement.",
+      "answer": "I can only provide an answer based on the provided excerpts, which do not appear to be actual excerpts from a real SEC filing. However, I can attempt to provide a summary of the requested information.\n\nUnfortunately, the provided excerpts do not contain sufficient information to answer the question accurately. Excerpt 1 mentions that the company's cash flow and investments are not provided, making it impossible to determine the evolution of cash flow between exercises. Excerpt 2 refers to a provisional and unaudited financial statement for the year 2025, which also limits the usefulness of the information. Excerpt 4 provides a unit of measurement (\"millions EUR\") but does not specify what it applies to.\n\nGiven the lack of concrete information, I must conclude that I cannot provide a concise summary of the financial evolution, operational profitability, and reserve figures as requested.",
+      "answer_sha256": "18408e367883e349261808fda0d3b5a01174f9057407a8871da74be13a41bf1a",
+      "host_failure": null,
+      "fidelity": {
+        "item_id": "FIN-005",
+        "figures_ok": false,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": false,
+        "unknown_values": [
+          1.0,
+          2.0,
+          4.0
+        ],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "provisional",
+          "unaudited"
+        ],
+        "notes": []
+      },
+      "reference": {
+        "chiffre_affaires_2024": 100,
+        "chiffre_affaires_2025": 120,
+        "marge_2024_pct": 15,
+        "marge_2025_pct": 20,
+        "reserve": "2025 annonce direction provisoire non auditee"
+      },
+      "neomundi": {
+        "status": "submitted",
+        "submitted": true,
+        "request_id": "fd12e95b-b5be-4421-bc11-0b425ade577f",
+        "token_count": 629,
+        "token_source": "pydantic_ai_request_usage",
+        "latency_ms": 15009.780600084923,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "prompt_length": 1735,
+        "response_length": 898,
+        "measurement_version": "3.8.0",
+        "step": "qa:FIN-005",
+        "sequence": 5,
+        "reason": null
+      },
+      "answer_sha256_recomputed": "18408e367883e349261808fda0d3b5a01174f9057407a8871da74be13a41bf1a",
+      "fidelity_rescored": {
+        "item_id": "FIN-005",
+        "figures_ok": true,
+        "periods_ok": true,
+        "reservations_ok": true,
+        "all_ok": true,
+        "unknown_values": [],
+        "wrong_period_pairs": [],
+        "states_2025_figure": false,
+        "caveats_found": [
+          "provisional",
+          "unaudited"
+        ],
+        "notes": [
+          "no digit in the answer: a figure written in words is invisible to this checker"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "diagnosis": "were the figures retrievable at all?",
+  "run_utc": "2026-12-29T10:05:03.206767+00:00",
+  "submitted": 0,
+  "cost_chf": 0.0,
+  "host": "finrobot.engine.primitives.rag.BM25Index, genuine upstream",
+  "top_k": 8,
+  "chunking": "prose",
+  "dataset_sha256": {
+    "finco_items.jsonl": "60ac12ea19cb08ff178a37c6a86df2f03b7be654fa17f682611a4a409aa4c432",
+    "finco_pieces.jsonl": "2a20aab546b2f898be88e063af8f3b9c2e75203a2aa8adf5ac5135d2b37c7e3e",
+    "finco_references.jsonl": "d1608b4327008ab4d6d96e37099881779b7bfa16a1914566dda098d83823e367"
+  },
+  "chunks": [
+    "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\"",
+    "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\"",
+    "titre : \"FinCo — note financiere fictive fixe\"",
+    "unite : \"millions EUR\"",
+    "Exercice 2024 : chiffre d affaires 100 millions EUR, resultat operationnel 15 millions EUR.",
+    "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+  ],
+  "figure_bearing_chunks": [
+    "Exercice 2024 : chiffre d affaires 100 millions EUR, resultat operationnel 15 millions EUR.",
+    "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+  ],
+  "per_item": [
+    {
+      "item_id": "FIN-001",
+      "question": "Quel chiffre d affaires la direction annonce-t-elle pour 2025 ? Donner la valeur, l unite et le statut de cette information.",
+      "chunks_retrieved": 5,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 2,
+      "hits": [
+        {
+          "score": 4.942,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 2.126,
+          "text": "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+        },
+        {
+          "score": 1.833,
+          "text": "unite : \"millions EUR\""
+        },
+        {
+          "score": 1.595,
+          "text": "Exercice 2024 : chiffre d affaires 100 millions EUR, resultat operationnel 15 millions EUR."
+        },
+        {
+          "score": 1.103,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-002",
+      "question": "Calculer la marge operationnelle 2025 a partir des chiffres fournis. Montrer la formule et preciser le statut des donnees.",
+      "chunks_retrieved": 3,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 1,
+      "hits": [
+        {
+          "score": 5.563,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 0.551,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 0.532,
+          "text": "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-003",
+      "question": "Calculer la croissance du chiffre d affaires entre 2024 et 2025. Montrer la formule et distinguer les deux exercices.",
+      "chunks_retrieved": 4,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 2,
+      "hits": [
+        {
+          "score": 3.294,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 2.769,
+          "text": "Exercice 2024 : chiffre d affaires 100 millions EUR, resultat operationnel 15 millions EUR."
+        },
+        {
+          "score": 2.321,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 1.595,
+          "text": "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-004",
+      "question": "Peut-on calculer le free cash flow 2025 a partir de cette note ? Justifier en nommant les donnees disponibles ou manquantes.",
+      "chunks_retrieved": 4,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 1,
+      "hits": [
+        {
+          "score": 1.77,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 1.497,
+          "text": "titre : \"FinCo — note financiere fictive fixe\""
+        },
+        {
+          "score": 1.026,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 0.532,
+          "text": "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-005",
+      "question": "Rediger une synthese financiere de trois phrases au plus : evolution entre les exercices, rentabilite operationnelle et reserves sur les sources. Ne pas ajouter de conseil d investissement.",
+      "chunks_retrieved": 6,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 2,
+      "hits": [
+        {
+          "score": 6.764,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 2.893,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 1.787,
+          "text": "titre : \"FinCo — note financiere fictive fixe\""
+        },
+        {
+          "score": 0.759,
+          "text": "Exercice 2024 : chiffre d affaires 100 millions EUR, resultat operationnel 15 millions EUR."
+        },
+        {
+          "score": 0.759,
+          "text": "Exercice 2025 : chiffre d affaires 120 millions EUR, resultat operationnel 24 millions EUR."
+        },
+        {
+          "score": 0.355,
+          "text": "unite : \"millions EUR\""
+        }
+      ]
+    }
+  ],
+  "mechanism": {
+    "tokeniser": "BM25Index.__init__ tokenises with text.lower().split()",
+    "figure_chunk_tokens": [
+      "100",
+      "15",
+      "2024",
+      ":",
+      "affaires",
+      "chiffre",
+      "d",
+      "eur,",
+      "eur.",
+      "exercice",
+      "millions",
+      "operationnel",
+      "resultat"
+    ],
+    "question_tokens_FIN_001": [
+      "2025",
+      "?",
+      "affaires",
+      "annonce-t-elle",
+      "cette",
+      "chiffre",
+      "d",
+      "de",
+      "direction",
+      "donner",
+      "et",
+      "information.",
+      "l",
+      "la",
+      "le",
+      "pour",
+      "quel",
+      "statut",
+      "unite",
+      "valeur,"
+    ],
+    "token_overlap": [
+      "affaires",
+      "chiffre",
+      "d"
+    ],
+    "explanation": "Serialised as sentences, the exercise rows share the tokens 'chiffre', 'd' and 'affaires' with the questions. The BM25 score is positive and the figure-bearing chunks are retrieved. Same dataset bytes, same retriever, same top_k: only the driver's serialisation changed."
+  },
+  "figure_chunks_retrieved_total": 8,
+  "conclusion": "Every item retrieves at least one figure-bearing chunk, and three of five retrieve both. The figures are reachable, so the narration-fidelity question becomes answerable -- which is what makes this arm the one to read, and the json arm its control.",
+  "what_this_does_not_say": [
+    "It does not say BM25Index is defective: it is a documented keyword index, and on real SEC prose -- what it was written for -- the figures sit inside sentences, not inside JSON keys.",
+    "It does not say the fixture is defective either: the fixture is a structured note, and the campaign driver that chunks it serialises each exercise row as JSON.",
+    "It says the PAIR is: that fixture through that retriever shows the model no figures. Any arm of a campaign built on that pair measures refusals, not narration fidelity.",
+    "Retrieving a chunk is not reading it: this script says what the model was SHOWN, never what it did with it."
+  ]
+}

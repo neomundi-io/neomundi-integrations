@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finrobot-neomundi"
+version = "0.1.0"
+description = "Measure every model call a FinRobot V2 financial workflow makes with the NeoMundi measurement API"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Sebastien FAVRE", email = "sebastien@neomundi.org" }]
+# FinRobot V2 Desktop declares requires-python >=3.11.
+requires-python = ">=3.11"
+keywords = ["finrobot", "pydantic-ai", "finance", "neomundi", "ai-governance", "llm-measurement"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+    "Typing :: Typed",
+]
+
+# 🔴 `finrobot` is NOT a dependency, deliberately.
+#
+# The name `finrobot` on PyPI is V0, the AutoGen teaching package. V2
+# Desktop -- the PydanticAI code base this measures -- lives in
+# `finrobot_desktop/` inside the repository and publishes no wheel. A
+# dependency that cannot be installed is not a dependency, so the binding
+# is on the seam V2 actually exposes: a PydanticAI `Model`, obtained from
+# `FinRobotSettings.create_model()`.
+#
+# pydantic-ai is pinned at >=1.70.0 because that is FinRobot V2's own
+# floor, and at <2 because `Model.request`'s signature and
+# `RequestUsage`'s fields are the two things this package reads, and both
+# are pre-2.0 surfaces.
+dependencies = [
+    "pydantic-ai>=1.70.0,<2",
+    "neomundi>=2.1.0,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+# The examples run offline on the runtime dependencies alone.
+examples = []
+
+notebook = [
+    "nbformat>=5.9",
+    "nbclient>=0.9",
+    "ipykernel>=6.29",
+]
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/finrobot"
+Repository = "https://github.com/neomundi-io/neomundi-integrations"
+Documentation = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/finrobot#readme"
+Changelog = "https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/finrobot/CHANGELOG.md"
+Issues = "https://github.com/neomundi-io/neomundi-integrations/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+finrobot_neomundi = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "slow: executes the notebook end to end through a real kernel",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

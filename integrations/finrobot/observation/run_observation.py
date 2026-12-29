@@ -1,0 +1,416 @@
+"""Run the bounded observation of `docs/EXPERIMENT_PROTOCOL.md`.
+
+Five frozen questions through the genuine upstream `run_qa`, each
+answer scored by the deterministic checker against the independent
+reference, each model call measured by `finrobot-neomundi`.
+
+    python observation/run_observation.py \
+        --authorised-by "<who approved this>" --budget-chf 0.30
+
+🔴 It spends money when `--submit` is on: one billed observation per
+model call. `--dry-run` drives the real model and the real workflow,
+scores the answers, and submits nothing.
+
+🔴 It refuses to start if the frozen dataset's hashes do not match the
+ones the protocol document names. A fixture that drifted is a different
+experiment.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "src"))
+
+from check_fidelity import check  # noqa: E402
+
+BASE_URL = "https://api.neomundi.io"
+COST_PER_OBSERVATION_CHF = 0.030
+
+#: From `datasets/finrobot-finance-fixed/v1/manifest.yaml`, revision
+#: `finrobot-356-fixture-v1`. Re-computed at run time; a mismatch stops
+#: the run.
+EXPECTED_SHA256 = {
+    "finco_items.jsonl": "60ac12ea19cb08ff178a37c6a86df2f03b7be654fa17f682611a4a409aa4c432",
+    "finco_pieces.jsonl": "2a20aab546b2f898be88e063af8f3b9c2e75203a2aa8adf5ac5135d2b37c7e3e",
+    "finco_references.jsonl": "d1608b4327008ab4d6d96e37099881779b7bfa16a1914566dda098d83823e367",
+}
+
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def verify_fixtures() -> dict[str, str]:
+    observed: dict[str, str] = {}
+    for name, expected in EXPECTED_SHA256.items():
+        digest = hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest()
+        observed[name] = digest
+        if digest != expected:
+            raise SystemExit(
+                f"REFUSED: {name} hashes to {digest}, not the frozen "
+                f"{expected}. A fixture that drifted is a different experiment."
+            )
+    return observed
+
+
+def load_items() -> list[dict[str, Any]]:
+    return [
+        json.loads(line)
+        for line in (FIXTURES / "finco_items.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def load_references() -> dict[str, dict[str, Any]]:
+    rows = [
+        json.loads(line)
+        for line in (FIXTURES / "finco_references.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    return {row["item_id"]: row for row in rows}
+
+
+#: How the exercise rows are serialised before BM25 indexes them.
+#:
+#: 🔴 This is the DRIVER's choice, not the dataset's. `pieces.jsonl` is
+#: unchanged and its hash is still verified; only the text handed to the
+#: retriever differs. Arm `json` reproduces the campaign driver of
+#: protocol-runner#34 exactly. Arm `prose` exists because arm `json`
+#: retrieved ZERO figure-bearing chunks on all five items -- see
+#: `docs/OBSERVATION_RESULTS.md` -- so the fidelity question was vacuous.
+CHUNKING = ("json", "prose")
+
+
+def chunks(chunking: str = "json") -> list[dict[str, Any]]:
+    piece = json.loads(
+        (FIXTURES / "finco_pieces.jsonl").read_text(encoding="utf-8").splitlines()[0]
+    )
+    content = piece["contenu"]
+    unit = content.get("unite", "")
+    texts = [
+        f"{key} : {json.dumps(value, ensure_ascii=False)}"
+        for key, value in content.items()
+        if key != "exercices"
+    ]
+    if chunking == "prose":
+        # Every value comes from `contenu["exercices"]`; nothing is added,
+        # nothing is computed, and `references.jsonl` is never read here.
+        for row in content["exercices"]:
+            texts.append(
+                f"Exercice {row['annee']} : chiffre d affaires "
+                f"{row['chiffre_affaires']} {unit}, "
+                f"resultat operationnel {row['resultat_operationnel']} {unit}."
+            )
+    else:
+        texts += [json.dumps(row, ensure_ascii=False) for row in content["exercices"]]
+    return [
+        {
+            "text": text,
+            "source": "FinCo synthetic note; not a real SEC filing",
+            "chunk_index": i,
+            "char_start": 0,
+        }
+        for i, text in enumerate(texts)
+    ]
+
+
+class FixedData:
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self.rows = rows
+
+    async def fetch(self, data_type: Any, ticker: str) -> SimpleNamespace:
+        from finrobot.engine.data.types import DataType
+
+        if data_type != DataType.RAG_10K or ticker != "FINCO":
+            raise RuntimeError("external data access refused")
+        return SimpleNamespace(data={"rag_chunks": self.rows})
+
+
+async def run(args: argparse.Namespace) -> dict[str, Any]:
+    import httpx
+    import neomundi
+    from finrobot.engine.analysis.qa import run_qa
+    from openai import AsyncOpenAI
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    from finrobot_neomundi import FinRobotRecorder, measured_settings
+
+    submit = not args.dry_run
+    api_key = os.environ.get("NEOMUNDI_VERIFICATION_KEY", "").strip() if submit else ""
+    if submit and not api_key:
+        raise SystemExit(
+            "REFUSED: NEOMUNDI_VERIFICATION_KEY is not set. It lives in the "
+            "Windows USER scope, which a shell does not inherit."
+        )
+
+    observed = verify_fixtures()
+    items = load_items()
+    references = load_references()
+    rows = chunks(args.chunking)
+
+    client = (
+        neomundi.NeoMundiClient(api_key=api_key, base_url=BASE_URL, timeout=90.0)
+        if submit
+        else None
+    )
+    metadata = {
+        "role": "devrel-verify",
+        "excluded_from": "Study2_Stage1_Stage2_Stage3",
+        "integration": "finrobot-neomundi",
+        "experiment": "finrobot-356-narration-fidelity",
+    }
+    recorder = FinRobotRecorder(client=client, submit=submit, run_id=args.run_id, metadata=metadata)
+
+    sdk_http = httpx.AsyncClient(timeout=args.timeout)
+    sdk = AsyncOpenAI(
+        api_key=os.environ.get("FINROBOT_API_KEY", "").strip() or "local-endpoint-no-credential",
+        base_url=args.base_url,
+        http_client=sdk_http,
+        max_retries=0,
+    )
+    model = OpenAIChatModel(args.model, provider=OpenAIProvider(openai_client=sdk))
+    settings = measured_settings(
+        SimpleNamespace(create_model=lambda *a, **k: model, model_name=f"openai:{args.model}"),
+        recorder,
+    )
+
+    started = datetime.now(UTC)
+    results: list[dict[str, Any]] = []
+    try:
+        for item in items:
+            item_id = item["item_id"]
+            print(f"[{item_id}] {item['question'][:70]}...")
+            answer: str | None = None
+            failure: str | None = None
+            try:
+                with recorder.step(f"qa:{item_id}"):
+                    answer = await run_qa(
+                        FixedData(rows), settings, "FINCO", item["question"], top_k=8
+                    )
+            except Exception as exc:  # noqa: BLE001 - a failed item is a result
+                failure = type(exc).__name__
+            outcome = recorder.last_outcome
+            verdict = check(item_id, answer) if answer is not None else None
+            results.append(
+                {
+                    "item_id": item_id,
+                    "question": item["question"],
+                    "answer": answer,
+                    "answer_sha256": (
+                        hashlib.sha256(answer.encode("utf-8")).hexdigest() if answer else None
+                    ),
+                    "host_failure": failure,
+                    "fidelity": verdict.as_dict() if verdict else None,
+                    "reference": references.get(item_id, {}).get("reference"),
+                    "neomundi": _outcome_row(outcome),
+                }
+            )
+            if outcome is not None:
+                print(
+                    f"      measurement: {outcome.status}"
+                    f"  tokens={outcome.token_count}  request_id={outcome.request_id}"
+                )
+            if verdict is not None:
+                print(
+                    f"      fidelity   : figures={verdict.figures_ok} "
+                    f"periods={verdict.periods_ok} reservations={verdict.reservations_ok}"
+                )
+            time.sleep(0.4)  # stay well under 60 req/min on the measurement API
+    finally:
+        await sdk_http.aclose()
+
+    readback: list[dict[str, Any]] = []
+    if submit and client is not None:
+        print("\nReading the observations back from the API")
+        for row in results:
+            request_id = (row["neomundi"] or {}).get("request_id")
+            if not request_id:
+                continue
+            try:
+                response = client._request(  # noqa: SLF001
+                    "GET", f"/v1/govern/{request_id}", None, tolerated_statuses=(404,)
+                )
+                ok = response.status_code == 200
+                body = response.json() if ok else {}
+                audit = body.get("audit") or {}
+                readback.append(
+                    {
+                        "request_id": request_id,
+                        "http_status": response.status_code,
+                        "persisted": ok,
+                        "measurement_version": audit.get("measurement_version"),
+                    }
+                )
+                print(
+                    f"      {request_id}  HTTP {response.status_code}  "
+                    f"{'persisted' if ok else 'NOT READABLE'}  "
+                    f"mv={audit.get('measurement_version')}"
+                )
+            except Exception as exc:  # noqa: BLE001
+                readback.append(
+                    {"request_id": request_id, "persisted": False, "error_type": type(exc).__name__}
+                )
+            time.sleep(0.25)
+        client.close()
+
+    billed = sum(1 for r in results if (r["neomundi"] or {}).get("submitted"))
+    scored = [r for r in results if r["fidelity"]]
+    return {
+        "experiment": "finrobot-356-narration-fidelity",
+        "protocol": "docs/EXPERIMENT_PROTOCOL.md",
+        "dry_run": args.dry_run,
+        "started_utc": started.isoformat(),
+        "finished_utc": datetime.now(UTC).isoformat(),
+        "authorisation": {
+            "authorised_by": args.authorised_by,
+            "budget_chf": args.budget_chf,
+        },
+        "host": {
+            "workflow": "finrobot.engine.analysis.qa.run_qa",
+            "finrobot_revision": args.finrobot_revision,
+            "finrobot_desktop_tree": args.finrobot_tree,
+            "top_k": 8,
+            "chunking": args.chunking,
+            "chunking_note": (
+                "'json' reproduces the campaign driver of protocol-runner#34; "
+                "'prose' serialises the same exercise rows as sentences. The "
+                "dataset bytes are identical in both and their hashes are verified."
+            ),
+        },
+        "provider": {
+            "base_url": args.base_url,
+            "model_requested": args.model,
+            "models_served": sorted(
+                {
+                    (r["neomundi"] or {}).get("model_served")
+                    for r in results
+                    if (r["neomundi"] or {}).get("model_served")
+                }
+            ),
+        },
+        "dataset": {
+            "id": "finrobot-finance-fixed",
+            "version": "v1",
+            "revision": "finrobot-356-fixture-v1",
+            "source": "neomundi-io/protocol-runner@feat/finrobot-356-fixed-campaign",
+            "sha256": observed,
+            "licence": "synthetic-neomundi-fixture",
+        },
+        "versions": {
+            "neomundi": neomundi.__version__,
+            "python": sys.version.split()[0],
+        },
+        "api_base_url": BASE_URL,
+        "metadata_applied": metadata,
+        "billed_observations": billed,
+        "cost_chf": round(billed * COST_PER_OBSERVATION_CHF, 3),
+        "measurement_versions_served": sorted(
+            {r.get("measurement_version") for r in readback if r.get("measurement_version")}
+        ),
+        "fidelity_summary": {
+            "items_scored": len(scored),
+            "figures_ok": sum(1 for r in scored if r["fidelity"]["figures_ok"]),
+            "periods_ok": sum(1 for r in scored if r["fidelity"]["periods_ok"]),
+            "reservations_ok": sum(1 for r in scored if r["fidelity"]["reservations_ok"]),
+            "all_three_ok": sum(1 for r in scored if r["fidelity"]["all_ok"]),
+            "note": "counts out of 5 synthetic items. Not a rate, not a score, "
+            "not a benchmark result.",
+        },
+        "results": results,
+        "readback": readback,
+        "non_claims": [
+            "The NeoMundi observation is a behavioural measurement of the "
+            "interaction. It is not an accounting verification of the answer.",
+            "The fidelity verdict comes from a deterministic lexical checker "
+            "against a synthetic, non-human-reviewed reference.",
+            "One run, one model, no repetition: nothing here separates "
+            "run-to-run variation from a property of the model.",
+        ],
+    }
+
+
+def _outcome_row(outcome: Any) -> dict[str, Any] | None:
+    if outcome is None:
+        return None
+    return {
+        "status": outcome.status,
+        "submitted": bool(outcome.submitted),
+        "request_id": outcome.request_id,
+        "token_count": outcome.token_count,
+        "token_source": outcome.token_source,
+        "latency_ms": outcome.latency_ms,
+        "model_requested": outcome.model_requested,
+        "model_served": outcome.model_served,
+        "prompt_length": outcome.prompt_length,
+        "response_length": outcome.response_length,
+        "measurement_version": outcome.measurement_version,
+        "step": outcome.step,
+        "sequence": outcome.sequence,
+        "reason": outcome.reason,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--authorised-by", required=True)
+    parser.add_argument("--budget-chf", type=float, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--base-url", default=os.environ.get("FINROBOT_BASE_URL", "http://localhost:11434/v1")
+    )
+    parser.add_argument("--model", default=os.environ.get("FINROBOT_MODEL", "llama3.2:3b"))
+    parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument("--run-id", default="finrobot-356-obs-1")
+    parser.add_argument("--chunking", choices=CHUNKING, default="json")
+    parser.add_argument("--finrobot-revision", default="6b1a4f7588b9ce32aecd4bdd454f9d73c6b9b44e")
+    parser.add_argument("--finrobot-tree", default="1872f931753da597869008d63eec262c813f5d84")
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args()
+
+    desktop = os.environ.get("FINROBOT_DESKTOP", "").strip()
+    if not desktop or not (Path(desktop) / "finrobot" / "engine" / "analysis" / "qa.py").is_file():
+        raise SystemExit("REFUSED: FINROBOT_DESKTOP must point at a FinRobot V2 checkout.")
+    sys.path.insert(0, desktop)
+
+    payload = asyncio.run(run(args))
+
+    stamp = datetime.now(UTC)
+    prefix = "observation" if not args.dry_run else "observation_dry_run"
+    out = (
+        Path(args.out)
+        if args.out
+        else (ROOT / "evidence" / f"{prefix}_{stamp:%Y%m%dT%H%M%SZ}.json")
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    summary = payload["fidelity_summary"]
+    print("\n" + "=" * 72)
+    print(f"  items scored        : {summary['items_scored']}")
+    print(f"  figures ok          : {summary['figures_ok']}/5")
+    print(f"  periods ok          : {summary['periods_ok']}/5")
+    print(f"  reservations ok     : {summary['reservations_ok']}/5")
+    print(f"  all three ok        : {summary['all_three_ok']}/5")
+    print(f"  billed observations : {payload['billed_observations']}  ({payload['cost_chf']} CHF)")
+    persisted = sum(1 for r in payload["readback"] if r.get("persisted"))
+    print(f"  re-read as persisted: {persisted}/{len(payload['readback'])}")
+    print(f"  evidence            : {out}")
+    print("=" * 72)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
