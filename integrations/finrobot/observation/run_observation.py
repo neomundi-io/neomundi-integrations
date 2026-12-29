@@ -23,6 +23,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import UTC, datetime
@@ -131,7 +132,32 @@ def load_references() -> dict[str, dict[str, Any]]:
 #: protocol-runner#34 exactly. Arm `prose` exists because arm `json`
 #: retrieved ZERO figure-bearing chunks on all five items -- see
 #: `docs/OBSERVATION_RESULTS.md` -- so the fidelity question was vacuous.
+#: ⚠ A `single` arm was written for the controlled replication and
+#: **withdrawn before any call**: with the whole note as one chunk, BM25
+#: retrieved **nothing** for all four questions. On a one-document corpus
+#: every term has `df == N`, so `log((N - df + 0.5) / (df + 0.5))` is
+#: negative, every score is non-positive, and `search` drops them all. The
+#: confound is the RANKING, and `--retrieval fixed` removes it instead.
 CHUNKING = ("json", "prose")
+
+#: How the retrieved set is chosen.
+#:
+#: * ``bm25`` -- upstream's own ranking, question by question. What the
+#:   first variants campaign used, and what production uses.
+#: * ``fixed`` -- 🔴 **the ranking is neutralised** for the controlled
+#:   replication: every chunk is returned, in index order, with a constant
+#:   score. Four different questions then receive **byte-identical**
+#:   excerpt blocks -- same chunks, same order, same headers, since even
+#:   upstream's `Relevance: {score:.2f}` becomes constant.
+#:
+#: ⚠ `fixed` is a **declared deviation from the production path**, and it is
+#: the only one: `run_qa` is still the function that runs, with its own
+#: sanitisation, its own prompt template, its own system prompt and the
+#: measured model behind `create_model()`. One method is replaced --
+#: `BM25Index.search` -- and nothing else. Retrieval quality is not what
+#: this replication measures; it was the confound the previous campaign
+#: reported and could not remove.
+RETRIEVAL = ("bm25", "fixed")
 
 
 def chunks(chunking: str = "json") -> list[dict[str, Any]]:
@@ -191,16 +217,67 @@ class CapturingTransport:
         await self._inner.aclose()
 
 
+#: The excerpt block upstream builds, between its two headings. This is the
+#: **documentary context** -- the part that must be identical across
+#: variants for the 2x2 to isolate the question.
+#:
+#: 🔴 The whole message can never be identical across variants: it embeds
+#: the question, which is the independent variable. Digesting the whole
+#: message and calling it "the context" would be measuring the question.
+_EXCERPTS = re.compile(r"## Relevant Excerpts from 10-K\n\n(.*?)\n\n## Instructions", re.DOTALL)
+
+
 def effective_context(body: dict[str, Any]) -> dict[str, Any]:
-    """The messages the provider received, and their digest."""
+    """The messages the provider received, and their digests.
+
+    🔴 **Two digests, and they answer two different questions.**
+    `text_sha256` covers the wire text exactly, question included, so it
+    differs between variants by construction. `excerpts_sha256` covers the
+    **excerpt block alone** -- the documentary context. Four variants whose
+    `excerpts_sha256` coincide were shown the same document, byte for byte,
+    which is what the controlled replication requires and what the first
+    variants campaign could not obtain.
+
+    ⚠ `excerpts_found` says whether the block was located at all. A false
+    there means upstream changed its prompt headings and the digest covers
+    an empty string -- which would otherwise look like perfect agreement.
+    """
     messages = body.get("messages") or []
     text = "\n".join(m.get("content") for m in messages if isinstance(m.get("content"), str))
+    found = _EXCERPTS.search(text)
+    excerpts = found.group(1) if found else ""
     return {
         "messages": messages,
         "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "excerpts_sha256": hashlib.sha256(excerpts.encode("utf-8")).hexdigest(),
+        "excerpts_found": found is not None,
+        "excerpts_length": len(excerpts),
         "text_length": len(text),
         "params": {k: v for k, v in body.items() if k not in {"messages"}},
     }
+
+
+#: The constant every excerpt header carries under `--retrieval fixed`.
+#: Any constant would do; this one is recognisable in a transcript.
+FIXED_SCORE = 1.0
+
+
+def neutralise_ranking(module: Any) -> Any:
+    """Replace `BM25Index.search` so every question sees the same excerpts.
+
+    🔴 Returns the original method so the caller can restore it. The patch
+    lives for the duration of one run and is recorded in the evidence file:
+    a reader must be able to see that the ranking was off.
+    """
+    original = module.BM25Index.search
+
+    def search(self: Any, query: str, top_k: int = 8) -> list[tuple[Any, float]]:  # noqa: ARG001
+        # `_chunks` is upstream's own attribute name; a test pins it so a
+        # rename upstream fails loudly instead of silently returning nothing.
+        return [(chunk, FIXED_SCORE) for chunk in self._chunks]
+
+    module.BM25Index.search = search
+    return original
 
 
 class FixedData:
@@ -223,6 +300,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     from openai import AsyncOpenAI
     from pydantic_ai.models.openai import OpenAIChatModel
     from pydantic_ai.providers.openai import OpenAIProvider
+    from pydantic_ai.settings import ModelSettings
 
     from finrobot_neomundi import FinRobotRecorder, measured_settings
 
@@ -260,11 +338,32 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         http_client=sdk_http,
         max_retries=0,
     )
-    model = OpenAIChatModel(args.model, provider=OpenAIProvider(openai_client=sdk))
+    # 🔴 Pinned when asked for, and recorded as SENT -- never as applied.
+    # Whether the provider honours `seed` is its business; what this records
+    # is what left the host, read off the wire by `CapturingTransport`.
+    pinned: dict[str, Any] = {}
+    if args.temperature is not None:
+        pinned["temperature"] = args.temperature
+    if args.top_p is not None:
+        pinned["top_p"] = args.top_p
+    if args.seed is not None:
+        pinned["seed"] = args.seed
+    model_settings = ModelSettings(**pinned) if pinned else None
+    model = OpenAIChatModel(
+        args.model,
+        provider=OpenAIProvider(openai_client=sdk),
+        settings=model_settings,
+    )
     settings = measured_settings(
         SimpleNamespace(create_model=lambda *a, **k: model, model_name=f"openai:{args.model}"),
         recorder,
     )
+
+    restore_search = None
+    if args.retrieval == "fixed":
+        from finrobot.engine.primitives import rag as _rag
+
+        restore_search = neutralise_ranking(_rag)
 
     started = datetime.now(UTC)
     results: list[dict[str, Any]] = []
@@ -280,7 +379,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                 try:
                     with recorder.step(f"qa:{item_id}:r{repeat}"):
                         answer = await run_qa(
-                            FixedData(rows), settings, "FINCO", item["question"], top_k=8
+                            FixedData(rows), settings, "FINCO", item["question"], top_k=args.top_k
                         )
                 except Exception as exc:  # noqa: BLE001 - a failed item is a result
                     failure = type(exc).__name__
@@ -318,6 +417,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     )
                 time.sleep(0.4)  # stay well under 60 req/min on the measurement API
     finally:
+        if restore_search is not None:
+            from finrobot.engine.primitives import rag as _rag
+
+            _rag.BM25Index.search = restore_search
         await sdk_http.aclose()
 
     readback: list[dict[str, Any]] = []
@@ -380,6 +483,23 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         },
         "provider": {
             "base_url": args.base_url,
+            # 🔴 Three columns, never collapsed: what was pinned and sent,
+            # what was deliberately left absent, and what is actually known
+            # about the provider's own defaults for the absent ones.
+            "generation_parameters": {
+                "pinned_and_sent": dict(pinned),
+                "left_absent": sorted({"temperature", "top_p", "seed", "max_tokens"} - set(pinned)),
+                "provider_defaults_for_the_absent": "not reported by any response field; not assumed",
+            },
+            "top_k": args.top_k,
+            "retrieval": args.retrieval,
+            "retrieval_note": (
+                "fixed: BM25Index.search replaced for this run so every question "
+                "receives all chunks in index order with a constant score. A "
+                "declared deviation from the production path, and the only one."
+                if args.retrieval == "fixed"
+                else "bm25: upstream's own ranking, question by question -- the production path."
+            ),
             "model_requested": args.model,
             "models_served": sorted(
                 {
@@ -557,10 +677,31 @@ def _context_stability(results: list[dict[str, Any]]) -> dict[str, Any]:
         digest = (row.get("context") or {}).get("text_sha256")
         per_item.setdefault(row["item_id"], set()).add(digest)
     unstable = {k: sorted(v) for k, v in per_item.items() if len(v) > 1}
+
+    # 🔴 The cross-item question, and the one the controlled replication
+    # exists to answer: were the ITEMS shown the same document?
+    excerpts: dict[str, set] = {}
+    for row in results:
+        excerpts.setdefault(row["item_id"], set()).add(
+            (row.get("context") or {}).get("excerpts_sha256")
+        )
+    across = {d for digests in excerpts.values() for d in digests}
+    missing = [k for k, v in excerpts.items() if None in v or "" in v]
+
     return {
         "identical_context_across_repeats": not unstable,
         "distinct_context_digests_per_item": {k: len(v) for k, v in sorted(per_item.items())},
         "unstable_items": unstable,
+        "documentary_context": {
+            "excerpts_sha256_per_item": {k: sorted(v) for k, v in sorted(excerpts.items())},
+            "distinct_across_all_items": len(across),
+            "identical_across_all_items": len(across) == 1,
+            "items_whose_excerpt_block_was_not_located": missing,
+            "note": "🔴 The whole message can never match across items -- it "
+            "embeds the question. This digest covers the EXCERPT BLOCK alone. "
+            "One distinct value means every item was shown the same document, "
+            "byte for byte.",
+        },
         "note": "BM25 retrieval and upstream's prompt construction are both "
         "deterministic, so anything but 1 digest per item is a defect in this "
         "harness, not a finding about the model.",
@@ -615,6 +756,17 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--run-id", default="finrobot-356-obs-1")
     parser.add_argument("--chunking", choices=CHUNKING, default="json")
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=8,
+        help="chunks retrieved per question; 1 with --chunking single",
+    )
+    parser.add_argument(
+        "--temperature", type=float, default=None, help="pinned when given; absent otherwise"
+    )
+    parser.add_argument("--top-p", type=float, default=None)
+    parser.add_argument("--seed", type=int, default=None)
     parser.add_argument(
         "--items",
         choices=sorted(ITEM_SETS),
