@@ -77,6 +77,9 @@ def main() -> int:
             1 for r in scored if r["fidelity_rescored"]["states_2025_figure"]
         ),
         "caveat_attachment_verified": sum(
+            1 for r in scored if r["fidelity_rescored"]["reservation_evidence"]
+        ),
+        "caveat_lexical_cooccurrence": sum(
             1 for r in scored if r["fidelity_rescored"]["caveats_attached"]
         ),
         "note": "Counts over synthetic items, each axis on its own denominator. "
@@ -86,22 +89,18 @@ def main() -> int:
     out = {
         **{k: v for k, v in payload.items() if k not in {"results", "fidelity_summary"}},
         "rescored_from": source.name,
+        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "rescored_utc": datetime.now(UTC).isoformat(),
         # 🔴 The version of the scoring METHOD that produced
         # `fidelity_rescored`. Without it, two re-scored files written weeks
         # apart look comparable and are not.
         "scoring_version": SCORING_VERSION,
         "rescoring_reason": (
-            "Eight corrections to the instrument, each found by an answer it "
-            "mis-scored, each pinned by a regression test. The first was "
-            "FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) "
-            "read as financial figures absent from the note; the eighth, of "
-            "2026-12-29, is the clause split that orphaned every figure from "
-            "its exercise -- on FIN-005 it returned NO pair at all, which "
-            "made the period check pass vacuously and dropped the answer from "
-            "the reservation axis. This file re-scores the SAME answers, each "
-            "verified by hash. No model was called again and nothing was "
-            "billed again."
+            "Scoring 5.0.0 removes the two-lemma fallback and separates lexical "
+            "presence, sentence co-occurrence and supported explicit 2025 status "
+            "constructions. Ambiguous scope is indeterminate. Same answers, "
+            "verified by hash; no model call. This is diagnostic rescoring, "
+            "not independent validation of a semantic evaluator."
         ),
         # 🔴 Shape-agnostic on purpose. The first two observation files carry
         # `fidelity_summary`; files written after the two axes were split
@@ -116,8 +115,10 @@ def main() -> int:
         "fidelity_summary_rescored": summary,
         "results": rescored,
     }
-    target = source.with_name(source.stem + "_rescored.json")
-    target.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    target = source.with_name(source.stem + "_rescored_v" + SCORING_VERSION + ".json")
+    # Never overwrite the historical rescoring, or another run of this one.
+    with target.open("x", encoding="utf-8") as handle:
+        handle.write(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
 
     original = payload.get("fidelity_summary") or {}
     # 🔴 The denominator is the number of answers SCORED, never a literal 5.

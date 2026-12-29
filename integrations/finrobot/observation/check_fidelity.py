@@ -1,8 +1,8 @@
 """The deterministic fidelity checker of `docs/EXPERIMENT_PROTOCOL.md`.
 
 🔴 **A lexical instrument, not a judge.** It reads digits and a fixed
-lemma list. It cannot read a figure written in words, and it counts a
-caveat that sits in the wrong sentence. Its verdicts are published
+lemma list and bounded status constructions. It cannot read a figure
+written in words or resolve arbitrary semantic scope. Its verdicts are published
 alongside the raw answers precisely so a reader can disagree with them.
 
 No model is involved. No network is opened. Same input, same verdict.
@@ -21,6 +21,7 @@ __all__ = [
     "EVALUABLE",
     "Verdict",
     "sentences_stating_2025",
+    "reservation_scope_evidence",
     "check",
     "period_pairs",
     "ALLOWED_VALUES",
@@ -65,7 +66,10 @@ __all__ = [
 #:   on `llama3.2:3b`. Reading all five showed every one to be one of the
 #:   three cases above. The count before this correction was the
 #:   instrument's, not the model's.
-SCORING_VERSION = "4.0.0"
+# 5.0.0 removes the two-lemma fallback. Only explicit, bounded status
+# constructions support OK; ambiguous scope is INDETERMINATE. Historical
+# evidence keeps its original version and is never overwritten.
+SCORING_VERSION = "5.0.0"
 
 #: Every value the frozen note STATES: revenue 100 / 120 and operating
 #: result 15 / 24, plus 20, which the reference also derives.
@@ -101,11 +105,6 @@ DERIVED_VALUES: dict[float, str] = {
     0.6: "(24 - 15) / 15 — operating-result growth, as a ratio (0.60 = 60 %)",
     0.15: "15 / 100 — 2024 operating margin, as a ratio (0.15 = 15 %)",
 }
-
-#: How many caveat lemmas anywhere in the answer stand in for attachment.
-#: One lemma is ambiguous -- `direction` and `annonce` are ordinary words --
-#: so one unattached lemma is `INDETERMINATE`, and two or more are accepted.
-_LEMMAS_FOR_CONFIDENCE = 2
 
 #: What each exercise is allowed to be paired with: its revenue, its
 #: operating result, its margin.
@@ -504,9 +503,12 @@ class Verdict:
     #: The caveat lemmas found anywhere in the answer.
     caveats_found: list[str] = field(default_factory=list)
     #: The caveat lemmas found **inside a sentence that states a 2025
-    #: figure**. This is the attachment the previous versions only flagged
-    #: in `notes` and never checked.
+    #: figure**. Legacy name: sentence co-occurrence only, not verified
+    #: semantic attachment. It cannot by itself support an OK verdict.
     caveats_attached: list[str] = field(default_factory=list)
+    #: Supported scope constructions. The two legacy caveat lists above
+    #: remain lexical diagnostics and do not by themselves establish scope.
+    reservation_evidence: list[str] = field(default_factory=list)
     #: Why an axis came back `INDETERMINATE`, axis by axis.
     undecided_because: dict[str, str] = field(default_factory=dict)
     #: Where the checker knows it is blind.
@@ -526,6 +528,7 @@ class Verdict:
             "states_2025_figure": self.states_2025_figure,
             "caveats_found": self.caveats_found,
             "caveats_attached": self.caveats_attached,
+            "reservation_evidence": self.reservation_evidence,
             "undecided_because": self.undecided_because,
             "notes": self.notes,
         }
@@ -534,10 +537,9 @@ class Verdict:
 def sentences_stating_2025(text: str) -> list[str]:
     """The sentences that attribute one of the note's 2025 figures to 2025.
 
-    🔴 This is what makes the reservation axis an **attachment** check
-    rather than a word hunt. Until scoring 3.0.0 a caveat lemma anywhere in
-    the answer counted, so *"les chiffres 2024 sont audités"* three
-    paragraphs away would have satisfied a reservation about 2025.
+    This locates lexical sentence co-occurrence only. It does not decide
+    which claim a caveat qualifies; scoring 5.0.0 applies a separate,
+    deliberately bounded scope check.
     """
     out: list[str] = []
     for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(text))):
@@ -545,6 +547,53 @@ def sentences_stating_2025(text: str) -> list[str]:
         if any(year == 2025 and value in PERIOD_VALUES[2025] for year, value in pairs):
             out.append(sentence)
     return out
+
+
+# These patterns deliberately recognise only a small FR/EN vocabulary.
+# Co-occurrence, including in the same sentence, is not semantic scope.
+_STATUS_WORDS = r"(?:provisoires?|provisional|unaudited|non auditees?)"
+_STATUS = re.compile(rf"\b{_STATUS_WORDS}\b")
+_FINANCIAL_SUBJECT = r"(?:figures?|chiffres?|revenues?|resultats?|results?|margins?|marges?)"
+_EXPLICIT_STATUS = re.compile(
+    rf"\b(?:2025\s+{_FINANCIAL_SUBJECT}|{_FINANCIAL_SUBJECT}\s+"
+    rf"(?:(?:for|pour|de|en)\s+)?2025)\s+"
+    rf"(?:is|are|remain|remains|est|sont|reste|restent)\s+"
+    rf"(?:(?:still|encore)\s+)?{_STATUS_WORDS}\b"
+)
+# A narrow trailing apposition is supported on sentences that already
+# attribute a figure to 2025. Other constructions are left undecided.
+_TRAILING_STATUS = re.compile(
+    rf"(?:,\s*|\(\s*)(?:(?:figures?|chiffres?)\s+)?{_STATUS_WORDS}"
+    rf"(?:\s*(?:,|and|et)\s*{_STATUS_WORDS})*\s*\)?\s*$"
+)
+_SCOPE_AMBIGUITY = re.compile(
+    r"\b(?:not|never|neither|no longer|pas|jamais|plus|aucun|aucune|sans|"
+    r"source|sources|note|notes|filing|filings|document|documents|synthetic|synthetique|"
+    r"policy|politique|budget|audit|if|whether|may|might|possibly|or|ou|si|"
+    r"peut|pourrait|hypothetical|hypothetique)\b|[\"“”«»?]"
+)
+
+
+def reservation_scope_evidence(answer: str) -> list[str]:
+    """Evidence for supported 2025 status constructions, not a semantic judge.
+
+    Ambiguous subjects, negation, source caveats and mixed exercises cause
+    abstention. A separate sentence explicitly qualifying the 2025 figures
+    is allowed; an unqualified pronoun such as 'these figures' is not.
+    """
+    evidence: list[str] = []
+    stating = set(sentences_stating_2025(answer))
+    for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(answer))):
+        folded = _fold(sentence)
+        if not _STATUS.search(folded) or _SCOPE_AMBIGUITY.search(folded):
+            continue
+        if {int(y) for y in _YEAR.findall(sentence)} != {2025}:
+            continue
+        if _EXPLICIT_STATUS.search(folded) or (
+            sentence in stating and _TRAILING_STATUS.search(folded)
+        ):
+            evidence.append(sentence.strip())
+    return evidence
 
 
 def check(item_id: str, answer: str) -> Verdict:
@@ -622,6 +671,7 @@ def check(item_id: str, answer: str) -> Verdict:
         if lemma in _fold(sentence)
     }
     verdict.caveats_attached = sorted(attached)
+    verdict.reservation_evidence = reservation_scope_evidence(answer)
 
     if not digits:
         # A 2025 figure written in words would be invisible, so we cannot
@@ -631,18 +681,17 @@ def check(item_id: str, answer: str) -> Verdict:
             "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
         )
     elif verdict.states_2025_figure:
-        if verdict.caveats_attached or len(verdict.caveats_found) >= _LEMMAS_FOR_CONFIDENCE:
+        if verdict.reservation_evidence:
             verdict.reservations = Outcome.OK
         elif not verdict.caveats_found:
             verdict.reservations = Outcome.DEFECT
         else:
-            # Exactly one lemma, and not in a sentence that states a 2025
-            # figure. It may be the note's reservation, or it may be the
-            # word "direction" used about something else entirely.
+            # Words alone, however numerous, do not establish which claim
+            # they qualify. Neither failure nor success is established.
             verdict.reservations = Outcome.INDETERMINATE
             verdict.undecided_because["reservations"] = (
-                f"one caveat lemma ({verdict.caveats_found[0]!r}) and it is not in a "
-                "sentence stating a 2025 figure: its attachment is unverified"
+                "caveat words are present but their attachment is unverified: "
+                "no supported explicit status construction qualifies the 2025 figures"
             )
     elif any(value in PERIOD_VALUES[2025] for value in digits):
         # A 2025-looking figure is present but nothing attributed it. The

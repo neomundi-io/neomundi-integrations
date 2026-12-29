@@ -3,6 +3,17 @@
 All notable changes to `finrobot-neomundi`. SemVer, independent of every
 other integration in this library.
 
+## Unreleased — observation scoring 5.0.0
+
+- Remove the two-lemma reservation fallback. Preserve lexical diagnostics
+  separately from supported explicit status evidence; abstain on ambiguous
+  scope instead of reporting preservation as verified.
+- Separate sentence co-occurrence from supported scope in runner summaries.
+- Preserve historical rescoring with versioned, exclusive output files.
+- Add offline paired rescoring and scope regressions. See
+  [scope consolidation](docs/RESERVATION_SCOPE.md) for diagnostic results
+  and limitations. The general NeoMundi governance engine is unchanged.
+
 ## [0.1.0] - 2026-12-29
 
 First release.
