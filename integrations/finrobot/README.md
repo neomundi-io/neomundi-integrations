@@ -213,6 +213,7 @@ rather than pass on a double.
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | the bounded observation, written before the run |
 | [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | the same five items, three times: the fifteen answers |
 | [`docs/GPT4OMINI_RESULTS.md`](docs/GPT4OMINI_RESULTS.md) | the same five items on `gpt-4o-mini`, three times: the reservation is dropped on **two items**, FIN-003 on every draw |
+| [`docs/REPLICATION_PROTOCOL.md`](docs/REPLICATION_PROTOCOL.md) · [`docs/REPLICATION_RESULTS.md`](docs/REPLICATION_RESULTS.md) | 🔴 **the controlled replication**: documentary context byte-identical across variants, parameters pinned. The 2×2 survives on `gpt-4o-mini`; a pinned seed is shown **not** to be determinism |
 | [`docs/VARIANTS_CAMPAIGN_RESULTS.md`](docs/VARIANTS_CAMPAIGN_RESULTS.md) | 🔴 **the campaign, executed**: 4 variants x 5 repetitions x 2 models, 40/40 persisted. Both single-factor hypotheses refuted; only the **conjunction** loses the reservation |
 | [`docs/RESCORING_2026-12-29.md`](docs/RESCORING_2026-12-29.md) | 🔴 the eighth correction to the instrument, and the 40 stored answers re-scored under it — **no model call, nothing billed** |
 | [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🟢 **LANCER sous quatre conditions** — not the campaign as specified |
