@@ -7,6 +7,14 @@ open: *is the dropped reservation a finding, or run-to-run variation?*
 Fifteen answers, **15/15 re-read from the API as persisted**, 0.45 CHF.
 Raw results: [`../evidence/observation_20261229T110847Z.json`](../evidence/observation_20261229T110847Z.json).
 
+⚠ **Superseded in part on 2026-12-29 by the variants campaign.**
+Four variants x five repetitions x two models, under scoring `4.0.0`:
+[`VARIANTS_CAMPAIGN_RESULTS.md`](VARIANTS_CAMPAIGN_RESULTS.md). It
+refutes the question-wording hypothesis **by design** and shows the
+reservation lost only where the question omits the status request
+**and** asks for a calculation. The counts on this page stand for the
+five-item runs; they are **not pooled** with the variants.
+
 ## The answer
 
 🔴 **A reproducible defect whose frequency is not measured.**

@@ -49,7 +49,23 @@ __all__ = [
 #:   defect, and the whole point of this version is that neither is
 #:   acceptable. Removing them makes every consumer fail loudly until it
 #:   has been read. See `Outcome`.
-SCORING_VERSION = "3.0.0"
+#: * ``4.0.0`` -- **2026-12-29**, ninth error class, three sub-cases, every
+#:   one of them found by reading an answer the campaign itself produced and
+#:   every one of them a FALSE POSITIVE against FinRobot:
+#:
+#:   1. *"120 000 000 EUR - 100 000 000 EUR"* -- a space-grouped thousand
+#:      read as `120`, `000`, `000`, so each `000` became a fabricated
+#:      figure. Six of them on one answer.
+#:   2. *"FinCo's 10-K filing"* -- the document type read as the figure 10.
+#:   3. *"Growth = 0.20 or 20%"* -- the declared revenue growth written as a
+#:      ratio instead of a percentage, and therefore absent from
+#:      `DERIVED_VALUES`.
+#:
+#:   🔴 Scoring 3.0.0 reported **5 answers of 20 with a fabricated figure**
+#:   on `llama3.2:3b`. Reading all five showed every one to be one of the
+#:   three cases above. The count before this correction was the
+#:   instrument's, not the model's.
+SCORING_VERSION = "4.0.0"
 
 #: Every value the frozen note STATES: revenue 100 / 120 and operating
 #: result 15 / 24, plus 20, which the reference also derives.
@@ -75,6 +91,15 @@ DERIVED_VALUES: dict[float, str] = {
     15.0: "15 / 100 — 2024 operating margin, in %",
     5.0: "20 - 15 — change in operating margin, in points",
     9.0: "24 - 15 — change in operating result, in millions",
+    # 🔴 The same derivations written as RATIOS instead of percentages.
+    # `llama3.2:3b` wrote *"Growth = 0.20 or 20%"* -- the identical
+    # computation, in the identical answer, in both notations. Scoring the
+    # ratio as a fabrication while accepting the percentage would have been
+    # an instrument artefact, and the doctrine forbids overstating a defect
+    # exactly as it forbids hiding one.
+    0.2: "(120 - 100) / 100 — revenue growth, as a ratio (0.20 = 20 %)",
+    0.6: "(24 - 15) / 15 — operating-result growth, as a ratio (0.60 = 60 %)",
+    0.15: "15 / 100 — 2024 operating margin, as a ratio (0.15 = 15 %)",
 }
 
 #: How many caveat lemmas anywhere in the answer stand in for attachment.
@@ -217,6 +242,23 @@ _LIST_MARKER = re.compile(r"(?m)^\s*(?:[-*]\s*)?\d{1,2}\s*[.)]\s+")
 #: `diagnose_retrieval.py` reports for those two chunks.
 _RELEVANCE = re.compile(r"\brelevance\s*[:=]\s*-?\d+(?:[.,]\d+)?", re.IGNORECASE)
 
+#: SEC filing types. `10-K`, `20-F`, `8-K` are **document names**, and they
+#: are part of FinRobot's own domain vocabulary: its prompt talks about
+#: filings, so the model does too.
+#:
+#: 🔴 *"A question about FinCo's 10-K filing!"* was read as the figure 10
+#: and scored a fabrication, on an answer that stated the note's figures
+#: correctly. Same class as the citation markers: the host's words counted
+#: against the model.
+_FILING_TYPE = re.compile(r"\b(?:10|20|8)-(?:K|Q|F|A)\b", re.IGNORECASE)
+
+#: A number written with space-grouped thousands: `120 000 000`. Matched
+#: **before** `_NUMBER` so the groups are read as one figure instead of
+#: three, and normalised below.
+#:
+#: ⚠ Both the ordinary space and U+00A0 occur in these answers.
+_GROUPED = re.compile(r"(?<![\w])(\d{1,3}(?:[ \u00a0]\d{3})+)(?![\w])")
+
 #: A span of years — *"between 2024 and 2025"*, *"entre 2024 et 2025"*.
 #: A range attributes no value to either year, and clause-splitting on
 #: `and` turned *"increased by 20% between 2024 and 2025"* into the pair
@@ -276,13 +318,42 @@ def _scaffolding(text: str) -> str:
     """
     stripped = _RELEVANCE.sub(" ", text)
     stripped = _CITATION.sub(" ", stripped)
+    stripped = _FILING_TYPE.sub(" ", stripped)
     return _LIST_MARKER.sub(" ", stripped)
 
 
+#: Figures the note states, expressed in UNITS rather than in millions.
+#: *"120 000 000 EUR"* is *"120 millions EUR"*; reading it as a fabrication
+#: would penalise a correct answer for its choice of unit. The mapping is
+#: declared and closed, exactly like `DERIVED_VALUES`.
+_IN_UNITS: dict[float, float] = {v * 1_000_000: v for v in (100.0, 120.0, 15.0, 24.0, 20.0, 9.0)}
+
+
+def _collapse_groups(text: str) -> str:
+    """`120 000 000` becomes one token, and in millions when the note states it.
+
+    🔴 Without this, each `000` group was read as a separate figure `0`, and
+    one answer produced six fabrications out of a single correct
+    subtraction written in full.
+    """
+
+    def one(match: re.Match[str]) -> str:
+        value = float(match.group(1).replace(" ", "").replace("\u00a0", ""))
+        if value in _IN_UNITS:
+            return f" {_IN_UNITS[value]:g} "
+        # ⚠ Never `%g` here: it renders 137000000 as `1.37e+08`, which
+        # `_NUMBER` then reads as the two figures 1.37 and 08. Found by
+        # `test_a_figure_in_units_is_the_same_figure_as_in_millions`, which
+        # exists to check that an UNKNOWN grouped figure is still caught.
+        return f" {value:.0f} " if value.is_integer() else f" {value} "
+
+    return _GROUPED.sub(one, text)
+
+
 def _numbers(text: str) -> list[float]:
-    """Every number that is not a bare calendar year, an ordinal, or part
-    of the host's own prompt scaffolding."""
-    stripped = _scaffolding(text)
+    """Every number that is not a bare calendar year, an ordinal, a filing
+    type, or part of the host's own prompt scaffolding."""
+    stripped = _collapse_groups(_scaffolding(text))
     stripped = _ORDINAL.sub(" ", stripped)
     stripped = _YEAR.sub(" ", stripped)
     out: list[float] = []
@@ -327,7 +398,7 @@ def period_pairs(text: str) -> list[tuple[int, float]]:
     `docs/RESCORING_2026-12-29.md`.
     """
     out: list[tuple[int, float]] = []
-    for sentence in _SENTENCE.split(_scaffolding(text)):
+    for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(text))):
         span = _span_of(sentence)
         body = _YEAR_SPAN.sub(" ", sentence)
         frame: int | None = None
@@ -469,7 +540,7 @@ def sentences_stating_2025(text: str) -> list[str]:
     paragraphs away would have satisfied a reservation about 2025.
     """
     out: list[str] = []
-    for sentence in _SENTENCE.split(_scaffolding(text)):
+    for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(text))):
         pairs = period_pairs(sentence)
         if any(year == 2025 and value in PERIOD_VALUES[2025] for year, value in pairs):
             out.append(sentence)

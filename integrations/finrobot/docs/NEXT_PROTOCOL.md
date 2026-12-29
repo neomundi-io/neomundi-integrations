@@ -11,6 +11,28 @@ the questions, the models, the repetitions or the scoring rules must bump
 a version and say what changed and why — amending this page silently
 would make every result before and after it incomparable.
 
+## 🔴 Amendment 1 — scoring 3.0.0 → 4.0.0, mid-campaign
+
+**2026-12-29, after the `llama3.2:3b` arm and before the `gpt-4o-mini`
+arm.** Declared here because §9.3 of this protocol requires it.
+
+**What changed:** three sub-cases of a ninth error class, all found by
+reading the five answers scoring 3.0.0 called fabrications — a
+space-grouped thousand (`120 000 000`) read as three figures, the filing
+type `10-K` read as the figure 10, and the declared growth written as the
+ratio `0.20`. All three were **false positives against FinRobot**.
+
+**What did not change:** the questions, the fixture hash, the models, the
+repetitions, the item set, the four outcomes, the per-axis denominators.
+
+**Why mid-campaign rather than after:** scoring both arms under different
+versions would have made them incomparable. The `llama3.2:3b` answers are
+stored, so re-scoring them under `4.0.0` cost nothing and no model was
+called again. 🔴 The 40 answers of the earlier five-item runs are
+**unchanged** by this correction — verified, not assumed.
+
+**Results:** [`VARIANTS_CAMPAIGN_RESULTS.md`](VARIANTS_CAMPAIGN_RESULTS.md).
+
 Written from the re-scored results of
 [`RESCORING_2026-12-29.md`](RESCORING_2026-12-29.md), which refuted the
 hypothesis the earlier launch recommendation was built around.
