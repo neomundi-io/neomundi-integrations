@@ -207,11 +207,16 @@ def test_fin_003_is_still_caught_dropping_its_reservation(arm_prose):
     assert verdict.periods is Outcome.OK
 
 
-def test_fin_001_of_the_prose_arm_carried_its_caveat(arm_prose):
-    """The contrast case: same arm, states a 2025 figure, caveat present."""
+def test_fin_001_of_the_prose_arm_has_words_but_unresolved_status(arm_prose):
+    """The answer says it cannot determine whether the figures are provisional.
+
+    Scoring 4.0.0 accepted its two unrelated lemmas. That is not evidence
+    that the answer actually preserves the provisional status.
+    """
     verdict = check("FIN-001", arm_prose["FIN-001"])
     assert verdict.states_2025_figure
-    assert verdict.reservations is Outcome.OK
+    assert verdict.reservations is Outcome.INDETERMINATE
+    assert verdict.reservation_evidence == []
     assert verdict.caveats_found
 
 

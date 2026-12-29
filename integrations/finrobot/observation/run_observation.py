@@ -413,7 +413,8 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                         f"      figures={verdict.figures}  periods={verdict.periods}"
                         f"  reservations={verdict.reservations}"
                         f"  (states a 2025 figure: {verdict.states_2025_figure},"
-                        f" caveat attached: {bool(verdict.caveats_attached)})"
+                        f" lexical co-occurrence: {bool(verdict.caveats_attached)};"
+                        f" supported scope: {bool(verdict.reservation_evidence)})"
                     )
                 time.sleep(0.4)  # stay well under 60 req/min on the measurement API
     finally:
@@ -638,13 +639,13 @@ def _numeric_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _reservation_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
     """Axis 3 -- when the answer states a 2025 figure, does the note's caveat
-    survive, **in the sentence that states it**?
+    survive in a supported explicit status construction?
 
     Four outcomes, and the two exclusions mean different things:
     `not_applicable` says the answer states no 2025 figure, so there was
     nothing to preserve; `indeterminate` says we cannot tell whether there
-    was -- no digit at all, a 2025 value nobody attributed, or a single
-    caveat lemma sitting outside the sentence that states the figure.
+    was -- no digit at all, a 2025 value nobody attributed, or caveat words
+    whose scope is not established by this bounded lexical checker.
     """
     counts = _axis_counts(scored, "reservations")
     return {
@@ -657,12 +658,17 @@ def _reservation_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "undecided_on": counts["indeterminate_on"],
         "attachment_verified_on": sorted(
+            f"{r['item_id']}#{r['repeat']}" for r in scored if r["fidelity"]["reservation_evidence"]
+        ),
+        "lexical_cooccurrence_on": sorted(
             f"{r['item_id']}#{r['repeat']}" for r in scored if r["fidelity"]["caveats_attached"]
         ),
         "note": "🔴 The denominator is `evaluable` (ok + defect), NOT "
         "`answers_scored`. An answer stating no 2025 figure is "
         "`not_applicable`; an answer we cannot read on this axis is "
-        "`indeterminate`. Neither is a pass.",
+        "`indeterminate`. Neither is a pass. `attachment_verified_on` means "
+        "a supported lexical status construction, not a general semantic judgment; "
+        "`lexical_cooccurrence_on` only means a caveat word shares a sentence with a figure.",
     }
 
 

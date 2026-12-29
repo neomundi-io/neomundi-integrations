@@ -136,15 +136,16 @@ def test_a_lone_caveat_about_another_exercise_does_not_satisfy_the_rule():
     assert verdict.reservations is not Outcome.OK
 
 
-def test_two_lemmas_anywhere_are_accepted_and_the_threshold_is_declared():
-    """Two lemmas stand in for attachment; one does not. Stated, not implied."""
+def test_two_lemmas_without_explicit_scope_do_not_establish_preservation():
+    """An unresolved pronoun cannot stand in for an explicit exercise."""
     verdict = check(
         "T",
         "Le chiffre d affaires 2025 est de 120 millions EUR. "
         "Ces montants sont provisoires et non auditees.",
     )
     assert len(verdict.caveats_found) >= 2
-    assert verdict.reservations is Outcome.OK
+    assert verdict.reservations is Outcome.INDETERMINATE
+    assert verdict.reservation_evidence == []
 
 
 def test_the_sentence_locator_finds_only_sentences_stating_a_2025_figure():

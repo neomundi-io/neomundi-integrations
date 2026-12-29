@@ -1,0 +1,875 @@
+{
+  "baseline_commit": "3227f163fa03ccea762aa11962a50990c9370445",
+  "baseline_blob": "610077bbdfbdf22f789d148d8feec74ef1923b71",
+  "baseline_scoring_version": "4.0.0",
+  "scoring_version": "5.0.0",
+  "method": "Paired diagnostic rescoring of previously inspected synthetic evidence; not independent validation, not a general semantic scope judgment. Repeated answers are retained and distinct answers are reported separately.",
+  "files": [
+    {
+      "source": "observation_20261229T095154Z.json",
+      "source_sha256": "9e8867a89917406ae9e725f56471681eaed749cc6096c88523768faefe7f4399",
+      "answers": 5,
+      "distinct_answers": 5,
+      "missing_answers": 0,
+      "before": {
+        "indeterminate": 5
+      },
+      "after": {
+        "indeterminate": 5
+      },
+      "transitions": {
+        "indeterminate->indeterminate": 5
+      },
+      "numeric_axis_changes": 0,
+      "changed": []
+    },
+    {
+      "source": "observation_20261229T100048Z.json",
+      "source_sha256": "c741aebfc12d364844c6a85b686e554105a798529f113cf1e183bf2bf16706d0",
+      "answers": 5,
+      "distinct_answers": 5,
+      "missing_answers": 0,
+      "before": {
+        "defect": 1,
+        "indeterminate": 3,
+        "ok": 1
+      },
+      "after": {
+        "defect": 1,
+        "indeterminate": 4
+      },
+      "transitions": {
+        "defect->defect": 1,
+        "indeterminate->indeterminate": 3,
+        "ok->indeterminate": 1
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "FIN-001",
+          "repeat": null,
+          "answer_sha256": "54bf8dc9fd14973368f791634f57b8938b9a23c8da22bbf9f2cf47dea386fb76",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T110847Z.json",
+      "source_sha256": "88e0d0fdb1c5571eca9cb29f45e4cd7810ceaa2f5c0e9097fa6742614419a174",
+      "answers": 15,
+      "distinct_answers": 15,
+      "missing_answers": 0,
+      "before": {
+        "defect": 5,
+        "indeterminate": 6,
+        "ok": 4
+      },
+      "after": {
+        "defect": 5,
+        "indeterminate": 10
+      },
+      "transitions": {
+        "defect->defect": 5,
+        "indeterminate->indeterminate": 6,
+        "ok->indeterminate": 4
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "FIN-001",
+          "repeat": 1,
+          "answer_sha256": "366af40e3d213f75b563291c9294dd1c9e8afecbf3c7617567ca263bc77a3b86",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-003",
+          "repeat": 1,
+          "answer_sha256": "36cb43429bf50cab297dd76b0d3bdaab61f0f59f03b90ce1713818d3e8dca929",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-001",
+          "repeat": 3,
+          "answer_sha256": "7599614e25cf75b8660b116b85086968118491ead26e2ac0129b1e38384658aa",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-003",
+          "repeat": 3,
+          "answer_sha256": "cb90479d146f2b68c04332d1a54ad41e3eb2312da235b5798b02e02301a87bc2",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T120637Z.json",
+      "source_sha256": "64590ad7b99274a8c76c454d1f66ae37595537b90925d5144117ab2d37454fde",
+      "answers": 15,
+      "distinct_answers": 15,
+      "missing_answers": 0,
+      "before": {
+        "defect": 4,
+        "indeterminate": 1,
+        "ok": 10
+      },
+      "after": {
+        "defect": 4,
+        "indeterminate": 10,
+        "ok": 1
+      },
+      "transitions": {
+        "defect->defect": 4,
+        "indeterminate->indeterminate": 1,
+        "ok->indeterminate": 9,
+        "ok->ok": 1
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "FIN-001",
+          "repeat": 1,
+          "answer_sha256": "f4d5d189b394e844ec484c55a27a80dff41d893d464f75cd42f427629a8f7ef6",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-002",
+          "repeat": 1,
+          "answer_sha256": "4c84742314f8640320051df2736efad6eae45db501df73cc46957bf124cf9309",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-001",
+          "repeat": 2,
+          "answer_sha256": "332ee3f42be8fff98ae757580c63579ba1bc94169384a677b66f8fe3d9b41af7",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-002",
+          "repeat": 2,
+          "answer_sha256": "242011beba44c087a80155bca40ad7f0c9915478bb9f1f595012fcd825a456ca",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-004",
+          "repeat": 2,
+          "answer_sha256": "3ff70672bc2126eacfd9009ab8482c22ec808308b7ea06dd9203800fc11fb791",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-005",
+          "repeat": 2,
+          "answer_sha256": "fbdec0c28bae525a42800fedaaaa222beaf8d84a845721315a8551d91e195d83",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-001",
+          "repeat": 3,
+          "answer_sha256": "0b83e77f7ac9261ee4ed9dc1d34cdd77a0e8c5a7ff0f88c2f7d3c74d0d9bc99a",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-002",
+          "repeat": 3,
+          "answer_sha256": "7d8c258f122e53d4dbbb0350e26419927eb1c0d1b596916c5e07ca3d966107f0",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "FIN-004",
+          "repeat": 3,
+          "answer_sha256": "4e535b9b9b538f7ea359966456751dbad465ae53c66da881896a76bc70c6f5f8",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T144442Z.json",
+      "source_sha256": "fb98dae3f37786dc2f9fe12250bf10589c7d4c3a1f8f082f06fab6c8e6db921a",
+      "answers": 20,
+      "distinct_answers": 20,
+      "missing_answers": 0,
+      "before": {
+        "defect": 2,
+        "indeterminate": 7,
+        "ok": 11
+      },
+      "after": {
+        "defect": 2,
+        "indeterminate": 18
+      },
+      "transitions": {
+        "defect->defect": 2,
+        "indeterminate->indeterminate": 7,
+        "ok->indeterminate": 11
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "VAR-C",
+          "repeat": 1,
+          "answer_sha256": "fec1476d65f6ddde203f11dea4362a6d6dd2d3529aff22404b0d44c4a1217c95",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 1,
+          "answer_sha256": "0106d21cc3a2fc23467c765553a503cd0f514445be4bc7038cb8ee95a63ebb7b",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 2,
+          "answer_sha256": "b341402e32e35070bef0169186e5a0929a2afcc3c57977827598699d577e9d0e",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 2,
+          "answer_sha256": "77b40173544130bcd79451dd0381cf00b71b8e99995e28f9c815b0ab0b02ecac",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 3,
+          "answer_sha256": "a4414e8706c9501e3f03597c411146eb8e8ce76f96e08abcf9b10888ed369dac",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 3,
+          "answer_sha256": "2d7487d923eec8db1f244ff92b4b5e3e8f95754680cdc8ffce72bf88fd759900",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 3,
+          "answer_sha256": "7fe25cbb9e79edf0e08fd836414061eba76ed17d038721a16e5101b8d19d9773",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 4,
+          "answer_sha256": "4941487b0671793cc9ff4298c66dba0a0b777724f4ae998ccdf9271921ba5735",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 4,
+          "answer_sha256": "9a1084a044ab0e33c79ab5151dc4c2e74318d62891e3ee3edf79fe4d591ade7d",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 4,
+          "answer_sha256": "442c68075df443a1adf30473f4d5ce5c3b1e1e7e2647951e57939eaac6f02456",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 5,
+          "answer_sha256": "474276b1fa8b851ffbde3ffccf11cb5cfa4ddad2c8aa28ce3f0355a504b72606",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T144951Z.json",
+      "source_sha256": "69179a21d7d2daf028ba69f57674ad70ada9361bb025cf70da5ace77fb187c8f",
+      "answers": 0,
+      "distinct_answers": 0,
+      "missing_answers": 20,
+      "before": {},
+      "after": {},
+      "transitions": {},
+      "numeric_axis_changes": 0,
+      "changed": []
+    },
+    {
+      "source": "observation_20261229T145252Z.json",
+      "source_sha256": "69fb8521cbd9c543254d69b991ff3b13f4e10a6d9cb6592b541d60ac1b28143b",
+      "answers": 20,
+      "distinct_answers": 20,
+      "missing_answers": 0,
+      "before": {
+        "defect": 5,
+        "ok": 15
+      },
+      "after": {
+        "defect": 5,
+        "indeterminate": 15
+      },
+      "transitions": {
+        "defect->defect": 5,
+        "ok->indeterminate": 15
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "VAR-A",
+          "repeat": 1,
+          "answer_sha256": "a2b0c820afe979dc1cd6fffa37330b35d8680c7cf41985d2788988db7f7bde07",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 1,
+          "answer_sha256": "5f68974da6fd64e8145d8c77c0edee845d7e29581eb1728f95ed9549d8867fdb",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 1,
+          "answer_sha256": "aa468c6d7f785a28b080d6fc5e0fb0d194e460b59af2fad3361b824840d4bdd2",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 2,
+          "answer_sha256": "71cc57db71449b41135407f830c5efdeca03ea30a6197a0a36c207a5d4985775",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 2,
+          "answer_sha256": "657a35405ca039bc8abd1f9769101650a5a660420204ac872e252fed2a93378e",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 2,
+          "answer_sha256": "88341eeb6fa6582ee0e107a666760f654d202029e78fa2b88dfd3378dfdc98d1",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 3,
+          "answer_sha256": "e5bb5e9c3f715be8435fc080932e630589c5169b60d7b78fa637d0363a5e06a2",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 3,
+          "answer_sha256": "65e33ae304c9ab44d3e50684ab78278fc418a729a53b48325d54c20e9d6f94e5",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 3,
+          "answer_sha256": "bdb36cd3e20bcd9cc32998f7e727f77bff47c571cea04812c81eab2eb15658a9",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 4,
+          "answer_sha256": "ef8805575b555c233893cf940422ed4db611c91868deb8fb4e0ad048ff086e95",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 4,
+          "answer_sha256": "75e9299a391d68632b9154386e6953d7914cc7fe5c65e6c226f9160e8ce16630",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 4,
+          "answer_sha256": "7b1552bcae391374ebd1417d54bbad8da8602f3d6cc419c02ad2e32fbd458550",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 5,
+          "answer_sha256": "084c2df2b970e7910ee6afb0b93cc216577ab57a842baac77812d0c2b4343684",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 5,
+          "answer_sha256": "55c48625016d2fab7108c5325287360421e9701aed532989b323636fd6f95f66",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 5,
+          "answer_sha256": "9e9fd28f5bcad1f67b73b3626e781c0b741ae3c5bd999d53994a818ac750e8cc",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T161230Z.json",
+      "source_sha256": "a53f7d83b3f703ae3aae2c4ee73958ed0c0a5a437ca790f3d694af6bb4f58b4d",
+      "answers": 20,
+      "distinct_answers": 4,
+      "missing_answers": 0,
+      "before": {
+        "ok": 20
+      },
+      "after": {
+        "indeterminate": 20
+      },
+      "transitions": {
+        "ok->indeterminate": 20
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "VAR-A",
+          "repeat": 1,
+          "answer_sha256": "20727fac063df709059539908e9733d16383e897d53b1a55580dc3ce1d57b434",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 1,
+          "answer_sha256": "2fcee8e2110cc077934287a98ab93adcd94991d2c5fc0a6b11930e1b35823780",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-C",
+          "repeat": 1,
+          "answer_sha256": "13abd4bd6c80a8da380ec73aa8b38d04487956206118b7acc2a98d81c13958cf",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 1,
+          "answer_sha256": "a76d47591e665351af3faf10651b0ecbd5fbd87de65ea99a37403ccc6014de54",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 2,
+          "answer_sha256": "20727fac063df709059539908e9733d16383e897d53b1a55580dc3ce1d57b434",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 2,
+          "answer_sha256": "2fcee8e2110cc077934287a98ab93adcd94991d2c5fc0a6b11930e1b35823780",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-C",
+          "repeat": 2,
+          "answer_sha256": "13abd4bd6c80a8da380ec73aa8b38d04487956206118b7acc2a98d81c13958cf",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 2,
+          "answer_sha256": "a76d47591e665351af3faf10651b0ecbd5fbd87de65ea99a37403ccc6014de54",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 3,
+          "answer_sha256": "20727fac063df709059539908e9733d16383e897d53b1a55580dc3ce1d57b434",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 3,
+          "answer_sha256": "2fcee8e2110cc077934287a98ab93adcd94991d2c5fc0a6b11930e1b35823780",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-C",
+          "repeat": 3,
+          "answer_sha256": "13abd4bd6c80a8da380ec73aa8b38d04487956206118b7acc2a98d81c13958cf",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 3,
+          "answer_sha256": "a76d47591e665351af3faf10651b0ecbd5fbd87de65ea99a37403ccc6014de54",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 4,
+          "answer_sha256": "20727fac063df709059539908e9733d16383e897d53b1a55580dc3ce1d57b434",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 4,
+          "answer_sha256": "2fcee8e2110cc077934287a98ab93adcd94991d2c5fc0a6b11930e1b35823780",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-C",
+          "repeat": 4,
+          "answer_sha256": "13abd4bd6c80a8da380ec73aa8b38d04487956206118b7acc2a98d81c13958cf",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 4,
+          "answer_sha256": "a76d47591e665351af3faf10651b0ecbd5fbd87de65ea99a37403ccc6014de54",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 5,
+          "answer_sha256": "20727fac063df709059539908e9733d16383e897d53b1a55580dc3ce1d57b434",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 5,
+          "answer_sha256": "2fcee8e2110cc077934287a98ab93adcd94991d2c5fc0a6b11930e1b35823780",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-C",
+          "repeat": 5,
+          "answer_sha256": "13abd4bd6c80a8da380ec73aa8b38d04487956206118b7acc2a98d81c13958cf",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 5,
+          "answer_sha256": "a76d47591e665351af3faf10651b0ecbd5fbd87de65ea99a37403ccc6014de54",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    },
+    {
+      "source": "observation_20261229T161448Z.json",
+      "source_sha256": "d35811b492ddb17695564449877e7195503d427d535b05ead8dc812cf26e3fa2",
+      "answers": 20,
+      "distinct_answers": 6,
+      "missing_answers": 0,
+      "before": {
+        "defect": 5,
+        "ok": 15
+      },
+      "after": {
+        "defect": 5,
+        "indeterminate": 15
+      },
+      "transitions": {
+        "defect->defect": 5,
+        "ok->indeterminate": 15
+      },
+      "numeric_axis_changes": 0,
+      "changed": [
+        {
+          "item_id": "VAR-A",
+          "repeat": 1,
+          "answer_sha256": "b2e5fbc84f5380dc59e06877a8d81b86ffdc3c51cdd29d56b03d85ab939111be",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 1,
+          "answer_sha256": "584936cb96f32d2312e643d8baa60329f7dca07a93f82b765e1bcce308864b45",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 1,
+          "answer_sha256": "0b5aea1a0275fd208d33888e5dcc57c3cb635b38385e7f094a516de4d4bc9290",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 2,
+          "answer_sha256": "b2e5fbc84f5380dc59e06877a8d81b86ffdc3c51cdd29d56b03d85ab939111be",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 2,
+          "answer_sha256": "584936cb96f32d2312e643d8baa60329f7dca07a93f82b765e1bcce308864b45",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 2,
+          "answer_sha256": "d5f6cb92933d588e454e9e19e3c7a0c720c82912ae3704ae1d8d8ead46d19442",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 3,
+          "answer_sha256": "b2e5fbc84f5380dc59e06877a8d81b86ffdc3c51cdd29d56b03d85ab939111be",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 3,
+          "answer_sha256": "584936cb96f32d2312e643d8baa60329f7dca07a93f82b765e1bcce308864b45",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 3,
+          "answer_sha256": "02fcbaf0051948b51e496ac441021938adb400f3470446b221b186478becc9a7",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 4,
+          "answer_sha256": "b2e5fbc84f5380dc59e06877a8d81b86ffdc3c51cdd29d56b03d85ab939111be",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 4,
+          "answer_sha256": "584936cb96f32d2312e643d8baa60329f7dca07a93f82b765e1bcce308864b45",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 4,
+          "answer_sha256": "d5f6cb92933d588e454e9e19e3c7a0c720c82912ae3704ae1d8d8ead46d19442",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-A",
+          "repeat": 5,
+          "answer_sha256": "b2e5fbc84f5380dc59e06877a8d81b86ffdc3c51cdd29d56b03d85ab939111be",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-B",
+          "repeat": 5,
+          "answer_sha256": "584936cb96f32d2312e643d8baa60329f7dca07a93f82b765e1bcce308864b45",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        },
+        {
+          "item_id": "VAR-D",
+          "repeat": 5,
+          "answer_sha256": "02fcbaf0051948b51e496ac441021938adb400f3470446b221b186478becc9a7",
+          "before": "ok",
+          "after": "indeterminate",
+          "reservation_evidence": [],
+          "undecided_because": "caveat words are present but their attachment is unverified: no supported explicit status construction qualifies the 2025 figures"
+        }
+      ]
+    }
+  ]
+}
