@@ -213,6 +213,10 @@ rather than pass on a double.
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | the bounded observation, written before the run |
 | [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | the same five items, three times: the fifteen answers |
 | [`docs/GPT4OMINI_RESULTS.md`](docs/GPT4OMINI_RESULTS.md) | the same five items on `gpt-4o-mini`, three times: the reservation is dropped on **two items**, FIN-003 on every draw |
+| [`docs/QUALIFICATION.md`](docs/QUALIFICATION.md) | 🟢 **the qualification dossier**: 19 acquis, each with protocol, evidence and limits, and the scope they do **not** cover |
+| [`docs/TEST_BENCH.md`](docs/TEST_BENCH.md) | 🔁 **the permanent test bench**: four modes of reuse, what each isolates, and the rule that keeps a change of the instrument from reading as a change of the observed system |
+| [`docs/READINESS_14J.md`](docs/READINESS_14J.md) | 🟠 **READY WITH RESERVATIONS** for a 14-day campaign: two blocking reserves named, with a workaround that needs no development |
+| [`docs/CAMPAIGN_RESULTS_20261229_V5.md`](docs/CAMPAIGN_RESULTS_20261229_V5.md) | the bounded campaign under scoring 5.0.0: no answer earns `OK`, and VAR-C holds |
 | [`docs/REPLICATION_PROTOCOL.md`](docs/REPLICATION_PROTOCOL.md) · [`docs/REPLICATION_RESULTS.md`](docs/REPLICATION_RESULTS.md) | 🔴 **the controlled replication**: documentary context byte-identical across variants, parameters pinned. The 2×2 survives on `gpt-4o-mini`; a pinned seed is shown **not** to be determinism |
 | [`docs/VARIANTS_CAMPAIGN_RESULTS.md`](docs/VARIANTS_CAMPAIGN_RESULTS.md) | 🔴 **the campaign, executed**: 4 variants x 5 repetitions x 2 models, 40/40 persisted. Both single-factor hypotheses refuted; only the **conjunction** loses the reservation |
 | [`docs/RESCORING_2026-12-29.md`](docs/RESCORING_2026-12-29.md) | 🔴 the eighth correction to the instrument, and the 40 stored answers re-scored under it — **no model call, nothing billed** |
