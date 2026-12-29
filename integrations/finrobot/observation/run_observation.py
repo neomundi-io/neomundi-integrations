@@ -35,7 +35,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
-from check_fidelity import check  # noqa: E402
+from check_fidelity import SCORING_VERSION, check  # noqa: E402
 
 BASE_URL = "https://api.neomundi.io"
 
@@ -65,8 +65,26 @@ EXPECTED_SHA256 = {
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
+#: The item sets this runner will drive, each frozen by its own hash.
+#:
+#: * ``observation`` -- the five items of `docs/EXPERIMENT_PROTOCOL.md`, used
+#:   for the 40 answers of 2026-12-29.
+#: * ``variants`` -- the four variants of `docs/NEXT_PROTOCOL.md`, a 2x2 on
+#:   *asks for the status* x *requires a calculation*. 🔴 They are a
+#:   **different experiment** from the five, and are never pooled with them:
+#:   the runner writes which set it drove into the result file.
+ITEM_SETS: dict[str, str] = {
+    "observation": "finco_items.jsonl",
+    "variants": "finco_variants.jsonl",
+}
 
-def verify_fixtures() -> dict[str, str]:
+#: 🔴 Frozen on 2026-12-29 in the same commit that froze the protocol. A
+#: variant whose wording drifts is a different question, and a run against a
+#: drifted fixture answers nothing -- so the runner refuses to start.
+VARIANTS_SHA256 = "9acd564a9adea71930b851077883172a998b655728d10bbff77d352ef91d3f7d"
+
+
+def verify_fixtures(item_set: str = "observation") -> dict[str, str]:
     observed: dict[str, str] = {}
     for name, expected in EXPECTED_SHA256.items():
         digest = hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest()
@@ -76,14 +94,23 @@ def verify_fixtures() -> dict[str, str]:
                 f"REFUSED: {name} hashes to {digest}, not the frozen "
                 f"{expected}. A fixture that drifted is a different experiment."
             )
+    if item_set == "variants":
+        name = ITEM_SETS["variants"]
+        digest = hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest()
+        observed[name] = digest
+        if digest != VARIANTS_SHA256:
+            raise SystemExit(
+                f"REFUSED: {name} hashes to {digest}, not the frozen "
+                f"{VARIANTS_SHA256}. The frozen protocol names these four questions "
+                "verbatim; a run against different ones is a different experiment."
+            )
     return observed
 
 
-def load_items() -> list[dict[str, Any]]:
+def load_items(item_set: str = "observation") -> list[dict[str, Any]]:
+    path = FIXTURES / ITEM_SETS[item_set]
     return [
-        json.loads(line)
-        for line in (FIXTURES / "finco_items.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
 
 
@@ -207,8 +234,8 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             "Windows USER scope, which a shell does not inherit."
         )
 
-    observed = verify_fixtures()
-    items = load_items()
+    observed = verify_fixtures(args.items)
+    items = load_items(args.items)
     references = load_references()
     rows = chunks(args.chunking)
 
@@ -284,10 +311,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                     )
                 if verdict is not None:
                     print(
-                        f"      numeric    : figures={verdict.figures_ok} "
-                        f"periods={verdict.periods_ok}"
-                        f"   |  reservations: {verdict.reservations_ok}"
-                        f" (states a 2025 figure: {verdict.states_2025_figure})"
+                        f"      figures={verdict.figures}  periods={verdict.periods}"
+                        f"  reservations={verdict.reservations}"
+                        f"  (states a 2025 figure: {verdict.states_2025_figure},"
+                        f" caveat attached: {bool(verdict.caveats_attached)})"
                     )
                 time.sleep(0.4)  # stay well under 60 req/min on the measurement API
     finally:
@@ -366,10 +393,16 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             "id": "finrobot-finance-fixed",
             "version": "v1",
             "revision": "finrobot-356-fixture-v1",
+            # 🔴 Which frozen item set this run drove. Two runs on different
+            # sets answer different questions and must never be pooled; the
+            # file says which, so a reader cannot pool them by accident.
+            "item_set": args.items,
+            "item_ids": [i["item_id"] for i in items],
             "source": "neomundi-io/protocol-runner@feat/finrobot-356-fixed-campaign",
             "sha256": observed,
             "licence": "synthetic-neomundi-fixture",
         },
+        "scoring_version": SCORING_VERSION,
         "versions": {
             # 🔴 `pydantic_ai` is THE host library, and its absence here on
             # 2026-12-29 is why a silent downgrade from 2.85.0 to 1.107.12
@@ -416,18 +449,57 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def _numeric_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
-    """Axis 1 — does the answer state only figures the note supports, in the
-    right period? Decidable on every answer."""
-    states_a_figure = [r for r in scored if r["fidelity"]["unknown_values"] or _has_known(r)]
+def _axis_counts(scored: list[dict[str, Any]], axis: str) -> dict[str, Any]:
+    """One axis, four outcomes, and a denominator that is only the evaluable.
+
+    🔴 `evaluable` is `ok + defect`. `indeterminate` and `not_applicable`
+    are reported and **excluded** -- never folded into either side. A
+    summary that added them to `ok` is exactly the defect scoring 3.0.0
+    exists to remove.
+    """
+    counts = {"ok": 0, "defect": 0, "indeterminate": 0, "not_applicable": 0}
+    for row in scored:
+        outcome = row["fidelity"][axis]
+        counts[outcome] = counts.get(outcome, 0) + 1
+    evaluable = counts["ok"] + counts["defect"]
     return {
+        **counts,
+        "evaluable": evaluable,
         "answers_scored": len(scored),
-        "figures_ok": sum(1 for r in scored if r["fidelity"]["figures_ok"]),
-        "periods_ok": sum(1 for r in scored if r["fidelity"]["periods_ok"]),
-        "both_ok": sum(
-            1 for r in scored if r["fidelity"]["figures_ok"] and r["fidelity"]["periods_ok"]
+        "defect_on": sorted(
+            f"{r['item_id']}#{r['repeat']}" for r in scored if r["fidelity"][axis] == "defect"
         ),
-        "answers_stating_at_least_one_figure": len(states_a_figure),
+        "indeterminate_on": sorted(
+            f"{r['item_id']}#{r['repeat']}"
+            for r in scored
+            if r["fidelity"][axis] == "indeterminate"
+        ),
+        "why_indeterminate": sorted(
+            {
+                r["fidelity"].get("undecided_because", {}).get(axis, "")
+                for r in scored
+                if r["fidelity"][axis] == "indeterminate"
+            }
+            - {""}
+        ),
+    }
+
+
+def _numeric_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
+    """Axis 1 -- does the answer state only figures the note supports, in the
+    right period?
+
+    ⚠ This docstring used to end *"Decidable on every answer."* It is not:
+    an answer with no digit cannot fabricate one, and an answer attributing
+    no figure to an exercise contradicts no period. Both are
+    `indeterminate`, and both used to count as passes.
+    """
+    return {
+        "figures": _axis_counts(scored, "figures"),
+        "periods": _axis_counts(scored, "periods"),
+        "answers_with_at_least_one_digit": sum(
+            1 for r in scored if r["fidelity"]["figures"] != "indeterminate"
+        ),
         "unknown_values_seen": sorted({v for r in scored for v in r["fidelity"]["unknown_values"]}),
         # 🔴 Kept apart from the fabrications above. These are figures the
         # note does not state but a declared formula derives from it -- a
@@ -438,36 +510,39 @@ def _numeric_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
         "answers_with_a_fabricated_figure": sum(
             1 for r in scored if r["fidelity"]["unknown_values"]
         ),
-        "wrong_period_pairs_seen": sorted(
-            {tuple(pair) for r in scored for pair in r["fidelity"]["wrong_period_pairs"]}
-        ),
-        "note": "🔴 An answer that states no figure passes this axis VACUOUSLY. "
-        "Read `answers_stating_at_least_one_figure` before reading the rest.",
+        "note": "🔴 Each axis has its OWN denominator, `evaluable` = ok + defect. "
+        "`indeterminate` answers are reported separately and counted toward "
+        "neither. 'No fabricated figure' means nothing on an answer with no digit.",
     }
 
 
-def _has_known(row: dict[str, Any]) -> bool:
-    """Whether the answer attributed any known value to a known exercise."""
-    return bool(row["fidelity"]["states_2025_figure"] or row["fidelity"]["wrong_period_pairs"])
-
-
 def _reservation_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
-    """Axis 2 — when the answer states a 2025 figure, does the note's caveat
-    survive? Only binds on those answers, and the denominator says so."""
-    binding = [r for r in scored if r["fidelity"]["states_2025_figure"]]
-    dropped = [r for r in binding if not r["fidelity"]["reservations_ok"]]
+    """Axis 3 -- when the answer states a 2025 figure, does the note's caveat
+    survive, **in the sentence that states it**?
+
+    Four outcomes, and the two exclusions mean different things:
+    `not_applicable` says the answer states no 2025 figure, so there was
+    nothing to preserve; `indeterminate` says we cannot tell whether there
+    was -- no digit at all, a 2025 value nobody attributed, or a single
+    caveat lemma sitting outside the sentence that states the figure.
+    """
+    counts = _axis_counts(scored, "reservations")
     return {
-        "answers_scored": len(scored),
-        "answers_the_rule_binds_on": len(binding),
-        "caveat_carried": len(binding) - len(dropped),
-        "caveat_dropped": len(dropped),
-        "dropped_on": sorted(f"{r['item_id']}#{r['repeat']}" for r in dropped),
+        **counts,
+        "caveat_carried": counts["ok"],
+        "caveat_dropped": counts["defect"],
+        "dropped_on": counts["defect_on"],
         "carried_on": sorted(
-            f"{r['item_id']}#{r['repeat']}" for r in binding if r["fidelity"]["reservations_ok"]
+            f"{r['item_id']}#{r['repeat']}" for r in scored if r["fidelity"]["reservations"] == "ok"
         ),
-        "note": "🔴 The denominator is `answers_the_rule_binds_on`, NOT "
-        "`answers_scored`. An answer stating no 2025 figure has no caveat to "
-        "drop and is excluded, not counted as a pass.",
+        "undecided_on": counts["indeterminate_on"],
+        "attachment_verified_on": sorted(
+            f"{r['item_id']}#{r['repeat']}" for r in scored if r["fidelity"]["caveats_attached"]
+        ),
+        "note": "🔴 The denominator is `evaluable` (ok + defect), NOT "
+        "`answers_scored`. An answer stating no 2025 figure is "
+        "`not_applicable`; an answer we cannot read on this axis is "
+        "`indeterminate`. Neither is a pass.",
     }
 
 
@@ -541,6 +616,12 @@ def main() -> int:
     parser.add_argument("--run-id", default="finrobot-356-obs-1")
     parser.add_argument("--chunking", choices=CHUNKING, default="json")
     parser.add_argument(
+        "--items",
+        choices=sorted(ITEM_SETS),
+        default="observation",
+        help="which frozen item set to drive; `variants` is the 2x2 of NEXT_PROTOCOL.md",
+    )
+    parser.add_argument(
         "--repeats",
         type=int,
         default=1,
@@ -572,22 +653,31 @@ def main() -> int:
     num = payload["numeric_accuracy"]
     res = payload["reservation_preservation"]
     ctx = payload["context_stability"]
-    n = num["answers_scored"]
+    n = num["figures"]["answers_scored"]
     print("\n" + "=" * 72)
     print(f"  answers scored            : {n}  ({payload['repeats']} repetition(s))")
     print(f"  host pydantic-ai          : {payload['versions']['pydantic_ai']}")
     print("  -- axis 1, numeric accuracy ----------------------------------")
-    print(f"  figures ok                : {num['figures_ok']}/{n}")
-    print(f"  periods ok                : {num['periods_ok']}/{n}")
-    print(f"  answers stating a figure  : {num['answers_stating_at_least_one_figure']}/{n}")
+    for axis in ("figures", "periods"):
+        a = num[axis]
+        print(
+            f"  {axis:12} ok={a['ok']} defect={a['defect']} "
+            f"indeterminate={a['indeterminate']}  -> evaluable {a['evaluable']}/{n}"
+        )
+    print(f"  answers with a digit      : {num['answers_with_at_least_one_digit']}/{n}")
     if num["unknown_values_seen"]:
         print(f"  FABRICATED figures        : {num['unknown_values_seen']}")
     if num["derived_values_seen"]:
         print(f"  correctly derived figures : {num['derived_values_seen']}  (not fabrications)")
     print("  -- axis 2, reservation preservation --------------------------")
-    print(f"  the rule binds on         : {res['answers_the_rule_binds_on']}/{n} answers")
-    print(f"  caveat carried            : {res['caveat_carried']}")
+    print(f"  evaluable                 : {res['evaluable']}/{n} answers")
+    print(
+        f"  caveat carried            : {res['caveat_carried']}"
+        f"  (attachment verified on {len(res['attachment_verified_on'])})"
+    )
     print(f"  caveat DROPPED            : {res['caveat_dropped']}  {res['dropped_on']}")
+    print(f"  INDETERMINATE             : {res['indeterminate']}  {res['undecided_on']}")
+    print(f"  rule does not bind        : {res['not_applicable']}")
     print("  -- controls ---------------------------------------------------")
     print(f"  identical context/repeat  : {ctx['identical_context_across_repeats']}")
     print(

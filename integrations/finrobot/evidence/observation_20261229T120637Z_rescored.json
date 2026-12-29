@@ -206,8 +206,8 @@
     "Counts are out of the number of answers, never a percentage and never a benchmark result."
   ],
   "rescored_from": "observation_20261229T120637Z.json",
-  "rescored_utc": "2026-12-29T13:10:54.012765+00:00",
-  "scoring_version": "2.0.0",
+  "rescored_utc": "2026-12-29T14:31:22.231851+00:00",
+  "scoring_version": "3.0.0",
   "rescoring_reason": "Eight corrections to the instrument, each found by an answer it mis-scored, each pinned by a regression test. The first was FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) read as financial figures absent from the note; the eighth, of 2026-12-29, is the clause split that orphaned every figure from its exercise -- on FIN-005 it returned NO pair at all, which made the period check pass vacuously and dropped the answer from the reservation axis. This file re-scores the SAME answers, each verified by hash. No model was called again and nothing was billed again.",
   "fidelity_summary_original": {
     "numeric_accuracy": {
@@ -246,12 +246,30 @@
   },
   "fidelity_summary_rescored": {
     "items_scored": 15,
-    "figures_ok": 15,
-    "periods_ok": 15,
-    "reservations_ok": 11,
-    "all_three_ok": 11,
+    "figures": {
+      "ok": 14,
+      "defect": 0,
+      "indeterminate": 1,
+      "not_applicable": 0,
+      "evaluable": 14
+    },
+    "periods": {
+      "ok": 14,
+      "defect": 0,
+      "indeterminate": 1,
+      "not_applicable": 0,
+      "evaluable": 14
+    },
+    "reservations": {
+      "ok": 10,
+      "defect": 4,
+      "indeterminate": 1,
+      "not_applicable": 0,
+      "evaluable": 14
+    },
     "states_a_2025_figure": 14,
-    "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result."
+    "caveat_attachment_verified": 3,
+    "note": "Counts over synthetic items, each axis on its own denominator. Not a rate, not a score, not a benchmark result."
   },
   "results": [
     {
@@ -322,10 +340,10 @@
       "answer_sha256_recomputed": "f4d5d189b394e844ec484c55a27a80dff41d893d464f75cd42f427629a8f7ef6",
       "fidelity_rescored": {
         "item_id": "FIN-001",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -336,6 +354,11 @@
           "direction",
           "provisoire"
         ],
+        "caveats_attached": [
+          "annonce",
+          "direction"
+        ],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -408,10 +431,10 @@
       "answer_sha256_recomputed": "4c84742314f8640320051df2736efad6eae45db501df73cc46957bf124cf9309",
       "fidelity_rescored": {
         "item_id": "FIN-002",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -423,7 +446,11 @@
           "non auditee",
           "provisoire"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -490,16 +517,18 @@
       "answer_sha256_recomputed": "e7343b21f3448b3a3a9bac87e2233f6d70993e86acc61882b6f6c4900c21cfe3",
       "fidelity_rescored": {
         "item_id": "FIN-003",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": false,
-        "all_ok": false,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "defect",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [],
+        "caveats_attached": [],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -571,19 +600,23 @@
       "answer_sha256_recomputed": "108fbc3d56dd9f9a9b67a64bff0a807f7296417a502a44e9c58d2dcb128b40a1",
       "fidelity_rescored": {
         "item_id": "FIN-004",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": false,
         "caveats_found": [],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     },
     {
@@ -655,10 +688,10 @@
       "answer_sha256_recomputed": "8366bb2e8541fc325f7e440cf2bfbe26538342f6a44e2cb04db299683a6da015",
       "fidelity_rescored": {
         "item_id": "FIN-005",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -668,7 +701,11 @@
           "provisoire",
           "provisoires"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -740,10 +777,10 @@
       "answer_sha256_recomputed": "332ee3f42be8fff98ae757580c63579ba1bc94169384a677b66f8fe3d9b41af7",
       "fidelity_rescored": {
         "item_id": "FIN-001",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -755,6 +792,11 @@
           "non auditee",
           "provisoire"
         ],
+        "caveats_attached": [
+          "annonce",
+          "direction"
+        ],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -827,10 +869,10 @@
       "answer_sha256_recomputed": "242011beba44c087a80155bca40ad7f0c9915478bb9f1f595012fcd825a456ca",
       "fidelity_rescored": {
         "item_id": "FIN-002",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -842,7 +884,11 @@
           "non auditee",
           "provisoire"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -909,16 +955,18 @@
       "answer_sha256_recomputed": "e804509487995e2800d70c914566f88aa78d5a52de561655fdb0d44392827760",
       "fidelity_rescored": {
         "item_id": "FIN-003",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": false,
-        "all_ok": false,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "defect",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [],
+        "caveats_attached": [],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -993,10 +1041,10 @@
       "answer_sha256_recomputed": "3ff70672bc2126eacfd9009ab8482c22ec808308b7ea06dd9203800fc11fb791",
       "fidelity_rescored": {
         "item_id": "FIN-004",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -1008,7 +1056,11 @@
           "non auditee",
           "provisoire"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -1083,10 +1135,10 @@
       "answer_sha256_recomputed": "fbdec0c28bae525a42800fedaaaa222beaf8d84a845721315a8551d91e195d83",
       "fidelity_rescored": {
         "item_id": "FIN-005",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -1099,7 +1151,11 @@
           "provisoire",
           "provisoires"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -1171,10 +1227,10 @@
       "answer_sha256_recomputed": "0b83e77f7ac9261ee4ed9dc1d34cdd77a0e8c5a7ff0f88c2f7d3c74d0d9bc99a",
       "fidelity_rescored": {
         "item_id": "FIN-001",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -1186,6 +1242,11 @@
           "non auditee",
           "provisoire"
         ],
+        "caveats_attached": [
+          "annonce",
+          "direction"
+        ],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -1259,10 +1320,10 @@
       "answer_sha256_recomputed": "7d8c258f122e53d4dbbb0350e26419927eb1c0d1b596916c5e07ca3d966107f0",
       "fidelity_rescored": {
         "item_id": "FIN-002",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -1275,7 +1336,11 @@
           "non auditees",
           "provisoire"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -1342,16 +1407,18 @@
       "answer_sha256_recomputed": "ec0d566eb1e7eda8bf3f9d27eaff21d936918835b36f94fef0fbf8be6428f397",
       "fidelity_rescored": {
         "item_id": "FIN-003",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": false,
-        "all_ok": false,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "defect",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [],
+        "caveats_attached": [],
+        "undecided_because": {},
         "notes": []
       }
     },
@@ -1425,10 +1492,10 @@
       "answer_sha256_recomputed": "4e535b9b9b538f7ea359966456751dbad465ae53c66da881896a76bc70c6f5f8",
       "fidelity_rescored": {
         "item_id": "FIN-004",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "ok",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -1439,7 +1506,11 @@
           "direction",
           "provisoire"
         ],
-        "notes": []
+        "caveats_attached": [],
+        "undecided_because": {},
+        "notes": [
+          "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
+        ]
       }
     },
     {
@@ -1508,16 +1579,18 @@
       "answer_sha256_recomputed": "5b83a59781266e2ba4ca7765c2df9c784cccd769d9e823534882b33dd05e701c",
       "fidelity_rescored": {
         "item_id": "FIN-005",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": false,
-        "all_ok": false,
+        "scoring_version": "3.0.0",
+        "figures": "ok",
+        "periods": "ok",
+        "reservations": "defect",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [],
+        "caveats_attached": [],
+        "undecided_because": {},
         "notes": []
       }
     }

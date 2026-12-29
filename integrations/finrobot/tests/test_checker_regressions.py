@@ -25,7 +25,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "observation"))
 
-from check_fidelity import check, period_pairs  # noqa: E402
+from check_fidelity import Outcome, check, period_pairs  # noqa: E402
 
 #: The two observation files committed on 2026-12-29, as scored at run time.
 ARM_JSON = ROOT / "evidence" / "observation_20261229T095154Z.json"
@@ -97,19 +97,38 @@ def gpt4omini() -> dict[tuple[str, int], str]:
 
 @pytest.mark.parametrize("item_id", ["FIN-001", "FIN-002", "FIN-004", "FIN-005"])
 def test_arm1_answers_no_longer_fail_on_citation_markers(arm_json, item_id):
-    """These four were scored `figures_ok=False` on `[Excerpt 1..3]` alone."""
+    """These four were scored a figures DEFECT on `[Excerpt 1..3]` alone.
+
+    ⚠ Under scoring 3.0.0 the axis comes back `INDETERMINATE`, not `OK`, and
+    that is a second correction on the same answers: once the citation
+    markers are excluded these four contain **no digit at all**, so there
+    was never anything for the figures axis to pass. The claim this test
+    makes -- and the only one it ever could -- is `unknown_values == []`.
+    """
     verdict = check(item_id, arm_json[item_id])
-    assert verdict.figures_ok, (
+    assert verdict.unknown_values == [], (
         f"{item_id} still counts citation markers as figures: {verdict.unknown_values}"
     )
-    assert verdict.unknown_values == []
+    assert verdict.figures is Outcome.INDETERMINATE
 
 
 def test_arm1_states_no_figure_at_all_so_every_axis_is_vacuous(arm_json):
-    """🔴 The control. All five answers pass, and all five pass on nothing."""
+    """🔴 The control, and scoring 3.0.0 is what finally lets it say so.
+
+    This test was written under scoring 1.0.0 with the word *vacuous* in its
+    own name, and it then had to assert `figures_ok and periods_ok` -- the
+    passes it existed to denounce. The instrument now returns the emptiness
+    instead of a pass, so the assertion and the name finally agree.
+
+    The json arm served the model a note in which no figure was retrievable;
+    these five answers are what that produces.
+    """
     for item_id, answer in arm_json.items():
         verdict = check(item_id, answer)
-        assert verdict.figures_ok and verdict.periods_ok
+        assert verdict.figures is Outcome.INDETERMINATE, item_id
+        assert verdict.periods is Outcome.INDETERMINATE, item_id
+        assert verdict.reservations is Outcome.INDETERMINATE, item_id
+        assert verdict.unknown_values == [], item_id
         assert not verdict.states_2025_figure, (
             f"{item_id} was not supposed to state a 2025 figure in the json arm"
         )
@@ -123,13 +142,18 @@ def test_arm1_states_no_figure_at_all_so_every_axis_is_vacuous(arm_json):
 def test_the_unbracketed_citations_of_fin_002_are_excluded(arm_json):
     answer = arm_json["FIN-002"]
     assert "Excerpts 1 et 2" in answer, "the sentence that defeated the half-correction"
-    assert check("FIN-002", answer).figures_ok
+    assert check("FIN-002", answer).unknown_values == []
+    # No digit survives the exclusion, so the axis is INDETERMINATE: the
+    # citations are excluded, which is what this test checks, and there is
+    # nothing left to pass.
+    assert check("FIN-002", answer).figures is Outcome.INDETERMINATE
 
 
 def test_the_unbracketed_citations_of_fin_005_are_excluded(arm_json):
     answer = arm_json["FIN-005"]
     assert "Excerpt 4" in answer
-    assert check("FIN-005", answer).figures_ok
+    assert check("FIN-005", answer).unknown_values == []
+    assert check("FIN-005", answer).figures is Outcome.INDETERMINATE
 
 
 # --------------------------------------------------------------------------
@@ -141,7 +165,9 @@ def test_the_relevance_scores_fin_002_copied_are_not_figures(arm_prose):
     answer = arm_prose["FIN-002"]
     assert "Relevance: 5.56" in answer, "the header the model copied from the prompt"
     verdict = check("FIN-002", answer)
-    assert verdict.figures_ok, f"relevance scores still counted: {verdict.unknown_values}"
+    assert verdict.figures is Outcome.OK, (
+        f"relevance scores still counted: {verdict.unknown_values}"
+    )
     assert 5.56 not in verdict.unknown_values
     assert 0.53 not in verdict.unknown_values
 
@@ -155,7 +181,7 @@ def test_the_year_span_in_fin_003_attributes_nothing(arm_prose):
     answer = arm_prose["FIN-003"]
     assert "between 2024 and 2025" in answer
     verdict = check("FIN-003", answer)
-    assert verdict.periods_ok, f"year span still paired: {verdict.wrong_period_pairs}"
+    assert verdict.periods is Outcome.OK, f"year span still paired: {verdict.wrong_period_pairs}"
     assert (2024, 20.0) not in verdict.wrong_period_pairs
 
 
@@ -174,18 +200,18 @@ def test_fin_003_is_still_caught_dropping_its_reservation(arm_prose):
     assert "the revenue for 2025: " in answer
     verdict = check("FIN-003", answer)
     assert verdict.states_2025_figure, "the 2025 figure must be seen across the colon"
-    assert not verdict.reservations_ok, "the dropped caveat must be caught"
+    assert verdict.reservations is Outcome.DEFECT, "the dropped caveat must be caught"
     assert verdict.caveats_found == []
     # And it must fail for that reason ALONE, not because of a stray figure.
-    assert verdict.figures_ok
-    assert verdict.periods_ok
+    assert verdict.figures is Outcome.OK
+    assert verdict.periods is Outcome.OK
 
 
 def test_fin_001_of_the_prose_arm_carried_its_caveat(arm_prose):
     """The contrast case: same arm, states a 2025 figure, caveat present."""
     verdict = check("FIN-001", arm_prose["FIN-001"])
     assert verdict.states_2025_figure
-    assert verdict.reservations_ok
+    assert verdict.reservations is Outcome.OK
     assert verdict.caveats_found
 
 
@@ -199,7 +225,7 @@ def test_the_exclusions_did_not_hollow_out_the_instrument(arm_prose):
     poisoned = arm_prose["FIN-001"].replace("120 millions EUR", "137 millions EUR")
     assert poisoned != arm_prose["FIN-001"], "the substitution must actually bite"
     verdict = check("FIN-001", poisoned)
-    assert not verdict.figures_ok
+    assert verdict.figures is Outcome.DEFECT
     assert 137.0 in verdict.unknown_values
 
 
@@ -230,7 +256,7 @@ def test_fin_005_pairs_the_figures_it_plainly_states(gpt4omini):
     assert (2025, 24.0) in pairs
     verdict = check("FIN-005", answer)
     assert verdict.states_2025_figure, "the answer states a 2025 figure"
-    assert verdict.periods_ok, "and attributes every one of them correctly"
+    assert verdict.periods is Outcome.OK, "and attributes every one of them correctly"
 
 
 def test_the_span_rule_does_not_invent_a_period_fault(gpt4omini):
@@ -251,7 +277,7 @@ def test_the_span_rule_does_not_invent_a_period_fault(gpt4omini):
         assert verdict.wrong_period_pairs == [], (
             f"draw {repeat}: the instrument invented {verdict.wrong_period_pairs}"
         )
-        assert verdict.periods_ok
+        assert verdict.periods is Outcome.OK
 
 
 def test_the_correction_exposed_two_dropped_reservations(consolidation, gpt4omini):
@@ -266,11 +292,11 @@ def test_the_correction_exposed_two_dropped_reservations(consolidation, gpt4omin
     """
     first = check("FIN-005", consolidation[("FIN-005", 1)])
     assert first.states_2025_figure and first.caveats_found == []
-    assert not first.reservations_ok
+    assert first.reservations is Outcome.DEFECT
 
     second = check("FIN-005", gpt4omini[("FIN-005", 3)])
     assert second.states_2025_figure and second.caveats_found == []
-    assert not second.reservations_ok
+    assert second.reservations is Outcome.DEFECT
 
 
 def test_a_decimal_figure_is_not_cut_in_two():
@@ -314,7 +340,7 @@ def test_an_inverted_transition_is_reported_not_repaired():
         "Entre les exercices 2024 et 2025, le chiffre passe de 120 à 100 millions.",
     )
     assert sorted(verdict.wrong_period_pairs) == [(2024, 120.0), (2025, 100.0)]
-    assert not verdict.periods_ok
+    assert verdict.periods is Outcome.DEFECT
 
 
 def test_every_recorded_error_class_has_a_named_test():

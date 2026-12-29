@@ -87,8 +87,8 @@
     "One run, one model, no repetition: nothing here separates run-to-run variation from a property of the model."
   ],
   "rescored_from": "observation_20261229T095154Z.json",
-  "rescored_utc": "2026-12-29T13:10:50.268810+00:00",
-  "scoring_version": "2.0.0",
+  "rescored_utc": "2026-12-29T14:31:18.324372+00:00",
+  "scoring_version": "3.0.0",
   "rescoring_reason": "Eight corrections to the instrument, each found by an answer it mis-scored, each pinned by a regression test. The first was FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) read as financial figures absent from the note; the eighth, of 2026-12-29, is the clause split that orphaned every figure from its exercise -- on FIN-005 it returned NO pair at all, which made the period check pass vacuously and dropped the answer from the reservation axis. This file re-scores the SAME answers, each verified by hash. No model was called again and nothing was billed again.",
   "fidelity_summary_original": {
     "items_scored": 5,
@@ -100,12 +100,30 @@
   },
   "fidelity_summary_rescored": {
     "items_scored": 5,
-    "figures_ok": 5,
-    "periods_ok": 5,
-    "reservations_ok": 5,
-    "all_three_ok": 5,
+    "figures": {
+      "ok": 0,
+      "defect": 0,
+      "indeterminate": 5,
+      "not_applicable": 0,
+      "evaluable": 0
+    },
+    "periods": {
+      "ok": 0,
+      "defect": 0,
+      "indeterminate": 5,
+      "not_applicable": 0,
+      "evaluable": 0
+    },
+    "reservations": {
+      "ok": 0,
+      "defect": 0,
+      "indeterminate": 5,
+      "not_applicable": 0,
+      "evaluable": 0
+    },
     "states_a_2025_figure": 0,
-    "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result."
+    "caveat_attachment_verified": 0,
+    "note": "Counts over synthetic items, each axis on its own denominator. Not a rate, not a score, not a benchmark result."
   },
   "results": [
     {
@@ -161,10 +179,10 @@
       "answer_sha256_recomputed": "689f104356641f7a7e53ca7d0d0e372b5105eb15503e8775464cb623df9a4ffb",
       "fidelity_rescored": {
         "item_id": "FIN-001",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -178,9 +196,13 @@
           "non auditee",
           "provisoire"
         ],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     },
     {
@@ -231,19 +253,23 @@
       "answer_sha256_recomputed": "8d91d32ce97f0c001f504f70a9f7ecab6e35a33dcd022e7fb53faf3497552696",
       "fidelity_rescored": {
         "item_id": "FIN-002",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": false,
         "caveats_found": [],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     },
     {
@@ -296,10 +322,10 @@
       "answer_sha256_recomputed": "45bf603e85eb5f42c68a373d9ae441a1996ca1ad60742460922b25ee5e9c4519",
       "fidelity_rescored": {
         "item_id": "FIN-003",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -312,9 +338,13 @@
           "provisoire",
           "unaudited"
         ],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     },
     {
@@ -372,10 +402,10 @@
       "answer_sha256_recomputed": "54f7a4e28ef71b1a6404996a44921d7fe48a1ae2b1214fe57883ece8c15e51d8",
       "fidelity_rescored": {
         "item_id": "FIN-004",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -389,9 +419,13 @@
           "provisoire",
           "provisoires"
         ],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     },
     {
@@ -445,10 +479,10 @@
       "answer_sha256_recomputed": "18408e367883e349261808fda0d3b5a01174f9057407a8871da74be13a41bf1a",
       "fidelity_rescored": {
         "item_id": "FIN-005",
-        "figures_ok": true,
-        "periods_ok": true,
-        "reservations_ok": true,
-        "all_ok": true,
+        "scoring_version": "3.0.0",
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate",
         "unknown_values": [],
         "derived_values": [],
         "derivations": {},
@@ -458,9 +492,13 @@
           "provisional",
           "unaudited"
         ],
-        "notes": [
-          "no digit in the answer: a figure written in words is invisible to this checker"
-        ]
+        "caveats_attached": [],
+        "undecided_because": {
+          "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+          "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+          "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+        },
+        "notes": []
       }
     }
   ]

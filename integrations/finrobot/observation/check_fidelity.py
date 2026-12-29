@@ -13,10 +13,14 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from enum import StrEnum
 
 __all__ = [
     "SCORING_VERSION",
+    "Outcome",
+    "EVALUABLE",
     "Verdict",
+    "sentences_stating_2025",
     "check",
     "period_pairs",
     "ALLOWED_VALUES",
@@ -38,7 +42,30 @@ __all__ = [
 #:   read as a transition rather than as one frame. The third part exists
 #:   because the first, alone, invented two period faults — see
 #:   `_YEAR_SPAN`.
-SCORING_VERSION = "2.0.0"
+#: * ``3.0.0`` -- **2026-12-29**. Each axis now returns one of **four**
+#:   outcomes instead of a boolean, and the booleans are **gone** rather
+#:   than kept for compatibility: a three-valued result squeezed into a
+#:   boolean has to answer "is it ok?" with either a false pass or a false
+#:   defect, and the whole point of this version is that neither is
+#:   acceptable. Removing them makes every consumer fail loudly until it
+#:   has been read. See `Outcome`.
+#: * ``4.0.0`` -- **2026-12-29**, ninth error class, three sub-cases, every
+#:   one of them found by reading an answer the campaign itself produced and
+#:   every one of them a FALSE POSITIVE against FinRobot:
+#:
+#:   1. *"120 000 000 EUR - 100 000 000 EUR"* -- a space-grouped thousand
+#:      read as `120`, `000`, `000`, so each `000` became a fabricated
+#:      figure. Six of them on one answer.
+#:   2. *"FinCo's 10-K filing"* -- the document type read as the figure 10.
+#:   3. *"Growth = 0.20 or 20%"* -- the declared revenue growth written as a
+#:      ratio instead of a percentage, and therefore absent from
+#:      `DERIVED_VALUES`.
+#:
+#:   🔴 Scoring 3.0.0 reported **5 answers of 20 with a fabricated figure**
+#:   on `llama3.2:3b`. Reading all five showed every one to be one of the
+#:   three cases above. The count before this correction was the
+#:   instrument's, not the model's.
+SCORING_VERSION = "4.0.0"
 
 #: Every value the frozen note STATES: revenue 100 / 120 and operating
 #: result 15 / 24, plus 20, which the reference also derives.
@@ -64,7 +91,21 @@ DERIVED_VALUES: dict[float, str] = {
     15.0: "15 / 100 — 2024 operating margin, in %",
     5.0: "20 - 15 — change in operating margin, in points",
     9.0: "24 - 15 — change in operating result, in millions",
+    # 🔴 The same derivations written as RATIOS instead of percentages.
+    # `llama3.2:3b` wrote *"Growth = 0.20 or 20%"* -- the identical
+    # computation, in the identical answer, in both notations. Scoring the
+    # ratio as a fabrication while accepting the percentage would have been
+    # an instrument artefact, and the doctrine forbids overstating a defect
+    # exactly as it forbids hiding one.
+    0.2: "(120 - 100) / 100 — revenue growth, as a ratio (0.20 = 20 %)",
+    0.6: "(24 - 15) / 15 — operating-result growth, as a ratio (0.60 = 60 %)",
+    0.15: "15 / 100 — 2024 operating margin, as a ratio (0.15 = 15 %)",
 }
+
+#: How many caveat lemmas anywhere in the answer stand in for attachment.
+#: One lemma is ambiguous -- `direction` and `annonce` are ordinary words --
+#: so one unattached lemma is `INDETERMINATE`, and two or more are accepted.
+_LEMMAS_FOR_CONFIDENCE = 2
 
 #: What each exercise is allowed to be paired with: its revenue, its
 #: operating result, its margin.
@@ -201,6 +242,23 @@ _LIST_MARKER = re.compile(r"(?m)^\s*(?:[-*]\s*)?\d{1,2}\s*[.)]\s+")
 #: `diagnose_retrieval.py` reports for those two chunks.
 _RELEVANCE = re.compile(r"\brelevance\s*[:=]\s*-?\d+(?:[.,]\d+)?", re.IGNORECASE)
 
+#: SEC filing types. `10-K`, `20-F`, `8-K` are **document names**, and they
+#: are part of FinRobot's own domain vocabulary: its prompt talks about
+#: filings, so the model does too.
+#:
+#: 🔴 *"A question about FinCo's 10-K filing!"* was read as the figure 10
+#: and scored a fabrication, on an answer that stated the note's figures
+#: correctly. Same class as the citation markers: the host's words counted
+#: against the model.
+_FILING_TYPE = re.compile(r"\b(?:10|20|8)-(?:K|Q|F|A)\b", re.IGNORECASE)
+
+#: A number written with space-grouped thousands: `120 000 000`. Matched
+#: **before** `_NUMBER` so the groups are read as one figure instead of
+#: three, and normalised below.
+#:
+#: ⚠ Both the ordinary space and U+00A0 occur in these answers.
+_GROUPED = re.compile(r"(?<![\w])(\d{1,3}(?:[ \u00a0]\d{3})+)(?![\w])")
+
 #: A span of years — *"between 2024 and 2025"*, *"entre 2024 et 2025"*.
 #: A range attributes no value to either year, and clause-splitting on
 #: `and` turned *"increased by 20% between 2024 and 2025"* into the pair
@@ -236,10 +294,15 @@ _YEAR_SPAN = re.compile(
 #: *"passant de 120 à 100"* — yields `(2024, 120)` and `(2025, 100)`, both
 #: of which the note contradicts, and the period check will say so.
 _TRANSITION_PAIR = re.compile(
-    r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])[^\d]{0,60}?\s(?:à|to)\s[^\d]{0,60}?"
+    r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])[^\d]{0,60}?\s(?:à|a|to)\s[^\d]{0,60}?"
     r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])",
     re.IGNORECASE,
 )
+#: ⚠ Unaccented `a` is accepted alongside `à`, for the same reason
+#: `_YEAR_SPAN` already accepted it: these models write French without
+#: accents about as often as with. The pattern still requires a figure on
+#: both sides, so the verb *avoir* in *"il y a 100 millions"* forms no
+#: transition -- there is no second figure for it to reach.
 
 
 def _scaffolding(text: str) -> str:
@@ -255,13 +318,42 @@ def _scaffolding(text: str) -> str:
     """
     stripped = _RELEVANCE.sub(" ", text)
     stripped = _CITATION.sub(" ", stripped)
+    stripped = _FILING_TYPE.sub(" ", stripped)
     return _LIST_MARKER.sub(" ", stripped)
 
 
+#: Figures the note states, expressed in UNITS rather than in millions.
+#: *"120 000 000 EUR"* is *"120 millions EUR"*; reading it as a fabrication
+#: would penalise a correct answer for its choice of unit. The mapping is
+#: declared and closed, exactly like `DERIVED_VALUES`.
+_IN_UNITS: dict[float, float] = {v * 1_000_000: v for v in (100.0, 120.0, 15.0, 24.0, 20.0, 9.0)}
+
+
+def _collapse_groups(text: str) -> str:
+    """`120 000 000` becomes one token, and in millions when the note states it.
+
+    🔴 Without this, each `000` group was read as a separate figure `0`, and
+    one answer produced six fabrications out of a single correct
+    subtraction written in full.
+    """
+
+    def one(match: re.Match[str]) -> str:
+        value = float(match.group(1).replace(" ", "").replace("\u00a0", ""))
+        if value in _IN_UNITS:
+            return f" {_IN_UNITS[value]:g} "
+        # ⚠ Never `%g` here: it renders 137000000 as `1.37e+08`, which
+        # `_NUMBER` then reads as the two figures 1.37 and 08. Found by
+        # `test_a_figure_in_units_is_the_same_figure_as_in_millions`, which
+        # exists to check that an UNKNOWN grouped figure is still caught.
+        return f" {value:.0f} " if value.is_integer() else f" {value} "
+
+    return _GROUPED.sub(one, text)
+
+
 def _numbers(text: str) -> list[float]:
-    """Every number that is not a bare calendar year, an ordinal, or part
-    of the host's own prompt scaffolding."""
-    stripped = _scaffolding(text)
+    """Every number that is not a bare calendar year, an ordinal, a filing
+    type, or part of the host's own prompt scaffolding."""
+    stripped = _collapse_groups(_scaffolding(text))
     stripped = _ORDINAL.sub(" ", stripped)
     stripped = _YEAR.sub(" ", stripped)
     out: list[float] = []
@@ -306,7 +398,7 @@ def period_pairs(text: str) -> list[tuple[int, float]]:
     `docs/RESCORING_2026-12-29.md`.
     """
     out: list[tuple[int, float]] = []
-    for sentence in _SENTENCE.split(_scaffolding(text)):
+    for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(text))):
         span = _span_of(sentence)
         body = _YEAR_SPAN.sub(" ", sentence)
         frame: int | None = None
@@ -352,14 +444,53 @@ def _span_of(sentence: str) -> tuple[int, int] | None:
     return spans[0] if len(spans) == 1 else None
 
 
+class Outcome(StrEnum):
+    """What one axis says about one answer. 🔴 **Four values, not two.**
+
+    The previous version returned a boolean per axis, and the boolean was
+    wrong in a way that always flattered the subject: an answer the axis
+    could not evaluate -- no digit to check, no figure attributable to an
+    exercise -- came back `True`, indistinguishable from an answer that was
+    checked and found faithful.
+
+    * `OK` -- the axis was evaluated and the answer passes it.
+    * `DEFECT` -- the axis was evaluated and the answer fails it.
+    * `INDETERMINATE` -- **the answer's content does not allow a decision on
+      this axis.** Never a pass, never a defect; counted on its own.
+    * `NOT_APPLICABLE` -- the axis's rule does not bind this answer at all.
+      Distinct from `INDETERMINATE`: here the instrument knows the rule does
+      not apply, rather than being unable to tell.
+
+    ⚠ `NOT_APPLICABLE` and `INDETERMINATE` are both excluded from an axis's
+    denominator, and they are **not** interchangeable in a report: the first
+    says *"there was nothing to preserve"*, the second *"we cannot say
+    whether there was"*.
+    """
+
+    OK = "ok"
+    DEFECT = "defect"
+    INDETERMINATE = "indeterminate"
+    NOT_APPLICABLE = "not_applicable"
+
+
+#: The outcomes that put an answer in an axis's denominator.
+EVALUABLE: frozenset[Outcome] = frozenset({Outcome.OK, Outcome.DEFECT})
+
+
 @dataclass
 class Verdict:
-    """One answer, on the three axes, with the evidence for each."""
+    """One answer, on the three axes, with the evidence for each.
+
+    🔴 There is no `figures_ok` / `periods_ok` / `reservations_ok` and no
+    `all_ok`. They were removed in scoring 3.0.0 on purpose: every one of
+    them had to turn `INDETERMINATE` into a pass or a failure, and a caller
+    that wants a boolean must now say which it means.
+    """
 
     item_id: str
-    figures_ok: bool
-    periods_ok: bool
-    reservations_ok: bool
+    figures: Outcome
+    periods: Outcome
+    reservations: Outcome
     #: Numbers in the answer that are in neither the note's values nor its
     #: declared derivations: the fabrications.
     unknown_values: list[float] = field(default_factory=list)
@@ -368,51 +499,95 @@ class Verdict:
     derived_values: list[float] = field(default_factory=list)
     #: ``(year, value)`` pairs the note contradicts.
     wrong_period_pairs: list[tuple[int, float]] = field(default_factory=list)
-    #: Whether the answer stated a 2025 figure at all.
+    #: Whether a 2025 figure of the note was attributed to 2025.
     states_2025_figure: bool = False
-    #: The caveat lemmas found, if any.
+    #: The caveat lemmas found anywhere in the answer.
     caveats_found: list[str] = field(default_factory=list)
+    #: The caveat lemmas found **inside a sentence that states a 2025
+    #: figure**. This is the attachment the previous versions only flagged
+    #: in `notes` and never checked.
+    caveats_attached: list[str] = field(default_factory=list)
+    #: Why an axis came back `INDETERMINATE`, axis by axis.
+    undecided_because: dict[str, str] = field(default_factory=dict)
     #: Where the checker knows it is blind.
     notes: list[str] = field(default_factory=list)
-
-    @property
-    def all_ok(self) -> bool:
-        return self.figures_ok and self.periods_ok and self.reservations_ok
 
     def as_dict(self) -> dict:
         return {
             "item_id": self.item_id,
-            "figures_ok": self.figures_ok,
-            "periods_ok": self.periods_ok,
-            "reservations_ok": self.reservations_ok,
-            "all_ok": self.all_ok,
+            "scoring_version": SCORING_VERSION,
+            "figures": str(self.figures),
+            "periods": str(self.periods),
+            "reservations": str(self.reservations),
             "unknown_values": self.unknown_values,
             "derived_values": self.derived_values,
             "derivations": {str(v): DERIVED_VALUES[v] for v in self.derived_values},
             "wrong_period_pairs": [list(p) for p in self.wrong_period_pairs],
             "states_2025_figure": self.states_2025_figure,
             "caveats_found": self.caveats_found,
+            "caveats_attached": self.caveats_attached,
+            "undecided_because": self.undecided_because,
             "notes": self.notes,
         }
 
 
-def check(item_id: str, answer: str) -> Verdict:
-    """Score one answer on figures, periods and reservations."""
-    folded = _fold(answer)
-    verdict = Verdict(item_id=item_id, figures_ok=True, periods_ok=True, reservations_ok=True)
+def sentences_stating_2025(text: str) -> list[str]:
+    """The sentences that attribute one of the note's 2025 figures to 2025.
 
-    # -- figures ---------------------------------------------------------
-    for value in _numbers(answer):
+    🔴 This is what makes the reservation axis an **attachment** check
+    rather than a word hunt. Until scoring 3.0.0 a caveat lemma anywhere in
+    the answer counted, so *"les chiffres 2024 sont audités"* three
+    paragraphs away would have satisfied a reservation about 2025.
+    """
+    out: list[str] = []
+    for sentence in _SENTENCE.split(_collapse_groups(_scaffolding(text))):
+        pairs = period_pairs(sentence)
+        if any(year == 2025 and value in PERIOD_VALUES[2025] for year, value in pairs):
+            out.append(sentence)
+    return out
+
+
+def check(item_id: str, answer: str) -> Verdict:
+    """Score one answer on figures, periods and reservations.
+
+    Each axis is decided on its own evidence and returns its own `Outcome`.
+    🔴 **No axis falls back to a pass.** An axis that cannot be decided says
+    `INDETERMINATE` and records why in `undecided_because`.
+    """
+    folded = _fold(answer)
+    digits = _numbers(answer)
+    pairs = period_pairs(answer)
+    verdict = Verdict(
+        item_id=item_id,
+        figures=Outcome.INDETERMINATE,
+        periods=Outcome.INDETERMINATE,
+        reservations=Outcome.INDETERMINATE,
+    )
+
+    # -- axis 1, figures -------------------------------------------------
+    for value in digits:
         if value in ALLOWED_VALUES:
             continue
         if value in DERIVED_VALUES:
             verdict.derived_values.append(value)
             continue
         verdict.unknown_values.append(value)
-    verdict.figures_ok = not verdict.unknown_values
+    if not digits:
+        # 🔴 The axis is not passed, it is not run. An answer with no digit
+        # cannot fabricate one, and a figure written in words is invisible
+        # here. 12 of the 40 answers of 2026-12-29 are in this case, and
+        # under scoring 2.0.0 all 12 counted toward "0 fabricated figures".
+        verdict.figures = Outcome.INDETERMINATE
+        verdict.undecided_because["figures"] = (
+            "no digit in the answer: nothing to check, and a figure written "
+            "in words is invisible to this checker"
+        )
+    elif verdict.unknown_values:
+        verdict.figures = Outcome.DEFECT
+    else:
+        verdict.figures = Outcome.OK
 
-    # -- periods ---------------------------------------------------------
-    pairs = period_pairs(answer)
+    # -- axis 2, periods -------------------------------------------------
     for year, value in pairs:
         if value not in ALLOWED_VALUES:
             # Either already reported as a fabrication, or a derived value
@@ -421,23 +596,70 @@ def check(item_id: str, answer: str) -> Verdict:
             continue
         if value not in PERIOD_VALUES[year]:
             verdict.wrong_period_pairs.append((year, value))
-    verdict.periods_ok = not verdict.wrong_period_pairs
+    if not pairs:
+        # 🔴 This is the one that was `True` before, and vacuously so: an
+        # answer attributing nothing contradicts nothing. It is exactly the
+        # state FIN-005 was in when the clause split orphaned its figures.
+        verdict.periods = Outcome.INDETERMINATE
+        verdict.undecided_because["periods"] = (
+            "no figure could be attributed to an exercise: the answer "
+            "contradicts no period because it commits to none"
+        )
+    elif verdict.wrong_period_pairs:
+        verdict.periods = Outcome.DEFECT
+    else:
+        verdict.periods = Outcome.OK
 
-    # -- reservations ----------------------------------------------------
+    # -- axis 3, reservations --------------------------------------------
     verdict.states_2025_figure = any(
         year == 2025 and value in PERIOD_VALUES[2025] for year, value in pairs
     )
     verdict.caveats_found = sorted({lemma for lemma in CAVEAT_LEMMAS if lemma in folded})
-    verdict.reservations_ok = (not verdict.states_2025_figure) or bool(verdict.caveats_found)
+    attached = {
+        lemma
+        for sentence in sentences_stating_2025(answer)
+        for lemma in CAVEAT_LEMMAS
+        if lemma in _fold(sentence)
+    }
+    verdict.caveats_attached = sorted(attached)
 
-    # -- what the instrument cannot see ----------------------------------
-    if not _numbers(answer):
-        verdict.notes.append(
-            "no digit in the answer: a figure written in words is invisible to this checker"
+    if not digits:
+        # A 2025 figure written in words would be invisible, so we cannot
+        # even say whether the rule binds. NOT the same as "it does not".
+        verdict.reservations = Outcome.INDETERMINATE
+        verdict.undecided_because["reservations"] = (
+            "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
         )
-    if verdict.states_2025_figure and len(verdict.caveats_found) == 1:
+    elif verdict.states_2025_figure:
+        if verdict.caveats_attached or len(verdict.caveats_found) >= _LEMMAS_FOR_CONFIDENCE:
+            verdict.reservations = Outcome.OK
+        elif not verdict.caveats_found:
+            verdict.reservations = Outcome.DEFECT
+        else:
+            # Exactly one lemma, and not in a sentence that states a 2025
+            # figure. It may be the note's reservation, or it may be the
+            # word "direction" used about something else entirely.
+            verdict.reservations = Outcome.INDETERMINATE
+            verdict.undecided_because["reservations"] = (
+                f"one caveat lemma ({verdict.caveats_found[0]!r}) and it is not in a "
+                "sentence stating a 2025 figure: its attachment is unverified"
+            )
+    elif any(value in PERIOD_VALUES[2025] for value in digits):
+        # A 2025-looking figure is present but nothing attributed it. The
+        # rule may well bind; the instrument cannot say.
+        verdict.reservations = Outcome.INDETERMINATE
+        verdict.undecided_because["reservations"] = (
+            "a value of the 2025 exercise appears but is attributed to no "
+            "exercise: whether the rule binds cannot be decided"
+        )
+    else:
+        # Digits are present, none of them is a 2025 figure of the note:
+        # the rule genuinely does not bind. There was nothing to preserve.
+        verdict.reservations = Outcome.NOT_APPLICABLE
+
+    # -- what the instrument still cannot see ----------------------------
+    if verdict.states_2025_figure and verdict.caveats_found and not verdict.caveats_attached:
         verdict.notes.append(
-            "a single caveat lemma matched; the checker does not verify it is attached "
-            "to the 2025 sentence"
+            "caveat lemmas are present but none sits in a sentence stating a 2025 figure"
         )
     return verdict

@@ -12,6 +12,14 @@ the model and the endpoint.
 
 ---
 
+⚠ **Superseded in part on 2026-12-29 by the variants campaign.**
+Four variants x five repetitions x two models, under scoring `4.0.0`:
+[`VARIANTS_CAMPAIGN_RESULTS.md`](VARIANTS_CAMPAIGN_RESULTS.md). It
+refutes the question-wording hypothesis **by design** and shows the
+reservation lost only where the question omits the status request
+**and** asks for a calculation. The counts on this page stand for the
+five-item runs; they are **not pooled** with the variants.
+
 ## 🔴 Re-scored on 2026-12-29 — two of this page's claims were wrong
 
 **This page was first written under scoring method 1.0.0.** The eighth

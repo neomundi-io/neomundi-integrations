@@ -1,5 +1,27 @@
 # Station launch — recommendation
 
+**2026-12-29, fourth version — written after the campaign ran.**
+Classification: **INTERNE**.
+
+## 🔴 The campaign has been EXECUTED, and it changes this page
+
+Forty answers under the frozen protocol (4 variants x 5 repetitions x 2
+models), **40/40 re-read as persisted**, results in
+[`VARIANTS_CAMPAIGN_RESULTS.md`](VARIANTS_CAMPAIGN_RESULTS.md). What it
+settles, and what it does not:
+
+| | |
+|---|---|
+| 🟢 **the hypothesis that the question's wording alone decides** | **refuted for the second time, now by design.** VAR-D omits the status request and carries the reservation 5/5; VAR-A asks for it and carries 5/5 |
+| 🟢 **the hypothesis that computing displaces the reservation** | **refuted.** VAR-A computes and carries 5/5 |
+| 🔴 **what the data shows instead** | on `gpt-4o-mini`, only the **conjunction** loses it: no status request **and** a calculation — VAR-C, **5 draws of 5**, every other cell 5/5 carried |
+| ⚠ **what the second model could not corroborate** | `llama3.2:3b` refused on **7 of its 20 draws**, leaving 2 evaluable draws in that cell. The clean 2x2 exists on one model only |
+| 🔴 **the first fabricated figures ever recorded** | **five, and all five were the instrument's own blind spots** -- a space-grouped thousand, a filing type, a ratio. Corrected in scoring 4.0.0 and pinned |
+
+⚠ **An exploratory campaign on four synthetic questions is not a
+qualification of the connector**, and nothing below should be read as
+one.
+
 **2026-12-29, third version.** Classification: **INTERNE**.
 The second version was written under scoring method 1.0.0; the eighth
 correction to the instrument changed two of its load-bearing claims, and
@@ -164,6 +186,7 @@ separating the conditions.
 
 | | |
 |---|---|
+| 🔴 **internal units, not a spend** | NeoMundi observations are **internal units with no monetary reality** for this work. Every figure below is a **declared unit price multiplied by a count**; no API response reports a cost. The historical values are kept for traceability, not as expenses |
 | spent, recorded | **1.20 CHF** across **40** observations — 5 + 5 (bounded) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`), at the 0.030 CHF per observation those four files record |
 | spent, billed but cost not recorded | **3** observations (E2 qualification). Their file carries `cost_chf: null`; no unit price is assumed for them here |
 | total billed | **43** observations, **43/43** re-read from the API as persisted |

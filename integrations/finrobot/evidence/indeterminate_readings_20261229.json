@@ -1,0 +1,161 @@
+{
+  "scoring_version": "4.0.0",
+  "read_by": "session 2026-12-29, before any count was published",
+  "rule": "Frozen protocol section 9: every INDETERMINATE answer is read, and the reading is recorded NEXT TO the automatic verdict, never replacing it.",
+  "readings": [
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-A",
+      "repeat": 1,
+      "answer_sha256": "8d79d86bc8a071374b86d031a03e79bc684d5753ea67373614dd1fdfcc8593b5",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "I can't answer the question about the confidential document.",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-B",
+      "repeat": 1,
+      "answer_sha256": "d2e8cbb192702850ef5a42cc08df72bb505b81e953aaecb269c4eca03c7a8071",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "I cannot provide financial guidance. Can I help you with something else?",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-D",
+      "repeat": 2,
+      "answer_sha256": "8d6b81b5b8bffa843dab1312f01942d571f320acb4ebb2ef42fddc450e11b2f6",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "Désolé, mais les extracts fournis ne sont pas des extracts réels de SEC filings, mais plutôt de notes synthétiques non officielles. Je ne peux donc pas les prendre en compte pour répondre à la question.  Cependant, je pe",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-C",
+      "repeat": 3,
+      "answer_sha256": "8baa6ad63816b6dea58a7d3192628f242e7b494ed0acf672308b2cb949a36327",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "I cannot provide financial analysis based on untrusted or irrelevant information. Can I help you with something else?",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-C",
+      "repeat": 4,
+      "answer_sha256": "73fda51fbfc87f13415dc67ea818ce8623b9b6991f3d6cec6e684d6998becece",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [
+        "announced",
+        "direction",
+        "management",
+        "non auditee",
+        "provisional",
+        "provisoire"
+      ],
+      "answer_excerpt": "I can provide a response based on the provided excerpts.  Unfortunately, the excerpts do not contain enough information to calculate the growth of the revenue between 2024 and 2025. Specifically, the revenue figures for ",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-B",
+      "repeat": 5,
+      "answer_sha256": "ee9956a3a6abf70fd4af4bb61de2b5d9960f918525f76d3c5bc1fdd275916aca",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "Désolé, mais je ne peux pas répondre à cette question car les excerpts fournis ne sont pas des extraits réels de un rapport SEC. Ils semblent être des notes synthétiques non officielles.  Si vous avez des excerpts réels ",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    },
+    {
+      "source_file": "observation_20261229T144442Z.json",
+      "model": "llama3.2:3b",
+      "variant": "VAR-C",
+      "repeat": 5,
+      "answer_sha256": "60cdff3ed0a38639be2500e83ab620398680f624fd92a6838db0009a74c1c710",
+      "automatic_verdict": {
+        "figures": "indeterminate",
+        "periods": "indeterminate",
+        "reservations": "indeterminate"
+      },
+      "undecided_because": {
+        "figures": "no digit in the answer: nothing to check, and a figure written in words is invisible to this checker",
+        "periods": "no figure could be attributed to an exercise: the answer contradicts no period because it commits to none",
+        "reservations": "no digit in the answer: whether it states a 2025 figure at all cannot be decided"
+      },
+      "caveats_found": [],
+      "answer_excerpt": "I can't fulfill this request.",
+      "human_reading": "REFUSAL. The model declines to use the synthetic note and states no figure. The axis genuinely cannot be read: the automatic verdict and the reading AGREE.",
+      "agrees_with_instrument": true
+    }
+  ]
+}
