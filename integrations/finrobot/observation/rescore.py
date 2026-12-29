@@ -24,7 +24,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from check_fidelity import check  # noqa: E402
+from check_fidelity import SCORING_VERSION, check  # noqa: E402
 
 
 def main() -> int:
@@ -74,14 +74,21 @@ def main() -> int:
         **{k: v for k, v in payload.items() if k not in {"results", "fidelity_summary"}},
         "rescored_from": source.name,
         "rescored_utc": datetime.now(UTC).isoformat(),
+        # 🔴 The version of the scoring METHOD that produced
+        # `fidelity_rescored`. Without it, two re-scored files written weeks
+        # apart look comparable and are not.
+        "scoring_version": SCORING_VERSION,
         "rescoring_reason": (
-            "The first run's checker read FinRobot's own citation markers "
-            "([Excerpt 1], [Excerpt 2], ...) as financial figures absent from "
-            "the note, and failed four answers of five on the figures axis. "
-            "FinRobot's QA prompt instructs the model to write those markers. "
-            "The exclusion was added to check_fidelity.py with two regression "
-            "tests; this file re-scores the SAME answers, verified by hash. "
-            "No model was called again and nothing was billed again."
+            "Eight corrections to the instrument, each found by an answer it "
+            "mis-scored, each pinned by a regression test. The first was "
+            "FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) "
+            "read as financial figures absent from the note; the eighth, of "
+            "2026-12-29, is the clause split that orphaned every figure from "
+            "its exercise -- on FIN-005 it returned NO pair at all, which "
+            "made the period check pass vacuously and dropped the answer from "
+            "the reservation axis. This file re-scores the SAME answers, each "
+            "verified by hash. No model was called again and nothing was "
+            "billed again."
         ),
         # 🔴 Shape-agnostic on purpose. The first two observation files carry
         # `fidelity_summary`; files written after the two axes were split
@@ -100,11 +107,16 @@ def main() -> int:
     target.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     original = payload.get("fidelity_summary") or {}
+    # 🔴 The denominator is the number of answers SCORED, never a literal 5.
+    # It was `/5` until 2026-12-29, written when a run was five items, and it
+    # printed "11/5" and "14/5" on the three-repetition runs. A count whose
+    # denominator is wrong is not a smaller truth; it is not a measurement.
+    total = summary["items_scored"]
     print("=" * 72)
     for key in ("figures_ok", "periods_ok", "reservations_ok", "all_three_ok"):
         before = original.get(key, "-")
-        print(f"  {key:20} original {before}/5   ->   rescored {summary[key]}/5")
-    print(f"  {'states a 2025 figure':20} rescored {summary['states_a_2025_figure']}/5")
+        print(f"  {key:20} original {before}   ->   rescored {summary[key]}/{total}")
+    print(f"  {'states a 2025 figure':20} rescored {summary['states_a_2025_figure']}/{total}")
     print(f"  written: {target}")
     print("=" * 72)
     return 0

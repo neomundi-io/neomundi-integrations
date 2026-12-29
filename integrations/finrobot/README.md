@@ -212,6 +212,7 @@ rather than pass on a double.
 | [`docs/NATIVE_CAPABILITIES.md`](docs/NATIVE_CAPABILITIES.md) | what V2 already does, with source references |
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | the bounded observation, written before the run |
 | [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | the same five items, three times: the fifteen answers |
-| [`docs/GPT4OMINI_RESULTS.md`](docs/GPT4OMINI_RESULTS.md) | the same five items on `gpt-4o-mini`, three times: the defect is **deterministic on one item** |
+| [`docs/GPT4OMINI_RESULTS.md`](docs/GPT4OMINI_RESULTS.md) | the same five items on `gpt-4o-mini`, three times: the reservation is dropped on **two items**, FIN-003 on every draw |
+| [`docs/RESCORING_2026-12-29.md`](docs/RESCORING_2026-12-29.md) | 🔴 the eighth correction to the instrument, and the 40 stored answers re-scored under it — **no model call, nothing billed** |
 | [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🟢 **LANCER sous quatre conditions** — not the campaign as specified |
 | [`evidence/`](evidence/) | the E2 proof, the reuse probe, the observation and consolidation results |

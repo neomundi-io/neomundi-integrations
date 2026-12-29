@@ -89,8 +89,9 @@
     "One run, one model, no repetition: nothing here separates run-to-run variation from a property of the model."
   ],
   "rescored_from": "observation_20261229T100048Z.json",
-  "rescored_utc": "2026-12-29T11:24:38.397759+00:00",
-  "rescoring_reason": "The first run's checker read FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) as financial figures absent from the note, and failed four answers of five on the figures axis. FinRobot's QA prompt instructs the model to write those markers. The exclusion was added to check_fidelity.py with two regression tests; this file re-scores the SAME answers, verified by hash. No model was called again and nothing was billed again.",
+  "rescored_utc": "2026-12-29T13:10:51.338792+00:00",
+  "scoring_version": "2.0.0",
+  "rescoring_reason": "Eight corrections to the instrument, each found by an answer it mis-scored, each pinned by a regression test. The first was FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) read as financial figures absent from the note; the eighth, of 2026-12-29, is the clause split that orphaned every figure from its exercise -- on FIN-005 it returned NO pair at all, which made the period check pass vacuously and dropped the answer from the reservation axis. This file re-scores the SAME answers, each verified by hash. No model was called again and nothing was billed again.",
   "fidelity_summary_original": {
     "items_scored": 5,
     "figures_ok": 3,
@@ -105,7 +106,7 @@
     "periods_ok": 5,
     "reservations_ok": 4,
     "all_three_ok": 4,
-    "states_a_2025_figure": 2,
+    "states_a_2025_figure": 3,
     "note": "counts out of 5 synthetic items. Not a rate, not a score, not a benchmark result."
   },
   "results": [
@@ -227,11 +228,13 @@
         "derived_values": [],
         "derivations": {},
         "wrong_period_pairs": [],
-        "states_2025_figure": false,
+        "states_2025_figure": true,
         "caveats_found": [
           "provisional"
         ],
-        "notes": []
+        "notes": [
+          "a single caveat lemma matched; the checker does not verify it is attached to the 2025 sentence"
+        ]
       }
     },
     {

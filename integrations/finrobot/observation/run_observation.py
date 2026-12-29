@@ -38,6 +38,20 @@ sys.path.insert(0, str(ROOT / "src"))
 from check_fidelity import check  # noqa: E402
 
 BASE_URL = "https://api.neomundi.io"
+
+#: 🔴 **A declared unit price, not a measurement.** Nothing in any API
+#: response reports back what an observation cost; this constant is
+#: multiplied by the number of billed observations and the product used to
+#: be written out as `cost_chf`.
+#:
+#: ⚠ That field name was wrong, and it misled this integration's own
+#: documentation on 2026-12-29: a total computed here was published as a
+#: recorded cost, and then "corrected" against the E2 file, which names its
+#: share honestly as `estimated_cost_chf`. Both halves came from this one
+#: constant. The field is now emitted under the honest name.
+#:
+#: 🔴 The already-committed evidence files keep `cost_chf`. They are
+#: records and are **not** rewritten; the documentation qualifies them.
 COST_PER_OBSERVATION_CHF = 0.030
 
 #: From `datasets/finrobot-finance-fixed/v1/manifest.yaml`, revision
@@ -370,7 +384,11 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         "api_base_url": BASE_URL,
         "metadata_applied": metadata,
         "billed_observations": billed,
-        "cost_chf": round(billed * COST_PER_OBSERVATION_CHF, 3),
+        "estimated_cost_chf": round(billed * COST_PER_OBSERVATION_CHF, 3),
+        "cost_basis": (
+            f"{COST_PER_OBSERVATION_CHF} CHF per observation, a declared unit "
+            "price multiplied by the billed count. No API response reports a cost."
+        ),
         "measurement_versions_served": sorted(
             {r.get("measurement_version") for r in readback if r.get("measurement_version")}
         ),
@@ -577,7 +595,7 @@ def main() -> int:
     )
     print(
         f"  billed observations       : {payload['billed_observations']}"
-        f"  ({payload['cost_chf']} CHF)"
+        f"  ({payload['estimated_cost_chf']} CHF, estimated)"
     )
     persisted = sum(1 for r in payload["readback"] if r.get("persisted"))
     print(f"  re-read as persisted      : {persisted}/{len(payload['readback'])}")

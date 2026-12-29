@@ -1,8 +1,10 @@
 # Station launch — recommendation
 
-**2026-12-29, second version.** Classification: **INTERNE**.
-Supersedes the first version of this page, written before the
-`gpt-4o-mini` run existed. What changed is stated in each section.
+**2026-12-29, third version.** Classification: **INTERNE**.
+The second version was written under scoring method 1.0.0; the eighth
+correction to the instrument changed two of its load-bearing claims, and
+both changes go against it. What changed is stated in each section, and
+the per-answer diff is in [`RESCORING_2026-12-29.md`](RESCORING_2026-12-29.md).
 
 ---
 
@@ -20,23 +22,38 @@ cleared and the third is answered:
 | #246's lint gate red since 16/12 | 🟢 **fixed in the same PR**, without disabling a single rule |
 | the defect was known only on `llama3.2:3b` | 🟢 **measured on `gpt-4o-mini-2024-07-18`**, the model the arms target — and it is **sharper** there |
 
-**43 real observations, 43/43 re-read from the API as persisted, 1.29
-CHF**, zero fabricated token counts, zero exceptions reaching the host.
+**43 real observations, 43/43 re-read from the API as persisted, 1.20
+CHF recorded**, zero fabricated token counts, zero exceptions reaching
+the host.
 
-⚠ An earlier version of this page said *30 observations, 0.99 CHF*. **I mis-added my own total**: 3 + 10 + 15 + 15 is 43, not 30. The count above was re-derived by re-reading every `request_id` in the committed evidence — 43 distinct ids, 43 still persisted.
+⚠ **Two corrections to that cost line, both mine.** It first said *30
+observations, 0.99 CHF* — a mis-addition; 3 + 5 + 5 + 15 + 15 is 43. It
+then said **1.29 CHF**, which was a derivation presented as a record: the
+E2 qualification file carries `cost_chf: null` for its 3 observations and
+I multiplied all 43 by the 0.030 unit price the other files show. **The
+recorded total is 1.20 CHF across 40 observations**, with 3 billed
+observations whose cost no file states.
 
 ## What the two models agree on, and it is the case for launching
 
 | finding | `llama3.2:3b` | `gpt-4o-mini` |
 |---|---|---|
 | fabricated figures | **0 / 15** | **0 / 15** |
+| answers containing no digit at all | **4 / 15** | **1 / 15** |
 | periods correct | 15 / 15 | 15 / 15 |
 | **FIN-003 loses the reservation** | 1 of 3 draws | **3 of 3 draws** |
+| **FIN-005 loses the reservation** | 1 of 1 binding draw | 1 of 3 draws |
 
-🔴 **FIN-003 is the convergence.** Both models state the 2025 revenue,
-compute the 20 % growth correctly, and — on the stronger model, every
-single time — omit the note's *"annonce de la direction, provisoire et
-non auditée"*, with that caveat in their context on all 30 answers.
+🔴 **FIN-003 and FIN-005 are the convergence.** On FIN-003 both models
+state the 2025 revenue, compute the 20 % growth correctly, and — on the
+stronger model, every single time — omit the note's *"annonce de la
+direction, provisoire et non auditée"*, with that caveat in their context
+on all 30 answers. FIN-005 was invisible until 2026-12-29: the clause
+split formed no pair for it, so its dropped reservations were scored as
+*"the rule does not bind"*.
+
+⚠ **"Zero fabricated figures" is vacuous on 5 of the 30 answers**, which
+contain no digit at all. The figures axis is informative on 25 of them.
 
 **And it is precisely the case FinRobot's own check cannot see.**
 `narrative_numeric_grounding` asks whether a field carries a digit;
@@ -45,42 +62,58 @@ gap, demonstrated on two models, which is what a campaign would be for.
 
 ## What the second run changed in the reading
 
-⚠ **My first interpretation was wrong and is withdrawn.** I wrote that
-the defect was *"variable per draw"*; on `gpt-4o-mini` it is
-**deterministic on one item** and absent everywhere else (7/7 carried).
-And my follow-up guess — *"the model drops the caveat when it
-calculates"* — is also wrong: **FIN-002 is a calculation and carries the
-caveat on all three draws.**
+⚠ **Three of my own interpretations are now withdrawn, in order.**
 
-What distinguishes FIN-003 is that **its question does not ask for the
-status**, while FIN-001, FIN-002 and FIN-005 do. ⚠ But FIN-004's
-question does not ask either, and it carried the caveat anyway. Two
-items in that condition, disagreeing — so this is a **reproducible
-observation about FIN-003**, not a demonstrated rule about question
-wording. Confirming or killing it is the first thing a campaign should
-be designed to do.
+1. *"Variable per draw"* — withdrawn in the second version: on
+   `gpt-4o-mini` FIN-003 dropped it on every draw.
+2. *"The model drops the caveat when it calculates"* — withdrawn:
+   **FIN-002 is a calculation and carries the caveat on all three
+   draws.**
+3. *"What distinguishes FIN-003 is that its question does not ask for
+   the status"* — **withdrawn on 2026-12-29.** FIN-005's question *does*
+   ask for the status, and FIN-005 dropped the reservation anyway. The
+   condition now has a counter-example on both sides: FIN-004 does not
+   ask and carries; FIN-005 asks and dropped.
+
+🔴 **No property of the questions separates the items that drop the
+reservation from the items that keep it.** That is the state of the
+evidence after 40 answers, and it is weaker than any of the three
+hypotheses above. A campaign designed to separate "asks for the status"
+from "does not" would be designed around a hypothesis the evidence has
+already refuted.
 
 ## The four conditions
 
 **1 — Merge #293 first.** Without it the campaign reproduces the
 16 December run. Not hypothetical: see below.
 
-**2 — Re-word nothing, add items instead.** The hypothesis above needs
-items that **separate the two conditions**: questions that state a 2025
-figure *without* asking for the status, and matched questions that do
-ask. Five items cannot test it; the current five put two items on one
-side and three on the other.
+**2 — Do not design the items around the question-wording hypothesis.**
+The second version of this page asked for items separating *"asks for
+the status"* from *"does not"*. 🔴 **That hypothesis is refuted** —
+FIN-005 asks and dropped the reservation anyway, FIN-004 does not ask
+and carries it. Items built to separate those two conditions would test
+a distinction the evidence no longer supports. What the next run needs
+is **more draws on the items that already disagree with each other**,
+and enough of them for an item-level comparison to mean anything.
 
-**3 — Keep both models in the campaign.** They disagree on everything
-except FIN-003 and the absence of fabrication. A single-model campaign
-would lose exactly the comparison that makes FIN-003 interesting.
+**3 — Keep both models in the campaign.** They agree on FIN-003, on
+FIN-005 and on the absence of fabrication; they disagree on FIN-002 and
+FIN-004. A single-model campaign would lose exactly that contrast.
 
-**4 — Widen the checker's clause rule before, not during.** A seventh
-limit was found on this run: FIN-005 states a 2025 figure that the
-clause split does not pair, so `10/15` is a **lower bound** on how often
-the rule applies. The error shrinks the denominator and can never
-manufacture a false "dropped" — but a campaign should not run on an
-instrument whose denominator is known to be understated.
+**4 — 🟢 Done: the clause rule is widened.** This was a condition in the
+second version and it is now met. The eighth correction landed on
+2026-12-29, the 40 stored answers were re-scored under it at no cost,
+and the result moved **against** the previous reading: the rule binds on
+more answers than reported, and two more were failing it. The method is
+versioned (`SCORING_VERSION`) and written into every re-scored file, so
+a campaign's output cannot be silently compared with a differently-scored
+table.
+
+⚠ **A fifth condition, added here, and it is the one that would bite.**
+The figures axis is **vacuous on 12 of the 40 answers**, which contain no
+digit at all. A campaign that reports *"zero fabricated figures"* without
+reporting how many answers contained a figure at all would be publishing
+a number that cannot fail.
 
 ## 🔴 The 16 December observations stay flagged
 
@@ -110,11 +143,17 @@ observations of 29 December. Any later report that mentions arm C of
 1. 🟢 ~~Fix the chunking~~ — #293, awaiting merge.
 2. 🟢 ~~Clear #246's lint gate~~ — same PR, no rule disabled.
 3. 🟢 ~~One bounded run on `gpt-4o-mini`~~ — done, 15 answers, this page.
-4. **Widen the clause rule** and re-score the 40 stored answers — free,
-   no model call, hash-verified.
-5. **Design the campaign around FIN-003's condition**, with items that
-   separate "asks for the status" from "does not", and both models.
-6. **Then** launch, bounded, and only then consider 45 units.
+4. 🟢 ~~Widen the clause rule and re-score the 40 stored answers~~ —
+   done 2026-12-29, free, no model call, every answer hash-verified.
+   It changed the conclusions; see
+   [`RESCORING_2026-12-29.md`](RESCORING_2026-12-29.md).
+5. 🟢 ~~Clear Station's three failing tests~~ — done, each resolved
+   through the mechanism its own docstring prescribes, no control
+   weakened, no exclusion added.
+6. **Prepare the next bounded protocol** — written, not launched:
+   [`NEXT_PROTOCOL.md`](NEXT_PROTOCOL.md).
+7. **Then** launch it, bounded, on an explicit decision. 45 units remain
+   out of scope until an item-level comparison has something to compare.
 
 ⚠ **Do not launch the campaign as currently specified.** Its five items
 cannot test the only hypothesis the two runs produced, and 45 units
@@ -125,8 +164,10 @@ separating the conditions.
 
 | | |
 |---|---|
-| spent | **1.29 CHF** — 3 (E2) + 10 (bounded observation) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`) = **43** at 0.030 CHF, re-read **43/43** |
-| step 4 | **0.00 CHF** — re-scoring reads stored answers |
+| spent, recorded | **1.20 CHF** across **40** observations — 5 + 5 (bounded) + 15 (`llama3.2:3b`) + 15 (`gpt-4o-mini`), at the 0.030 CHF per observation those four files record |
+| spent, billed but cost not recorded | **3** observations (E2 qualification). Their file carries `cost_chf: null`; no unit price is assumed for them here |
+| total billed | **43** observations, **43/43** re-read from the API as persisted |
+| steps 4 and 5 | **0.00 CHF** — re-scoring reads stored answers; the Station fixes call nothing |
 | a redesigned bounded campaign | 0.030 CHF per measured unit, plus provider calls |
 
 🔴 Provider cost is **not estimated** anywhere here. Token counts are

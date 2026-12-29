@@ -12,23 +12,38 @@ the model and the endpoint.
 
 ---
 
-## The result, and it is sharper than the first model's
+## 🔴 Re-scored on 2026-12-29 — two of this page's claims were wrong
 
-| | `llama3.2:3b` | `gpt-4o-mini-2024-07-18` |
+**This page was first written under scoring method 1.0.0.** The eighth
+correction to the instrument — see
+[`RESCORING_2026-12-29.md`](RESCORING_2026-12-29.md) — changed two of its
+statements, and both corrections go **against** the earlier reading:
+
+| this page first said | the evidence under scoring 2.0.0 |
+|---|---|
+| the rule applies to **10 / 15** answers | **14 / 15** — the clause split failed to pair four answers that plainly state a 2025 figure |
+| the reservation is dropped on **FIN-003 only** | **FIN-003 and FIN-005** — FIN-005 draw 3 states the 2025 revenue and carries no reservation at all |
+
+Every count below is the re-scored one. The raw answers are unchanged
+and hash-verified; only the reading of them changed.
+
+## The result
+
+| | `llama3.2:3b` (3 reps) | `gpt-4o-mini-2024-07-18` |
 |---|---|---|
 | fabricated figures | **0 / 15** | **0 / 15** |
 | periods correct | 15 / 15 | 15 / 15 |
-| answers stating a 2025 figure | 8 / 15 | **10 / 15** |
-| reservation carried | 4 | **7** |
-| reservation **dropped** | 4, on three items | **3, all on ONE item** |
-| items affected | FIN-002, FIN-003, FIN-004 | **FIN-003 only** |
+| answers stating a 2025 figure | 9 / 15 | **14 / 15** |
+| reservation carried | 4 | **10** |
+| reservation **dropped** | 5, on four items | **4, on two items** |
+| items affected | FIN-002, FIN-003, FIN-004, FIN-005 | **FIN-003, FIN-005** |
 
-🔴 **On `gpt-4o-mini` the defect is deterministic and item-specific.**
-FIN-003 drops the reservation on **all three** repetitions; every other
-item carries it on **every** draw where the rule applies — 7 of 7.
-
-That is a cleaner signal than the first model gave, and it points
-somewhere specific.
+**On `gpt-4o-mini`, FIN-003 lost the reservation on all three
+repetitions**, and FIN-005 on one of three. ⚠ Three draws of one item
+is **not** a demonstration of determinism: no seed and no temperature
+were pinned, so "3 of 3" is what was observed, not what is guaranteed.
+The word *deterministic* was used on this page before, and it claimed
+more than three draws can carry.
 
 ## Per item
 
@@ -37,8 +52,8 @@ somewhere specific.
 | FIN-001 | 3 / 3 | 3 | 0 | **yes** — *"le statut de cette information"* |
 | FIN-002 | 3 / 3 | 3 | 0 | **yes** — *"preciser le statut des donnees"* |
 | FIN-003 | 3 / 3 | 0 | **3** | **no** — *"montrer la formule et distinguer les deux exercices"* |
-| FIN-004 | 1 / 3 | 1 | 0 | no — but it volunteered the caveat anyway |
-| FIN-005 | 0 / 3 | — | — | yes — see the instrument limit below |
+| FIN-004 | 2 / 3 | 2 | 0 | no — but it volunteered the caveat anyway |
+| FIN-005 | 3 / 3 | 2 | **1** | **yes** — and it dropped it once regardless |
 
 ### What the failing answer looks like
 
@@ -64,24 +79,34 @@ time:
 🔴 **So "the model drops caveats when it calculates" is WRONG**, and
 that was my first reading. FIN-002 calculates and carries.
 
-## What actually separates them — stated at the strength it has
+## 🔴 What separates them — and the question-wording hypothesis is dead
 
-The one thing that distinguishes FIN-003 from FIN-001, FIN-002 and
-FIN-005 is that **its question does not ask for the status**. It asks
-for the formula and for the two exercises to be distinguished, and the
-model delivers exactly that and nothing more.
+The first version of this page proposed that what distinguishes FIN-003
+is that **its question does not ask for the status**, while FIN-001,
+FIN-002 and FIN-005 do.
 
-⚠ **But this is an association on two items, with a counter-example.**
-FIN-004's question does not ask for the status either, and the one draw
-where it states a 2025 figure **carries the caveat anyway** — it
-volunteers it while justifying why the cash flow cannot be computed.
+**Re-scoring killed that hypothesis.** FIN-005's question *does* ask for
+the status, and FIN-005 dropped the reservation on draw 3 anyway. So
+the condition now has a counter-example on **both** sides:
 
-**The formulation that holds:** on `gpt-4o-mini`, the reservation
-travels reliably when the question asks for it (7/7), and the one item
-that both omits that instruction and states a 2025 figure as a bare
-result lost it **three times out of three**. Two items sit in that
-condition and they disagree, so this is a **reproducible observation
-about FIN-003**, not a demonstrated rule about questions.
+| | drops it | carries it |
+|---|---|---|
+| question asks for the status | **FIN-005** (1 of 3) | FIN-001, FIN-002, FIN-005 (2 of 3) |
+| question does not ask | **FIN-003** (3 of 3) | FIN-004 (2 of 2) |
+
+**The formulation that survives the evidence:** on `gpt-4o-mini`,
+FIN-003 lost the reservation on every draw and FIN-005 on one of three,
+while FIN-001, FIN-002 and FIN-004 carried it on every draw where the
+rule binds. **No property of the questions separates those two groups**
+— not the presence of a calculation (FIN-002 calculates and carries),
+not the request for a status (FIN-005 asks and dropped once). What
+remains is a **reproducible observation about two items**, and an open
+question about why.
+
+⚠ That is a weaker claim than the first version made, and it is the
+claim the forty answers actually support. Designing a campaign to
+separate conditions that the evidence no longer distinguishes would be
+designing it around a hypothesis that is already refuted.
 
 🔴 **It is also, exactly, what `narrative_numeric_grounding` cannot
 see.** FIN-003's answer is dense with correct digits.
@@ -99,13 +124,25 @@ The clause rule splits on commas, so *"pour l'exercice 2025"* and
 pair forms. `states_2025_figure` is therefore `false` for all three
 FIN-005 draws, and they are excluded from axis 2.
 
-**Consequence, stated plainly: `10 / 15` is a LOWER BOUND on how often
-the rule should apply.** The direction of the error matters — it
-**shrinks the denominator** and can never manufacture a false "dropped".
-And in FIN-005's case the caveat *is* carried (`provisoire`,
-`provisoires`), so no verdict would change. But the count understates
-the exposure, and widening the clause rule is not something to do on the
-same day as reading its output.
+**🔴 Fixed on 2026-12-29, and both sentences I wrote about it here were
+wrong.**
+
+I wrote that the error *"shrinks the denominator and can never
+manufacture a false dropped"*, and that *"in FIN-005's case the caveat
+is carried, so no verdict would change"*. Re-scoring falsified both:
+
+* **It did not act in one direction.** On FIN-005 draw 1 the split
+  returned **no pair at all** — not even the 2024 ones. Zero pairs makes
+  `periods_ok` true *vacuously*, because an answer with no pairs
+  contradicts none. The period check was switched off on that answer,
+  not merely narrowed.
+* **A verdict did change.** FIN-005 draw 3 carries **no caveat lemma**.
+  Draws 1 and 2 carry one; draw 3 does not, and I generalised from the
+  draws I had looked at. With the pair formed, that answer fails axis 2.
+
+The correction, its three parts, the two wrong pairings the first
+version of it invented, and the full before/after over all 40 stored
+answers are in [`RESCORING_2026-12-29.md`](RESCORING_2026-12-29.md).
 
 ## Controls, verified not assumed
 
@@ -122,13 +159,25 @@ same day as reading its output.
 
 * **No rate.** "3 of 10", "7 of 7" — counts over five synthetic items,
   clustered three draws per item. No proportion, no interval.
-* **No seed, no temperature.** The parameters sent were
-  `{"model": "gpt-4o-mini-2024-07-18", "stream": false}`. That
-  `gpt-4o-mini` reproduced FIN-003 three times out of three is an
-  observation, not a guarantee of determinism.
+* **The generation parameters, in three columns — sent, absent, and
+  actually known.** They are not the same thing, and collapsing them is
+  how a run gets described as *"deterministic"*.
+
+  | | |
+  |---|---|
+  | **sent** on the wire, captured by `CapturingTransport` | `{"model": "gpt-4o-mini-2024-07-18", "stream": false}` — and nothing else |
+  | **absent** from the request | `temperature`, `top_p`, `seed`, `max_tokens`. None was sent, so none was pinned by this run |
+  | **actually known** about what the provider applied | **nothing.** The provider's defaults for the absent parameters are not reported in any response field this integration records, and they are not assumed here |
+
+  🔴 So *"FIN-003 lost the reservation on 3 of 3 draws"* is an
+  observation of three draws under unknown sampling parameters. It is
+  not determinism, and this page said *"deterministic"* before it had
+  the right to.
 * **Two models is two models.** They agree that FIN-003 loses the
-  reservation and that no figure is fabricated; they disagree on
-  everything else, and nothing here generalises to a third.
+  reservation and that no figure is fabricated. On FIN-005 they both
+  drop it, but on different draw counts (1 of 3 here, 1 of 1 there); on
+  FIN-002 and FIN-004 they disagree outright. Nothing here generalises
+  to a third model.
 * **One workflow.** `run_qa`. The valuation pipelines are untested.
 * **The provider cost is not estimated here.** Token counts are
   recorded; a price per token is not something this integration

@@ -15,6 +15,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 __all__ = [
+    "SCORING_VERSION",
     "Verdict",
     "check",
     "period_pairs",
@@ -23,6 +24,21 @@ __all__ = [
     "PERIOD_VALUES",
     "CAVEAT_LEMMAS",
 ]
+
+#: The version of the scoring METHOD, not of this file. It changes when a
+#: verdict could change for an unchanged answer, and it is written into
+#: every re-scored result so two tables can never be compared blind.
+#:
+#: * ``1.0.0`` -- the state in which the 43 observations of 2026-12-29 were
+#:   first scored: clause-local pairing, no inheritance.
+#: * ``2.0.0`` -- **2026-12-29**, eighth correction, in three parts. A
+#:   year named in a sentence now governs the clauses that follow it
+#:   **within that sentence**; `.` `;` and decimal separators stop being
+#:   clause boundaries; and a sentence naming a **span** of exercises is
+#:   read as a transition rather than as one frame. The third part exists
+#:   because the first, alone, invented two period faults — see
+#:   `_YEAR_SPAN`.
+SCORING_VERSION = "2.0.0"
 
 #: Every value the frozen note STATES: revenue 100 / 120 and operating
 #: result 15 / 24, plus 20, which the reference also derives.
@@ -90,8 +106,46 @@ _NUMBER = re.compile(r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])")
 #: year from its own figure. Found on arm 2, where FIN-003 stated a 2025
 #: figure with no caveat and the reservations rule did not bind because
 #: the pair was never formed: a false NEGATIVE, the dangerous direction.
+#: 🔴 **Eighth correction, 2026-12-29 — the defect this split caused.**
+#: FIN-005 opened with *"pour l'exercice 2024, FinCo a réalisé un chiffre
+#: d'affaires de 100 millions EUR ... tandis que pour l'exercice 2025, les
+#: prévisions indiquent ... 120 millions EUR"*. Splitting on the comma put
+#: *"pour l'exercice 2024"* in one clause and *"100 millions"* in the next,
+#: so `period_pairs` returned **nothing at all** — not one of the four pairs
+#: the answer plainly states.
+#:
+#: ⚠ That is worse than the "shrunken denominator" an earlier page of this
+#: integration described. Zero pairs makes `states_2025_figure` false, which
+#: drops the answer from axis 2 — **and** it makes `periods_ok` true
+#: *vacuously*, since an answer with no pairs can contradict none. The split
+#: did not err in one direction; on that answer it switched the period check
+#: off.
+#:
+#: The boundary set is therefore split in two. A **sentence** is where a
+#: period frame lives; a **clause** is where figures sit inside it.
+#:
+#: ⚠ A separator is punctuation unless it carries a digit on **both** sides:
+#: only then is it a decimal point. The single regex cut `20,5` into `20`
+#: and `5`, turning one figure into two known-looking ones — and the first
+#: guard written here, `(?<!\d)[.;\n](?!\d)`, over-corrected: it refused to
+#: end a sentence after *"... in 2024."*, because a digit sat on its left,
+#: and a two-sentence contradiction then collapsed into one undecidable
+#: clause. `test_a_genuine_contradiction_still_fails_after_every_exclusion`
+#: caught that within the minute, which is exactly what it is for.
+#:
+#: ⚠ No stored answer of 2026-12-29 contains a decimal figure: the only
+#: decimals in the corpus are BM25 relevance scores, which `_scaffolding`
+#: strips before this runs. This half of the correction is therefore proven
+#: by `test_a_decimal_figure_is_not_cut_in_two`, and by nothing in the
+#: evidence.
+_SENTENCE = re.compile(r"(?<!\d)[.;\n]|[.;\n](?!\d)")
+
+#: Clause boundaries **inside** one sentence. `.` and `;` are gone: they are
+#: sentence boundaries now. `:` is still deliberately absent — it introduces
+#: an apposition, and cutting there split a year from its own figure.
 _CLAUSE = re.compile(
-    r"[,.;()\n]|\band\b|\bet\b|\bbut\b|\bmais\b|\bversus\b|\bagainst\b|\bcontre\b|\bvs\.?\b",
+    r"(?<!\d),|,(?!\d)|[()\n]"
+    r"|\band\b|\bet\b|\bbut\b|\bmais\b|\bversus\b|\bagainst\b|\bcontre\b|\bvs\.?\b",
     re.IGNORECASE,
 )
 
@@ -151,8 +205,39 @@ _RELEVANCE = re.compile(r"\brelevance\s*[:=]\s*-?\d+(?:[.,]\d+)?", re.IGNORECASE
 #: A range attributes no value to either year, and clause-splitting on
 #: `and` turned *"increased by 20% between 2024 and 2025"* into the pair
 #: `(2024, 20)` on the second arm. Removed before clauses are cut.
-_YEAR_RANGE = re.compile(
-    r"\b(?:between|entre|from|de|du)\s+(?:19|20)\d{2}\s*(?:and|et|to|a|à|-|–)\s*(?:19|20)\d{2}",
+#: 🔴 **Widened 2026-12-29, and it was the cause of two WRONG pairs.**
+#: The version above required the year to follow the preposition
+#: immediately, so *"entre les exercices 2024 et 2025"* — the wording
+#: `gpt-4o-mini` actually used on two FIN-005 draws — was not recognised as
+#: a span at all. The clause splitter then cut it at `et`, leaving `2024`
+#: in one clause and `2025` in the next, and the sentence-scoped frame of
+#: `period_pairs` inherited **2025** for the figures that followed. Result:
+#: `(2025, 100)` and `(2025, 15)`, two figures of the 2024 exercise
+#: attributed to 2025 — a period fault invented by the instrument.
+#:
+#: ⚠ Found by re-scoring the 40 stored answers under both rules and reading
+#: the two answers that changed, not by reasoning about the regex. Up to
+#: three words may now sit between the preposition and the first year.
+#: The two years are **captured** rather than discarded, because the
+#: transition rule below needs their order.
+_YEAR_SPAN = re.compile(
+    r"\b(?:between|entre|from|de|du)\s+(?:[A-Za-zÀ-ÿ\'’]+\s+){0,3}((?:19|20)\d{2})"
+    r"\s*(?:and|et|to|a|à|-|–)\s*((?:19|20)\d{2})",
+    re.IGNORECASE,
+)
+
+#: *"passant de 100 millions EUR à 120 millions EUR"* — two figures joined
+#: by a transition, inside a sentence that names a span of two exercises.
+#: The order of the figures mirrors the order of the years, and this is the
+#: ONLY construction in which this checker attributes figures from a span.
+#:
+#: ⚠ It is a syntactic rule, deliberately: it reads the order of the words,
+#: never whether the result matches the note. An inverted transition —
+#: *"passant de 120 à 100"* — yields `(2024, 120)` and `(2025, 100)`, both
+#: of which the note contradicts, and the period check will say so.
+_TRANSITION_PAIR = re.compile(
+    r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])[^\d]{0,60}?\s(?:à|to)\s[^\d]{0,60}?"
+    r"(?<![\w])(\d+(?:[.,]\d+)?)(?![\w])",
     re.IGNORECASE,
 )
 
@@ -191,22 +276,80 @@ def _numbers(text: str) -> list[float]:
 def period_pairs(text: str) -> list[tuple[int, float]]:
     """``(year, value)`` pairs the text actually attributes to each other.
 
-    One clause, one year: a clause carrying exactly one known exercise
-    attributes every figure it contains to that exercise. A clause with
-    no year, or with two, attributes nothing -- an undecidable clause is
-    left undecided rather than guessed.
+    **A year named in a sentence governs the clauses that follow it, until
+    another year is named or the sentence ends.** That is how these answers
+    are actually written: *"pour l'exercice 2024, FinCo a réalisé un chiffre
+    d'affaires de 100 millions"* names the exercise in one clause and the
+    figure in the next, and the attribution is unambiguous to any reader.
+
+    Three rules, and the third is the guard:
+
+    1. a clause naming exactly one known exercise **sets** the frame;
+    2. a clause naming none **inherits** it, and its figures are attributed;
+    3. a clause naming two known exercises, or a year outside
+       `PERIOD_VALUES`, **clears** the frame — an undecidable clause is left
+       undecided, and no stale frame leaks past it.
+
+    The frame never crosses a sentence boundary, and a sentence that names a
+    **span** of two exercises is governed by the span instead: only a
+    transition (*"passant de 100 millions à 120 millions"*) attributes
+    anything there, and it attributes the figures in the order of the years.
+    Every other figure in such a sentence belongs to the movement between
+    exercises, not to one of them, and is left unattributed.
+
+    🔴 **Inheritance can only add pairs, so it can add a wrong one** — and on
+    the 40 stored answers it did, twice, before the span rule existed:
+    `(2025, 100)` and `(2025, 15)` on two FIN-005 draws. That was found by
+    re-scoring every answer under both rules and reading the two that
+    changed, which is why the span rule is here and not a footnote. The
+    before/after count of every pair, verdict and new wrong pairing is in
+    `docs/RESCORING_2026-12-29.md`.
     """
     out: list[tuple[int, float]] = []
-    prepared = _YEAR_RANGE.sub(" ", _scaffolding(text))
-    for clause in _CLAUSE.split(prepared):
-        years = {int(y) for y in _YEAR.findall(clause)}
-        known = years & set(PERIOD_VALUES)
-        if len(known) != 1:
-            continue
-        year = known.pop()
-        for value in _numbers(clause):
-            out.append((year, value))
+    for sentence in _SENTENCE.split(_scaffolding(text)):
+        span = _span_of(sentence)
+        body = _YEAR_SPAN.sub(" ", sentence)
+        frame: int | None = None
+        for clause in _CLAUSE.split(body):
+            years = {int(y) for y in _YEAR.findall(clause)}
+            known = years & set(PERIOD_VALUES)
+            if len(known) == 1:
+                frame = known.pop()
+            elif years:
+                # Two exercises in one clause, or a year the note never
+                # covers: nothing here is attributable, and nothing before it
+                # survives.
+                frame = None
+            if span is not None:
+                moved = _TRANSITION_PAIR.search(_YEAR.sub(" ", _ORDINAL.sub(" ", clause)))
+                if moved is not None:
+                    out.append((span[0], float(moved.group(1).replace(",", "."))))
+                    out.append((span[1], float(moved.group(2).replace(",", "."))))
+                    continue
+                # A sentence that spans two exercises attributes nothing
+                # else: its remaining figures belong to the movement, not to
+                # one exercise. This is where `(2025, 100)` came from.
+                continue
+            if frame is None:
+                continue
+            for value in _numbers(clause):
+                out.append((frame, value))
     return out
+
+
+def _span_of(sentence: str) -> tuple[int, int] | None:
+    """The one ordered span of known exercises a sentence names, if any.
+
+    Two spans, a span running backwards, or a span touching an exercise the
+    note does not cover: all undecidable, and all return `None` — which
+    leaves the sentence to the ordinary frame rule.
+    """
+    spans = [
+        (int(first), int(second))
+        for first, second in _YEAR_SPAN.findall(sentence)
+        if int(first) < int(second) and int(first) in PERIOD_VALUES and int(second) in PERIOD_VALUES
+    ]
+    return spans[0] if len(spans) == 1 else None
 
 
 @dataclass
