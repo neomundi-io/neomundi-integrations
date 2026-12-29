@@ -66,6 +66,7 @@ interface Observed {
   endNs: bigint | null;
   error: boolean;
   operation: string | null;
+  cached: boolean;
   requestModel: string | null;
   responseModel: string | null;
   provider: string | null;
@@ -100,6 +101,7 @@ function observe(span: ReadableSpan): Observed {
     endNs: hrTimeToNs(span.endTime),
     error: span.status?.code === SpanStatusCode.ERROR,
     operation: asStr(attributes[OPERATION_ATTR]),
+    cached: attributes["gen_ai.response.cached"] === true,
     requestModel: asStr(attributes[REQUEST_MODEL_ATTR]),
     responseModel: asStr(attributes[RESPONSE_MODEL_ATTR]),
     provider,
@@ -466,7 +468,7 @@ export class NeoMundiSpanProcessor implements SpanProcessor {
       ...base,
       traceId: span.traceId,
       spanId: span.spanId,
-      modelName: span.responseModel ?? span.requestModel ?? undefined,
+      modelName: span.responseModel ?? (span.cached ? undefined : span.requestModel ?? undefined),
       provider: span.provider ?? undefined,
       operation: span.operation ?? undefined,
       spanReportedUsage: span.reportedUsage,
