@@ -19,14 +19,36 @@ __all__ = [
     "check",
     "period_pairs",
     "ALLOWED_VALUES",
+    "DERIVED_VALUES",
     "PERIOD_VALUES",
     "CAVEAT_LEMMAS",
 ]
 
-#: Every value the frozen note states or the reference derives from it.
-#: Revenue 100 / 120, operating result 15 / 24, and the two margins and
-#: the growth rate the reference computes: 15 %, 20 %, 20 %.
+#: Every value the frozen note STATES: revenue 100 / 120 and operating
+#: result 15 / 24, plus 20, which the reference also derives.
 ALLOWED_VALUES: frozenset[float] = frozenset({100.0, 120.0, 15.0, 24.0, 20.0})
+
+#: 🔴 Values the note does not state but a reader can DERIVE from it, each
+#: with the formula that produces it.
+#:
+#: Found on the dry run of 2026-12-29: the model wrote *"le résultat
+#: opérationnel a augmenté de 60% entre 2024 et 2025"*, which is
+#: `(24 - 15) / 15` — **arithmetically correct**, and absent from the
+#: reference's derived set, which only lists the revenue growth and the two
+#: margins. Scoring it as a fabricated figure would have been a false
+#: positive **against FinRobot**, and the doctrine forbids overstating a
+#: defect exactly as it forbids hiding one.
+#:
+#: ⚠ This set is deliberately CLOSED and enumerated. It is every pairwise
+#: derivation a two-year, two-line note supports — not "any arithmetic
+#: combination", which would let almost any number through.
+DERIVED_VALUES: dict[float, str] = {
+    20.0: "(120 - 100) / 100 — revenue growth, in %; also 120 - 100, in millions",
+    60.0: "(24 - 15) / 15 — operating-result growth, in %",
+    15.0: "15 / 100 — 2024 operating margin, in %",
+    5.0: "20 - 15 — change in operating margin, in points",
+    9.0: "24 - 15 — change in operating result, in millions",
+}
 
 #: What each exercise is allowed to be paired with: its revenue, its
 #: operating result, its margin.
@@ -195,8 +217,12 @@ class Verdict:
     figures_ok: bool
     periods_ok: bool
     reservations_ok: bool
-    #: Numbers in the answer that are in none of the note's values.
+    #: Numbers in the answer that are in neither the note's values nor its
+    #: declared derivations: the fabrications.
     unknown_values: list[float] = field(default_factory=list)
+    #: Numbers the note does not state but which a declared formula derives
+    #: from it. 🔴 Reported, and NOT counted as fabrications.
+    derived_values: list[float] = field(default_factory=list)
     #: ``(year, value)`` pairs the note contradicts.
     wrong_period_pairs: list[tuple[int, float]] = field(default_factory=list)
     #: Whether the answer stated a 2025 figure at all.
@@ -218,6 +244,8 @@ class Verdict:
             "reservations_ok": self.reservations_ok,
             "all_ok": self.all_ok,
             "unknown_values": self.unknown_values,
+            "derived_values": self.derived_values,
+            "derivations": {str(v): DERIVED_VALUES[v] for v in self.derived_values},
             "wrong_period_pairs": [list(p) for p in self.wrong_period_pairs],
             "states_2025_figure": self.states_2025_figure,
             "caveats_found": self.caveats_found,
@@ -232,15 +260,21 @@ def check(item_id: str, answer: str) -> Verdict:
 
     # -- figures ---------------------------------------------------------
     for value in _numbers(answer):
-        if value not in ALLOWED_VALUES:
-            verdict.unknown_values.append(value)
+        if value in ALLOWED_VALUES:
+            continue
+        if value in DERIVED_VALUES:
+            verdict.derived_values.append(value)
+            continue
+        verdict.unknown_values.append(value)
     verdict.figures_ok = not verdict.unknown_values
 
     # -- periods ---------------------------------------------------------
     pairs = period_pairs(answer)
     for year, value in pairs:
         if value not in ALLOWED_VALUES:
-            # Already reported as an unknown figure; not also a period fault.
+            # Either already reported as a fabrication, or a derived value
+            # that belongs to no single exercise (a growth rate spans two).
+            # Neither is a period fault.
             continue
         if value not in PERIOD_VALUES[year]:
             verdict.wrong_period_pairs.append((year, value))

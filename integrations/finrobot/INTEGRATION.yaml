@@ -39,7 +39,7 @@ evidence:
   # CHECKED, NOT TRUSTED: the three numbers below are re-derived from
   # the proof file by check_conformance.py.
   level: e2
-  offline_tests: 78
+  offline_tests: 94
   real_observations: 3
   observations_verified_persisted: 3
   cost_chf: 0.09
@@ -57,6 +57,9 @@ evidence:
     published no usage (not_submitted_unverified_token_count) and a
     provider returning HTTP 500, whose exception reached the
     application unchanged (not_submitted_application_error).
+    🔴 Produced on pydantic-ai 1.107.12, not 2.85.0 — see
+    LIMITATIONS.md section 12 for how that was established and why the
+    manifest said otherwise for several hours.
 
 compatibility:
   python: ["3.11", "3.12", "3.13"]
@@ -69,7 +72,13 @@ compatibility:
     name: pydantic-ai
     min: "1.70.0"
     max: "<3.0"
-    verified: "2.85.0"
+    # 🔴 TWO versions, and which artefact ran on which is not cosmetic.
+    # A `<2` pin in this package's own pyproject downgraded 2.85.0 to
+    # 1.107.12 mid-session, and no evidence file recorded the host
+    # library's version, so it went unnoticed. See LIMITATIONS.md §12.
+    verified: "1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both"
+    verified_floor: "1.107.12"
+    verified_ceiling: "2.85.0"
   neomundi_sdk:
     min: "2.1.0"
     verified: "2.3.1"

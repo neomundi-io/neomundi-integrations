@@ -83,19 +83,27 @@ def main() -> int:
             "tests; this file re-scores the SAME answers, verified by hash. "
             "No model was called again and nothing was billed again."
         ),
-        "fidelity_summary_original": payload["fidelity_summary"],
+        # 🔴 Shape-agnostic on purpose. The first two observation files carry
+        # `fidelity_summary`; files written after the two axes were split
+        # carry `numeric_accuracy` and `reservation_preservation` instead. A
+        # re-scorer that only knew one shape would crash on half the evidence
+        # it exists to re-read.
+        "fidelity_summary_original": payload.get("fidelity_summary")
+        or {
+            "numeric_accuracy": payload.get("numeric_accuracy"),
+            "reservation_preservation": payload.get("reservation_preservation"),
+        },
         "fidelity_summary_rescored": summary,
         "results": rescored,
     }
     target = source.with_name(source.stem + "_rescored.json")
     target.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+    original = payload.get("fidelity_summary") or {}
     print("=" * 72)
     for key in ("figures_ok", "periods_ok", "reservations_ok", "all_three_ok"):
-        print(
-            f"  {key:20} original {payload['fidelity_summary'][key]}/5"
-            f"   ->   rescored {summary[key]}/5"
-        )
+        before = original.get(key, "-")
+        print(f"  {key:20} original {before}/5   ->   rescored {summary[key]}/5")
     print(f"  {'states a 2025 figure':20} rescored {summary['states_a_2025_figure']}/5")
     print(f"  written: {target}")
     print("=" * 72)

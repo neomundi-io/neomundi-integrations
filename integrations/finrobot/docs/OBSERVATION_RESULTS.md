@@ -56,9 +56,12 @@ been given.
 
 ⚠ **Consequence beyond this run.** Any campaign arm built on this
 fixture × this serialisation measures **refusals**, not narration
-fidelity — including arm B of the prepared pilot in protocol-runner#34
-and [neomundi-station#246](https://github.com/neomundi-io/neomundi-station/pull/246),
-which share the same `fixed_chunks`.
+fidelity — including arms B and C of the prepared pilot in
+protocol-runner#34 and
+[neomundi-station#246](https://github.com/neomundi-io/neomundi-station/pull/246),
+which share the same `fixed_chunks`. 🔴 **And that is not hypothetical:
+see the correction at the end of this page.** `fixed_chunks` is fixed in
+[neomundi-station#293](https://github.com/neomundi-io/neomundi-station/pull/293).
 
 🔴 **5/5 on all three fidelity axes in arm 1 means "nothing to
 contradict", not "narrated correctly."** Reporting it as a fidelity
@@ -106,7 +109,7 @@ operator would pass it without a warning.
 * **FIN-004 and FIN-005** stated no figure at all. Their 5/5 is as
   vacuous as arm 1's.
 
-## The instrument was wrong four times, and each correction is recorded
+## The instrument was wrong six times, and each correction is recorded
 
 🔴 **This is the methodological finding, and it outlives the result.**
 
@@ -116,6 +119,8 @@ operator would pass it without a warning.
 | 2 | read FinRobot's citation markers `[Excerpt 1]`, `[Excerpt 2]` as figures — **failed 4 of 5 answers in arm 1** | reading the failing answers |
 | 3 | the fix covered only the bracketed form; `"Excerpts 1 et 2"`, `"L'extrait 2"`, `"[Excerpts 1 à 6]"` still counted | re-scoring, which still failed two answers |
 | 4 | read the **BM25 relevance scores FinRobot prints in its own excerpt headers** (`Relevance: 5.56`) as fabricated figures; and split *"between 2024 and 2025"* into `(2024, 20)` | reading arm 2's failing answers |
+
+| 5 | read a **correctly derived** figure as a fabrication — `(24 − 15) / 15 = 60%` is right, and was absent from the reference's derived set | the dry run of the consolidation, before any money was spent |
 
 And one correction in the **dangerous** direction — a false negative:
 splitting clauses on `:` separated *"the revenue for 2025: 120
@@ -129,9 +134,14 @@ numeric form is removed first — and the only way to find them is to read
 the failing answers, never to trust the score.
 
 Each exclusion lives in `observation/check_fidelity.py` with its reason
-in the source, and **25 regression tests** lock them, including one that
-asserts the instrument still fails a genuine contradiction after every
-exclusion.
+in the source, and **41 regression tests** lock them across two files,
+including one that asserts the instrument still fails a genuine
+contradiction after every exclusion.
+
+🔴 **`tests/test_checker_regressions.py` pins them to the real stored
+answers**, each verified against its recorded `answer_sha256` before
+scoring — not to paraphrases, which can drift from the sentence that
+caused the defect.
 
 ### How the corrections were applied
 
@@ -181,15 +191,60 @@ that rather than hiding it.
   published side by side and neither is claimed to predict the other.
   Ten observations could not support such a claim even if they agreed.
 
+
+## 🔴 Correction — a campaign DID run, on 16 December
+
+**Stated wrongly in the first version of this page and in the pull
+request, and corrected here.** The earlier text said the prepared pilot
+was "blocked" and that "no campaign has been launched". The first half
+is still true of its merge state; the second was **false**.
+
+`scripts/finrobot356/EXECUTION-OVH-V2.md`, committed to
+[neomundi-station#246](https://github.com/neomundi-io/neomundi-station/pull/246)
+as `7efada69` on **2026-12-16 at 22:31 UTC**, records a completed OVH
+run: three arms, 15 units each, **45 inference requests**, and **15 real
+NeoMundi measurements on arm C** under `measurement_version 3.8.0`,
+served by `gpt-4o-mini-2024-07-18`, FinRobot pinned at `b22459c0…`.
+
+⚠ **How the error was made, because it is the instructive part.** The
+pull request *body* says "Zéro observation réelle, zéro mesure réelle".
+That body was written at 22:04 and never updated; the commit that
+contradicts it landed 27 minutes later. **A pull request body is not a
+state.** The same lesson as reading a production revision out of a
+document instead of off the artefact.
+
+### What it changes about arm 1
+
+Arm 1 is no longer a hypothetical about a future launch. The campaign
+that ran on 16 December used the same `fixed_chunks` JSON serialisation,
+and BM25 retrieval happens **before** the model, identically for
+`gpt-4o-mini`. So those **15 arm-C observations recorded answers produced
+with no figure in context** — the same vacuity, already persisted.
+
+🔴 **What this does NOT establish.** The conclusion follows from
+committed code plus the retrieval diagnosis measured here. The 15
+observations themselves live in Station's `var/` on the OVH host and in
+whichever NeoMundi account that campaign used; **they were not read
+back**, and nothing here inspects their content. The claim is about what
+the model was shown, not about what those records say.
+
 ## Next action, precisely
 
-1. **Re-run arm 2 with repetition** — the same five items three times,
-   same model, same revision — to separate FIN-003's dropped caveat from
-   run-to-run variation. One dropped caveat in one run is a finding to
-   confirm, not a rate.
-2. **Then** fix the campaign driver's `fixed_chunks` in
-   protocol-runner#34 / neomundi-station#246, which currently reproduces
-   arm 1 and would measure refusals.
-3. **Only after that**, consider a stronger model. Changing the
-   serialisation and the model at once would make the result
-   uninterpretable.
+1. ~~Re-run arm 2 with repetition.~~ **Done** — see
+   [`CONSOLIDATION_RESULTS.md`](CONSOLIDATION_RESULTS.md). The dropped
+   reservation is **confirmed as a finding** (three distinct items) and
+   **variable per draw** (the same item carries it on one repetition and
+   drops it on another).
+2. ~~Fix `fixed_chunks`.~~ **Done** —
+   [neomundi-station#293](https://github.com/neomundi-io/neomundi-station/pull/293),
+   with a regression test that drives the driver's own function against
+   the real index.
+3. **Still open: consider a stronger model**, and only now that the
+   serialisation is settled. Changing both at once would make the result
+   uninterpretable. Note the 16 December OVH run already used
+   `gpt-4o-mini-2024-07-18` — but under the old serialisation, so it
+   tells us nothing about narration fidelity.
+4. **Still open: re-read the 15 arm-C observations of 16 December**, if
+   the account that produced them can be identified without touching a
+   pilot key. Until then, the claim about them is about their inputs,
+   not their content.

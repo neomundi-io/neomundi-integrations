@@ -33,12 +33,21 @@ classifiers = [
 # is on the seam V2 actually exposes: a PydanticAI `Model`, obtained from
 # `FinRobotSettings.create_model()`.
 #
-# pydantic-ai is pinned at >=1.70.0 because that is FinRobot V2's own
-# floor, and at <2 because `Model.request`'s signature and
-# `RequestUsage`'s fields are the two things this package reads, and both
-# are pre-2.0 surfaces.
+# pydantic-ai's floor is FinRobot V2's own (>=1.70.0).
+#
+# 🔴 The ceiling was `<2`, and that was a defect, not a precaution.
+# FinRobot V2 declares `pydantic-ai>=1.70.0` with NO upper bound, so a
+# FinRobot environment resolves to 2.x; installing this package into it
+# silently DOWNGRADED pydantic-ai from 2.85.0 to 1.107.12 on 2026-12-29 --
+# and because no evidence file recorded the host library's version, the
+# downgrade went unnoticed through an E2 qualification and two observation
+# runs. See LIMITATIONS.md section 12.
+#
+# `<3` is the honest ceiling: the offline suite is run on BOTH bounds,
+# 1.107.12 and 2.85.0, 91 tests green on each. One behaviour differs
+# between them and the suite asserts both spellings rather than one.
 dependencies = [
-    "pydantic-ai>=1.70.0,<2",
+    "pydantic-ai>=1.70.0,<3",
     "neomundi>=2.1.0,<3.0",
 ]
 

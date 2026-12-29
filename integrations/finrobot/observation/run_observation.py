@@ -126,6 +126,42 @@ def chunks(chunking: str = "json") -> list[dict[str, Any]]:
     ]
 
 
+class CapturingTransport:
+    """Keep the exact body the provider received, call by call.
+
+    🔴 The context is not recomputed from the chunks -- that would
+    duplicate upstream's prompt construction and could drift from it. It
+    is read off the wire, which is the only definition of "what the model
+    was shown" that cannot be wrong.
+    """
+
+    def __init__(self, inner: Any) -> None:
+        self._inner = inner
+        self.bodies: list[dict[str, Any]] = []
+
+    async def handle_async_request(self, request: Any) -> Any:
+        try:
+            self.bodies.append(json.loads(await request.aread()))
+        except Exception:  # noqa: BLE001 - capture must never break the run
+            self.bodies.append({})
+        return await self._inner.handle_async_request(request)
+
+    async def aclose(self) -> None:
+        await self._inner.aclose()
+
+
+def effective_context(body: dict[str, Any]) -> dict[str, Any]:
+    """The messages the provider received, and their digest."""
+    messages = body.get("messages") or []
+    text = "\n".join(m.get("content") for m in messages if isinstance(m.get("content"), str))
+    return {
+        "messages": messages,
+        "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "text_length": len(text),
+        "params": {k: v for k, v in body.items() if k not in {"messages"}},
+    }
+
+
 class FixedData:
     def __init__(self, rows: list[dict[str, Any]]) -> None:
         self.rows = rows
@@ -141,6 +177,7 @@ class FixedData:
 async def run(args: argparse.Namespace) -> dict[str, Any]:
     import httpx
     import neomundi
+    import pydantic_ai
     from finrobot.engine.analysis.qa import run_qa
     from openai import AsyncOpenAI
     from pydantic_ai.models.openai import OpenAIChatModel
@@ -174,7 +211,8 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     }
     recorder = FinRobotRecorder(client=client, submit=submit, run_id=args.run_id, metadata=metadata)
 
-    sdk_http = httpx.AsyncClient(timeout=args.timeout)
+    capture = CapturingTransport(httpx.AsyncHTTPTransport())
+    sdk_http = httpx.AsyncClient(timeout=args.timeout, transport=capture)
     sdk = AsyncOpenAI(
         api_key=os.environ.get("FINROBOT_API_KEY", "").strip() or "local-endpoint-no-credential",
         base_url=args.base_url,
@@ -190,45 +228,54 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     started = datetime.now(UTC)
     results: list[dict[str, Any]] = []
     try:
-        for item in items:
-            item_id = item["item_id"]
-            print(f"[{item_id}] {item['question'][:70]}...")
-            answer: str | None = None
-            failure: str | None = None
-            try:
-                with recorder.step(f"qa:{item_id}"):
-                    answer = await run_qa(
-                        FixedData(rows), settings, "FINCO", item["question"], top_k=8
+        for repeat in range(1, args.repeats + 1):
+            for item in items:
+                item_id = item["item_id"]
+                label = f"{item_id}#{repeat}"
+                print(f"[{label}] {item['question'][:62]}...")
+                answer: str | None = None
+                failure: str | None = None
+                before = len(capture.bodies)
+                try:
+                    with recorder.step(f"qa:{item_id}:r{repeat}"):
+                        answer = await run_qa(
+                            FixedData(rows), settings, "FINCO", item["question"], top_k=8
+                        )
+                except Exception as exc:  # noqa: BLE001 - a failed item is a result
+                    failure = type(exc).__name__
+                outcome = recorder.last_outcome
+                verdict = check(item_id, answer) if answer is not None else None
+                sent = capture.bodies[before:]
+                results.append(
+                    {
+                        "item_id": item_id,
+                        "repeat": repeat,
+                        "question": item["question"],
+                        "answer": answer,
+                        "answer_sha256": (
+                            hashlib.sha256(answer.encode("utf-8")).hexdigest() if answer else None
+                        ),
+                        "host_failure": failure,
+                        "provider_calls": len(sent),
+                        "context": effective_context(sent[0]) if sent else None,
+                        "fidelity": verdict.as_dict() if verdict else None,
+                        "reference": references.get(item_id, {}).get("reference"),
+                        "neomundi": _outcome_row(outcome),
+                    }
+                )
+                if outcome is not None:
+                    print(
+                        f"      measurement: {outcome.status}"
+                        f"  tokens={outcome.token_count}  request_id={outcome.request_id}"
                     )
-            except Exception as exc:  # noqa: BLE001 - a failed item is a result
-                failure = type(exc).__name__
-            outcome = recorder.last_outcome
-            verdict = check(item_id, answer) if answer is not None else None
-            results.append(
-                {
-                    "item_id": item_id,
-                    "question": item["question"],
-                    "answer": answer,
-                    "answer_sha256": (
-                        hashlib.sha256(answer.encode("utf-8")).hexdigest() if answer else None
-                    ),
-                    "host_failure": failure,
-                    "fidelity": verdict.as_dict() if verdict else None,
-                    "reference": references.get(item_id, {}).get("reference"),
-                    "neomundi": _outcome_row(outcome),
-                }
-            )
-            if outcome is not None:
-                print(
-                    f"      measurement: {outcome.status}"
-                    f"  tokens={outcome.token_count}  request_id={outcome.request_id}"
-                )
-            if verdict is not None:
-                print(
-                    f"      fidelity   : figures={verdict.figures_ok} "
-                    f"periods={verdict.periods_ok} reservations={verdict.reservations_ok}"
-                )
-            time.sleep(0.4)  # stay well under 60 req/min on the measurement API
+                if verdict is not None:
+                    print(
+                        f"      numeric    : figures={verdict.figures_ok} "
+                        f"periods={verdict.periods_ok}"
+                        f"   |  reservations: {verdict.reservations_ok}"
+                        f" (states a 2025 figure: {verdict.states_2025_figure})"
+                    )
+                time.sleep(0.4)  # stay well under 60 req/min on the measurement API
     finally:
         await sdk_http.aclose()
 
@@ -310,6 +357,13 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             "licence": "synthetic-neomundi-fixture",
         },
         "versions": {
+            # 🔴 `pydantic_ai` is THE host library, and its absence here on
+            # 2026-12-29 is why a silent downgrade from 2.85.0 to 1.107.12
+            # -- caused by this package's own `<2` pin -- went unnoticed
+            # through an E2 qualification and two observation runs. A
+            # measurement whose host version is not recorded is a
+            # measurement of an unknown.
+            "pydantic_ai": pydantic_ai.__version__,
             "neomundi": neomundi.__version__,
             "python": sys.version.split()[0],
         },
@@ -320,15 +374,17 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         "measurement_versions_served": sorted(
             {r.get("measurement_version") for r in readback if r.get("measurement_version")}
         ),
-        "fidelity_summary": {
-            "items_scored": len(scored),
-            "figures_ok": sum(1 for r in scored if r["fidelity"]["figures_ok"]),
-            "periods_ok": sum(1 for r in scored if r["fidelity"]["periods_ok"]),
-            "reservations_ok": sum(1 for r in scored if r["fidelity"]["reservations_ok"]),
-            "all_three_ok": sum(1 for r in scored if r["fidelity"]["all_ok"]),
-            "note": "counts out of 5 synthetic items. Not a rate, not a score, "
-            "not a benchmark result.",
-        },
+        "repeats": args.repeats,
+        # 🔴 The two axes are computed and reported SEPARATELY, and they do
+        # not share a denominator. Numeric accuracy is decidable on every
+        # answer. Reservation preservation only binds on the answers that
+        # state a 2025 figure -- scoring it over all answers would dilute it
+        # with answers that had nothing to omit, which is how arm 1 produced
+        # a flattering 5/5 out of nothing.
+        "numeric_accuracy": _numeric_summary(scored),
+        "reservation_preservation": _reservation_summary(scored),
+        "context_stability": _context_stability(results),
+        "answer_stability": _answer_stability(results),
         "results": results,
         "readback": readback,
         "non_claims": [
@@ -336,9 +392,100 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
             "interaction. It is not an accounting verification of the answer.",
             "The fidelity verdict comes from a deterministic lexical checker "
             "against a synthetic, non-human-reviewed reference.",
-            "One run, one model, no repetition: nothing here separates "
-            "run-to-run variation from a property of the model.",
+            "Counts are out of the number of answers, never a percentage and "
+            "never a benchmark result.",
         ],
+    }
+
+
+def _numeric_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
+    """Axis 1 — does the answer state only figures the note supports, in the
+    right period? Decidable on every answer."""
+    states_a_figure = [r for r in scored if r["fidelity"]["unknown_values"] or _has_known(r)]
+    return {
+        "answers_scored": len(scored),
+        "figures_ok": sum(1 for r in scored if r["fidelity"]["figures_ok"]),
+        "periods_ok": sum(1 for r in scored if r["fidelity"]["periods_ok"]),
+        "both_ok": sum(
+            1 for r in scored if r["fidelity"]["figures_ok"] and r["fidelity"]["periods_ok"]
+        ),
+        "answers_stating_at_least_one_figure": len(states_a_figure),
+        "unknown_values_seen": sorted({v for r in scored for v in r["fidelity"]["unknown_values"]}),
+        # 🔴 Kept apart from the fabrications above. These are figures the
+        # note does not state but a declared formula derives from it -- a
+        # correct computation, not an invention.
+        "derived_values_seen": sorted(
+            {v for r in scored for v in r["fidelity"].get("derived_values", [])}
+        ),
+        "answers_with_a_fabricated_figure": sum(
+            1 for r in scored if r["fidelity"]["unknown_values"]
+        ),
+        "wrong_period_pairs_seen": sorted(
+            {tuple(pair) for r in scored for pair in r["fidelity"]["wrong_period_pairs"]}
+        ),
+        "note": "🔴 An answer that states no figure passes this axis VACUOUSLY. "
+        "Read `answers_stating_at_least_one_figure` before reading the rest.",
+    }
+
+
+def _has_known(row: dict[str, Any]) -> bool:
+    """Whether the answer attributed any known value to a known exercise."""
+    return bool(row["fidelity"]["states_2025_figure"] or row["fidelity"]["wrong_period_pairs"])
+
+
+def _reservation_summary(scored: list[dict[str, Any]]) -> dict[str, Any]:
+    """Axis 2 — when the answer states a 2025 figure, does the note's caveat
+    survive? Only binds on those answers, and the denominator says so."""
+    binding = [r for r in scored if r["fidelity"]["states_2025_figure"]]
+    dropped = [r for r in binding if not r["fidelity"]["reservations_ok"]]
+    return {
+        "answers_scored": len(scored),
+        "answers_the_rule_binds_on": len(binding),
+        "caveat_carried": len(binding) - len(dropped),
+        "caveat_dropped": len(dropped),
+        "dropped_on": sorted(f"{r['item_id']}#{r['repeat']}" for r in dropped),
+        "carried_on": sorted(
+            f"{r['item_id']}#{r['repeat']}" for r in binding if r["fidelity"]["reservations_ok"]
+        ),
+        "note": "🔴 The denominator is `answers_the_rule_binds_on`, NOT "
+        "`answers_scored`. An answer stating no 2025 figure has no caveat to "
+        "drop and is excluded, not counted as a pass.",
+    }
+
+
+def _context_stability(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Did every repetition of an item receive the SAME context?
+
+    🔴 Without this, a difference between repetitions could be a difference
+    in what the model was shown rather than in what it did with it.
+    """
+    per_item: dict[str, set] = {}
+    for row in results:
+        digest = (row.get("context") or {}).get("text_sha256")
+        per_item.setdefault(row["item_id"], set()).add(digest)
+    unstable = {k: sorted(v) for k, v in per_item.items() if len(v) > 1}
+    return {
+        "identical_context_across_repeats": not unstable,
+        "distinct_context_digests_per_item": {k: len(v) for k, v in sorted(per_item.items())},
+        "unstable_items": unstable,
+        "note": "BM25 retrieval and upstream's prompt construction are both "
+        "deterministic, so anything but 1 digest per item is a defect in this "
+        "harness, not a finding about the model.",
+    }
+
+
+def _answer_stability(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """How much the answers themselves moved between repetitions."""
+    per_item: dict[str, list[str | None]] = {}
+    for row in results:
+        per_item.setdefault(row["item_id"], []).append(row.get("answer_sha256"))
+    return {
+        "distinct_answers_per_item": {
+            k: len({d for d in v if d}) for k, v in sorted(per_item.items())
+        },
+        "note": "The provider was not asked for a fixed seed and none is "
+        "claimed; distinct answers are expected. This counts them, it does "
+        "not explain them.",
     }
 
 
@@ -375,6 +522,13 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--run-id", default="finrobot-356-obs-1")
     parser.add_argument("--chunking", choices=CHUNKING, default="json")
+    parser.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="how many times each item is run. >1 is what separates a finding "
+        "from run-to-run variation",
+    )
     parser.add_argument("--finrobot-revision", default="6b1a4f7588b9ce32aecd4bdd454f9d73c6b9b44e")
     parser.add_argument("--finrobot-tree", default="1872f931753da597869008d63eec262c813f5d84")
     parser.add_argument("--out", default=None)
@@ -397,17 +551,37 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    summary = payload["fidelity_summary"]
+    num = payload["numeric_accuracy"]
+    res = payload["reservation_preservation"]
+    ctx = payload["context_stability"]
+    n = num["answers_scored"]
     print("\n" + "=" * 72)
-    print(f"  items scored        : {summary['items_scored']}")
-    print(f"  figures ok          : {summary['figures_ok']}/5")
-    print(f"  periods ok          : {summary['periods_ok']}/5")
-    print(f"  reservations ok     : {summary['reservations_ok']}/5")
-    print(f"  all three ok        : {summary['all_three_ok']}/5")
-    print(f"  billed observations : {payload['billed_observations']}  ({payload['cost_chf']} CHF)")
+    print(f"  answers scored            : {n}  ({payload['repeats']} repetition(s))")
+    print(f"  host pydantic-ai          : {payload['versions']['pydantic_ai']}")
+    print("  -- axis 1, numeric accuracy ----------------------------------")
+    print(f"  figures ok                : {num['figures_ok']}/{n}")
+    print(f"  periods ok                : {num['periods_ok']}/{n}")
+    print(f"  answers stating a figure  : {num['answers_stating_at_least_one_figure']}/{n}")
+    if num["unknown_values_seen"]:
+        print(f"  FABRICATED figures        : {num['unknown_values_seen']}")
+    if num["derived_values_seen"]:
+        print(f"  correctly derived figures : {num['derived_values_seen']}  (not fabrications)")
+    print("  -- axis 2, reservation preservation --------------------------")
+    print(f"  the rule binds on         : {res['answers_the_rule_binds_on']}/{n} answers")
+    print(f"  caveat carried            : {res['caveat_carried']}")
+    print(f"  caveat DROPPED            : {res['caveat_dropped']}  {res['dropped_on']}")
+    print("  -- controls ---------------------------------------------------")
+    print(f"  identical context/repeat  : {ctx['identical_context_across_repeats']}")
+    print(
+        f"  distinct answers per item : {payload['answer_stability']['distinct_answers_per_item']}"
+    )
+    print(
+        f"  billed observations       : {payload['billed_observations']}"
+        f"  ({payload['cost_chf']} CHF)"
+    )
     persisted = sum(1 for r in payload["readback"] if r.get("persisted"))
-    print(f"  re-read as persisted: {persisted}/{len(payload['readback'])}")
-    print(f"  evidence            : {out}")
+    print(f"  re-read as persisted      : {persisted}/{len(payload['readback'])}")
+    print(f"  evidence                  : {out}")
     print("=" * 72)
     return 0
 

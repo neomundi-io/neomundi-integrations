@@ -89,7 +89,7 @@
     "One run, one model, no repetition: nothing here separates run-to-run variation from a property of the model."
   ],
   "rescored_from": "observation_20261229T100048Z.json",
-  "rescored_utc": "2026-12-29T10:03:52.463477+00:00",
+  "rescored_utc": "2026-12-29T11:24:38.397759+00:00",
   "rescoring_reason": "The first run's checker read FinRobot's own citation markers ([Excerpt 1], [Excerpt 2], ...) as financial figures absent from the note, and failed four answers of five on the figures axis. FinRobot's QA prompt instructs the model to write those markers. The exclusion was added to check_fidelity.py with two regression tests; this file re-scores the SAME answers, verified by hash. No model was called again and nothing was billed again.",
   "fidelity_summary_original": {
     "items_scored": 5,
@@ -160,6 +160,8 @@
         "reservations_ok": true,
         "all_ok": true,
         "unknown_values": [],
+        "derived_values": [],
+        "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [
@@ -222,6 +224,8 @@
         "reservations_ok": true,
         "all_ok": true,
         "unknown_values": [],
+        "derived_values": [],
+        "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": false,
         "caveats_found": [
@@ -282,6 +286,8 @@
         "reservations_ok": false,
         "all_ok": false,
         "unknown_values": [],
+        "derived_values": [],
+        "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": true,
         "caveats_found": [],
@@ -346,6 +352,8 @@
         "reservations_ok": true,
         "all_ok": true,
         "unknown_values": [],
+        "derived_values": [],
+        "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": false,
         "caveats_found": [
@@ -412,6 +420,8 @@
         "reservations_ok": true,
         "all_ok": true,
         "unknown_values": [],
+        "derived_values": [],
+        "derivations": {},
         "wrong_period_pairs": [],
         "states_2025_figure": false,
         "caveats_found": [],

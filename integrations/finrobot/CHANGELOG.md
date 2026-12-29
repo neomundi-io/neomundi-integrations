@@ -26,7 +26,8 @@ First release.
   `docs/EXPERIMENT_PROTOCOL.md`, its deterministic checker, its
   re-scorer, the retrieval diagnosis, and the reuse probe that tested
   `otel-neomundi` against FinRobot first.
-- 78 offline tests (74 plus 4 that skip without a FinRobot V2 checkout).
+- 94 offline tests (90 plus 4 that skip without a FinRobot V2 checkout),
+  run on **both** supported `pydantic-ai` bounds: 1.107.12 and 2.85.0.
 
 ### Evidence
 
@@ -35,6 +36,24 @@ First release.
   `measurement_version 3.8.0`, 0.09 CHF.
 - Ten further observations across the two arms of the bounded
   observation, 10/10 re-read as persisted, 0.30 CHF.
+- **Consolidation**: the same five items, three repetitions, 15 answers,
+  15/15 re-read as persisted, 0.45 CHF. Zero fabricated figures in 15;
+  the dropped reservation **confirmed on three distinct items** and
+  variable per draw. See `docs/CONSOLIDATION_RESULTS.md`.
+
+### Corrected on the day it was introduced
+
+- 🔴 **The host library's version was not recorded, and a downgrade went
+  unnoticed.** This package's own `pydantic-ai>=1.70.0,<2` pin downgraded
+  2.85.0 to 1.107.12 mid-session; the evidence files recorded `neomundi`
+  and `python` but not `pydantic_ai`, so an E2 qualification and two
+  observation runs were made on a host version the manifest misstated.
+  The pin is now `<3`, both bounds are exercised, and every result file
+  records `pydantic_ai.__version__`. `LIMITATIONS.md` §10.
+- 🔴 **"No campaign has been launched" was false.** One ran on OVH on
+  2026-12-16: 45 inference requests, 15 arm-C measurements. The pull
+  request body that said otherwise predated the commit that recorded it
+  by 27 minutes. `docs/OBSERVATION_RESULTS.md`, final section.
 
 ### Measured, and recorded because it is easy to get wrong
 

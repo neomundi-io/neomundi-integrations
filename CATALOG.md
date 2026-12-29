@@ -473,10 +473,10 @@
 | Evidence level | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Platforms | linux, macos, windows |
-| Target verified | `pydantic-ai` 2.85.0 (bounds 1.70.0 → <3.0) |
+| Target verified | `pydantic-ai` 1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both (bounds 1.70.0 → <3.0) |
 | NeoMundi SDK | ≥ 2.1.0, verified 2.3.1 |
 | `measurement_version` verified | **3.8.0 (served live, 3 observations re-read)** |
-| Offline tests | 78 |
+| Offline tests | 94 |
 | Real observations | 3, of which 3 re-read as persisted |
 | Metered | yes |
 | Delivered | 2026-12-29 · last verified 2026-12-29 |

@@ -16,9 +16,10 @@ from __future__ import annotations
 import json
 
 import httpx
+import pydantic_ai
 import pytest
 from openai import AsyncOpenAI
-from pydantic_ai import Agent, UnexpectedModelBehavior
+from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
@@ -183,14 +184,20 @@ async def test_a_usage_block_pydantic_ai_rejects_never_reaches_the_measurement(f
     model = recorder.measure(_model(usage, captured))
     agent: Agent[None, str] = Agent(model, instructions="analyst")
 
-    # `ModelInvalidResponseError` is raised inside
-    # `pydantic_ai.models.openai._chat_model`, and the agent re-raises it
-    # as `UnexpectedModelBehavior` -- measured, not assumed. Matched by
-    # name and message rather than with a bare `Exception`, which would
-    # also pass on a NameError in our own code.
-    with pytest.raises(UnexpectedModelBehavior, match=r"Invalid response") as caught:
+    # 🔴 The exception CLASS differs between the two supported bounds, and
+    # the suite is run on both:
+    #   pydantic-ai 1.107.12 -> the agent re-raises `UnexpectedModelBehavior`
+    #   pydantic-ai 2.85.0   -> `ModelInvalidResponseError` propagates as-is
+    # Asserting one class pinned the test to whichever version happened to
+    # be installed. What this test is about is the BEHAVIOUR: the host call
+    # fails, nothing is billed, and our outcome says why. The message is
+    # matched so a NameError in our own code cannot pass here.
+    with pytest.raises(Exception, match=r"Invalid response") as caught:
         await agent.run("question")
-    assert type(caught.value).__name__ == "UnexpectedModelBehavior"
+    assert type(caught.value).__name__ in {
+        "UnexpectedModelBehavior",
+        "ModelInvalidResponseError",
+    }, f"unexpected class on pydantic-ai {pydantic_ai.__version__}: {type(caught.value).__name__}"
 
     assert fake_client.calls == [], "nothing was billed"
     assert recorder.outcomes[0].status == NOT_SUBMITTED_APPLICATION_ERROR

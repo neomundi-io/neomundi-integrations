@@ -712,12 +712,12 @@
       "maturity": "experimental",
       "evidence": {
         "level": "e2",
-        "offline_tests": 78,
+        "offline_tests": 94,
         "real_observations": 3,
         "observations_verified_persisted": 3,
         "cost_chf": 0.09,
         "proof": "evidence/e2_qualification_20261229T094900Z.json",
-        "reason": "Three real model calls made by the genuine upstream `finrobot.engine.analysis.qa.run_qa` — its real BM25 retrieval, its real system instructions, its real untrusted-excerpt wrapper — over a local Ollama `llama3.2:3b` on the OpenAI-compatible route, on 2026-12-29. Token counts 402 / 499 / 582, taken from the provider's own usage block; latencies 9.1 s / 10.8 s / 12.2 s, the host's call and not the measurement's. 3/3 re-read from the API as persisted under measurement_version 3.8.0, 0.09 CHF. Two further phases were refused on real workflow runs and billed nothing: a provider that published no usage (not_submitted_unverified_token_count) and a provider returning HTTP 500, whose exception reached the application unchanged (not_submitted_application_error)."
+        "reason": "Three real model calls made by the genuine upstream `finrobot.engine.analysis.qa.run_qa` — its real BM25 retrieval, its real system instructions, its real untrusted-excerpt wrapper — over a local Ollama `llama3.2:3b` on the OpenAI-compatible route, on 2026-12-29. Token counts 402 / 499 / 582, taken from the provider's own usage block; latencies 9.1 s / 10.8 s / 12.2 s, the host's call and not the measurement's. 3/3 re-read from the API as persisted under measurement_version 3.8.0, 0.09 CHF. Two further phases were refused on real workflow runs and billed nothing: a provider that published no usage (not_submitted_unverified_token_count) and a provider returning HTTP 500, whose exception reached the application unchanged (not_submitted_application_error). 🔴 Produced on pydantic-ai 1.107.12, not 2.85.0 — see LIMITATIONS.md section 12 for how that was established and why the manifest said otherwise for several hours."
       },
       "compatibility": {
         "python": [
@@ -734,7 +734,9 @@
           "name": "pydantic-ai",
           "min": "1.70.0",
           "max": "<3.0",
-          "verified": "2.85.0"
+          "verified": "1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both",
+          "verified_floor": "1.107.12",
+          "verified_ceiling": "2.85.0"
         },
         "neomundi_sdk": {
           "min": "2.1.0",

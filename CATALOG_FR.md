@@ -473,10 +473,10 @@
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `pydantic-ai` 2.85.0 (bornes 1.70.0 → <3.0) |
+| Cible vérifiée | `pydantic-ai` 1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both (bornes 1.70.0 → <3.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.1 |
 | `measurement_version` vérifiée | **3.8.0 (served live, 3 observations re-read)** |
-| Tests hors ligne | 78 |
+| Tests hors ligne | 94 |
 | Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-29 · dernière vérification 2026-12-29 |

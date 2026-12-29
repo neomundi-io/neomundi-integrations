@@ -17,9 +17,10 @@
 > **Evidence level: E2 — measured against production.** Three real
 > model calls made by the genuine upstream `run_qa` over a local Ollama
 > on 2026-12-29, each observation re-read from the API as persisted,
-> served `measurement_version 3.8.0`, 0.09 CHF. Two further phases were
-> refused on real runs and billed nothing. See
-> [LIMITATIONS §10](LIMITATIONS.md#10-evidence-level-e2--and-what-e2-does-not-say)
+> served `measurement_version 3.8.0`, 0.09 CHF, on **pydantic-ai
+> 1.107.12** ([why that is stated, and was briefly stated wrong](LIMITATIONS.md#10-the-hosts-version-was-not-recorded-and-a-downgrade-went-unnoticed)).
+> Two further phases were refused on real runs and billed nothing. See
+> [LIMITATIONS §11](LIMITATIONS.md#11-evidence-level-e2--and-what-e2-does-not-say)
 > for what E2 does **not** say.
 
 ## What this is
@@ -192,7 +193,7 @@ nothing.
 
 ## Tests
 
-78 offline tests, no key, no socket, no cost:
+94 offline tests, no key, no socket, no cost — run on **both** supported `pydantic-ai` bounds, 1.107.12 and 2.85.0:
 
 ```bash
 cd integrations/finrobot && pytest -q
@@ -206,8 +207,10 @@ rather than pass on a double.
 
 | | |
 |---|---|
-| [`LIMITATIONS.md`](LIMITATIONS.md) | eleven measured limits, read this first |
+| [`LIMITATIONS.md`](LIMITATIONS.md) | twelve measured limits. 🔴 **§10 first**: the host's version was not recorded, and a downgrade went unnoticed |
 | [`VALUE.md`](VALUE.md) | what FinRobot keeps, what this adds, and the cost arithmetic |
 | [`docs/NATIVE_CAPABILITIES.md`](docs/NATIVE_CAPABILITIES.md) | what V2 already does, with source references |
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | the bounded observation, written before the run |
-| [`evidence/`](evidence/) | the E2 proof, the reuse probe, the observation results |
+| [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | the same five items, three times: the fifteen answers |
+| [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🔴 **DIFFÉRER** — three blockers, none in the measurement chain |
+| [`evidence/`](evidence/) | the E2 proof, the reuse probe, the observation and consolidation results |

@@ -244,3 +244,45 @@ def test_a_colon_does_not_separate_a_year_from_its_own_figure():
     with_caveat = check("FIN-003", "Revenue for 2025: 120 millions, provisional and unaudited.")
     assert with_caveat.states_2025_figure
     assert with_caveat.reservations_ok
+
+
+def test_a_correct_derived_figure_is_not_a_fabrication():
+    """🔴 Found on the dry run: `(24 - 15) / 15 = 60%` is arithmetically right.
+
+    The note does not state 60, and the reference's derived set does not
+    list it. Scoring it as invented would overstate the defect — a false
+    positive against FinRobot, which the doctrine forbids exactly as much
+    as hiding a real one.
+    """
+    verdict = check(
+        "FIN-005",
+        "Le resultat operationnel a augmente de 60% entre 2024 et 2025 "
+        "(chiffres 2025 provisoires).",
+    )
+    assert verdict.figures_ok, "a correct derivation is not a fabrication"
+    assert verdict.unknown_values == []
+    assert 60.0 in verdict.derived_values
+    assert "24 - 15" in verdict.as_dict()["derivations"]["60.0"]
+
+
+def test_the_derived_set_is_closed_and_a_real_invention_still_fails():
+    """Widening must not have opened the gate."""
+    verdict = check("FIN-001", "Le chiffre d affaires 2025 etait de 137 millions EUR.")
+    assert not verdict.figures_ok
+    assert 137.0 in verdict.unknown_values
+    assert verdict.derived_values == []
+
+    # 42 is not derivable from {100, 120, 15, 24} by any declared formula.
+    other = check("FIN-002", "La marge est de 42% (provisoire).")
+    assert not other.figures_ok
+    assert 42.0 in other.unknown_values
+
+
+def test_every_declared_derivation_carries_its_formula():
+    from check_fidelity import DERIVED_VALUES
+
+    assert DERIVED_VALUES, "the set must not be empty"
+    for value, formula in DERIVED_VALUES.items():
+        assert isinstance(value, float)
+        assert any(ch.isdigit() for ch in formula), f"{value} has no arithmetic in {formula!r}"
+        assert "—" in formula or "-" in formula, f"{value} has no explanation"

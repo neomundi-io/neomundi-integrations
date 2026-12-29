@@ -19,8 +19,8 @@
 > Ollama local le 2026-12-29, chaque observation relue depuis l'API comme
 > persistée, `measurement_version 3.8.0` servie, 0,09 CHF. Deux phases
 > supplémentaires ont été refusées sur des exécutions réelles sans rien
-> facturer. Voir
-> [LIMITATIONS §10](LIMITATIONS.md#10-evidence-level-e2--and-what-e2-does-not-say)
+> facturer, sur **pydantic-ai 1.107.12** ([pourquoi c'est écrit, et pourquoi ça a été écrit faux quelques heures](LIMITATIONS.md#10-the-hosts-version-was-not-recorded-and-a-downgrade-went-unnoticed)). Voir
+> [LIMITATIONS §11](LIMITATIONS.md#11-evidence-level-e2--and-what-e2-does-not-say)
 > pour ce que E2 **ne dit pas**.
 
 ## Ce que c'est
@@ -197,7 +197,7 @@ FINROBOT_DESKTOP=/chemin/vers/FinRobot/finrobot_desktop \
 
 ## Épreuves
 
-78 épreuves hors ligne, sans clé, sans socket, sans coût :
+94 épreuves hors ligne, sans clé, sans socket, sans coût — exécutées sur les **deux** bornes `pydantic-ai` prises en charge, 1.107.12 et 2.85.0 :
 
 ```bash
 cd integrations/finrobot && pytest -q
@@ -212,9 +212,11 @@ doublure.
 
 | | |
 |---|---|
-| [`LIMITATIONS.md`](LIMITATIONS.md) | onze limites mesurées, à lire d'abord |
+| [`LIMITATIONS.md`](LIMITATIONS.md) | douze limites mesurées. 🔴 **§10 d'abord** : la version de l'hôte n'était pas enregistrée, et une rétrogradation est passée inaperçue |
 | [`VALUE.md`](VALUE.md) | ce que FinRobot garde, ce que ceci ajoute, et l'arithmétique du coût |
 | [`docs/NATIVE_CAPABILITIES.md`](docs/NATIVE_CAPABILITIES.md) | ce que V2 fait déjà, avec les références de source |
 | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | l'observation bornée, écrite avant l'exécution |
 | [`docs/OBSERVATION_RESULTS.md`](docs/OBSERVATION_RESULTS.md) | ce qui en est sorti, résultat négatif compris |
-| [`evidence/`](evidence/) | la preuve E2, la sonde de réutilisation, les résultats d'observation |
+| [`docs/CONSOLIDATION_RESULTS.md`](docs/CONSOLIDATION_RESULTS.md) | les mêmes cinq items, trois fois : les quinze réponses |
+| [`docs/STATION_LAUNCH_RECOMMENDATION.md`](docs/STATION_LAUNCH_RECOMMENDATION.md) | 🔴 **DIFFÉRER** — trois blocages, aucun dans la chaîne de mesure |
+| [`evidence/`](evidence/) | la preuve E2, la sonde de réutilisation, les résultats d'observation et de consolidation |
