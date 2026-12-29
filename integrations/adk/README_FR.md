@@ -131,8 +131,12 @@ raison d'etre de `close_on_model_span=True`.
 votre outil manipule des donnees personnelles, votre telemetrie aussi.
 
 ⚠ **La valeur `true` NE MARCHE PAS pour cela** : elle resout vers `EVENT_ONLY`,
-donc sur l'evenement et **pas** sur le span. Signale en amont :
+donc sur l'evenement et **pas** sur le span.
+
+Cinq valeurs non reconnues ont fait l’objet du signalement
 [google/adk-python#8432](https://github.com/google/adk-python/issues/8432).
+
+[Une trace vide signifie-t-elle que l’agent n’a rien dit ?](docs/TELEMETRY_FR.md)
 
 ## Ce qu'il refuse de faire
 
