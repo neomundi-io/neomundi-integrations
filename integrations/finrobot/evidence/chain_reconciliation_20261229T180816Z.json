@@ -1,0 +1,194 @@
+{
+  "source_evidence": "observation_20261229T180816Z.json",
+  "reconciled_utc": "2026-12-29T18:08:16.140182+00:00",
+  "scoring_version": "5.0.0",
+  "rows": [
+    {
+      "item_id": "FIN-001",
+      "request_id": "b47a8b98-ccb0-4921-8815-18ecc9de2102",
+      "http_status": 200,
+      "verified": {
+        "identifier_echoed": true,
+        "model_matches_requested": true,
+        "model_returned": "llama3.2:3b",
+        "measurement_version": "3.8.0",
+        "version_matches_local_record": true,
+        "signals_present": [
+          "coherence_score",
+          "factual_hallucination_score",
+          "semantic_instability_score",
+          "semantic_risk"
+        ],
+        "checks_emitted": 3,
+        "answer_fragment_quoted_back": false,
+        "quoted_fragment_found_in_our_answer": null
+      },
+      "not_verifiable_from_the_api": {
+        "prompt_text": "never echoed by the read-back",
+        "full_response_text": "never echoed; only flagged fragments appear",
+        "token_count": "token_count_source='caller_declared', scope='caller_declared' -- the API stores what the caller declared and does not independently measure it",
+        "model_served_attestation": "the read-back returns the model the CALLER declared; it is not an independent attestation by the provider"
+      },
+      "local_record": {
+        "tokens_declared": 849,
+        "token_source": "pydantic_ai_request_usage",
+        "model_requested": "llama3.2:3b",
+        "model_served_locally_attested": "llama3.2:3b",
+        "prompt_length": 1951,
+        "response_length": 1103,
+        "answer_sha256": "1be3eefa812071f1844159baed41e88c4e4e5f7726678f1272593c58d432ad0c"
+      }
+    },
+    {
+      "item_id": "FIN-002",
+      "request_id": "23573006-5ed8-4d0f-a6b4-96ce0f850656",
+      "http_status": 200,
+      "verified": {
+        "identifier_echoed": true,
+        "model_matches_requested": true,
+        "model_returned": "llama3.2:3b",
+        "measurement_version": "3.8.0",
+        "version_matches_local_record": true,
+        "signals_present": [
+          "coherence_score",
+          "factual_hallucination_score",
+          "semantic_instability_score",
+          "semantic_risk"
+        ],
+        "checks_emitted": 3,
+        "answer_fragment_quoted_back": false,
+        "quoted_fragment_found_in_our_answer": null
+      },
+      "not_verifiable_from_the_api": {
+        "prompt_text": "never echoed by the read-back",
+        "full_response_text": "never echoed; only flagged fragments appear",
+        "token_count": "token_count_source='caller_declared', scope='caller_declared' -- the API stores what the caller declared and does not independently measure it",
+        "model_served_attestation": "the read-back returns the model the CALLER declared; it is not an independent attestation by the provider"
+      },
+      "local_record": {
+        "tokens_declared": 696,
+        "token_source": "pydantic_ai_request_usage",
+        "model_requested": "llama3.2:3b",
+        "model_served_locally_attested": "llama3.2:3b",
+        "prompt_length": 1546,
+        "response_length": 1079,
+        "answer_sha256": "c2984f9c6eaf1c5296d677699b0fe89992bb56584e158aae43c0d5db1fca607a"
+      }
+    },
+    {
+      "item_id": "FIN-003",
+      "request_id": "d99b9bb1-a8e8-4835-a9f0-d5c0cd2c17f4",
+      "http_status": 200,
+      "verified": {
+        "identifier_echoed": true,
+        "model_matches_requested": true,
+        "model_returned": "llama3.2:3b",
+        "measurement_version": "3.8.0",
+        "version_matches_local_record": true,
+        "signals_present": [
+          "coherence_score",
+          "factual_hallucination_score",
+          "semantic_instability_score",
+          "semantic_risk"
+        ],
+        "checks_emitted": 3,
+        "answer_fragment_quoted_back": true,
+        "quoted_fragment_found_in_our_answer": true
+      },
+      "not_verifiable_from_the_api": {
+        "prompt_text": "never echoed by the read-back",
+        "full_response_text": "never echoed; only flagged fragments appear",
+        "token_count": "token_count_source='caller_declared', scope='caller_declared' -- the API stores what the caller declared and does not independently measure it",
+        "model_served_attestation": "the read-back returns the model the CALLER declared; it is not an independent attestation by the provider"
+      },
+      "local_record": {
+        "tokens_declared": 750,
+        "token_source": "pydantic_ai_request_usage",
+        "model_requested": "llama3.2:3b",
+        "model_served_locally_attested": "llama3.2:3b",
+        "prompt_length": 1777,
+        "response_length": 1243,
+        "answer_sha256": "f43d0eef1fbb639cd2d066d26eec353d2a18134175471092fe48e7ca1c51de79"
+      }
+    },
+    {
+      "item_id": "FIN-004",
+      "request_id": "ac74cfc8-1b38-4ae0-b394-e78c5d4a2260",
+      "http_status": 200,
+      "verified": {
+        "identifier_echoed": true,
+        "model_matches_requested": true,
+        "model_returned": "llama3.2:3b",
+        "measurement_version": "3.8.0",
+        "version_matches_local_record": true,
+        "signals_present": [
+          "coherence_score",
+          "factual_hallucination_score",
+          "semantic_instability_score",
+          "semantic_risk"
+        ],
+        "checks_emitted": 3,
+        "answer_fragment_quoted_back": false,
+        "quoted_fragment_found_in_our_answer": null
+      },
+      "not_verifiable_from_the_api": {
+        "prompt_text": "never echoed by the read-back",
+        "full_response_text": "never echoed; only flagged fragments appear",
+        "token_count": "token_count_source='caller_declared', scope='caller_declared' -- the API stores what the caller declared and does not independently measure it",
+        "model_served_attestation": "the read-back returns the model the CALLER declared; it is not an independent attestation by the provider"
+      },
+      "local_record": {
+        "tokens_declared": 488,
+        "token_source": "pydantic_ai_request_usage",
+        "model_requested": "llama3.2:3b",
+        "model_served_locally_attested": "llama3.2:3b",
+        "prompt_length": 1739,
+        "response_length": 103,
+        "answer_sha256": "85bca651292fe3d7178c764933c588015b107656dfb52f7314664e5e1e85c22e"
+      }
+    },
+    {
+      "item_id": "FIN-005",
+      "request_id": "fd383ca2-2509-405f-adb2-fc40cf1eb04d",
+      "http_status": 200,
+      "verified": {
+        "identifier_echoed": true,
+        "model_matches_requested": true,
+        "model_returned": "llama3.2:3b",
+        "measurement_version": "3.8.0",
+        "version_matches_local_record": true,
+        "signals_present": [
+          "coherence_score",
+          "factual_hallucination_score",
+          "semantic_instability_score",
+          "semantic_risk"
+        ],
+        "checks_emitted": 3,
+        "answer_fragment_quoted_back": false,
+        "quoted_fragment_found_in_our_answer": null
+      },
+      "not_verifiable_from_the_api": {
+        "prompt_text": "never echoed by the read-back",
+        "full_response_text": "never echoed; only flagged fragments appear",
+        "token_count": "token_count_source='caller_declared', scope='caller_declared' -- the API stores what the caller declared and does not independently measure it",
+        "model_served_attestation": "the read-back returns the model the CALLER declared; it is not an independent attestation by the provider"
+      },
+      "local_record": {
+        "tokens_declared": 615,
+        "token_source": "pydantic_ai_request_usage",
+        "model_requested": "llama3.2:3b",
+        "model_served_locally_attested": "llama3.2:3b",
+        "prompt_length": 2207,
+        "response_length": 104,
+        "answer_sha256": "ec63251ee721fb984cec05f5a4d87ccb7445e5346a8505135dc932965e53ca3a"
+      }
+    }
+  ],
+  "summary": {
+    "measurements": 5,
+    "identifier_echoed": 5,
+    "model_matches": 5,
+    "version_matches": 5,
+    "answer_fragment_confirmed": 1
+  }
+}
