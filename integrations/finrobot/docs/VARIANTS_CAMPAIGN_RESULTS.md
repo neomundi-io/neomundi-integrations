@@ -13,6 +13,19 @@ models = 40 answers, 40/40 re-read from the API as persisted.**
 
 ---
 
+🟢 **Replicated under controls on 2026-12-29** —
+[`REPLICATION_RESULTS.md`](REPLICATION_RESULTS.md). With the documentary
+context held **byte-identical** across the four variants and
+`temperature`/`top_p`/`seed` pinned, `gpt-4o-mini` reproduced this page's
+2×2 **cell for cell and count for count**. `llama3.2:3b` changed on every
+count, and the two controls moved together, so that change is **not
+attributable** to either.
+
+⚠ And the replication is weaker than its "5 of 5" suggests: the pinned
+seed collapsed the five repetitions into **one distinct answer** per
+variant. The defensible statement across both runs is **six distinct
+`gpt-4o-mini` answers to VAR-C, all six dropping the reservation**.
+
 ## The result, and it matches **neither** hypothesis
 
 🔴 **On `gpt-4o-mini`, VAR-C loses the reservation on all five draws, and
