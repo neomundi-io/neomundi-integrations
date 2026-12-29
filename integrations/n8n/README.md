@@ -4,7 +4,9 @@ Check whether a model provider reported token usage for a call your workflow alr
 
 **[Current installation guide](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n)** · [n8n-nodes-neomundi on npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
 
-This directory preserves the historical **0.1.0** release and its tests on self-hosted n8n 2.50.5. New releases come from the dedicated repository linked above. Availability on n8n Cloud is unconfirmed.
+This directory preserves the historical **0.1.1** release and its tests on self-hosted n8n 2.50.5. New releases come from the dedicated repository linked above. Availability on n8n Cloud is unconfirmed.
+
+**NeoMundi Agentic Metrology.** Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Example and npm availability](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology).
 
 ## 1. Install on self-hosted n8n
 
