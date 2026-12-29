@@ -227,6 +227,26 @@ class CapturingTransport:
 _EXCERPTS = re.compile(r"## Relevant Excerpts from 10-K\n\n(.*?)\n\n## Instructions", re.DOTALL)
 
 
+#: The relevance annotation upstream prints, read back off the wire so the
+#: values handed to the checker are the ones the provider actually saw.
+_WIRE_RELEVANCE = re.compile(r"Relevance:\s*(-?\d+(?:\.\d+)?)")
+
+
+def technical_values(bodies: list[dict[str, Any]]) -> set[float]:
+    """Numbers the HOST placed in the context, not the model's own.
+
+    ⚠ Read from the captured request bodies, never recomputed from the
+    chunks: what matters is what the provider was shown.
+    """
+    out: set[float] = set()
+    for body in bodies:
+        for message in body.get("messages") or []:
+            content = message.get("content")
+            if isinstance(content, str):
+                out.update(float(v) for v in _WIRE_RELEVANCE.findall(content))
+    return out
+
+
 def effective_context(body: dict[str, Any]) -> dict[str, Any]:
     """The messages the provider received, and their digests.
 
@@ -384,8 +404,21 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                 except Exception as exc:  # noqa: BLE001 - a failed item is a result
                     failure = type(exc).__name__
                 outcome = recorder.last_outcome
-                verdict = check(item_id, answer) if answer is not None else None
+                # 🔴 The slice is taken BEFORE scoring, not after: the
+                # checker needs the bodies of THIS item, and an earlier
+                # version of this block read a name that did not exist in
+                # scope. No test drives this loop, so it would have raised
+                # only on a live run.
                 sent = capture.bodies[before:]
+                # 🔴 The host knows which numbers IT put in the context: the
+                # BM25 relevance scores upstream prints in every excerpt
+                # header. Handing them over is what lets the checker judge a
+                # repeated score by its provenance instead of its value.
+                verdict = (
+                    check(item_id, answer, context_values=technical_values(sent))
+                    if answer is not None
+                    else None
+                )
                 results.append(
                     {
                         "item_id": item_id,

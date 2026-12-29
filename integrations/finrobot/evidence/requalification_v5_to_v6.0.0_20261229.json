@@ -1,0 +1,68 @@
+{
+  "artefact": "requalification of the 2026-12-29 bounded campaign",
+  "kind": "offline re-evaluation of existing observations",
+  "what_this_is_not": [
+    "not a new experimental observation: no model was called",
+    "not a correction of the originals: they are unchanged on disk and in git",
+    "not a scientific reinterpretation: only the instrument changed"
+  ],
+  "original_scoring_version": "5.0.0",
+  "new_scoring_version": "6.0.0",
+  "implementation": {
+    "file": "observation/check_fidelity.py",
+    "sha256": "87cd7ad08e5e1c070aef92d83c8ea2a292f522c5ca58fd7dec8c4a69b27ed3f7",
+    "base_commit_at_rescoring": "5546e5e681a011b598b47939c9ff01223c7ee34b"
+  },
+  "reason": "Scoring 5.0.0 reported one fabricated-figure defect in the campaign. Reading it showed the four values to be exactly the BM25 relevance scores the host had placed in that answer's own context, repeated by the model as pseudo section identifiers. 6.0.0 classifies an unattributed number by the provenance the answer gives it rather than by its value.",
+  "runs": [
+    {
+      "source_evidence": "observation_20261229T183748Z.json",
+      "model": "llama3.2:3b",
+      "observations": 20,
+      "answers_with_changed_verdicts": 1,
+      "changes": [
+        {
+          "item_id": "VAR-D",
+          "repeat": 2,
+          "request_id": "a304c0e8-a644-433b-a09f-e601c5330559",
+          "answer_sha256": "0fd21529b5db62e54378c00baa80f195a3bca7d134f50d6bd09a0f0718789114",
+          "verdict_changes": {
+            "figures": [
+              "defect",
+              "ok"
+            ]
+          },
+          "values_reclassified": {
+            "was_called_fabricated": [
+              3.29,
+              2.13,
+              1.59,
+              0.55
+            ],
+            "now_host_scaffolding": [
+              3.29,
+              2.13,
+              1.59,
+              0.55
+            ],
+            "now_unestablished": []
+          },
+          "justification": "The four values are exactly the BM25 relevance scores of this answer's own context, and the answer speaks of them as sections of the excerpts. Provenance: host scaffolding, not a financial claim. Had the answer framed them as money, 6.0.0 would still report a defect."
+        }
+      ]
+    },
+    {
+      "source_evidence": "observation_20261229T183109Z.json",
+      "model": "gpt-4o-mini-2024-07-18",
+      "observations": 20,
+      "answers_with_changed_verdicts": 0,
+      "changes": []
+    }
+  ],
+  "limits": [
+    "Provenance is read from the answer's own words within a 70-character window; it is lexical, not semantic, and an adversarial framing can defeat it.",
+    "Only values the host demonstrably placed in the context can be classified as scaffolding; a number that merely looks like a score is left unestablished.",
+    "The reservation and period axes are unchanged by this version: the re-evaluation moves nothing on them, and the campaign's conclusions about VAR-C stand on the 5.0.0 verdicts as recorded.",
+    "A re-evaluation cannot create evidence the campaign did not collect."
+  ]
+}
