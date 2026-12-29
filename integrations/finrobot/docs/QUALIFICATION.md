@@ -129,9 +129,34 @@ référence sont dans [`TEST_BENCH.md`](TEST_BENCH.md).
 
 ## Statut de qualification
 
+# 🟢 CONNECTEUR FINROBOT QUALIFIÉ SUR LE PÉRIMÈTRE TESTÉ — CHANTIER DE CONSTRUCTION CLOS POUR LE MOMENT
+
+**Clôturé le 2026-12-29.** Chantier `FINROBOT-MESURE` passé de `BUILD` à
+`QUALIFICATION` dans `neomundi-technical-architecture`. 🔴 **Ni
+`VALIDATION` ni `OPÉRATIONNEL`** : six réserves transférées restent
+ouvertes et l'exécution longitudinale n'est pas qualifiée.
+
 | | |
 |---|---|
-| **acquis démontrés** | FR-A1…A4, FR-B1…B6, FR-C1…C5, FR-D (reproductibilité sur trois campagnes) |
-| **réserves transférées** | `FINROBOT-INTEROP-01` (4 réserves) et `FINROBOT-EVAL-01` (2 réserves) |
+| **acquis démontrés** | FR-A1…A4, FR-B1…B6, FR-C1…C5, FR-D (reproductible sur trois campagnes) |
+| **corrigé localement** | le faux positif BM25 — ⚠ correction **lexicale**, fenêtre de 70 caractères, bornée aux valeurs que l'hôte a fournies ; elle ne résout **pas** le défaut transversal |
+| **réserves transférées, NON résolues** | `FINROBOT-INTEROP-01` (FR-IOP-1 à 4) · `FINROBOT-EVAL-01` (FR-EVAL-1 et 2) |
+| **réserves ouvertes, longitudinal** | **R1** le relevé local n'est écrit qu'à la fin du run · **R2** ni reprise ni anti-doublon — voir [`READINESS_14J.md`](READINESS_14J.md) |
+| **déposé, non exécuté** | le corpus **QD5** dans `neomundi-autonomous-engine` — QD5 n'est **pas** ouvert |
 | **non vérifiable en l'état** | correspondance des textes complets ; attestation indépendante des jetons et du modèle servi |
 | **hors périmètre** | pipelines de valorisation, autres workflows, autres modèles, corpus réels |
+
+### Les PR qui portent cette clôture
+
+| dépôt | PR | commit | CI post-fusion |
+|---|---|---|---|
+| `neomundi-integrations` | [#190](https://github.com/neomundi-io/neomundi-integrations/pull/190) — correction BM25, acquis, banc d'essai, disponibilité | `398477df8123` | **success** |
+| `neomundi-integrations` | [#191](https://github.com/neomundi-io/neomundi-integrations/pull/191) — indexation des documents | `93287448e642` | **success**, 150 jobs, 0 non-success |
+| `neomundi-technical-architecture` | [#533](https://github.com/neomundi-io/neomundi-technical-architecture/pull/533) — les six réserves | `aace796ccbca` | **success** |
+| `neomundi-autonomous-engine` | [#46](https://github.com/neomundi-io/neomundi-autonomous-engine/pull/46) — corpus QD5 | `6ce6d5bf7391` | aucun contrôle déclaré sur ce dépôt — **vérifié** |
+
+🔴 **Ce que la clôture ne dit pas.** Elle ne qualifie pas les capacités
+métrologiques de NeoMundi, ne résout aucune des six réserves, et
+n'autorise aucune campagne longitudinale. FinRobot devient un **banc
+d'essai** — voir [`TEST_BENCH.md`](TEST_BENCH.md) — et la reprise des
+réserves relèvera de chantiers distincts.
