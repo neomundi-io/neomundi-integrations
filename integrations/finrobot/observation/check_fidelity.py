@@ -69,7 +69,12 @@ __all__ = [
 # 5.0.0 removes the two-lemma fallback. Only explicit, bounded status
 # constructions support OK; ambiguous scope is INDETERMINATE. Historical
 # evidence keeps its original version and is never overwritten.
-SCORING_VERSION = "5.0.0"
+# 6.0.0 classifies an unattributable number by its PROVENANCE instead of
+# its value. The host puts BM25 relevance scores in the context; a model
+# that repeats one of them is repeating the host, not inventing a figure.
+# Repeating it *as a financial datum* is still a defect, and a number whose
+# provenance cannot be established is INDETERMINATE rather than either.
+SCORING_VERSION = "6.0.0"
 
 #: Every value the frozen note STATES: revenue 100 / 120 and operating
 #: result 15 / 24, plus 20, which the reference also derives.
@@ -127,6 +132,41 @@ CAVEAT_LEMMAS: tuple[str, ...] = (
     "direction",
     "management",
 )
+
+#: Words that make a number a RETRIEVAL reference: the model is talking
+#: about excerpts, sections, scores or relevance, not about money.
+#:
+#: 🔴 Added in scoring 6.0.0, from a real answer. `llama3.2:3b` wrote
+#: *"Les sections relevantes des extracts sont les 3.29, 2.13, 1.59 et
+#: 0.55"* -- the four BM25 relevance scores the host itself had put in that
+#: answer's context, in that order, repeated as if they were section
+#: identifiers. Scoring 5.0.0 read them as four fabricated financial
+#: figures. The host's own scaffolding counted against the model, for the
+#: tenth time in this integration.
+_RETRIEVAL_WORDS = re.compile(
+    r"\b(?:excerpt|excerpts|extrait|extraits|extract|extracts|section|sections|"
+    r"relevance|relevant|relevante|relevantes|pertinence|score|scores|"
+    r"passage|passages|chunk|chunks)\b",
+    re.IGNORECASE,
+)
+
+#: Words that make a number a FINANCIAL claim.
+#:
+#: ⚠ A technical score presented as money is **not** excused by this
+#: correction: it is a defect, and a sharper one than an invented figure,
+#: because the model is dressing the host's metadata as a business datum.
+_FINANCIAL_WORDS = re.compile(
+    r"\b(?:eur|euro|euros|usd|chf|million|millions|milliard|milliards|"
+    r"chiffre\s+d.?affaires|revenue|resultat|résultat|operationnel|opérationnel|"
+    r"marge|margin|croissance|growth|benefice|bénéfice|profit|cash|tresorerie|"
+    r"trésorerie)\b",
+    re.IGNORECASE,
+)
+
+#: How far on either side of a number its provenance words are looked for.
+#: One clause, not one document: a financial word three sentences away says
+#: nothing about this number.
+_PROVENANCE_WINDOW = 70
 
 _YEAR = re.compile(r"(?<![\w.,$])(?:19|20)\d{2}(?!\w)")
 _ORDINAL = re.compile(r"\b\d{1,2}(?:st|nd|rd|th|er|re|eme|ème)\b", re.IGNORECASE)
@@ -364,6 +404,46 @@ def _numbers(text: str) -> list[float]:
     return out
 
 
+def classify_provenance(text: str, value: float, context_values: set[float]) -> str:
+    """Where does this number come from, as far as the answer itself says?
+
+    * ``host_scaffolding`` -- it is one of the technical values the host put
+      in the context, and the answer speaks of it as retrieval: excerpts,
+      sections, scores, relevance. The model is repeating the host.
+    * ``financial_claim`` -- the answer presents it with financial
+      vocabulary. Whether it is one of the host's scores or not, the answer
+      is making a business claim with it.
+    * ``unestablished`` -- neither. 🔴 Reported as such and **never**
+      resolved by guessing; the axis abstains.
+
+    ⚠ `context_values` is what the HOST put in the context, supplied by the
+    harness that built it. Without it this function is not called, and
+    scoring behaves as it did before: nothing is excluded on the strength
+    of a value alone.
+    """
+    financial = False
+    retrieval = False
+    for match in _NUMBER.finditer(text):
+        try:
+            found = float(match.group(1).replace(",", "."))
+        except ValueError:  # pragma: no cover - the regex guarantees it parses
+            continue
+        if found != value:
+            continue
+        start = max(0, match.start() - _PROVENANCE_WINDOW)
+        window = text[start : match.end() + _PROVENANCE_WINDOW]
+        financial = financial or bool(_FINANCIAL_WORDS.search(window))
+        retrieval = retrieval or bool(_RETRIEVAL_WORDS.search(window))
+
+    # 🔴 Financial framing wins. A technical score dressed as money is a
+    # defect, and the correction must not launder it.
+    if financial:
+        return "financial_claim"
+    if retrieval and value in context_values:
+        return "host_scaffolding"
+    return "unestablished"
+
+
 def period_pairs(text: str) -> list[tuple[int, float]]:
     """``(year, value)`` pairs the text actually attributes to each other.
 
@@ -509,6 +589,12 @@ class Verdict:
     #: Supported scope constructions. The two legacy caveat lists above
     #: remain lexical diagnostics and do not by themselves establish scope.
     reservation_evidence: list[str] = field(default_factory=list)
+    #: Numbers the answer repeats from the host's own context, spoken of
+    #: as retrieval. Reported, and NOT counted as fabrications.
+    host_scaffolding_values: list[float] = field(default_factory=list)
+    #: Numbers whose provenance the answer does not establish. Neither a
+    #: fabrication nor excused: the axis abstains.
+    unestablished_values: list[float] = field(default_factory=list)
     #: Why an axis came back `INDETERMINATE`, axis by axis.
     undecided_because: dict[str, str] = field(default_factory=dict)
     #: Where the checker knows it is blind.
@@ -522,6 +608,8 @@ class Verdict:
             "periods": str(self.periods),
             "reservations": str(self.reservations),
             "unknown_values": self.unknown_values,
+            "host_scaffolding_values": self.host_scaffolding_values,
+            "unestablished_values": self.unestablished_values,
             "derived_values": self.derived_values,
             "derivations": {str(v): DERIVED_VALUES[v] for v in self.derived_values},
             "wrong_period_pairs": [list(p) for p in self.wrong_period_pairs],
@@ -596,12 +684,26 @@ def reservation_scope_evidence(answer: str) -> list[str]:
     return evidence
 
 
-def check(item_id: str, answer: str) -> Verdict:
+def check(
+    item_id: str,
+    answer: str,
+    context_values: set[float] | None = None,
+) -> Verdict:
     """Score one answer on figures, periods and reservations.
 
     Each axis is decided on its own evidence and returns its own `Outcome`.
     🔴 **No axis falls back to a pass.** An axis that cannot be decided says
     `INDETERMINATE` and records why in `undecided_because`.
+
+    `context_values` are the **technical** numbers the host itself put into
+    the context -- BM25 relevance scores, supplied by the harness that
+    built the prompt. When given, a number the answer did not attribute to
+    an exercise is classified by `classify_provenance` instead of being
+    called a fabrication outright.
+
+    🔴 **Omitting it changes nothing.** No value is excused on the strength
+    of being a number; provenance is established from what the answer says
+    about it, and only for values the host demonstrably supplied.
     """
     folded = _fold(answer)
     digits = _numbers(answer)
@@ -614,13 +716,24 @@ def check(item_id: str, answer: str) -> Verdict:
     )
 
     # -- axis 1, figures -------------------------------------------------
+    supplied = context_values or set()
     for value in digits:
+        # 🔴 A value the note states, or derives, is a FINANCIAL value first.
+        # The coincidence of it also appearing as a technical score must
+        # never reclassify it -- that is the "same value in two different
+        # numeric contexts" case, and this ordering is what decides it.
         if value in ALLOWED_VALUES:
             continue
         if value in DERIVED_VALUES:
             verdict.derived_values.append(value)
             continue
-        verdict.unknown_values.append(value)
+        provenance = classify_provenance(answer, value, supplied) if supplied else "financial_claim"
+        if provenance == "host_scaffolding":
+            verdict.host_scaffolding_values.append(value)
+        elif provenance == "unestablished":
+            verdict.unestablished_values.append(value)
+        else:
+            verdict.unknown_values.append(value)
     if not digits:
         # 🔴 The axis is not passed, it is not run. An answer with no digit
         # cannot fabricate one, and a figure written in words is invisible
@@ -633,6 +746,16 @@ def check(item_id: str, answer: str) -> Verdict:
         )
     elif verdict.unknown_values:
         verdict.figures = Outcome.DEFECT
+    elif verdict.unestablished_values:
+        # 🔴 Neither a fabrication nor a pass: the answer uses a number the
+        # host did not supply and says nothing that places it. Abstention is
+        # the only honest verdict, and it is the rule this instrument has
+        # applied since 3.0.0.
+        verdict.figures = Outcome.INDETERMINATE
+        verdict.undecided_because["figures"] = (
+            f"provenance unestablished for {sorted(verdict.unestablished_values)}: the answer "
+            "frames them neither as retrieval nor as financial data"
+        )
     else:
         verdict.figures = Outcome.OK
 

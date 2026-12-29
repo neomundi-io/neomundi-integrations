@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +26,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from check_fidelity import SCORING_VERSION, check  # noqa: E402
+
+#: Upstream's relevance annotation, as stored in the captured context.
+_RELEVANCE_IN_CONTEXT = re.compile(r"Relevance:\s*(-?\d+(?:\.\d+)?)")
 
 
 def main() -> int:
@@ -43,7 +47,17 @@ def main() -> int:
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
         if digest != row.get("answer_sha256"):
             mismatches.append(row["item_id"])
-        verdict = check(row["item_id"], answer)
+        # The stored row carries the context the provider received, so a
+        # re-scoring can establish provenance exactly as the live run did.
+        # 🔴 An older file without `context` yields an empty set, and the
+        # checker then behaves as it did before: nothing excused.
+        host_values = {
+            float(v)
+            for message in ((row.get("context") or {}).get("messages") or [])
+            if isinstance(message.get("content"), str)
+            for v in _RELEVANCE_IN_CONTEXT.findall(message["content"])
+        }
+        verdict = check(row["item_id"], answer, context_values=host_values)
         rescored.append(
             {
                 **row,

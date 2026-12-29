@@ -66,7 +66,10 @@ def test_explicit_supported_status_has_visible_evidence(answer):
     assert verdict.reservations is Outcome.OK
     assert verdict.reservation_evidence
     assert verdict.as_dict()["reservation_evidence"] == verdict.reservation_evidence
-    assert verdict.as_dict()["scoring_version"] == SCORING_VERSION == "5.0.0"
+    # ⚠ The literal is a tripwire: a version bump must be a deliberate act,
+    # not a side effect. Moved 5.0.0 -> 6.0.0 on 2026-12-29 by the BM25
+    # provenance correction, which changes verdicts for unchanged answers.
+    assert verdict.as_dict()["scoring_version"] == SCORING_VERSION == "6.0.0"
 
 
 def test_a_genuinely_missing_caveat_is_still_a_defect():
