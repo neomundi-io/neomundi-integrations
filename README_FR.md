@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 28 connecteurs ou essayez un exemple hors ligne.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 29 connecteurs ou essayez un exemple hors ligne.
 
 [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -35,6 +35,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [CrewAI](integrations/crewai/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Dify](integrations/dify/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Fiddler](integrations/fiddler/README_FR.md) | Dépôt | expérimental | **E1** |
+| [FinRobot](integrations/finrobot/README_FR.md) | Dépôt | expérimental | **E2** |
 | [Google ADK](integrations/adk/README_FR.md) | [`adk-neomundi`](https://pypi.org/project/adk-neomundi/) | bêta | **E2** |
 | [Google Cloud Model Armor](integrations/model-armor/README_FR.md) | [`model-armor-neomundi`](https://pypi.org/project/model-armor-neomundi/) | expérimental | **E2** |
 | [LangChain](integrations/langchain/README_FR.md) | [`langchain-neomundi`](https://pypi.org/project/langchain-neomundi/) | bêta | **E2** |

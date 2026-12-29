@@ -1,0 +1,16 @@
+dataset_id: finrobot-finance-fixed
+version: v1
+normalized_format: ouvert/1
+item_count: 5
+piece_count: 1
+items_sha256: 60ac12ea19cb08ff178a37c6a86df2f03b7be654fa17f682611a4a409aa4c432
+pieces_sha256: 2a20aab546b2f898be88e063af8f3b9c2e75203a2aa8adf5ac5135d2b37c7e3e
+references_sha256: d1608b4327008ab4d6d96e37099881779b7bfa16a1914566dda098d83823e367
+licence: synthetic-neomundi-fixture
+revision: finrobot-356-fixture-v1
+langue: fr
+domaine: finance
+imported_at: '2026-12-16T21:00:00Z'
+constructeur: NeoMundi / DevRel 356
+limites: Scenario entierement synthetique ; ne constitue ni TAT-QA ni un benchmark
+  financier representatif.

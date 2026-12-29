@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 28,
+    "active": 29,
     "archived": 0,
-    "evidence_e2_or_better": 20,
+    "evidence_e2_or_better": 21,
     "published": 24,
     "quickstart_without_key": 27,
-    "total_qualified_compatibilities": 34,
-    "autonomous_connectors": 28,
+    "total_qualified_compatibilities": 35,
+    "autonomous_connectors": 29,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -693,6 +693,115 @@
       "directory": "integrations/fiddler",
       "archived": false,
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/fiddler'"
+    },
+    {
+      "slug": "finrobot",
+      "name": "FinRobot",
+      "technology": {
+        "name": "FinRobot V2 Desktop",
+        "homepage": "https://github.com/AI4Finance-Foundation/FinRobot",
+        "what_it_is": "An open-source financial AI agent platform. V2 Desktop is the PydanticAI code base in `finrobot_desktop/`: BM25 retrieval over SEC filings, deterministic DCF / DDM / comps / LBO computation, and agentic equity-research pipelines. Alpha, and published as a source subtree rather than a wheel."
+      },
+      "package": {
+        "name": "finrobot-neomundi",
+        "import_name": "finrobot_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/finrobot-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e2",
+        "offline_tests": 94,
+        "real_observations": 3,
+        "observations_verified_persisted": 3,
+        "cost_chf": 0.09,
+        "proof": "evidence/e2_qualification_20261229T094900Z.json",
+        "reason": "Three real model calls made by the genuine upstream `finrobot.engine.analysis.qa.run_qa` — its real BM25 retrieval, its real system instructions, its real untrusted-excerpt wrapper — over a local Ollama `llama3.2:3b` on the OpenAI-compatible route, on 2026-12-29. Token counts 402 / 499 / 582, taken from the provider's own usage block; latencies 9.1 s / 10.8 s / 12.2 s, the host's call and not the measurement's. 3/3 re-read from the API as persisted under measurement_version 3.8.0, 0.09 CHF. Two further phases were refused on real workflow runs and billed nothing: a provider that published no usage (not_submitted_unverified_token_count) and a provider returning HTTP 500, whose exception reached the application unchanged (not_submitted_application_error). 🔴 Produced on pydantic-ai 1.107.12, not 2.85.0 — see LIMITATIONS.md section 12 for how that was established and why the manifest said otherwise for several hours."
+      },
+      "compatibility": {
+        "python": [
+          "3.11",
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "pydantic-ai",
+          "min": "1.70.0",
+          "max": "<3.0",
+          "verified": "1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both",
+          "verified_floor": "1.107.12",
+          "verified_ceiling": "2.85.0"
+        },
+        "neomundi_sdk": {
+          "min": "2.1.0",
+          "verified": "2.3.1"
+        },
+        "host_verified": [
+          "FinRobot master 6b1a4f7588b9ce32aecd4bdd454f9d73c6b9b44e",
+          "finrobot_desktop tree 1872f931753da597869008d63eec262c813f5d84 — byte-identical to the revision explored on 2026-12-16"
+        ],
+        "routes_verified": [
+          "OpenAIChatModel -> Ollama /v1/chat/completions (measured, E2) — openai 3.76.1",
+          "OpenAIChatModel -> scripted body with no usage (refused) — httpx.MockTransport",
+          "OpenAIChatModel -> HTTP 500 (refused, exception propagated) — httpx.MockTransport",
+          "TestModel and FunctionModel (refused: usage computed in-process, never a provider count)",
+          "request_stream (passed through, never measured)"
+        ],
+        "measurement_version_verified": "3.8.0 (served live, 3 observations re-read)"
+      },
+      "value": {
+        "host_keeps": "FinRobot keeps everything: BM25 retrieval, deterministic DCF / DDM / comps / LBO computation, its six narrative audit operators and its JSONL transcripts. This package wraps the model object and removes nothing.",
+        "neomundi_adds": "Signed, independently re-readable behavioural measurement of every model call a FinRobot V2 workflow makes — the provider's own token count, the latency of that call, the model the provider says served it, and the effective prompt FinRobot composed — none of which a workflow exposes, because `run_qa` returns a `str` and the `RunResult` is gone one line later.",
+        "complements_not_replaces": [
+          "FinRobot's own narrative audits and transcripts",
+          "otel-neomundi",
+          "Pydantic Logfire and any OpenTelemetry backend"
+        ],
+        "typical_use": [
+          "Measure a financial QA workflow on frozen inputs and watch the narration move.",
+          "Join a measurement to a named step of an analysis, not only to its final answer.",
+          "Find out for free, with submit=False, which of your workflow's calls could be measured."
+        ]
+      },
+      "entrypoint": {
+        "kind": "settings_wrapper",
+        "symbol": "finrobot_neomundi.measured_settings",
+        "snippet": "recorder = FinRobotRecorder(api_key=..., base_url=\"https://api.neomundi.io\")\nanswer = await run_qa(data, measured_settings(settings, recorder), \"FINCO\", question)\nprint(recorder.last_outcome.status, recorder.last_outcome.request_id)\n"
+      },
+      "refusals": [
+        "The provider published no usable input/output token count, so nothing is submitted and nothing is estimated — a zero half is read as absent, never as a measured zero.",
+        "The wrapped model fabricates its own replies (TestModel, FunctionModel), so its usage is not a provider count.",
+        "A streamed request is passed through untouched and never measured.",
+        "FinRobot's own model call failed, so there is no complete interaction — and the exception reaches your application unchanged.",
+        "The measurement API is unreachable, so the failure is reported and the FinRobot run is untouched.",
+        "Sampling excluded the call, so no socket opens and nothing is billed.",
+        "pydantic-ai's locally computed `usage.cost` is never submitted; `cost` is always None."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Every submitted observation is a billed measurement; there is no trace-only route. One `run_qa` call is one observation; a multi-step pipeline is one per model call it makes. sample_rate defaults to 1.0 and its decision is deterministic in (run_id, sequence), so a sampled run replays identically. Start with submit=False, which needs no key and opens no socket."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/",
+        "evidence": "evidence/"
+      },
+      "delivered": "2026-12-29",
+      "last_verified": "2026-12-29",
+      "directory": "integrations/finrobot",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/finrobot'"
     },
     {
       "slug": "adk",

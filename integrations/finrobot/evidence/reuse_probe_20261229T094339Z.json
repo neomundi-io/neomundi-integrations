@@ -1,0 +1,76 @@
+{
+  "probe": "can an existing NeoMundi connector measure FinRobot V2?",
+  "run_utc": "2026-12-29T09:43:39.762041+00:00",
+  "submitted": 0,
+  "cost_chf": 0.0,
+  "host": "finrobot.engine.analysis.qa.run_qa, genuine upstream",
+  "transport": "httpx.MockTransport -- no socket opened",
+  "provider_usage_in_the_body": {
+    "prompt_tokens": 503,
+    "completion_tokens": 44,
+    "total_tokens": 547
+  },
+  "candidates": [
+    {
+      "candidate": "otel-neomundi 0.2.0 + Pydantic AI instrument_all",
+      "answer_returned": true,
+      "answer_type": "str",
+      "token_count_available_to_the_application": null,
+      "count_declared": null,
+      "spans_emitted": [
+        "chat probe-model",
+        "invoke_agent agent",
+        "neomundi.interaction"
+      ],
+      "outcome_status": "not_submitted_ambiguous_spans",
+      "outcome_reason": "2 GenAI spans ended inside one interaction; which call the declared count belongs to is not guessed",
+      "token_count_measured": null,
+      "latency_ms_measured": null
+    },
+    {
+      "candidate": "otel-neomundi 0.2.0 + Pydantic AI instrument_all (count 547 declared from outside)",
+      "answer_returned": true,
+      "answer_type": "str",
+      "token_count_available_to_the_application": null,
+      "count_declared": 547,
+      "spans_emitted": [
+        "chat probe-model",
+        "invoke_agent agent",
+        "neomundi.interaction"
+      ],
+      "outcome_status": "not_submitted_ambiguous_spans",
+      "outcome_reason": "2 GenAI spans ended inside one interaction; which call the declared count belongs to is not guessed",
+      "token_count_measured": null,
+      "latency_ms_measured": null
+    },
+    {
+      "candidate": "finrobot-neomundi 0.1.0",
+      "answer_returned": true,
+      "answer_type": "str",
+      "token_count_available_to_the_application": null,
+      "outcome_status": "not_submitted_local_only",
+      "outcome_reason": "submit=False; the interaction was captured locally and no socket was opened",
+      "token_count_measured": 547,
+      "latency_ms_measured": 2.4388000601902604,
+      "step": "qa:FIN-001",
+      "prompt_length": 1013,
+      "verdict": "SUFFICIENT: the provider's count is read where it still exists -- inside the Model, before run_qa discards the RunResult."
+    }
+  ],
+  "obstacles_measured": [
+    {
+      "id": "A",
+      "what": "two GenAI-shaped spans per agent run",
+      "detail": "On pydantic-ai 2.85.0 the agent-level span 'invoke_agent <name>' carries gen_ai.operation.name='invoke_agent', which is one of otel-neomundi's GenAI markers, alongside the 'chat <model>' span. Two markers inside one interaction, so the processor refuses rather than guess which call a declared count belongs to. Declaring a count from outside does not change it.",
+      "bites_first": true
+    },
+    {
+      "id": "B",
+      "what": "the provider's count is not reachable by the application",
+      "detail": "run_qa returns a str. There is no RunResult and so no usage() for the application to declare. This obstacle is structural and independent of obstacle A: otel-neomundi never submits a span's own count, by design (integrations/otel/LIMITATIONS.md section 1).",
+      "bites_first": false
+    }
+  ],
+  "side_finding": "Obstacle A is not specific to FinRobot. integrations/otel's own published recipe examples/06_pydantic_ai_recipe.py, whose pydantic-ai compatibility is declared E2 at pydantic-ai 2.84.0, returns not_submitted_ambiguous_spans on 2.85.0 for BOTH its configurations: 'expected pattern (A refuses honestly, B measures): False'. Reported separately; not changed by this integration's pull request.",
+  "conclusion": "Reuse was tested first and is insufficient for FinRobot's own workflows. Obstacle B is the structural one and would remain even if obstacle A were fixed tomorrow: FinRobot's workflows return a str, so no application can declare the provider's count at the call site, which is what the OTel path requires. The OTel path stays the right one for an application that owns its Agent.run call. It is not the right one here."
+}

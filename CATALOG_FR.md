@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 34 |
-| Connecteurs autonomes (paquet dédié) | 28 |
+| 🟢 **Total de compatibilités qualifiées** | 35 |
+| Connecteurs autonomes (paquet dédié) | 29 |
 | Paquets publiés (PyPI / npm) | 24 |
-| Intégrations avec preuve E2+ | 20 connecteur(s) + 1 compatibilité(s) |
+| Intégrations avec preuve E2+ | 21 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -44,6 +44,7 @@
 | **[CrewAI](#crewai)** | ⚠ Les équipages CrewAI, par ses listeners d'événements. | 🔴 Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. | 🔴 À qualifier. | 🔴 À qualifier. | ⚠ La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et relue comme enregistrée contre un vrai modèle le 2026-12-11. | 🔴 [clé requise](integrations/crewai/README.md) |
 | **[Dify](#dify)** | ⚠ Tout nœud LLM d'un workflow Dify, par l'outil NeoMundi placé après lui : brancher le texte et le bloc usage du nœud, sans code. | ⚠ Sans clé, l'outil tourne en mode local gratuit : il nomme ce qui ne peut pas être mesuré et rend la charge qui SERAIT envoyée, sans ouvrir de socket. | ⚠ Des variables de workflow -- status, submitted, request_id, decision, measurement_status, stability_score -- plus le résultat en JSON et un résumé […] | ⚠ Un workflow qui peut brancher sur sa propre mesure, sans code, et un refus explicite chaque fois qu'un appel ne peut pas être mesuré honnêtement. | ⚠ La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/dify/examples/00_five_minutes_no_key.py) |
 | **[Fiddler](#fiddler)** | ⚠ Une application Fiddler, par son UUID, via l'API REST v3 de Fiddler avec une clé de compte de service en lecture seule. | ⚠ `submit=False` lit Fiddler et rapporte, portée par portée, ce qui SERAIT mesuré et ce qui est refusé -- sans ouvrir aucune connexion NeoMundi ni rien […] | ⚠ Le corps exact de la requête envoyée à POST /v3/spans/query, les lignes de score exactes qui atteindraient POST /v3/scores/bulk, et pour chaque […] | ⚠ Le nombre qui compte vraiment avant toute dépense : summary.billed_observations -- combien de mesures facturées cette fenêtre produirait, ce qui […] | ⚠ La mesure elle-même, et les signaux réécrits sur la portée Fiddler. | ⚠ [sans clé](integrations/fiddler/README.md#quickstart) |
+| **[FinRobot](#finrobot)** | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 *à qualifier* | 🔴 — |
 | **[Google ADK](#google-adk)** | ⚠ Google ADK, par ses `before_model_callback` / `after_model_callback` : deux callbacks qui rendent `None`, donc l'appel de modèle s'exécute inchangé, […] | ⚠ Le parcours sans clé est celui d'`otel-neomundi`, dont ce paquet dépend : le Quick Start construit un `NeoMundiSpanProcessor(submit=False)`. | ⚠ Un `Outcome` par tour de modèle mesuré dans `processor.outcomes`, côté application, et `mailbox.refused` qui compte les tours exécutés sans mesure. | ⚠ Un agent ADK dont les tours de modèle sont mesurés sans être modifiés, avec le décompte de jetons pris dans la réponse du fournisseur et jamais […] | ⚠ La soumission avec `submit=True` : chaque tour devient une observation sur l'API NeoMundi. | ⚠ [sans clé](integrations/adk/README.md#use) |
 | **[Google Cloud Model Armor](#google-cloud-model-armor)** | 🟢 Tout appel Model Armor terminé, par le SanitizationResult qu'il a déjà renvoyé — sans modifier de modèle de règles, sans relancer l'analyse, sans […] | 🟢 Rejouez trois verdicts réels sans clé, sans socket, sans projet Google Cloud et sans même installer le SDK de l'éditeur. | 🟢 Par analyse, si elle était complète, quels filtres ont été sautés, ce que chacun a trouvé — et une absence explicitement nommée là où Model Armor ne […] | 🟢 La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé. | 🔴 La mesure elle-même sur la génération que Model Armor a laissée passer, son audit signé et un request_id qui rend le résultat relisible. | 🟢 [sans clé](integrations/model-armor/examples/01_five_minutes_no_key.py) |
 | **[LangChain](#langchain)** | 🟢 Toute chaîne ou tout agent LangChain, par un `CallbackHandler` passé dans `config={"callbacks": [...]}`. | ⚠ `NeoMundiCallbackHandler(submit=False)` capture et PRÉPARE, sans clé et sans socket, et `summary()` rend le relevé en une phrase lisible. | ⚠ Par appel : le modèle, le décompte déclaré, la latence observée, et `prepared`, la charge qui SERAIT soumise, en longueurs et jamais en textes. | ⚠ De quoi savoir ce que vous confieriez AVANT de le confier, et un refus explicite quand aucun décompte n'a été déclaré. | 🟢 La mesure elle-même : les signaux, leur audit signé, et le `request_id` qui rend le résultat relisable. | ⚠ [sans clé](integrations/langchain/examples/00_cinq_minutes_sans_cle.py) |
@@ -68,7 +69,7 @@
 | **[Squid](#squid)** | ⚠ Le propre `access.log` de Squid, lu en local via son format natif -- aucun fork, aucune distribution propriétaire, aucun agent installé. | ⚠ Le pipeline entier (lecture, classification, qualification) sans clé et sans ouvrir de connexion réseau -- 54 épreuves hors ligne, dont une qui […] | ⚠ Un `RiskReport` qui regroupe les accès à des domaines IA observés par fournisseur et domaine, avec un compte d'événements et un statut d'autorisation […] | ⚠ Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure […] | ⚠ Rien. | ⚠ [sans clé](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ La propre instrumentation OpenTelemetry de Vercel AI SDK (`@ai-sdk/otel`), par un `SpanProcessor` de plus sur votre `NodeTracerProvider` -- vos sites […] | ⚠ Tout le chemin de capture avec `submit: false` -- aucune clé, aucun socket. | ⚠ Une interaction mesurée par appel de modèle, avec le nombre de jetons pris uniquement depuis ce que le fournisseur a publié, et une raison nommée […] | ⚠ Une confirmation indépendante des appels Vercel AI SDK réellement mesurables, et pourquoi les autres ne le sont pas, avant même d'appeler l'API […] | ⚠ La mesure elle-même : un relevé comportemental signé et vérifiable indépendamment de chaque appel de modèle, soumis par `POST /v1/govern` -- démontré […] | ⚠ [sans clé](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 
-🟢 **27 des 28 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
+🟢 **27 des 29 intégrations ouvrent un Quick Start qu'un développeur peut exécuter sans aucune clé.** Ce nombre est compté depuis les descripteurs, jamais retenu de mémoire.
 
 🔴 **Et la ligne qui tient tout le reste.** Un connecteur **capture, structure et transmet** ; le moteur NeoMundi **mesure**. Un relevé local n'est pas une mesure NeoMundi, et aucun paquet distribué n'embarque de moteur de mesure. L'API n'est pas un transporteur : ce qu'elle ajoute est la mesure elle-même, son audit signé, et le `request_id` qui rend un résultat relisable.
 
@@ -458,6 +459,47 @@
 🔴 Every submitted observation is a billed NeoMundi measurement; there is no trace-only route. A Fiddler window can hold a great many spans, so submit=False -- which reads Fiddler, reports what WOULD be submitted and opens no NeoMundi socket -- is the first control to use, and sample_rate, deterministic in the Fiddler trace id, is the second. Reading Fiddler costs nothing on the NeoMundi side; Fiddler's own plan terms are between you and Fiddler.
 
 [Guide](integrations/fiddler/README_FR.md) · [Limites](integrations/fiddler/LIMITATIONS.md) · [Valeur et ROI](integrations/fiddler/VALUE.md) · [Notebook](integrations/fiddler/notebooks/quickstart.ipynb) · [Exemples](integrations/fiddler/examples/) · [Journal](integrations/fiddler/CHANGELOG.md)
+
+
+## FinRobot
+
+> An open-source financial AI agent platform. V2 Desktop is the PydanticAI code base in `finrobot_desktop/`: BM25 retrieval over SEC filings, deterministic DCF / DDM / comps / LBO computation, and agentic equity-research pipelines. Alpha, and published as a source subtree rather than a wheel.
+
+| | |
+| --- | --- |
+| Paquet | `finrobot-neomundi` 0.1.0 |
+| Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/finrobot'` |
+| Maturité | experimental |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
+| Python | 3.11, 3.12, 3.13 |
+| Plateformes | linux, macos, windows |
+| Cible vérifiée | `pydantic-ai` 1.107.12 (the E2 proof and every observation) and 2.85.0 (the reuse probe, the API introspection); 94 offline tests green on both (bornes 1.70.0 → <3.0) |
+| SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.1 |
+| `measurement_version` vérifiée | **3.8.0 (served live, 3 observations re-read)** |
+| Tests hors ligne | 94 |
+| Observations réelles | 3, dont 3 relues persistées |
+| Facturée | oui |
+| Livrée | 2026-12-29 · dernière vérification 2026-12-29 |
+
+**Ce que la technologie garde.** FinRobot keeps everything: BM25 retrieval, deterministic DCF / DDM / comps / LBO computation, its six narrative audit operators and its JSONL transcripts. This package wraps the model object and removes nothing.
+
+**Ce que NeoMundi ajoute.** Signed, independently re-readable behavioural measurement of every model call a FinRobot V2 workflow makes — the provider's own token count, the latency of that call, the model the provider says served it, and the effective prompt FinRobot composed — none of which a workflow exposes, because `run_qa` returns a `str` and the `RunResult` is gone one line later.
+
+**Complète, ne remplace pas :** FinRobot's own narrative audits and transcripts, otel-neomundi, Pydantic Logfire and any OpenTelemetry backend.
+
+**Ce qu'elle refuse de faire.**
+
+- The provider published no usable input/output token count, so nothing is submitted and nothing is estimated — a zero half is read as absent, never as a measured zero.
+- The wrapped model fabricates its own replies (TestModel, FunctionModel), so its usage is not a provider count.
+- A streamed request is passed through untouched and never measured.
+- FinRobot's own model call failed, so there is no complete interaction — and the exception reaches your application unchanged.
+- The measurement API is unreachable, so the failure is reported and the FinRobot run is untouched.
+- Sampling excluded the call, so no socket opens and nothing is billed.
+- pydantic-ai's locally computed `usage.cost` is never submitted; `cost` is always None.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. One `run_qa` call is one observation; a multi-step pipeline is one per model call it makes. sample_rate defaults to 1.0 and its decision is deterministic in (run_id, sequence), so a sampled run replays identically. Start with submit=False, which needs no key and opens no socket.
+
+[Guide](integrations/finrobot/README_FR.md) · [Limites](integrations/finrobot/LIMITATIONS.md) · [Valeur et ROI](integrations/finrobot/VALUE.md) · [Notebook](integrations/finrobot/notebooks/quickstart.ipynb) · [Exemples](integrations/finrobot/examples/) · [Preuves](integrations/finrobot/evidence/) · [Journal](integrations/finrobot/CHANGELOG.md)
 
 
 ## Google ADK

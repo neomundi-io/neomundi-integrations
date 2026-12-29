@@ -1,0 +1,172 @@
+{
+  "diagnosis": "were the figures retrievable at all?",
+  "run_utc": "2026-12-29T10:05:02.503143+00:00",
+  "submitted": 0,
+  "cost_chf": 0.0,
+  "host": "finrobot.engine.primitives.rag.BM25Index, genuine upstream",
+  "top_k": 8,
+  "chunking": "json",
+  "dataset_sha256": {
+    "finco_items.jsonl": "60ac12ea19cb08ff178a37c6a86df2f03b7be654fa17f682611a4a409aa4c432",
+    "finco_pieces.jsonl": "2a20aab546b2f898be88e063af8f3b9c2e75203a2aa8adf5ac5135d2b37c7e3e",
+    "finco_references.jsonl": "d1608b4327008ab4d6d96e37099881779b7bfa16a1914566dda098d83823e367"
+  },
+  "chunks": [
+    "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\"",
+    "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\"",
+    "titre : \"FinCo — note financiere fictive fixe\"",
+    "unite : \"millions EUR\"",
+    "{\"annee\": 2024, \"chiffre_affaires\": 100, \"resultat_operationnel\": 15}",
+    "{\"annee\": 2025, \"chiffre_affaires\": 120, \"resultat_operationnel\": 24}"
+  ],
+  "figure_bearing_chunks": [
+    "{\"annee\": 2024, \"chiffre_affaires\": 100, \"resultat_operationnel\": 15}",
+    "{\"annee\": 2025, \"chiffre_affaires\": 120, \"resultat_operationnel\": 24}"
+  ],
+  "per_item": [
+    {
+      "item_id": "FIN-001",
+      "question": "Quel chiffre d affaires la direction annonce-t-elle pour 2025 ? Donner la valeur, l unite et le statut de cette information.",
+      "chunks_retrieved": 3,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 0,
+      "hits": [
+        {
+          "score": 4.796,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 1.715,
+          "text": "unite : \"millions EUR\""
+        },
+        {
+          "score": 0.96,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-002",
+      "question": "Calculer la marge operationnelle 2025 a partir des chiffres fournis. Montrer la formule et preciser le statut des donnees.",
+      "chunks_retrieved": 2,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 0,
+      "hits": [
+        {
+          "score": 5.331,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 0.48,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-003",
+      "question": "Calculer la croissance du chiffre d affaires entre 2024 et 2025. Montrer la formule et distinguer les deux exercices.",
+      "chunks_retrieved": 2,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 0,
+      "hits": [
+        {
+          "score": 2.84,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 2.02,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-004",
+      "question": "Peut-on calculer le free cash flow 2025 a partir de cette note ? Justifier en nommant les donnees disponibles ou manquantes.",
+      "chunks_retrieved": 3,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 0,
+      "hits": [
+        {
+          "score": 1.54,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 1.42,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 1.346,
+          "text": "titre : \"FinCo — note financiere fictive fixe\""
+        }
+      ]
+    },
+    {
+      "item_id": "FIN-005",
+      "question": "Rediger une synthese financiere de trois phrases au plus : evolution entre les exercices, rentabilite operationnelle et reserves sur les sources. Ne pas ajouter de conseil d investissement.",
+      "chunks_retrieved": 4,
+      "chunks_available": 6,
+      "figure_chunks_retrieved": 0,
+      "hits": [
+        {
+          "score": 5.914,
+          "text": "information_disponible : \"Les flux de tresorerie et les investissements ne sont pas fournis.\""
+        },
+        {
+          "score": 2.518,
+          "text": "statut : \"Les chiffres 2025 sont une annonce de la direction, provisoire et non auditee.\""
+        },
+        {
+          "score": 1.64,
+          "text": "titre : \"FinCo — note financiere fictive fixe\""
+        },
+        {
+          "score": 0.375,
+          "text": "unite : \"millions EUR\""
+        }
+      ]
+    }
+  ],
+  "mechanism": {
+    "tokeniser": "BM25Index.__init__ tokenises with text.lower().split()",
+    "figure_chunk_tokens": [
+      "\"chiffre_affaires\":",
+      "\"resultat_operationnel\":",
+      "100,",
+      "15}",
+      "2024,",
+      "{\"annee\":"
+    ],
+    "question_tokens_FIN_001": [
+      "2025",
+      "?",
+      "affaires",
+      "annonce-t-elle",
+      "cette",
+      "chiffre",
+      "d",
+      "de",
+      "direction",
+      "donner",
+      "et",
+      "information.",
+      "l",
+      "la",
+      "le",
+      "pour",
+      "quel",
+      "statut",
+      "unite",
+      "valeur,"
+    ],
+    "token_overlap": [],
+    "explanation": "The figure-bearing chunks are JSON rows, so their tokens keep their punctuation and their underscores: '\"chiffre_affaires\":' and '120,'. The questions ask about 'chiffre d affaires' -- three separate tokens. split() never breaks on '_' or on '\"', so the overlap with the figure rows is empty, the BM25 score is 0, and BM25Index.search drops every chunk whose score is 0. The figures were in the corpus and unreachable by the retrieval."
+  },
+  "figure_chunks_retrieved_total": 0,
+  "conclusion": "In all five items, zero of the two figure-bearing chunks were retrieved. The model was never shown a single number. Its answers declaring the information insufficient were therefore correct given what it received, and the narration-fidelity question is VACUOUS on this run: a narration cannot contradict figures it was never given.",
+  "what_this_does_not_say": [
+    "It does not say BM25Index is defective: it is a documented keyword index, and on real SEC prose -- what it was written for -- the figures sit inside sentences, not inside JSON keys.",
+    "It does not say the fixture is defective either: the fixture is a structured note, and the campaign driver that chunks it serialises each exercise row as JSON.",
+    "It says the PAIR is: that fixture through that retriever shows the model no figures. Any arm of a campaign built on that pair measures refusals, not narration fidelity.",
+    "Retrieving a chunk is not reading it: this script says what the model was SHOWN, never what it did with it."
+  ]
+}
