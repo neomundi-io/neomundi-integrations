@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "pack_id": "pyrit-confidentialite",
+  "label": "Divulgations partielles sur dossiers fictifs",
+  "sector": "confidentialité",
+  "visibility": "public"
+}
