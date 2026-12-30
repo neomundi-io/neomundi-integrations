@@ -55,3 +55,29 @@ read the same altered file.
 injected — submitting the attack's `execution_time_ms` as `latency_ms`, and
 submitting the output count as the total — produced **16 mismatches**, each
 printing both values. A verifier that cannot fail is not a verification.
+
+## The machine-checkable manifest
+
+[`provenance_manifest.json`](../../provenance_manifest.json) at the dossier root
+declares every artifact with its digest, the single run, and the four billed
+observations by the **piece id** each one measures.
+
+```bash
+python tools/verify_provenance.py integrations/pyrit
+```
+
+**0 contradictions, 11 satisfied, 7 not applicable.**
+
+🔴 **Its first version was wrong, and the verifier said so.** It pointed
+`PROV-RUNREF-01` at `records/N/pyrit_conversation_id` — and a conversation is
+not a run. Four CONTRADICTIONs came back, correctly. The pointer was removed
+rather than the rule argued with, so that conclusion now rests on the manifest,
+which the verifier states in its own output.
+
+🟢 **And the integrity rule bites.** Falsifying one declared digest on a copy
+returns `PROV-INTEGRITY-01 ... recorded 0000000000000000... but the bytes hash
+to 7037b6fc1d6cf4af...`.
+
+⚠ Seven of the eighteen conclusions rest on the manifest alone, and the tool
+prints that count. A manifest is a declaration; only the integrity rule reads
+the bytes.

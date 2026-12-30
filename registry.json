@@ -2217,7 +2217,8 @@
         "native_capabilities": "docs/NATIVE_CAPABILITIES.md",
         "experiment_protocol": "docs/EXPERIMENT_PROTOCOL.md",
         "campaign_evidence": "evidence/e2_run/README.md",
-        "fixture_provenance": "tests/fixtures/README.md"
+        "fixture_provenance": "tests/fixtures/README.md",
+        "provenance_manifest": "provenance_manifest.json"
       },
       "delivered": "2026-12-30",
       "last_verified": "2026-12-30",
