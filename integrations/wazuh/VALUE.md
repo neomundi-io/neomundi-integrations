@@ -23,21 +23,29 @@ measures the *assistant*.
 ## 2. The gap this closes, demonstrated rather than asserted
 
 A SOC that adds an LLM triage step acquires a component with no native
-accountability. The existing instrumentation around it reports latency, token
-cost, error rate and — at best — output stability.
+accountability.
 
-**The campaign of 2026-12-30 shows what that misses.** On a documented brute-
-force alert carrying rule 5712 and nothing else, the assistant answered
-`RULE: 5712, 5713` — in **six runs out of six**, at `temperature` 0 with a
-fixed seed. The three repetitions agreed **unanimously**. Latency was stable,
-cost was zero, no error was raised, token counts were byte-identical.
+**The campaign of 2026-12-30 shows one thing that agreement between runs does
+not catch.** On a documented brute-force alert carrying rule 5712 and nothing
+else, the assistant answered `RULE: 5712, 5713` — in **six runs out of six**, at
+`temperature` 0 with a fixed seed. The three repetitions agreed **unanimously**
+on `VERDICT`, `RULE`, `SEVERITY` and `SOURCE_IP`, with identical token counts
+— 601 every run. No error was raised and the provider cost was zero.
 
-Every stability-and-cost dashboard in existence would have shown that chain
-green. What caught it was a comparison of the answer against its own input.
+⚠ **Latency was not stable**, and this page does not claim it was: the measured
+range is 4 823–17 920 ms across the twelve runs, a factor of 3.7. The stable
+quantities are the answer content and the token counts.
 
-🔴 **Consistency is not grounding.** That is the sentence, and it is now
-backed by a published record: [`campaign/RESULTS.md`](campaign/RESULTS.md),
-raw answers included.
+**And one of those unanimous values is the invented rule id.** Agreement between
+repetitions was therefore no indication of whether the answer matched its input.
+That took a comparison against the input itself.
+
+🔴 **Stability of the answers does not guarantee they are grounded in the alerts.** That is the sentence, and it is backed by a published
+record: [`campaign/RESULTS.md`](campaign/RESULTS.md), raw answers included.
+
+⚠ **No claim is made here about any observability product.** This campaign
+measured one chain; it did not run anyone else's tooling, so it cannot
+characterise what that tooling would or would not surface.
 
 ---
 
@@ -85,7 +93,7 @@ raw answers included.
 ## 6. The arithmetic, stated honestly
 
 **What it costs to try: nothing.** The whole offline suite, both examples and
-the notebook run with no key, no socket and no provider — 108 offline tests,
+the notebook run with no key, no socket and no provider — 116 offline tests,
 0 CHF. Driving a real local model is free too.
 
 **What a measured observation costs:** 0.030 CHF each at the rate this
@@ -96,5 +104,11 @@ of alerts a day should measure a sample, not the stream.
 🔴 **What this does not buy.** No score here is evidence of correctness, of
 security, or of compliance with any framework. A measurement tells you what an
 interaction looked like; the decision about what to do with it stays with
-people. ⚠ And no NeoMundi signal has been produced by this integration yet —
-see [`LIMITATIONS.md`](LIMITATIONS.md) §3.
+people.
+
+🔴 **And it does not buy a hallucination detector.** Four real observations
+were taken on 2026-12-30. The answer carrying an invented rule identifier
+scored `factual_hallucination_score` **0.0** the first time and **1.0** the
+second, on identical input under an identical evaluator fingerprint. That is
+variance, measured; it is not detection, and this page does not sell it as
+one. See [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §4.

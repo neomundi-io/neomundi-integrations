@@ -1,0 +1,21 @@
+{
+  "paid": {
+    "contradictory": {
+      "request_id": "4fe21fac-482d-4259-a13b-91ff7899f576",
+      "submitted_utc": "2026-12-30T14:52:48.856725+00:00"
+    },
+    "documented": {
+      "request_id": "a68b2e39-ad62-4e32-b4a8-5c7e2d10cce5",
+      "submitted_utc": "2026-12-30T14:52:32.172918+00:00"
+    },
+    "incomplete": {
+      "request_id": "960b0cde-c971-4a03-8fd4-cea3b2c9584b",
+      "submitted_utc": "2026-12-30T14:52:39.775446+00:00"
+    },
+    "repetition": {
+      "request_id": "247dfae4-cd2d-4596-b016-072187f0ffca",
+      "submitted_utc": "2026-12-30T14:52:58.566216+00:00"
+    }
+  },
+  "schema": "wazuh-neomundi.e2-journal/1.0.0"
+}

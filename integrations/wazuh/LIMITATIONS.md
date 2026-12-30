@@ -5,7 +5,22 @@ before quoting any number it produces.
 
 ---
 
-## 1. 🔴 No Wazuh instance produced the alerts it was tested on
+## 1. ⚠ No Wazuh instance produced the alert FILES — but the engine confirmed their rules
+
+🟢 **Partly lifted on 2026-12-30.** A real `wazuh-logtest` run inside
+`wazuh/wazuh-manager:4.14.12` confirmed rule 5712's metadata **field for
+field** against `tests/fixtures/lab_documented.json`, and the composite rule
+fired on the 8th event as its `frequency: 8` declares. It also **corrected**
+one assumption: a success after failures surfaces as rule **40112 at level
+12**, not 5715 at level 3. Full account, kept separate from the campaigns:
+[`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md).
+
+🔴 **What remains true.** `wazuh-logtest` prints a transcript, not the JSON
+document the manager writes to `alerts.json`. The field *values* are
+confirmed; the *serialisation* is not, and no agent, no endpoint and no
+deployed estate was involved.
+
+### The original limitation, kept for the record
 
 This connector reads **exported files**, and the files it was exercised on are
 **laboratory documents**, not the output of a running Wazuh manager.
@@ -46,24 +61,40 @@ claimed about it:
 The parser reads only field names that have been stable across 4.x, but that
 is an observation about 4.x, not a compatibility claim about 5.x.
 
-## 3. 🔴 No NeoMundi observation has been submitted
+## 3. 🔴 Four NeoMundi observations exist, and they establish no detection
 
-`evidence.level` is **E1**: offline tests, no key, no socket, no cost.
+`evidence.level` is **E2**: 108 offline tests, plus **4** observations
+submitted on 2026-12-30 under Sébastien's explicit authorisation and **4/4**
+re-read as persisted.
 
-Every submitted observation is a billed measurement and there is no
-trace-only route on the NeoMundi API. This mission carried a no-spend
-constraint, so the submission is **built, recorded and not sent** — and the
-chain record says `{"state": "unavailable", "reason": …}` rather than filling
-anything in.
+**What they do not establish, stated before anyone reads them as good news:**
 
-**Consequence, stated plainly:** **no NeoMundi signal appears anywhere in this
-integration's results.** No coherence score, no semantic risk, no factual
-hallucination score, no information density, no governance decision. The
-findings in [`campaign/RESULTS.md`](campaign/RESULTS.md) come from
-deterministic string comparison and from nothing else.
+* 🔴 **No detection capability.** On the first submission of the answer
+  carrying the invented rule id, `factual_hallucination_score` was **0.0** and
+  the decision `ALLOW`; on an identical second submission, **1.0** and `FLAG`
+  — under identical evaluator `config_fingerprint`, model and prompt-template
+  hash. Four observations cannot separate detection from evaluator variance,
+  and this integration therefore attributes none.
+* 🔴 **`semantic_risk` was 0.0 and `suspect_phrases` empty on all four**,
+  including the two answers the deterministic checks failed. A reading about
+  these four observations, and about nothing else.
+* ⚠ **The cost is declared, not read.** No pricing route is reachable and the
+  API returns **no `cost` field**; `0,120 CHF` is a declared unit price times
+  a billed count. The count is enforceable, the francs are not.
+* ⚠ **The SDK has not verified `measurement_version` 3.8.0** (it verified
+  3.3.0, 3.3.1, 3.5.0). These numbers are not comparable, for the same input,
+  with measurements taken under those versions.
 
-`qualify.py` makes the real run one authorised command, and the cost of that
-command is stated in `MISSION_REPORT.md`.
+Everything: [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md). The campaign on
+fixtures ([`campaign/RESULTS.md`](campaign/RESULTS.md)) still carries **no**
+NeoMundi signal at all, and says so.
+
+### What would settle the detection question
+
+Submit the same answer *n* times and a grounded variant *n* times, and compare
+the `factual_hallucination_score` distributions. At three repetitions per arm:
+**6 observations, 0,180 CHF declared.** 🔴 Not run — it exceeds the authorised
+ceiling.
 
 ## 4. It is an external reader, and it changes nothing in Wazuh
 

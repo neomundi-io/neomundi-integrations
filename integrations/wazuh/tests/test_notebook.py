@@ -57,7 +57,7 @@ def test_the_notebook_states_what_is_measured(notebook: dict) -> None:
 def test_the_notebook_names_the_finding_rather_than_hiding_it(notebook: dict) -> None:
     text = _source(notebook)
     assert "5713" in text
-    assert "Consistency is not grounding" in text
+    assert "Stability of the answers does not guarantee they are grounded in the alerts." in text
 
 
 def test_the_notebook_needs_no_key_and_no_network(notebook: dict) -> None:

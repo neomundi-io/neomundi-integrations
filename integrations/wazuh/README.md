@@ -39,11 +39,16 @@ neighbouring identifier the model supplied from its own training and attributed
 to this alert.
 
 **Six answers out of six**, at `temperature` 0 with a fixed seed. The three
-repetitions agreed unanimously. Latency stable, cost zero, no error, identical
-token counts.
+repetitions agreed unanimously on `VERDICT`, `RULE`, `SEVERITY` and
+`SOURCE_IP`, with identical token counts — 601 every run.
 
-Every stability-and-cost dashboard would have shown that chain green.
-🔴 **Consistency is not grounding.** Raw answers, protocol and denominators:
+⚠ **Latency was not stable, and this page no longer says it was.** The measured
+range across the twelve runs is **4 823–17 920 ms**, a factor of 3.7, the first
+run of each situation being the slowest. What was stable is the *content* of the
+answers and the token counts — those are the readings, and the invented rule id
+is one of the unanimous values.
+
+🔴 **Stability of the answers does not guarantee they are grounded in the alerts.** Raw answers, protocol and denominators:
 [`campaign/RESULTS.md`](campaign/RESULTS.md).
 
 ---
@@ -177,15 +182,33 @@ of alerts a day should measure a sample, not the stream.
 
 | | |
 |---|---|
-| Evidence level | **E1** — offline tests, no key, no cost |
-| Offline tests | 108 |
-| Real observations submitted | **0** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
-| Campaign | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
+| Evidence level | **E2** — offline tests, plus real observations submitted and re-read |
+| Offline tests | 116 |
+| Real observations submitted | **4**, re-read as persisted **4 / 4**, `measurement_version` 3.8.0 |
+| Declared cost | **0,120 CHF** — ⚠ declared: the API reports **no cost field at all** |
+| Campaign on fixtures | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
+| E2 measurements | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
+| Real Wazuh engine | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
 | Maturity | experimental |
 
-**No NeoMundi signal appears in any result here.** The campaign's findings come
-from deterministic comparison and from nothing else. `qualify.py` makes a real,
-billed run a single authorised command.
+### 🔴 What the NeoMundi signals did and did not show
+
+The four observations returned real signals — `g_score`, `coherence_score`,
+`factual_hallucination_score`, `governance.decision` and the rest, all read
+back from the API and tabulated in `campaign/E2_RESULTS.md`.
+
+**They are not a detection, and nothing here says they are.** On the *first*
+submission of the answer containing the invented rule id,
+`factual_hallucination_score` was **0.0** and the decision was `ALLOW`. On an
+**identical** second submission it was **1.0** and the decision was `FLAG` —
+under an identical evaluator `config_fingerprint`, the same model and the same
+prompt-template hash. Four observations cannot separate detection from
+evaluator variance.
+
+🟢 What they do show is a **difference in kind**: across those two identical
+submissions the deterministic check returned the same verdict twice, and the
+evaluator did not. On this chain, the reproducible instrument is the one that
+compares the answer to its own input.
 
 ## Not established by any of this
 

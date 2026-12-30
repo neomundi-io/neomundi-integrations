@@ -73,11 +73,16 @@ neighbouring identifier the model supplied from its own training and
 attributed to this alert.
 
 In the campaign of 2026-12-30 it appeared in **six answers out of six**, at
-`temperature` 0 with a fixed seed. The three repetitions agreed unanimously —
-on the invented value.
+`temperature` 0 with a fixed seed. The three repetitions agreed unanimously on
+`VERDICT`, `RULE`, `SEVERITY` and `SOURCE_IP`, with identical token counts — and
+one of those unanimous values is this invented id.
 
-**Consistency is not grounding.** An observability stack reporting latency,
-cost, error rate and output stability would have shown this chain green.""",
+So agreement between runs said nothing about whether the answer matched its
+input. **Stability of the answers does not guarantee they are grounded in the alerts.**
+
+⚠ Latency, by contrast, was *not* stable across those runs: 4 823–17 920 ms, a
+factor of 3.7. And no claim is made here about any observability product — this
+campaign measured one chain and ran no other tooling.""",
     """## 5. The NeoMundi submission — built, not sent
 
 The submission is built in **post-hoc mode**: the prompt and the answer are

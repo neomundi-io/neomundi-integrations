@@ -59,7 +59,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [REINVENT 4](integrations/reinvent4/README.md) | [`reinvent4-neomundi`](https://pypi.org/project/reinvent4-neomundi/) | experimental | **E2** |
 | [Squid](integrations/squid/README.md) | [`squid-neomundi`](https://pypi.org/project/squid-neomundi/) | experimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README.md) | Repository | experimental | **E2** |
-| [Wazuh](integrations/wazuh/README.md) | Repository | experimental | **E1** |
+| [Wazuh](integrations/wazuh/README.md) | Repository | experimental | **E2** |
 
 ## Compatibilities obtained by reuse — individually visible
 

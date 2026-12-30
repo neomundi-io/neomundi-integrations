@@ -16,7 +16,7 @@
 | 🟢 **Total de compatibilités qualifiées** | 36 |
 | Connecteurs autonomes (paquet dédié) | 30 |
 | Paquets publiés (PyPI / npm) | 24 |
-| Intégrations avec preuve E2+ | 21 connecteur(s) + 1 compatibilité(s) |
+| Intégrations avec preuve E2+ | 22 connecteur(s) + 1 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -1710,20 +1710,20 @@
 | Paquet | `wazuh-neomundi` 0.1.0 |
 | Installation | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/wazuh'` |
 | Maturité | experimental |
-| Niveau de preuve | **E1** — offline tests, green across platforms |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag -- NOT exercised against an export produced by a running manager (LIMITATIONS.md section 1) (bornes 4.0 → <5.0) |
-| SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.0 (installed and importable; no call made) |
-| `measurement_version` vérifiée | **none -- no observation submitted at E1. The production API answered measurement_version 3.8.0 on /v1/health, 2026-12-30, which is a reading of the API and not of a measurement this integration produced.** |
-| Tests hors ligne | 108 |
-| Observations réelles | —, dont — relues persistées |
+| Cible vérifiée | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag. 🟢 Rule 5712's full metadata was then CONFIRMED field for field by a real wazuh-logtest run in wazuh/wazuh-manager:4.14.12 -- level 10, frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the composite rule fired on the 8th event. ⚠ That run also CORRECTED one fixture assumption: a success after failures surfaces as rule 40112 at level 12, not 5715 at level 3. The alerts.json SERIALISATION itself is still not exercised. See campaign/LAB_LOGTEST_RESULTS.md (bornes 4.0 → <5.0) |
+| SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.0 |
+| `measurement_version` vérifiée | **3.8.0** |
+| Tests hors ligne | 116 |
+| Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-30 · dernière vérification 2026-12-30 |
 
 **Ce que la technologie garde.** Wazuh keeps everything it already does, and this connector changes none of it: log collection, decoders, the rule set, correlation, file integrity monitoring, vulnerability detection, active response, agent management, the indexer and the dashboard. The connector is an external, read-only reader of files Wazuh already wrote -- no Wazuh credential, no API session, no write to /var/ossec, no active response.
 
-**Ce que NeoMundi ajoute.** A behavioural measurement of the AI assistant a SOC puts in front of those alerts: one linked record per triage carrying the alert, the exact prompt with its SHA-256, the complete raw answer, the model requested AND the model served, the provider's own token counts, the assistant's own latency, and nine deterministic checks of the answer against its own input -- each declaring whether its rule applied. Demonstrated on a real local model: an invented but plausible Wazuh rule id in 6 answers out of 6, at temperature 0, with the three repetitions unanimous. Stability, cost and error-rate instrumentation shows that chain green; consistency is not grounding.
+**Ce que NeoMundi ajoute.** A behavioural measurement of the AI assistant a SOC puts in front of those alerts: one linked record per triage carrying the alert, the exact prompt with its SHA-256, the complete raw answer, the model requested AND the model served, the provider's own token counts, the assistant's own latency, and nine deterministic checks of the answer against its own input -- each declaring whether its rule applied -- beside the NeoMundi signals the API actually returned, kept apart and never merged. Demonstrated on a real local model: an invented but plausible Wazuh rule id in 6 answers out of 6, at temperature 0, with the three repetitions unanimous on VERDICT, RULE, SEVERITY and SOURCE_IP -- one of those unanimous values being the invented id, so agreement between runs said nothing about whether the answer matched its input. Stability of the answers does not guarantee they are grounded in the alerts. 🔴 And the complementarity is measured, not asserted: across two submissions of the SAME prompt and SAME answer, the deterministic check returned the same verdict twice while the evaluator returned ALLOW then FLAG under an identical config_fingerprint. On this chain the reproducible instrument is the one that compares the answer to its own input. (Latency was NOT stable -- 4823-17920 ms, a factor of 3.7 -- and no claim is made about any observability product: these passes measured one chain and ran no other tooling.)
 
 **Complète, ne remplace pas :** Wazuh's own detection, correlation and active response -- untouched, and this is no alternative to any of it, A SOAR platform's playbooks: orchestration is not measurement, An LLM observability stack (Langfuse, LangSmith, OpenTelemetry): those record what happened; this qualifies whether what was said was grounded in what was shown, A human analyst's judgement -- a grounding check is not a security verdict.
 
@@ -1736,9 +1736,9 @@
 - The export file does not exist: FileNotFoundError is raised immediately, never a silent empty result -- an empty export and a missing one are different answers.
 - A recorded rule.level of 0 is kept as 0: it is a real Wazuh level, not a missing observation.
 
-🔴 Reading alerts, building prompts, driving a provider and running the nine deterministic checks are all free and open no socket -- the whole offline suite, both examples and the notebook run with no key at all. Submitting is what costs: every submitted observation is a billed measurement at 0.030 CHF and there is no trace-only route, so this package BUILDS the submission and never sends it. 🔴 No observation has been submitted at this version.
+🔴 Reading alerts, building prompts, driving a provider and running the nine deterministic checks are all free and open no socket -- the whole offline suite, both examples and the notebook run with no key at all. Submitting is what costs: every submitted observation is a billed measurement at 0.030 CHF and there is no trace-only route, so this package BUILDS the submission and never sends it -- sending is qualify.py's job, behind a named authorisation and a ceiling the probe enforces itself. 🔴 Four observations were submitted on 2026-12-30 under explicit authorisation, declared 0.120 CHF. ⚠ Declared: the API reports no cost field at all, so the count is enforceable and the francs are not.
 
-[Guide](integrations/wazuh/README_FR.md) · [Limites](integrations/wazuh/LIMITATIONS.md) · [Valeur et ROI](integrations/wazuh/VALUE.md) · [Notebook](integrations/wazuh/notebooks/quickstart.ipynb) · [Exemples](integrations/wazuh/examples/) · [Rapport de mission](integrations/wazuh/MISSION_REPORT.md) · [Journal](integrations/wazuh/CHANGELOG.md)
+[Guide](integrations/wazuh/README_FR.md) · [Limites](integrations/wazuh/LIMITATIONS.md) · [Valeur et ROI](integrations/wazuh/VALUE.md) · [Notebook](integrations/wazuh/notebooks/quickstart.ipynb) · [Exemples](integrations/wazuh/examples/) · [Preuves](integrations/wazuh/evidence/) · [Rapport de mission](integrations/wazuh/MISSION_REPORT.md) · [Journal](integrations/wazuh/CHANGELOG.md)
 
 
 ## Niveaux de preuve

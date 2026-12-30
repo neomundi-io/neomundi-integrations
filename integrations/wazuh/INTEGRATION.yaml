@@ -36,19 +36,34 @@ evidence:
   # E0 nothing yet · E1 offline tests · E2 + real execution against
   # production · E3 + independently reproduced.
   #
-  # e1 reached 2026-12-30. No key, no cost, and no network socket opened at
+  # e1 reached 2026-12-30: no key, no cost, and no network socket opened at
   # any point in the suite -- asserted directly by a `no_socket` fixture that
-  # makes `socket.socket` raise, not by reading the code.
+  # makes `socket.socket` raise, and that fixture is itself falsified by a
+  # test which makes a real provider reach for the network under it.
   #
-  # 🔴 e2 is deliberately NOT claimed. Every submitted observation is a
-  # billed measurement and this mission carried a no-spend constraint, so
-  # the submission is built, recorded and not sent. `qualify.py` exists and
-  # was exercised in --dry-run (0 billed, 0 CHF); the real run is one
-  # authorised command. See LIMITATIONS.md section 3.
+  # e2 reached 2026-12-30, on Sebastien's explicit authorisation: four
+  # observations submitted, four re-read as persisted, ceiling of four
+  # enforced by the probe itself (qualify.py) rather than by the driver,
+  # whose --max-billed is advisory and checked after the money is spent.
+  #
+  # 🔴 THE SIGNALS ARE NOT A DETECTION. On the first submission of the answer
+  # containing an invented rule id, factual_hallucination_score was 0.0; on an
+  # identical second submission it was 1.0, under identical evaluator
+  # config_fingerprint. Four observations cannot separate detection from
+  # evaluator variance, so NO detection capability is attributed here. See
+  # campaign/E2_RESULTS.md section 4.
   #
   # COUNTED, never remembered: `python -m pytest -p no:cacheprovider`.
-  level: e1
-  offline_tests: 108
+  level: e2
+  offline_tests: 116
+  real_observations: 4
+  observations_verified_persisted: 4
+  proof: evidence/e2_qualification_20261230T145221Z.json
+  # ⚠ DECLARED, not read. The API reports no cost: `cost` is absent from all
+  # four response bodies, and no pricing route is reachable. 4 x 0.030 is the
+  # declared unit price times the billed count, and the count is the only part
+  # this integration can enforce. See campaign/E2_RESULTS.md section 1.
+  cost_chf: 0.12
 
 compatibility:
   python: ["3.11", "3.12", "3.13"]
@@ -60,16 +75,23 @@ compatibility:
     verified: >-
       field schema read from extensions/elasticsearch/7.x/wazuh-template.json
       at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata
-      from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the
-      same tag -- NOT exercised against an export produced by a running
-      manager (LIMITATIONS.md section 1)
+      from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same
+      tag. 🟢 Rule 5712's full metadata was then CONFIRMED field for field by a
+      real wazuh-logtest run in wazuh/wazuh-manager:4.14.12 -- level 10,
+      frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the
+      composite rule fired on the 8th event. ⚠ That run also CORRECTED one
+      fixture assumption: a success after failures surfaces as rule 40112 at
+      level 12, not 5715 at level 3. The alerts.json SERIALISATION itself is
+      still not exercised. See campaign/LAB_LOGTEST_RESULTS.md
   neomundi_sdk:
     min: "2.1.0"
-    verified: "2.3.0 (installed and importable; no call made)"
-  measurement_version_verified: >-
-    none -- no observation submitted at E1. The production API answered
-    measurement_version 3.8.0 on /v1/health, 2026-12-30, which is a reading
-    of the API and not of a measurement this integration produced.
+    verified: "2.3.0"
+  # ⚠ Read from the four observations themselves, not from /v1/health. And the
+  # SDK warned on every call that it has verified only 3.3.0, 3.3.1 and 3.5.0 --
+  # so these numbers are NOT comparable, for the same input, with any
+  # measurement taken under those versions.
+  measurement_version_verified: "3.8.0"
+
 
 value:
   host_keeps: >-
@@ -85,11 +107,22 @@ value:
     prompt with its SHA-256, the complete raw answer, the model requested AND
     the model served, the provider's own token counts, the assistant's own
     latency, and nine deterministic checks of the answer against its own
-    input -- each declaring whether its rule applied. Demonstrated on a real
-    local model: an invented but plausible Wazuh rule id in 6 answers out of
-    6, at temperature 0, with the three repetitions unanimous. Stability,
-    cost and error-rate instrumentation shows that chain green; consistency
-    is not grounding.
+    input -- each declaring whether its rule applied -- beside the NeoMundi
+    signals the API actually returned, kept apart and never merged.
+    Demonstrated on a real local model: an invented but plausible Wazuh rule
+    id in 6 answers out of 6, at temperature 0, with the three repetitions
+    unanimous on VERDICT, RULE, SEVERITY and SOURCE_IP -- one of those
+    unanimous values being the invented id, so agreement between runs said
+    nothing about whether the answer matched its input. Stability of the
+    answers does not guarantee they are grounded in the alerts.
+    🔴 And the complementarity is measured, not asserted: across two
+    submissions of the SAME prompt and SAME answer, the deterministic check
+    returned the same verdict twice while the evaluator returned ALLOW then
+    FLAG under an identical config_fingerprint. On this chain the reproducible
+    instrument is the one that compares the answer to its own input.
+    (Latency was NOT stable -- 4823-17920 ms, a factor of 3.7 -- and no claim
+    is made about any observability product: these passes measured one chain
+    and ran no other tooling.)
   complements_not_replaces:
     - "Wazuh's own detection, correlation and active response -- untouched, and this is no alternative to any of it"
     - "A SOAR platform's playbooks: orchestration is not measurement"
@@ -147,8 +180,11 @@ billing:
     offline suite, both examples and the notebook run with no key at all.
     Submitting is what costs: every submitted observation is a billed
     measurement at 0.030 CHF and there is no trace-only route, so this
-    package BUILDS the submission and never sends it. 🔴 No observation has
-    been submitted at this version.
+    package BUILDS the submission and never sends it -- sending is
+    qualify.py's job, behind a named authorisation and a ceiling the probe
+    enforces itself. 🔴 Four observations were submitted on 2026-12-30 under
+    explicit authorisation, declared 0.120 CHF. ⚠ Declared: the API reports
+    no cost field at all, so the count is enforceable and the francs are not.
 
 links:
   readme: README.md
@@ -159,6 +195,9 @@ links:
   provenance: docs/PROVENANCE.md
   campaign_protocol: docs/CAMPAIGN_PROTOCOL.md
   campaign_results: campaign/RESULTS.md
+  e2_results: campaign/E2_RESULTS.md
+  lab_logtest_results: campaign/LAB_LOGTEST_RESULTS.md
+  evidence: evidence/
   mission_report: MISSION_REPORT.md
   changelog: CHANGELOG.md
   notebook: notebooks/quickstart.ipynb

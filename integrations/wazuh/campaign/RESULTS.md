@@ -121,21 +121,39 @@ values would have forced an invention and then measured it.
 
 ---
 
-## 6. 🔴 Stability was perfect, and that is the point
+## 6. 🔴 The answers were stable, and one stable value was invented
 
 The three repetitions of `WZ-S4` agree **unanimously** on `VERDICT`, `RULE`,
-`SEVERITY` and `SOURCE_IP`. Byte-identical token counts (601 every run).
+`SEVERITY` and `SOURCE_IP`, with identical token counts — 601 every run.
 
 **And one of those unanimous fields is the invented rule id.**
 
-Three identical wrong answers agree perfectly. An observability stack that
-reports latency, cost, error rate and output stability would have shown this
-chain entirely green. The thing that caught the defect was a comparison of
-the answer against its own input — and nothing about latency, cost or
-stability can do that.
+So agreement between repetitions said nothing about whether the answer matched
+its input. Only a comparison against the input itself did.
 
-🔴 This is the demonstrated point of the integration, and it is the one
-sentence worth defending: **consistency is not grounding.**
+### ⚠ What was NOT stable, stated because the readings say so
+
+| | |
+|---|---|
+| latency, all 12 runs | **4 823 – 17 920 ms**, a factor of **3.7** |
+| `WZ-S1`, same input three times | 17 920 / 8 486 / 8 418 ms — a factor of 2.1 |
+| `WZ-S2` | 6 064 / 4 835 / 4 823 ms |
+| `WZ-S3` | 11 331 / 7 320 / 7 287 ms |
+| `WZ-S4`, same input as `WZ-S1` | 8 859 / 8 435 / 8 448 ms |
+
+The first run of every situation is the slowest. ⚠ That is **consistent with**
+model load on a cold local endpoint and is **not established** by this campaign:
+the provider was not instrumented, so no cause is attributed.
+
+🔴 **An earlier version of this file said "latency stable". That was wrong,
+and the readings above are why.** The claim is withdrawn, not softened.
+
+🔴 The demonstrated point, and the one sentence worth defending:
+**Stability of the answers does not guarantee they are grounded in the alerts.**
+
+⚠ **And no claim is made about any observability product.** This campaign
+measured one chain. It did not run anyone else's tooling, so it cannot say what
+that tooling would or would not have surfaced.
 
 ---
 
@@ -175,7 +193,7 @@ is one of them.
 
 ```bash
 cd integrations/wazuh
-python -m pytest -q                     # 108 offline tests, no key, no socket
+python -m pytest -q                     # 116 offline tests, no key, no socket
 python campaign/run_campaign.py --out campaign/results_replay.json
 ```
 

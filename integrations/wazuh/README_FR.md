@@ -39,12 +39,17 @@ relecteur repère, mais un identifiant voisin plausible que le modèle a tiré d
 son propre entraînement et attribué à cette alerte.
 
 **Six réponses sur six**, à `temperature` 0 et graine fixe. Les trois
-répétitions s'accordent à l'unanimité. Latence stable, coût nul, aucune erreur,
-décomptes de jetons identiques.
+répétitions s'accordent à l'unanimité sur `VERDICT`, `RULE`, `SEVERITY` et
+`SOURCE_IP`, avec des décomptes de jetons identiques — 601 à chaque tir.
 
-N'importe quel tableau de bord de stabilité et de coût aurait affiché cette
-chaîne au vert. 🔴 **La constance n'est pas l'ancrage.** Réponses brutes,
-protocole et dénominateurs : [`campaign/RESULTS.md`](campaign/RESULTS.md).
+⚠ **La latence, elle, n'était pas stable, et cette page ne le dit plus.**
+L'étendue mesurée sur les douze exécutions va de **4 823 à 17 920 ms**, soit un
+facteur 3,7, le premier tir de chaque situation étant le plus lent. Ce qui est
+stable, c'est le *contenu* des réponses et les décomptes de jetons — ce sont les
+relevés, et l'identifiant de règle inventé fait partie des valeurs unanimes.
+
+🔴 **La stabilité des réponses ne garantit pas leur ancrage dans les alertes.** Réponses brutes, protocole et dénominateurs :
+[`campaign/RESULTS.md`](campaign/RESULTS.md).
 
 ---
 
@@ -183,16 +188,33 @@ flux.
 
 | | |
 |---|---|
-| Niveau de preuve | **E1** — tests hors ligne, sans clé, sans coût |
-| Tests hors ligne | 108 |
-| Observations réelles soumises | **0** — voir [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
-| Campagne | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
+| Niveau de preuve | **E2** — tests hors ligne, plus des observations réelles soumises et relues |
+| Tests hors ligne | 116 |
+| Observations réelles soumises | **4**, relues persistées **4 / 4**, `measurement_version` 3.8.0 |
+| Coût déclaré | **0,120 CHF** — ⚠ déclaré : l'API ne rend **aucun champ de coût** |
+| Campagne sur fixtures | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
+| Mesures E2 | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
+| Moteur Wazuh réel | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
 | Maturité | experimental |
 
-**Aucun signal NeoMundi n'apparaît dans un seul résultat ici.** Les constats de
-la campagne viennent de comparaisons déterministes et de rien d'autre.
-`qualify.py` réduit une exécution réelle et facturée à une seule commande
-autorisée.
+### 🔴 Ce que les signaux NeoMundi ont montré, et ce qu'ils n'ont pas montré
+
+Les quatre observations ont rendu de vrais signaux — `g_score`,
+`coherence_score`, `factual_hallucination_score`, `governance.decision` et les
+autres, tous relus depuis l'API et tabulés dans `campaign/E2_RESULTS.md`.
+
+**Ce n'est pas une détection, et rien ici ne le prétend.** À la *première*
+soumission de la réponse portant l'identifiant de règle inventé,
+`factual_hallucination_score` valait **0,0** et la décision était `ALLOW`. À une
+seconde soumission **identique**, il valait **1,0** et la décision était `FLAG`
+— sous une empreinte de configuration d'évaluateur identique, le même modèle et
+la même empreinte de gabarit de prompt. Quatre observations ne peuvent pas
+séparer une détection d'une variance d'évaluateur.
+
+🟢 Ce qu'ils montrent, c'est une **différence de nature** : sur ces deux
+soumissions identiques, le contrôle déterministe a rendu deux fois le même
+verdict, et l'évaluateur non. Sur cette chaîne, l'instrument reproductible est
+celui qui compare la réponse à sa propre entrée.
 
 ## Ce que rien de tout cela n'établit
 
