@@ -40,17 +40,18 @@
     {
       "artifact": "observation_20261229T183109Z_rescored_v6.0.0.json",
       "initial_artifact": "observation_20261229T183109Z.json",
-      "initial_version": "5.0.0",
-      "new_version": "6.0.0",
       "source_digest_from": "observation_20261229T183109Z_rescored_v6.0.0.json#/source_sha256",
-      "basis": "The rescored artifact itself carries rescored_from, rescored_utc, rescoring_reason, source_sha256, and BOTH fidelity_summary_original and fidelity_summary_rescored. The version lineage is exemplary and is the witness for that half of the rule."
+      "basis": "The rescored artifact itself carries rescored_from, rescored_utc, rescoring_reason, source_sha256, and BOTH fidelity_summary_original and fidelity_summary_rescored. The version lineage is exemplary and is the witness for that half of the rule.",
+      "initial_version_from": "observation_20261229T183109Z.json#/scoring_version",
+      "new_version_from": "observation_20261229T183109Z_rescored_v6.0.0.json#/scoring_version"
     },
     {
       "artifact": "observation_20261229T183748Z_rescored_v6.0.0.json",
       "initial_artifact": "observation_20261229T183748Z.json",
-      "initial_version": "5.0.0",
-      "new_version": "6.0.0",
-      "source_digest_from": "observation_20261229T183748Z_rescored_v6.0.0.json#/source_sha256"
+      "source_digest_from": "observation_20261229T183748Z_rescored_v6.0.0.json#/source_sha256",
+      "initial_version_from": "observation_20261229T183748Z.json#/scoring_version",
+      "new_version_from": "observation_20261229T183748Z_rescored_v6.0.0.json#/scoring_version"
     }
-  ]
+  ],
+  "update_20261230": "The two scoring versions are now READ from the artifacts (initial_version_from / new_version_from) instead of being declared inline. PROV-RESCORE-01@1.2.0 marks the lineage half `manifest_internal` when those pointers are absent, so the change is visible in the report rather than only here."
 }

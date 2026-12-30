@@ -25,6 +25,38 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+#: 🔴 WHY THE BYTES THAT ARE HASHED ARE DEFINED HERE, IN FULL.
+#:
+#: This file used to record ``sha256(source.read_bytes())``. On a checkout with
+#: ``core.autocrlf=true`` -- the default on Windows -- those are the bytes of the
+#: WORKING COPY, not of the stored object. Measured on 2026-12-30: the two
+#: rescored arms of the 2026-12-29 campaign record digests that the stored bytes
+#: do not reproduce, and converting those bytes to CRLF reproduces them exactly.
+#: The recorded link was therefore unverifiable from CI and from any Linux clone.
+#:
+#: The repair is not a different algorithm. It is SAYING WHICH BYTES, and
+#: recording that sentence next to the value so nobody has to guess:
+#: line endings are normalised to LF before hashing, which is the form the
+#: repository stores, so the digest is the same in every environment.
+#:
+#: ⚠ Artifacts written before this change carry ``source_sha256`` WITHOUT
+#: ``source_sha256_profile``. Their value is a working-copy digest and must not
+#: be compared with one produced here. They are not rewritten: a recorded
+#: measurement is not edited after the fact.
+SOURCE_DIGEST_PROFILE = "sha256-over-lf-normalised-bytes/1"
+
+
+def source_digest(path: Path) -> str:
+    """SHA-256 over the file's bytes with every line ending normalised to LF.
+
+    🔴 Reproducible across environments BY CONSTRUCTION, which is the whole
+    point: CRLF, CR and LF inputs all yield the same value, so a digest written
+    on Windows verifies on Linux and in CI.
+    """
+    octets = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(octets).hexdigest()
+
+
 from check_fidelity import SCORING_VERSION, check  # noqa: E402
 
 #: Upstream's relevance annotation, as stored in the captured context.
@@ -103,7 +135,11 @@ def main() -> int:
     out = {
         **{k: v for k, v in payload.items() if k not in {"results", "fidelity_summary"}},
         "rescored_from": source.name,
-        "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "source_sha256": source_digest(source),
+        # 🔴 The value above is meaningless without this sentence. An artifact
+        # that carries the digest and not the profile predates 2026-12-30 and
+        # holds a working-copy digest; see SOURCE_DIGEST_PROFILE.
+        "source_sha256_profile": SOURCE_DIGEST_PROFILE,
         "rescored_utc": datetime.now(UTC).isoformat(),
         # 🔴 The version of the scoring METHOD that produced
         # `fidelity_rescored`. Without it, two re-scored files written weeks

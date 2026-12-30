@@ -1,7 +1,8 @@
 {
   "schema": "neomundi.provenance.manifest/1",
   "dossier_id": "n8n-demo-entreprise-provenance-decompte-20261208",
-  "note": "Added 2026-12-30, PURELY ADDITIVE. No artifact of this dossier was edited, and MANIFEST.sha256 remains the dossier's own file list -- the digests restated here are copied from it, so a divergence between the two would itself fire PROV-INTEGRITY-01. verify_dossier.py keeps working unchanged. This manifest restates, with pointers a generic tool can follow, what provenance.json and the artifacts already say.",
+  "note": "Added 2026-12-30, PURELY ADDITIVE. No artifact of this dossier was edited, and MANIFEST.sha256 remains the dossier's own file list -- the digests restated here are copied from it, so a divergence between the two would itself fire PROV-INTEGRITY-01. verify_dossier.py keeps working unchanged.",
+  "correction_20261230": "🔴 THIS MANIFEST WAS WRONG ON ONE POINT, and the stricter rules found it. The sub-node transition declared drop_reason 'not_submitted_unverified_token_count'. The AGENT OUTPUT (NeoMundi C) records 'not_submitted_no_token_count'; 'unverified' is what the sub-node CLASSIFIER records, in subnode_classification.json -- a different artifact answering a different question. The first manifest conflated the two. Both are now declared with a pointer to the artifact that actually carries them.",
   "artifacts": [
     {
       "path": "execution_raw.json",
@@ -48,6 +49,7 @@
     { "id": "C/SYN-002", "interaction_id": "C/SYN-002", "run_ref": "C - Basic LLM Chain" },
     { "id": "C/SYN-003", "interaction_id": "C/SYN-003", "run_ref": "C - Basic LLM Chain" }
   ],
+  "records_basis": "⚠ These identities are DECLARED here, not read from the artifacts: n8n's execution record keys runs by node name and carries no per-item interaction id. PROV-RUNREF-01 and PROV-DUP-01 therefore report on this manifest's internal consistency, and say so.",
   "quantities": [
     {
       "id": "A/SYN-001/tokens",
@@ -62,6 +64,13 @@
       "field_kind": "host_estimate",
       "evidence_field": "tokenUsageEstimate.totalTokens (n8n's OWN estimate, the provider returned none)",
       "value_from": "execution_raw.json#/data/resultData/runData/Ollama Chat Model/0/data/ai_languageModel/0/0/json/tokenUsageEstimate/totalTokens"
+    },
+    {
+      "id": "B/SYN-001/native-tokens",
+      "claimed_source": "provider_published",
+      "field_kind": "provider_count",
+      "evidence_field": "eval_count (Ollama native name, which the node deliberately does not read)",
+      "value_from": "execution_raw.json#/data/resultData/runData/B - Native endpoint/0/data/main/0/0/json/eval_count"
     }
   ],
   "stage_transitions": [
@@ -76,18 +85,27 @@
       "value_name": "tokenUsageEstimate.totalTokens",
       "upstream_from": "execution_raw.json#/data/resultData/runData/Ollama Chat Model/0/data/ai_languageModel/0/0/json/tokenUsageEstimate/totalTokens",
       "downstream_from": "execution_raw.json#/data/resultData/runData/NeoMundi C/0/data/main/0/0/json/tokenCount",
-      "downstream_declares_drop": true,
+      "downstream_status_from": "execution_raw.json#/data/resultData/runData/NeoMundi C/0/data/main/0/0/json/status",
+      "drop_reason": "not_submitted_no_token_count",
+      "basis": "The count exists one layer down and the agent's output carries none -- n8n#26302, closed as not planned. The reason is now the one the AGENT OUTPUT records, read through downstream_status_from. See correction_20261230."
+    },
+    {
+      "id": "C/SYN-001 sub-node estimate -> sub-node classifier verdict",
+      "value_name": "tokenUsageEstimate.totalTokens",
+      "upstream_from": "execution_raw.json#/data/resultData/runData/Ollama Chat Model/0/data/ai_languageModel/0/0/json/tokenUsageEstimate/totalTokens",
+      "downstream_from": "subnode_classification.json#/results/0/decision/tokenCount",
+      "downstream_status_from": "subnode_classification.json#/results/0/decision/status",
       "drop_reason": "not_submitted_unverified_token_count",
-      "basis": "The count exists one layer down and the agent's output carries none -- n8n#26302, closed as not planned. The downstream NAMES the absence, which is what makes this a declared loss and not a silent one."
+      "basis": "The OTHER question, and the artifact that answers it: the classifier SAW the estimate and refused it under its own name. This is where 'unverified' is actually recorded."
     },
     {
       "id": "B/SYN-001 native provider count -> workflow output",
       "value_name": "eval_count (Ollama native name)",
       "upstream_from": "execution_raw.json#/data/resultData/runData/B - Native endpoint/0/data/main/0/0/json/eval_count",
       "downstream_from": "execution_raw.json#/data/resultData/runData/NeoMundi B/0/data/main/0/0/json/tokenCount",
-      "downstream_declares_drop": true,
+      "downstream_status_from": "execution_raw.json#/data/resultData/runData/NeoMundi B/0/data/main/0/0/json/status",
       "drop_reason": "not_submitted_no_token_count",
-      "basis": "⚠ A nuance worth stating rather than hiding: a real provider count IS present upstream, under a NATIVE field name the node deliberately does not read. The node's own reason says 'no tokenUsage and no tokenUsageEstimate', which is true of the fields it reads and is not the deepest description of the situation. PROV-STAGE-01 scope is 'did the downstream say the value is gone', never 'is the stated reason the deepest one'."
+      "basis": "⚠ A nuance worth stating rather than hiding: a real provider count IS present upstream, under a NATIVE field name the node deliberately does not read. The recorded status is exact about the fields the node reads and is not the deepest description of the situation. PROV-STAGE-01's scope is 'does the downstream RECORD the absence', never 'is the recorded reason the deepest one'."
     }
   ]
 }
