@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 35 |
-| Autonomous connectors (dedicated package) | 29 |
+| 🟢 **Total qualified compatibilities** | 36 |
+| Autonomous connectors (dedicated package) | 30 |
 | Published packages (PyPI / npm) | 24 |
-| Integrations with E2+ evidence | 21 connector(s) + 1 compatibility(ies) |
+| Integrations with E2+ evidence | 22 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -68,8 +68,9 @@
 | **[REINVENT 4](#reinvent-4)** | 🟢 Any finished REINVENT 4 run, through the sampling CSV, the resolved configuration and the prior checkpoint it already wrote -- no code change, and […] | 🟢 Replay three real sampling outputs with no key, no socket, no model, and without REINVENT or torch installed. | 🟢 Per run, the full provenance (model_id, hash_id, data source, seed, declared parameters, output hash), REINVENT's own validity, RDKit's independent […] | 🟢 Check whether the exported JSON preserves the seed supplied at launch. | 🟢 The measurement itself on each run, with its signed audit and a request_id that makes the record re-readable. | 🟢 [no key needed](integrations/reinvent4/examples/01_five_minutes_no_key.py) |
 | **[Squid](#squid)** | ⚠ Squid's own `access.log`, read locally via its native logformat -- no Squid fork, no vendor distribution, no agent installed. | ⚠ The whole pipeline (tail, classify, qualify) with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket […] | ⚠ A `RiskReport` grouping observed AI-domain access by vendor and domain, with per-vendor event counts and authorization status against your configured […] | ⚠ A policy baseline: which AI vendors are reached from this network, and whether each is on your configured allow-list -- never a measurement of what […] | ⚠ Nothing. | ⚠ [no key needed](integrations/squid/examples/01_scan_sample_log.py) |
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
+| **[Wazuh](#wazuh)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **27 of 29 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **27 of 30 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -1698,6 +1699,46 @@
 🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit: false` needs no key and opens no socket; `sampleRate` (default 1.0) is deterministic in the trace id.
 
 [Guide](integrations/otel-node/README.md) · [Limitations](integrations/otel-node/LIMITATIONS.md) · [Value and ROI](integrations/otel-node/VALUE.md) · [Examples](integrations/otel-node/examples/) · [Evidence](integrations/otel-node/evidence/) · [Changelog](integrations/otel-node/CHANGELOG.md)
+
+
+## Wazuh
+
+> The open source security platform: log analysis, decoders and a rule set, file integrity monitoring, vulnerability detection and active response, across an estate of agents. 🔴 Wazuh is NOT an AI and is not measured as one here -- its detection is deterministic rule logic. The object of measurement is the AI assistant that READS Wazuh's alerts. Version targeted: 4.14.12 (GPL-2.0). 5.0.0 shipped 2026-12-15 and moved its engine to AGPL-3.0-or-later; it was not read beyond its LICENSE -- see docs/PROVENANCE.md and LIMITATIONS.md section 2.
+
+| | |
+| --- | --- |
+| Package | `wazuh-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/wazuh'` |
+| Maturity | experimental |
+| Evidence level | **E2** — plus real execution against production, proof committed |
+| Python | 3.11, 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag. 🟢 Rule 5712's full metadata was then CONFIRMED field for field by a real wazuh-logtest run in wazuh/wazuh-manager:4.14.12 -- level 10, frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the composite rule fired on the 8th event. ⚠ That run also CORRECTED one fixture assumption: a success after failures surfaces as rule 40112 at level 12, not 5715 at level 3. The alerts.json SERIALISATION itself is still not exercised. See campaign/LAB_LOGTEST_RESULTS.md (bounds 4.0 → <5.0) |
+| NeoMundi SDK | ≥ 2.1.0, verified 2.3.0 |
+| `measurement_version` verified | **3.8.0** |
+| Offline tests | 116 |
+| Real observations | 4, of which 4 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-30 · last verified 2026-12-30 |
+
+**What the technology keeps.** Wazuh keeps everything it already does, and this connector changes none of it: log collection, decoders, the rule set, correlation, file integrity monitoring, vulnerability detection, active response, agent management, the indexer and the dashboard. The connector is an external, read-only reader of files Wazuh already wrote -- no Wazuh credential, no API session, no write to /var/ossec, no active response.
+
+**What NeoMundi adds.** A behavioural measurement of the AI assistant a SOC puts in front of those alerts: one linked record per triage carrying the alert, the exact prompt with its SHA-256, the complete raw answer, the model requested AND the model served, the provider's own token counts, the assistant's own latency, and nine deterministic checks of the answer against its own input -- each declaring whether its rule applied -- beside the NeoMundi signals the API actually returned, kept apart and never merged. Demonstrated on a real local model: an invented but plausible Wazuh rule id in 6 answers out of 6, at temperature 0, with the three repetitions unanimous on VERDICT, RULE, SEVERITY and SOURCE_IP -- one of those unanimous values being the invented id, so agreement between runs said nothing about whether the answer matched its input. Stability of the answers does not guarantee they are grounded in the alerts. 🔴 And the complementarity is measured, not asserted: across two submissions whose prompt and answer are VERIFIED identical by SHA-256, the deterministic check returned the same verdict twice while the evaluator returned ALLOW then FLAG, the recorded config_fingerprint being identical. ⚠ That fingerprint establishes the identity of the parameters it covers and does not exclude unrecorded variations. On this chain the reproducible instrument is the one that compares the answer to its own input. (Latency was NOT stable -- 4823-17920 ms, a factor of 3.7 -- and no claim is made about any observability product: these passes measured one chain and ran no other tooling.)
+
+**Complements, does not replace:** Wazuh's own detection, correlation and active response -- untouched, and this is no alternative to any of it, A SOAR platform's playbooks: orchestration is not measurement, An LLM observability stack (Langfuse, LangSmith, OpenTelemetry): those record what happened; this qualifies whether what was said was grounded in what was shown, A human analyst's judgement -- a grounding check is not a security verdict.
+
+**What it refuses to do.**
+
+- The provider reports no prompt_eval_count/eval_count pair: no observation is submitted and nothing is estimated in its place -- an estimate would be a fabricated measurement attributed to someone's application.
+- The assistant returned an empty answer: there is no interaction to measure, so nothing is submitted.
+- The provider is unreachable, slow, or raises: the failure is recorded, the latency is still measured, and no exception reaches the calling application.
+- A line in the export is not valid JSON, is not an object, or carries no readable rule.id or rule.level: it is collected in AlertFile.unparseable with the reason, never misread as something it is not, and the rest of the file is kept.
+- The export file does not exist: FileNotFoundError is raised immediately, never a silent empty result -- an empty export and a missing one are different answers.
+- A recorded rule.level of 0 is kept as 0: it is a real Wazuh level, not a missing observation.
+
+🔴 Reading alerts, building prompts, driving a provider and running the nine deterministic checks are all free and open no socket -- the whole offline suite, both examples and the notebook run with no key at all. Submitting is what costs: every submitted observation is a billed measurement at 0.030 CHF and there is no trace-only route, so this package BUILDS the submission and never sends it -- sending is qualify.py's job, behind a named authorisation and a ceiling the probe enforces itself. 🔴 Four observations were submitted on 2026-12-30 under explicit authorisation; their computed cost is 0.120 CHF at the declared tariff. ⚠ The amount billed has NOT been verified -- the API reports no cost field at all -- so the count is enforceable and the figure in francs is a computation.
+
+[Guide](integrations/wazuh/README.md) · [Limitations](integrations/wazuh/LIMITATIONS.md) · [Value and ROI](integrations/wazuh/VALUE.md) · [Notebook](integrations/wazuh/notebooks/quickstart.ipynb) · [Examples](integrations/wazuh/examples/) · [Evidence](integrations/wazuh/evidence/) · [Mission report](integrations/wazuh/MISSION_REPORT.md) · [Changelog](integrations/wazuh/CHANGELOG.md)
 
 
 ## Evidence levels

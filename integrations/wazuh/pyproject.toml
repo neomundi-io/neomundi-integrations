@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wazuh-neomundi"
+version = "0.1.0"
+description = "Measure the AI assistant that triages Wazuh alerts, with the NeoMundi measurement API"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Sebastien FAVRE", email = "sebastien@neomundi.org" }]
+requires-python = ">=3.11"
+keywords = ["wazuh", "siem", "soc", "neomundi", "ai-governance", "llm-measurement"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+    "Typing :: Typed",
+]
+
+# 🔴 `wazuh` is NOT a dependency, and that is the architecture rather than an
+# omission.
+#
+# Wazuh's Python framework ships inside the manager installation
+# (`/var/ossec/framework/`); it publishes no wheel, and it is GPL-2.0 while
+# this library is Apache-2.0. This connector therefore reads what a Wazuh
+# deployment has already *exported* -- the JSON-lines `alerts.json` the
+# manager writes -- and links against nothing Wazuh distributes. See
+# docs/ARCHITECTURE_DECISION.md.
+#
+# The provider call uses the standard library alone: a connector that drags
+# an HTTP client into a SOC runtime to send one POST has made the host's
+# dependency problem worse for no gain.
+dependencies = []
+
+[project.optional-dependencies]
+# The NeoMundi SDK is needed only to SUBMIT, which is a separate, billed act.
+# Reading alerts, building prompts, driving a provider and running the
+# deterministic checks all work without it.
+submit = ["neomundi>=2.1.0,<3.0"]
+dev = ["pytest>=8.0"]
+examples = []
+notebook = ["nbformat>=5.9", "nbclient>=0.9", "ipykernel>=6.29"]
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/wazuh"
+Repository = "https://github.com/neomundi-io/neomundi-integrations"
+Documentation = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/wazuh#readme"
+Changelog = "https://github.com/neomundi-io/neomundi-integrations/blob/main/integrations/wazuh/CHANGELOG.md"
+Issues = "https://github.com/neomundi-io/neomundi-integrations/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wazuh_neomundi = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
+markers = [
+    "slow: executes the notebook end to end through a real kernel",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

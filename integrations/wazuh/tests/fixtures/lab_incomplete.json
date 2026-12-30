@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-30T11:21:44.908+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5716","firedtimes":3,"mail":false,"groups":["syslog","sshd","authentication_failed"]},"agent":{"id":"002","name":"lab-ubuntu24"},"manager":{"name":"lab-wazuh-manager"},"id":"1798934504.190117","decoder":{"parent":"sshd","name":"sshd"},"location":"/var/log/auth.log"}

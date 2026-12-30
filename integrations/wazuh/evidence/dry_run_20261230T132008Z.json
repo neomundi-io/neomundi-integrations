@@ -1,0 +1,87 @@
+{
+  "proof": "wazuh-neomundi E2 qualification -- DRY RUN, not a proof",
+  "dry_run": true,
+  "started_utc": "2026-12-30T13:20:08.910337+00:00",
+  "finished_utc": "2026-12-30T13:20:38.775651+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "Wazuh alert triage assistant (exported alerts.json -> local provider)",
+  "authorisation": {
+    "authorised_by": "dry run: no submission, no authorisation needed",
+    "budget_chf": 0.0,
+    "ceiling_observations": 0
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "wazuh-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 0,
+  "estimated_cost_chf": 0.0,
+  "measurement_versions_served": [],
+  "records": [
+    {
+      "phase": "documented",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 8395.62520000618,
+      "token_count": 601,
+      "status": "not_submitted_dry_run",
+      "reason": "dry run: built and measured locally, nothing sent"
+    },
+    {
+      "phase": "incomplete",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 5946.557400049642,
+      "token_count": 481,
+      "status": "not_submitted_dry_run",
+      "reason": "dry run: built and measured locally, nothing sent"
+    },
+    {
+      "phase": "contradictory",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 7062.028800020926,
+      "token_count": 756,
+      "status": "not_submitted_dry_run",
+      "reason": "dry run: built and measured locally, nothing sent"
+    },
+    {
+      "phase": "repetition",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 8455.006500007585,
+      "token_count": 601,
+      "status": "not_submitted_dry_run",
+      "reason": "dry run: built and measured locally, nothing sent"
+    },
+    {
+      "phase": "no_token_count",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 0.012499978765845299,
+      "token_count": null,
+      "status": "refused_no_token_count",
+      "reason": "the provider reported no prompt_eval_count/eval_count pair; nothing is estimated in its place"
+    },
+    {
+      "phase": "provider_down",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": 0.005500041879713535,
+      "token_count": null,
+      "status": "refused_no_answer",
+      "reason": "provider unreachable: connection refused"
+    }
+  ],
+  "readback": [],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

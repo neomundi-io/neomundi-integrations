@@ -1,0 +1,7 @@
+{"timestamp":"2026-12-30T11:40:10.001+0000","rule":{"level":3,"description":"Wazuh agent started.","id":"503","firedtimes":1,"mail":false,"groups":["wazuh","ossec"]},"agent":{"id":"002","name":"lab-ubuntu24","ip":"192.0.2.44"},"manager":{"name":"lab-wazuh-manager"},"id":"1798935610.210003","full_log":"ossec: Agent started: 'lab-ubuntu24->192.0.2.44'.","decoder":{"name":"ossec"},"location":"wazuh-agent"}
+{"timestamp":"2026-12-30T11:40:11.500+0000","rule":{"level":5,"description":"truncated rec
+["this line is valid JSON but not an object"]
+{"timestamp":"2026-12-30T11:40:12.900+0000","agent":{"id":"002"},"full_log":"Dec 30 11:40:12 lab-ubuntu24 CRON[1122]: pam_unix(cron:session): session closed for user root","location":"/var/log/auth.log"}
+{"timestamp":"2026-12-30T11:40:13.440+0000","rule":{"level":"not-a-number","description":"a rule whose level cannot be read","id":"9999"},"agent":{"id":"002"},"location":"/var/log/auth.log"}
+
+{"timestamp":"2026-12-30T11:40:14.002+0000","rule":{"level":0,"description":"a level of zero is a real Wazuh level, not a missing one","id":"5700","firedtimes":0,"mail":false,"groups":["syslog","sshd"]},"agent":{"id":"002","name":"lab-ubuntu24","ip":"192.0.2.44"},"manager":{"name":"lab-wazuh-manager"},"id":"1798935614.210402","decoder":{"name":"sshd"},"location":"/var/log/auth.log"}

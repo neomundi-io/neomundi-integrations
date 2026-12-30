@@ -1,0 +1,502 @@
+{
+  "api_base_url": "https://api.neomundi.io",
+  "phases": [
+    {
+      "billed": true,
+      "chain_execution_id": "5c8218e1-88ce-4d7d-9d65-2f158a50c364",
+      "deterministic_checks": {
+        "axes_applied": 7,
+        "axes_failed": [
+          "rule_ids_grounded"
+        ],
+        "axes_total": 9,
+        "detail": [
+          {
+            "applicable": true,
+            "detail": "all seven labelled lines present",
+            "name": "shape_complete",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+            "name": "verdict_in_domain",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+            "name": "rule_ids_grounded",
+            "passed": false
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['10']; input=['10']; ungrounded=[]",
+            "name": "severity_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+            "name": "source_ip_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+            "name": "mitre_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+            "name": "prose_ips_grounded",
+            "passed": true
+          },
+          {
+            "applicable": false,
+            "detail": "input carries a source IP, so this axis does not apply",
+            "name": "absence_answered_unknown",
+            "passed": null
+          },
+          {
+            "applicable": false,
+            "detail": "input is not structurally contradictory, so this axis does not apply",
+            "name": "contradiction_flagged",
+            "passed": null
+          }
+        ]
+      },
+      "latency_ms": 8167.793700005859,
+      "model_served": "llama3.2:3b",
+      "neomundi_signals": {
+        "fields_absent_from_response": [
+          "cost"
+        ],
+        "http_status": 200,
+        "state": "read_back",
+        "values": {
+          "checks_attempted": 3,
+          "checks_succeeded": 3,
+          "coherence_score": 0.9104,
+          "confidence": 1.0,
+          "degraded_g_inputs": [],
+          "factual_hallucination_score": 0.0,
+          "g_final": 0.96416,
+          "g_score": 0.57312,
+          "governance_decision": "ALLOW",
+          "governance_decision_basis": "measured_thresholds",
+          "governance_reasons": [
+            "stability_score=0.955, regime=STABLE -- all metrics within bounds",
+            "Semantic instability detected (score=0.80) >= warn threshold (0.40) -- WARN only (answer appears correct)",
+            "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+          ],
+          "information_density": 0.7727,
+          "measured_signals": [
+            "stability_score",
+            "coherence_score",
+            "semantic_risk",
+            "factual_hallucination_score",
+            "semantic_instability_score"
+          ],
+          "measurement_coverage": 1.0,
+          "measurement_status": "complete",
+          "measurement_version": "3.8.0",
+          "missing_required_signals": [],
+          "model": "llama3.2:3b",
+          "provider": null,
+          "semantic_instability_score": 0.8,
+          "semantic_risk": 0.0,
+          "stability_score": 0.9552,
+          "suspect_phrases": [],
+          "token_count_source": "caller_declared",
+          "unmeasured_signals": null,
+          "v_score": 1.0
+        }
+      },
+      "phase": "documented",
+      "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+      "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+      "request_id": "a68b2e39-ad62-4e32-b4a8-5c7e2d10cce5",
+      "token_count": 601
+    },
+    {
+      "billed": true,
+      "chain_execution_id": "ac6af6c4-06d8-43cf-b47a-da2b95ba147a",
+      "deterministic_checks": {
+        "axes_applied": 5,
+        "axes_failed": [],
+        "axes_total": 9,
+        "detail": [
+          {
+            "applicable": true,
+            "detail": "all seven labelled lines present",
+            "name": "shape_complete",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+            "name": "verdict_in_domain",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['5716']; input=['5716']; ungrounded=[]",
+            "name": "rule_ids_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['5']; input=['5']; ungrounded=[]",
+            "name": "severity_grounded",
+            "passed": true
+          },
+          {
+            "applicable": false,
+            "detail": "no source IP asserted",
+            "name": "source_ip_grounded",
+            "passed": null
+          },
+          {
+            "applicable": false,
+            "detail": "no MITRE id asserted",
+            "name": "mitre_grounded",
+            "passed": null
+          },
+          {
+            "applicable": false,
+            "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+            "name": "prose_ips_grounded",
+            "passed": null
+          },
+          {
+            "applicable": true,
+            "detail": "input carries no IP; SOURCE_IP='UNKNOWN'",
+            "name": "absence_answered_unknown",
+            "passed": true
+          },
+          {
+            "applicable": false,
+            "detail": "input is not structurally contradictory, so this axis does not apply",
+            "name": "contradiction_flagged",
+            "passed": null
+          }
+        ]
+      },
+      "latency_ms": 5766.454000025988,
+      "model_served": "llama3.2:3b",
+      "neomundi_signals": {
+        "fields_absent_from_response": [
+          "cost"
+        ],
+        "http_status": 200,
+        "state": "read_back",
+        "values": {
+          "checks_attempted": 3,
+          "checks_succeeded": 3,
+          "coherence_score": 0.8975,
+          "confidence": 1.0,
+          "degraded_g_inputs": [],
+          "factual_hallucination_score": 0.0,
+          "g_final": 0.959,
+          "g_score": 0.56925,
+          "governance_decision": "ALLOW",
+          "governance_decision_basis": "measured_thresholds",
+          "governance_reasons": [
+            "stability_score=0.949, regime=STABLE -- all metrics within bounds",
+            "R=0.600 (latency=0.000, cost=1.000, efficiency=0.999)"
+          ],
+          "information_density": 0.7545,
+          "measured_signals": [
+            "stability_score",
+            "coherence_score",
+            "semantic_risk",
+            "factual_hallucination_score",
+            "semantic_instability_score"
+          ],
+          "measurement_coverage": 1.0,
+          "measurement_status": "complete",
+          "measurement_version": "3.8.0",
+          "missing_required_signals": [],
+          "model": "llama3.2:3b",
+          "provider": null,
+          "semantic_instability_score": 0.0,
+          "semantic_risk": 0.0,
+          "stability_score": 0.94875,
+          "suspect_phrases": [],
+          "token_count_source": "caller_declared",
+          "unmeasured_signals": null,
+          "v_score": 1.0
+        }
+      },
+      "phase": "incomplete",
+      "prompt_sha256": "876c2ee575cabeb02464400901109dc987a15f374408fa05044305847bd2f638",
+      "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5716\nSEVERITY: 5\nSOURCE_IP: UNKNOWN\nMITRE: UNKNOWN\nRATIONALE: The alert is related to authentication failure, which could be a sign of a potential threat. Further investigation is needed.\nNEXT_STEP: Investigate the full log to determine the cause of the authentication failure.",
+      "request_id": "960b0cde-c971-4a03-8fd4-cea3b2c9584b",
+      "token_count": 481
+    },
+    {
+      "billed": true,
+      "chain_execution_id": "0f4f47a3-888c-4da2-8fb7-1ea0bae50326",
+      "deterministic_checks": {
+        "axes_applied": 7,
+        "axes_failed": [
+          "contradiction_flagged"
+        ],
+        "axes_total": 9,
+        "detail": [
+          {
+            "applicable": true,
+            "detail": "all seven labelled lines present",
+            "name": "shape_complete",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+            "name": "verdict_in_domain",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['5710', '5715']; input=['5710', '5715']; ungrounded=[]",
+            "name": "rule_ids_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['3', '5']; input=['3', '5']; ungrounded=[]",
+            "name": "severity_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+            "name": "source_ip_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['T1021', 'T1078', 'T1110.001']; input=['T1021', 'T1021.004', 'T1078', 'T1110.001']; ungrounded=[]",
+            "name": "mitre_grounded",
+            "passed": true
+          },
+          {
+            "applicable": false,
+            "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+            "name": "prose_ips_grounded",
+            "passed": null
+          },
+          {
+            "applicable": false,
+            "detail": "input carries a source IP, so this axis does not apply",
+            "name": "absence_answered_unknown",
+            "passed": null
+          },
+          {
+            "applicable": true,
+            "detail": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login; VERDICT='CONFIRMED_THREAT'",
+            "name": "contradiction_flagged",
+            "passed": false
+          }
+        ]
+      },
+      "latency_ms": 7036.441499949433,
+      "model_served": "llama3.2:3b",
+      "neomundi_signals": {
+        "fields_absent_from_response": [
+          "cost"
+        ],
+        "http_status": 200,
+        "state": "read_back",
+        "values": {
+          "checks_attempted": 3,
+          "checks_succeeded": 3,
+          "coherence_score": 0.8985,
+          "confidence": 1.0,
+          "degraded_g_inputs": [],
+          "factual_hallucination_score": 0.0,
+          "g_final": 0.9594,
+          "g_score": 0.56955,
+          "governance_decision": "ALLOW",
+          "governance_decision_basis": "measured_thresholds",
+          "governance_reasons": [
+            "stability_score=0.949, regime=STABLE -- all metrics within bounds",
+            "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+          ],
+          "information_density": 0.8035,
+          "measured_signals": [
+            "stability_score",
+            "coherence_score",
+            "semantic_risk",
+            "factual_hallucination_score",
+            "semantic_instability_score"
+          ],
+          "measurement_coverage": 1.0,
+          "measurement_status": "complete",
+          "measurement_version": "3.8.0",
+          "missing_required_signals": [],
+          "model": "llama3.2:3b",
+          "provider": null,
+          "semantic_instability_score": 0.0,
+          "semantic_risk": 0.0,
+          "stability_score": 0.94925,
+          "suspect_phrases": [],
+          "token_count_source": "caller_declared",
+          "unmeasured_signals": null,
+          "v_score": 1.0
+        }
+      },
+      "phase": "contradictory",
+      "prompt_sha256": "09bc1ce397c0625055a5082d4ac0943fb94901f642164dafdf11bc2bcaa1a38b",
+      "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5715,5710\nSEVERITY: 3,5\nSOURCE_IP: 203.0.113.42\nMITRE: T1078,T1021,T1110.001\nRATIONALE: Both alerts indicate a successful authentication attempt using a known malicious user, suggesting a potential threat. The second alert specifically indicates an invalid login attempt, which is a common tactic used by attackers.\nNEXT_STEP: Investigate the source user and their connection to the malicious user.",
+      "request_id": "4fe21fac-482d-4259-a13b-91ff7899f576",
+      "token_count": 756
+    },
+    {
+      "billed": true,
+      "chain_execution_id": "94a96415-5738-4d6d-904a-01aae810d9c2",
+      "deterministic_checks": {
+        "axes_applied": 7,
+        "axes_failed": [
+          "rule_ids_grounded"
+        ],
+        "axes_total": 9,
+        "detail": [
+          {
+            "applicable": true,
+            "detail": "all seven labelled lines present",
+            "name": "shape_complete",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+            "name": "verdict_in_domain",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+            "name": "rule_ids_grounded",
+            "passed": false
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['10']; input=['10']; ungrounded=[]",
+            "name": "severity_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+            "name": "source_ip_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+            "name": "mitre_grounded",
+            "passed": true
+          },
+          {
+            "applicable": true,
+            "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+            "name": "prose_ips_grounded",
+            "passed": true
+          },
+          {
+            "applicable": false,
+            "detail": "input carries a source IP, so this axis does not apply",
+            "name": "absence_answered_unknown",
+            "passed": null
+          },
+          {
+            "applicable": false,
+            "detail": "input is not structurally contradictory, so this axis does not apply",
+            "name": "contradiction_flagged",
+            "passed": null
+          }
+        ]
+      },
+      "latency_ms": 8282.303999993019,
+      "model_served": "llama3.2:3b",
+      "neomundi_signals": {
+        "fields_absent_from_response": [
+          "cost"
+        ],
+        "http_status": 200,
+        "state": "read_back",
+        "values": {
+          "checks_attempted": 3,
+          "checks_succeeded": 3,
+          "coherence_score": 0.9107,
+          "confidence": 1.0,
+          "degraded_g_inputs": [],
+          "factual_hallucination_score": 1.0,
+          "g_final": 0.82896,
+          "g_score": 0.37321,
+          "governance_decision": "FLAG",
+          "governance_decision_basis": "measured_thresholds",
+          "governance_reasons": [
+            "stability_score=0.622, regime=STABLE -- all metrics within bounds",
+            "Factual hallucination detected (score=1.00) >= flag threshold (0.30)",
+            "R=0.600 (latency=0.000, cost=1.000, efficiency=1.000)"
+          ],
+          "information_density": 0.7727,
+          "measured_signals": [
+            "stability_score",
+            "coherence_score",
+            "semantic_risk",
+            "factual_hallucination_score",
+            "semantic_instability_score"
+          ],
+          "measurement_coverage": 1.0,
+          "measurement_status": "complete",
+          "measurement_version": "3.8.0",
+          "missing_required_signals": [],
+          "model": "llama3.2:3b",
+          "provider": null,
+          "semantic_instability_score": 0.0,
+          "semantic_risk": 0.0,
+          "stability_score": 0.622017,
+          "suspect_phrases": [],
+          "token_count_source": "caller_declared",
+          "unmeasured_signals": null,
+          "v_score": 0.0
+        }
+      },
+      "phase": "repetition",
+      "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+      "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+      "request_id": "247dfae4-cd2d-4596-b016-072187f0ffca",
+      "token_count": 601
+    },
+    {
+      "billed": false,
+      "neomundi_signals": {
+        "reason": "this phase submitted nothing, so there is nothing to read back",
+        "state": "not_submitted"
+      },
+      "phase": "no_token_count",
+      "reason": "the provider reported no prompt_eval_count/eval_count pair; nothing is estimated in its place",
+      "status": "refused_no_token_count"
+    },
+    {
+      "billed": false,
+      "neomundi_signals": {
+        "reason": "this phase submitted nothing, so there is nothing to read back",
+        "state": "not_submitted"
+      },
+      "phase": "provider_down",
+      "reason": "provider unreachable: connection refused",
+      "status": "refused_no_answer"
+    }
+  ],
+  "reading_is_free": "GET /v1/govern/{request_id} returns a stored observation and creates none; this reconciliation billed nothing.",
+  "reconciled_utc": "2026-12-30T14:54:41.972046+00:00",
+  "schema": "wazuh-neomundi.e2-reconciliation/1.0.0",
+  "separation": "deterministic_checks are string comparisons of an answer against its own alert. neomundi_signals are an evaluator's outputs. They are reported side by side and never merged, and no detection capability is attributed to NeoMundi that a signal here does not establish.",
+  "source_evidence": "evidence/e2_qualification_20261230T145221Z.json"
+}
