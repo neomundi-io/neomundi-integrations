@@ -71,16 +71,20 @@ re-read as persisted.
 
 * 🔴 **No detection capability.** On the first submission of the answer
   carrying the invented rule id, `factual_hallucination_score` was **0.0** and
-  the decision `ALLOW`; on an identical second submission, **1.0** and `FLAG`
-  — under identical evaluator `config_fingerprint`, model and prompt-template
-  hash. Four observations cannot separate detection from evaluator variance,
-  and this integration therefore attributes none.
+  the decision `ALLOW`; on a second submission whose prompt and answer are
+  **verified identical by SHA-256**, **1.0** and `FLAG` — with the recorded
+  evaluator `config_fingerprint`, model and prompt-template hash identical.
+  ⚠ An identical fingerprint establishes the identity of the parameters it
+  covers; it does not exclude unrecorded variations. Four observations do not
+  separate a detection from a repeatability problem, and this integration
+  attributes neither.
 * 🔴 **`semantic_risk` was 0.0 and `suspect_phrases` empty on all four**,
   including the two answers the deterministic checks failed. A reading about
   these four observations, and about nothing else.
-* ⚠ **The cost is declared, not read.** No pricing route is reachable and the
-  API returns **no `cost` field**; `0,120 CHF` is a declared unit price times
-  a billed count. The count is enforceable, the francs are not.
+* ⚠ **4 submissions were made; their computed cost is 0,120 CHF at the
+  declared tariff. The amount billed has not been verified.** No pricing route
+  is reachable and the API returns **no `cost` field**. The count is
+  enforceable; the figure in francs is a computation.
 * ⚠ **The SDK has not verified `measurement_version` 3.8.0** (it verified
   3.3.0, 3.3.1, 3.5.0). These numbers are not comparable, for the same input,
   with measurements taken under those versions.
@@ -89,12 +93,19 @@ Everything: [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md). The campaign on
 fixtures ([`campaign/RESULTS.md`](campaign/RESULTS.md)) still carries **no**
 NeoMundi signal at all, and says so.
 
-### What would settle the detection question
+### What a next step could and could not do
 
-Submit the same answer *n* times and a grounded variant *n* times, and compare
-the `factual_hallucination_score` distributions. At three repetitions per arm:
-**6 observations, 0,180 CHF declared.** 🔴 Not run — it exceeds the authorised
-ceiling.
+⚠ **6 further observations can inform the diagnosis; they do not suffice to
+demonstrate a detection capability.** They would separate a finding from
+variation between draws for the arms compared, and nothing more — a capability
+claim needs a corpus with known ground truth, which this is not.
+
+The minimal protocol, with its conclusion criteria and its limits:
+[`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md). The
+repeatability anomaly itself is consigned separately in
+[`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md).
+
+🔴 Not run — it exceeds the authorised ceiling.
 
 ## 4. It is an external reader, and it changes nothing in Wazuh
 

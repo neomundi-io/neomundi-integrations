@@ -107,10 +107,13 @@ what can be said on 13 January:
    to `alerts.json`. The serialisation is still unexercised.
 2. **Four NeoMundi observations exist and establish no detection.** On the
    first submission of the answer carrying the invented id,
-   `factual_hallucination_score` was 0.0 and the decision `ALLOW`; on an
-   identical second submission, 1.0 and `FLAG` — identical evaluator
-   fingerprint. Four observations cannot separate detection from variance, and
-   none is claimed. The campaign on fixtures carries no NeoMundi signal at all.
+   `factual_hallucination_score` was 0.0 and the decision `ALLOW`; on a second
+   submission verified identical by SHA-256, 1.0 and `FLAG`, with the recorded
+   evaluator fingerprint identical. ⚠ An identical fingerprint establishes the
+   identity of the parameters it covers and does not exclude unrecorded
+   variations. Four observations do not separate a detection from a
+   repeatability problem, and neither is claimed. The campaign on fixtures
+   carries no NeoMundi signal at all.
 3. **One small local model, one prompt, four inputs.** Nothing transfers to
    another model, and nothing here is about a production SOC, a security
    outcome, or compliance with any framework.
@@ -128,7 +131,7 @@ ceiling 0,120 CHF.
 | ceiling enforced by | **`qualify.py` itself** — `tools/qualify_e2.py` states its own `--max-billed` is *advisory to the probe*, and checks it after the spend |
 | ceiling falsified first | lowered to 1 against a counting double → **1 call emitted, 3 phases refused** |
 | resume falsified first | restarted against the journal → **0 resubmitted**, 3 remaining phases only |
-| declared cost | **4 × 0,030 = 0,120 CHF** |
+| cost | **4 submissions made; computed cost 0,120 CHF at the declared tariff.** ⚠ The **amount billed has not been verified** |
 | 🔴 cost read from the API | **none** — `cost` is absent from all four responses |
 
 ### 🔴 On "verify the applicable tariff before execution"
@@ -195,10 +198,14 @@ not to this integration.
 
 ## 5 ter. 🔴 What is still Sébastien's to decide
 
-1. **The detection question, unresolved and answerable.** Submit the same
-   answer *n* times and a grounded variant *n* times; compare the
-   `factual_hallucination_score` distributions. Three repetitions per arm:
-   **6 observations, 0,180 CHF declared.** Not run — it exceeds the ceiling.
+1. **The repeatability anomaly, and how far a next step can go.** ⚠ **6
+   further observations can inform the diagnosis; they do not suffice to
+   demonstrate a detection capability** — that would need a corpus with known
+   ground truth, which this is not. The minimal protocol, with its conclusion
+   criteria and its limits, is written and **not run**:
+   [`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md); the
+   anomaly is consigned in
+   [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md).
 2. **An `alerts.json` emitted by a manager**, to close the serialisation gap:
    the same throwaway-container method, with `jsonout_output` enabled and the
    written file retrieved. No licence, no purchase; it needs a word on using

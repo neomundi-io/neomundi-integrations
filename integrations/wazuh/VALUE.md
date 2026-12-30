@@ -109,6 +109,9 @@ people.
 🔴 **And it does not buy a hallucination detector.** Four real observations
 were taken on 2026-12-30. The answer carrying an invented rule identifier
 scored `factual_hallucination_score` **0.0** the first time and **1.0** the
-second, on identical input under an identical evaluator fingerprint. That is
-variance, measured; it is not detection, and this page does not sell it as
-one. See [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §4.
+second, on an input verified identical by SHA-256, with the recorded evaluator
+fingerprint identical. ⚠ That fingerprint establishes the identity of the
+parameters it covers and does not exclude unrecorded variations. What is
+measured is a **lack of repeatability**; it is not a detection, and this page
+does not sell it as one. See [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md)
+§4 and [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md).

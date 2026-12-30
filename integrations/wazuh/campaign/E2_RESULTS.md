@@ -11,8 +11,50 @@ situations — so the two passes are comparable on their inputs.
 Raw reconciliation, every field: [`e2_chain_reconciliation.json`](e2_chain_reconciliation.json).
 Driver evidence: [`../evidence/e2_qualification_20261230T145221Z.json`](../evidence/e2_qualification_20261230T145221Z.json).
 Payment journal: [`../evidence/e2_submitted_journal.json`](../evidence/e2_submitted_journal.json).
+Repeatability anomaly: [`ANOMALY_REPEATABILITY_20261230.md`](ANOMALY_REPEATABILITY_20261230.md).
 
 ---
+
+## 0. 🔴 The exact perimeter of this E2 qualification
+
+Stated first, because an evidence level without a perimeter is a number
+inviting a wrong reading.
+
+**What E2 qualifies here:** that this connector submits a real observation to
+the production NeoMundi API from a real assistant interaction, that the
+observation persists, and that it can be re-read by `request_id`. Four
+submissions, four re-read. That is the whole of it.
+
+**What E2 does NOT qualify, in this integration:**
+
+| not qualified | where it is treated |
+|---|---|
+| any **detection capability** of NeoMundi | §4, and `ANOMALY_REPEATABILITY_20261230.md` |
+| the **repeatability** of the signals | `ANOMALY_REPEATABILITY_20261230.md` |
+| the **amount billed** | §1 — the computed cost is 0,120 CHF at the declared tariff; the billed amount was not verified |
+| reading an **`alerts.json` emitted by a manager** | ⚠ see directly below |
+| anything about a deployed Wazuh estate, another model, or another measurement version | `../LIMITATIONS.md` |
+
+### ⚠ E2 and the `alerts.json` serialisation reserve are compatible, and here is why
+
+The two are about **different ends of the chain**, and neither covers the
+other:
+
+* **The reserve** (`../LIMITATIONS.md` §1) is about the **input** end: the
+  alert *documents* this connector reads are laboratory files. A real
+  `wazuh-logtest` run confirmed rule 5712's metadata field for field
+  (`LAB_LOGTEST_RESULTS.md`), but `wazuh-logtest` prints a transcript, so the
+  **serialisation into `alerts.json` has never been exercised**.
+* **E2** is about the **output** end: a real submission, persisted and re-read.
+
+🔴 **So E2 does not lift the reserve, and the reserve does not weaken E2.** The
+four observations measure answers produced from documents whose schema and rule
+metadata are verified and whose serialisation is not. A reader must not take
+`e2` as evidence that this connector has read a manager-written `alerts.json`:
+it has not.
+
+What would close the reserve is named in `../MISSION_REPORT.md`, and it is an
+input-side exercise, not another submission.
 
 ## 1. Authorisation, ceiling and what was actually spent
 
@@ -24,7 +66,7 @@ Payment journal: [`../evidence/e2_submitted_journal.json`](../evidence/e2_submit
 | re-read as persisted | **4 / 4**, HTTP 200 |
 | ceiling enforced by | the **probe itself** (`qualify.py`, `MAX_BILLED_SUBMISSIONS = 4`), because `tools/qualify_e2.py` states its own `--max-billed` is *advisory to the probe* and is checked after the money is spent |
 | ceiling falsified before spending | yes — lowered to 1 against a counting double: **1 call emitted, 3 phases refused**; and a restart against the journal **re-submitted nothing** |
-| declared cost | **4 × 0,030 = 0,120 CHF** |
+| cost | **4 submissions were made; their computed cost is 0,120 CHF at the declared tariff.** ⚠ The **amount billed has not been verified.** |
 | 🔴 cost actually read from the API | **none** — `cost` is **absent from the response body** on all four, and the probe recorded `api_reported_cost = null` for each |
 
 ### 🔴 On "verify the applicable tariff before execution"
@@ -41,8 +83,9 @@ library, whose evidence files all state *"a declared unit price multiplied by
 the billed count. No API response reports a cost."*
 
 ⚠ **So what is guaranteed is the count, not the francs.** Four submissions were
-sent and four is the hard stop. If the account's tier changed, 0,120 CHF would
-be wrong and nothing reachable from here would say so.
+sent and four is the hard stop. **The amount billed has not been verified**:
+0,120 CHF is a computation, not a reading, and if the account's tier changed
+nothing reachable from here would say so.
 
 ---
 
@@ -95,8 +138,9 @@ same answer**. The prompt digest is identical, the token count is identical
 
 They received **`ALLOW`** and **`FLAG`**.
 
-And the difference is **not** attributable to configuration. The evaluator
-block is identical on both:
+The evaluator block the API returns is identical on both. ⚠ **An identical
+fingerprint establishes the identity of the parameters that fingerprint
+covers — it does not exclude variations that were not recorded.**
 
 | | `documented` | `repetition` |
 |---|---|---|
@@ -119,7 +163,8 @@ The published reason strings say it plainly:
 ⚠ `delta_g` differs too — `+0.57312` against `-0.19634` — which shows the
 second observation was scored relative to a lineage the first began. But the
 two signals that moved the decision come from the **same judge under the same
-fingerprint**, so the lineage does not explain them either.
+fingerprint**, so the lineage does not account for them either. ⚠ Neither
+observation rules out a cause outside what the response records.
 
 ---
 
@@ -139,8 +184,10 @@ So, precisely:
 * 🔴 **No detection capability is attributed to NeoMundi here.** None of the
   four observations is evidence that an evaluator found what the deterministic
   check found.
-* 🟢 **What is established is variance**: one identical input, two verdicts,
-  identical configuration fingerprints.
+* 🟢 **What is established is a lack of repeatability**: one input verified
+  identical, two different verdicts, and the recorded parameters identical.
+  ⚠ Not a cause — see [`ANOMALY_REPEATABILITY_20261230.md`](ANOMALY_REPEATABILITY_20261230.md)
+  for what is known, what is verified and what remains unknown.
 * 🟢 **And a difference in kind**: the deterministic check returned the *same*
   verdict on both submissions — `rule_ids_grounded` failed, twice — while the
   evaluator did not. On this chain, the reproducible instrument is the one that
@@ -150,12 +197,16 @@ So, precisely:
 including the two answers the deterministic checks failed. That is a reading
 about these four observations and about nothing else.
 
-### What would settle it, and what it would cost
+### What a next step could and could not do
 
-The question is answerable and the protocol is short: submit the **same**
-answer *n* times, and a **grounded** variant of it *n* times, and compare the
-distributions of `factual_hallucination_score`. At three repetitions per arm
-that is **6 observations, 0,180 CHF declared**.
+⚠ **6 further observations can inform the diagnosis; they do not suffice to
+demonstrate a detection capability.** Three repetitions per arm separates a
+finding from variation between draws for the *arms compared*, and nothing more:
+a capability claim needs a corpus with known ground truth, which this is not.
+
+The minimal protocol for distinguishing the hypotheses — with its conclusion
+criteria and its limits, written before any call —
+is [`../docs/PROTOCOL_REPEATABILITY.md`](../docs/PROTOCOL_REPEATABILITY.md).
 
 🔴 **Not run.** It exceeds the authorised ceiling, and this pass stops at the
 ceiling.

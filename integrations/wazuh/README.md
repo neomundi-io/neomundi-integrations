@@ -182,14 +182,23 @@ of alerts a day should measure a sample, not the stream.
 
 | | |
 |---|---|
-| Evidence level | **E2** — offline tests, plus real observations submitted and re-read |
+| Evidence level | **E2** — offline tests, plus real observations submitted and re-read. 🔴 Perimeter: [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
 | Offline tests | 116 |
 | Real observations submitted | **4**, re-read as persisted **4 / 4**, `measurement_version` 3.8.0 |
-| Declared cost | **0,120 CHF** — ⚠ declared: the API reports **no cost field at all** |
+| Cost | **4 submissions; computed cost 0,120 CHF at the declared tariff** — ⚠ the **amount billed has not been verified**, the API reports no cost field at all |
 | Campaign on fixtures | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | E2 measurements | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
 | Real Wazuh engine | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
+| Repeatability anomaly | [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md) |
+| Next-step protocol (**not run**) | [`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md) |
 | Maturity | experimental |
+
+⚠ **E2 does not lift the `alerts.json` reserve, and the reserve does not
+weaken E2.** They are different ends of the chain: the reserve is on the input
+side — the alert documents are laboratory files whose serialisation into
+`alerts.json` was never exercised, even though the engine confirmed their rule
+metadata — and E2 is on the output side, a submission that persisted and was
+re-read. Neither covers the other.
 
 ### 🔴 What the NeoMundi signals did and did not show
 
@@ -199,11 +208,16 @@ back from the API and tabulated in `campaign/E2_RESULTS.md`.
 
 **They are not a detection, and nothing here says they are.** On the *first*
 submission of the answer containing the invented rule id,
-`factual_hallucination_score` was **0.0** and the decision was `ALLOW`. On an
-**identical** second submission it was **1.0** and the decision was `FLAG` —
-under an identical evaluator `config_fingerprint`, the same model and the same
-prompt-template hash. Four observations cannot separate detection from
-evaluator variance.
+`factual_hallucination_score` was **0.0** and the decision was `ALLOW`. On a
+second submission whose prompt and answer are **verified identical by
+SHA-256**, it was **1.0** and the decision was `FLAG` — with the recorded
+evaluator `config_fingerprint`, model and prompt-template hash identical.
+
+⚠ **An identical fingerprint establishes the identity of the parameters that
+fingerprint covers; it does not exclude variations that were not recorded.**
+Four observations do not separate a detection from a repeatability problem, and
+this page claims neither. What is known, what was verified and what remains
+unknown: [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md).
 
 🟢 What they do show is a **difference in kind**: across those two identical
 submissions the deterministic check returned the same verdict twice, and the

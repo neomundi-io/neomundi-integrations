@@ -188,14 +188,23 @@ flux.
 
 | | |
 |---|---|
-| Niveau de preuve | **E2** — tests hors ligne, plus des observations réelles soumises et relues |
+| Niveau de preuve | **E2** — tests hors ligne, plus des observations réelles soumises et relues. 🔴 Périmètre : [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
 | Tests hors ligne | 116 |
 | Observations réelles soumises | **4**, relues persistées **4 / 4**, `measurement_version` 3.8.0 |
-| Coût déclaré | **0,120 CHF** — ⚠ déclaré : l'API ne rend **aucun champ de coût** |
+| Coût | **4 soumissions ; coût calculé 0,120 CHF au tarif déclaré** — ⚠ le **montant facturé n'a pas été vérifié**, l'API ne rend aucun champ de coût |
 | Campagne sur fixtures | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Mesures E2 | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
 | Moteur Wazuh réel | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
+| Anomalie de répétabilité | [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md) |
+| Protocole de l'étape suivante (**non lancé**) | [`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md) |
 | Maturité | experimental |
+
+⚠ **E2 ne lève pas la réserve sur `alerts.json`, et la réserve n'affaiblit pas
+E2.** Ce sont deux bouts de chaîne différents : la réserve porte sur l'entrée —
+les documents d'alerte sont des fichiers de laboratoire dont la sérialisation en
+`alerts.json` n'a jamais été éprouvée, même si le moteur a confirmé leurs
+métadonnées de règle — et E2 porte sur la sortie, une soumission persistée et
+relue. Aucune des deux ne couvre l'autre.
 
 ### 🔴 Ce que les signaux NeoMundi ont montré, et ce qu'ils n'ont pas montré
 
@@ -206,15 +215,28 @@ autres, tous relus depuis l'API et tabulés dans `campaign/E2_RESULTS.md`.
 **Ce n'est pas une détection, et rien ici ne le prétend.** À la *première*
 soumission de la réponse portant l'identifiant de règle inventé,
 `factual_hallucination_score` valait **0,0** et la décision était `ALLOW`. À une
-seconde soumission **identique**, il valait **1,0** et la décision était `FLAG`
-— sous une empreinte de configuration d'évaluateur identique, le même modèle et
-la même empreinte de gabarit de prompt. Quatre observations ne peuvent pas
-séparer une détection d'une variance d'évaluateur.
+seconde soumission dont le prompt et la réponse sont **vérifiés identiques par
+SHA-256**, il valait **1,0** et la décision était `FLAG` — l'empreinte de
+configuration d'évaluateur enregistrée, le modèle et l'empreinte de gabarit
+étant identiques.
+
+⚠ **Une empreinte identique établit l'identité des paramètres couverts par
+cette empreinte ; elle n'exclut pas des variations non enregistrées.** Quatre
+observations ne séparent pas une détection d'un problème de répétabilité, et
+cette page n'affirme ni l'une ni l'autre. Ce qui est connu, vérifié et inconnu :
+[`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md).
 
 🟢 Ce qu'ils montrent, c'est une **différence de nature** : sur ces deux
-soumissions identiques, le contrôle déterministe a rendu deux fois le même
-verdict, et l'évaluateur non. Sur cette chaîne, l'instrument reproductible est
-celui qui compare la réponse à sa propre entrée.
+soumissions, le contrôle déterministe a rendu deux fois le même verdict, et
+l'évaluateur non. Sur cette chaîne, l'instrument reproductible est celui qui
+compare la réponse à sa propre entrée.
+
+⚠ **Et sur la suite, pour ne laisser aucune place au malentendu : 6 observations
+supplémentaires peuvent éclairer le diagnostic ; elles ne suffisent pas à
+démontrer une capacité de détection.** Cela demanderait un corpus à vérité
+terrain connue, ce qui n'est pas le cas ici. Le protocole minimal, avec ses
+critères de conclusion et ses limites, est écrit et **non lancé** :
+[`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md).
 
 ## Ce que rien de tout cela n'établit
 

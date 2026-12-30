@@ -46,12 +46,28 @@ evidence:
   # enforced by the probe itself (qualify.py) rather than by the driver,
   # whose --max-billed is advisory and checked after the money is spent.
   #
+  # 🔴 PERIMETER OF THIS E2, stated because a level without one invites a
+  # wrong reading. It qualifies ONE thing: a real submission from a real
+  # assistant interaction, persisted, and re-read by request_id. It does NOT
+  # qualify a detection capability, nor the repeatability of the signals, nor
+  # the amount billed, nor reading an alerts.json emitted by a manager.
+  #
+  # ⚠ E2 and the alerts.json serialisation reserve are about DIFFERENT ENDS of
+  # the chain and neither covers the other: the reserve is on the INPUT side
+  # (the alert documents are laboratory files whose serialisation was never
+  # exercised), E2 is on the OUTPUT side (a submission that persisted). E2
+  # does not lift the reserve and the reserve does not weaken E2. See
+  # campaign/E2_RESULTS.md section 0.
+  #
   # 🔴 THE SIGNALS ARE NOT A DETECTION. On the first submission of the answer
-  # containing an invented rule id, factual_hallucination_score was 0.0; on an
-  # identical second submission it was 1.0, under identical evaluator
-  # config_fingerprint. Four observations cannot separate detection from
-  # evaluator variance, so NO detection capability is attributed here. See
-  # campaign/E2_RESULTS.md section 4.
+  # containing an invented rule id, factual_hallucination_score was 0.0; on a
+  # second submission whose prompt and answer are VERIFIED identical by
+  # SHA-256, it was 1.0, with the recorded evaluator config_fingerprint
+  # identical. ⚠ An identical fingerprint establishes the identity of the
+  # parameters it covers; it does not exclude unrecorded variations. Four
+  # observations do not separate a detection from a repeatability problem, so
+  # NEITHER is attributed here. See campaign/E2_RESULTS.md section 4 and
+  # campaign/ANOMALY_REPEATABILITY_20261230.md.
   #
   # COUNTED, never remembered: `python -m pytest -p no:cacheprovider`.
   level: e2
@@ -59,10 +75,11 @@ evidence:
   real_observations: 4
   observations_verified_persisted: 4
   proof: evidence/e2_qualification_20261230T145221Z.json
-  # ⚠ DECLARED, not read. The API reports no cost: `cost` is absent from all
-  # four response bodies, and no pricing route is reachable. 4 x 0.030 is the
-  # declared unit price times the billed count, and the count is the only part
-  # this integration can enforce. See campaign/E2_RESULTS.md section 1.
+  # ⚠ COMPUTED, not read. 4 submissions were made; their computed cost is
+  # 0.120 CHF at the declared tariff. THE AMOUNT BILLED HAS NOT BEEN VERIFIED:
+  # `cost` is absent from all four response bodies and no pricing route is
+  # reachable. The count is the only part this integration can enforce.
+  # See campaign/E2_RESULTS.md section 1.
   cost_chf: 0.12
 
 compatibility:
@@ -116,9 +133,11 @@ value:
     nothing about whether the answer matched its input. Stability of the
     answers does not guarantee they are grounded in the alerts.
     🔴 And the complementarity is measured, not asserted: across two
-    submissions of the SAME prompt and SAME answer, the deterministic check
-    returned the same verdict twice while the evaluator returned ALLOW then
-    FLAG under an identical config_fingerprint. On this chain the reproducible
+    submissions whose prompt and answer are VERIFIED identical by SHA-256, the
+    deterministic check returned the same verdict twice while the evaluator
+    returned ALLOW then FLAG, the recorded config_fingerprint being identical.
+    ⚠ That fingerprint establishes the identity of the parameters it covers
+    and does not exclude unrecorded variations. On this chain the reproducible
     instrument is the one that compares the answer to its own input.
     (Latency was NOT stable -- 4823-17920 ms, a factor of 3.7 -- and no claim
     is made about any observability product: these passes measured one chain
@@ -183,8 +202,10 @@ billing:
     package BUILDS the submission and never sends it -- sending is
     qualify.py's job, behind a named authorisation and a ceiling the probe
     enforces itself. 🔴 Four observations were submitted on 2026-12-30 under
-    explicit authorisation, declared 0.120 CHF. ⚠ Declared: the API reports
-    no cost field at all, so the count is enforceable and the francs are not.
+    explicit authorisation; their computed cost is 0.120 CHF at the declared
+    tariff. ⚠ The amount billed has NOT been verified -- the API reports no
+    cost field at all -- so the count is enforceable and the figure in francs
+    is a computation.
 
 links:
   readme: README.md
@@ -197,6 +218,8 @@ links:
   campaign_results: campaign/RESULTS.md
   e2_results: campaign/E2_RESULTS.md
   lab_logtest_results: campaign/LAB_LOGTEST_RESULTS.md
+  repeatability_anomaly: campaign/ANOMALY_REPEATABILITY_20261230.md
+  repeatability_protocol: docs/PROTOCOL_REPEATABILITY.md
   evidence: evidence/
   mission_report: MISSION_REPORT.md
   changelog: CHANGELOG.md

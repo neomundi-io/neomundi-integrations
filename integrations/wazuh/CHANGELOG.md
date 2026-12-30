@@ -64,12 +64,17 @@ plus **4** real observations submitted and **4/4** re-read as persisted.
   not pay twice. Both guards were falsified offline before any spending: the
   ceiling lowered to 1 emitted exactly 1 call, and a restart resubmitted
   nothing.
-- 🔴 **No detection is attributed to NeoMundi.** Identical input, two
-  submissions: `ALLOW` then `FLAG`, `factual_hallucination_score` 0.0 then 1.0,
-  under an identical evaluator `config_fingerprint`. Four observations cannot
-  separate detection from variance. `campaign/E2_RESULTS.md` §4.
-- ⚠ The cost is **declared, not read**: no pricing route is reachable and the
-  API returns no `cost` field on any of the four.
+- 🔴 **Neither a detection nor a cause is attributed to NeoMundi.** Input
+  verified identical by SHA-256, two submissions: `ALLOW` then `FLAG`,
+  `factual_hallucination_score` 0.0 then 1.0, the recorded evaluator
+  `config_fingerprint` identical. ⚠ An identical fingerprint establishes the
+  identity of the parameters it covers and does not exclude unrecorded
+  variations. Consigned separately in
+  `campaign/ANOMALY_REPEATABILITY_20261230.md`, with a minimal protocol in
+  `docs/PROTOCOL_REPEATABILITY.md` — written, **not run**.
+- ⚠ **4 submissions were made; their computed cost is 0,120 CHF at the declared
+  tariff. The amount billed has not been verified** — no pricing route is
+  reachable and the API returns no `cost` field on any of the four.
 
 ### Real Wazuh engine, 2026-12-30
 
