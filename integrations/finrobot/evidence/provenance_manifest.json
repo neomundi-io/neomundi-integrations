@@ -1,0 +1,56 @@
+{
+  "schema": "neomundi.provenance.manifest/1",
+  "dossier_id": "finrobot-bounded-campaign-20261229-rescoring-lineage",
+  "note": "Added 2026-12-30, PURELY ADDITIVE. No artifact was edited. SCOPE: this manifest declares the RESCORING LINEAGE of the two 2026-12-29 campaign arms only. The evidence/ directory holds many more observation files; they are deliberately not covered here, and this manifest must not be read as a check over the whole directory.",
+  "role_in_the_rule_corpus": "DEVELOPMENT. The source-digest reading of PROV-RESCORE-01 (version 1.1.0) was written FROM this case, after the mismatch was measured here. 🔴 It therefore cannot be cited as independent confirmation that the rule generalises -- exactly the separation the QD5 transfer manifest imposes on its own development cases. The confirmation witnesses for that reading live in tools/test_verify_provenance.py.",
+  "scope_not_covered": [
+    "the other observation files in this directory",
+    "the verdicts themselves -- PROV rules read provenance, never whether a score is right",
+    "the per-answer answer_sha256 gate of rescore.py, which hashes answer STRINGS and is therefore unaffected by line endings; it is intact and out of this manifest's scope"
+  ],
+  "artifacts": [
+    {
+      "path": "observation_20261229T183109Z.json",
+      "sha256": "46f2d1c9cfec0a4fd321c786e6212b7d75d9852b430a69e32e81146385554582",
+      "role": "arm gpt-4o-mini-2024-07-18, scoring 5.0.0, the ORIGINAL",
+      "basis": "SHA-256 of the Git blob at 5546e5e, confirmed identical to the checkout on this machine (the file carries no CRLF)"
+    },
+    {
+      "path": "observation_20261229T183109Z_rescored_v6.0.0.json",
+      "sha256": "e26c9a72bb7d2fabc195009bac0da75ef1bf69f6b216bf417935f7914b5b4c2c",
+      "role": "same arm, rescored offline under scoring 6.0.0"
+    },
+    {
+      "path": "observation_20261229T183748Z.json",
+      "sha256": "3ad93aef37f96b64ce2ca63ed4ad87cfcc375e86778794b99006d09b61704796",
+      "role": "arm llama3.2:3b, scoring 5.0.0, the ORIGINAL"
+    },
+    {
+      "path": "observation_20261229T183748Z_rescored_v6.0.0.json",
+      "sha256": "bc178219d213005673dd865fe160d73e963469c6e5b2f122629255531fa9ebdc",
+      "role": "same arm, rescored offline under scoring 6.0.0"
+    },
+    {
+      "path": "requalification_v5_to_v6.0.0_20261229.json",
+      "sha256": "c327c6e692e33971f439ea399e7e42fbc28c87cd83583b899ecb4cdfd7546e10",
+      "role": "the requalification record: what changed, and what it is not"
+    }
+  ],
+  "rescorings": [
+    {
+      "artifact": "observation_20261229T183109Z_rescored_v6.0.0.json",
+      "initial_artifact": "observation_20261229T183109Z.json",
+      "initial_version": "5.0.0",
+      "new_version": "6.0.0",
+      "source_digest_from": "observation_20261229T183109Z_rescored_v6.0.0.json#/source_sha256",
+      "basis": "The rescored artifact itself carries rescored_from, rescored_utc, rescoring_reason, source_sha256, and BOTH fidelity_summary_original and fidelity_summary_rescored. The version lineage is exemplary and is the witness for that half of the rule."
+    },
+    {
+      "artifact": "observation_20261229T183748Z_rescored_v6.0.0.json",
+      "initial_artifact": "observation_20261229T183748Z.json",
+      "initial_version": "5.0.0",
+      "new_version": "6.0.0",
+      "source_digest_from": "observation_20261229T183748Z_rescored_v6.0.0.json#/source_sha256"
+    }
+  ]
+}

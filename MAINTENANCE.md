@@ -17,6 +17,7 @@ something breaks.
 | Conformance and evidence verification | every push and pull request | a claim that stopped being true |
 | Generated index freshness | every push and pull request | an index drifting from reality |
 | **Every suite against the LATEST upstream release** | **weekly, Monday 06:17 UTC** | an upstream release breaking users who install today |
+| [Provenance claims](tools/PROVENANCE_VERIFIER.md) of the retained dossiers | every push and pull request | a provenance claim that stopped holding against the artifacts |
 
 The weekly run is the important one. CI tests the *verified bounds*
 declared in each `INTEGRATION.yaml`; a developer installing today gets

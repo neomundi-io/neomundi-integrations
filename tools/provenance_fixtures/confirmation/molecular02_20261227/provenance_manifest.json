@@ -1,0 +1,81 @@
+{
+  "schema": "neomundi.provenance.manifest/1",
+  "dossier_id": "molecular-02-records-2026-12-27",
+  "note": "REAL retained artifact, copied UNMODIFIED from neomundi-station-public, campagnes/molecular-02/records/2026-12-27/receipt.json at commit 7b10af979fde2846f1bcbc694610e765ddb70085. Nothing in this dossier was edited. The seed divergence on run C is a PRE-EXISTING, PUBLISHED finding (integrations/reinvent4/docs/SEED_PROVENANCE.md, REINVENT4 issue #379), not something this tool discovered.",
+  "artifacts": [
+    {
+      "path": "receipt.json",
+      "sha256": "03835348222bcf83b45749cc62be1fc2146683289b6485e0289d01a158f037a8",
+      "role": "launch receipt"
+    }
+  ],
+  "runs": [
+    { "id": "A" },
+    { "id": "B" },
+    { "id": "C" }
+  ],
+  "parameters": [
+    {
+      "run": "A",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/0/requested_seed",
+      "recorded_from": "receipt.json#/runs/0/saved_seed"
+    },
+    {
+      "run": "B",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/1/requested_seed",
+      "recorded_from": "receipt.json#/runs/1/saved_seed"
+    },
+    {
+      "run": "C",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/2/requested_seed",
+      "recorded_from": "receipt.json#/runs/2/saved_seed"
+    },
+    {
+      "run": "A",
+      "name": "temperature",
+      "requested_from": "receipt.json#/runs/0/requested_temperature",
+      "recorded_from": "receipt.json#/runs/0/saved_temperature"
+    },
+    {
+      "run": "B",
+      "name": "temperature",
+      "requested_from": "receipt.json#/runs/1/requested_temperature",
+      "recorded_from": "receipt.json#/runs/1/saved_temperature"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "parameter": "temperature",
+      "a": { "run": "A", "value": 0.5 },
+      "b": { "run": "B", "value": 2.0 },
+      "outputs_identical": true,
+      "declares_effect": true,
+      "basis": "receipt.json#/temperature_comparison -- csv_sha256 and ordered_sha256 both true. The host exports temperature as applied; on the LSTM prior of this campaign the sampler of REINVENT 4.9.34 applies it to Transformer models only."
+    },
+    {
+      "parameter": "seed",
+      "a": { "run": "A", "value": 123 },
+      "b": { "run": "C", "value": 123 },
+      "outputs_identical": true,
+      "declares_effect": false,
+      "basis": "A and C are the SAME seed supplied two ways. Identical output here establishes nothing about the seed, and this entry exists to pin that: the rule must report NOT_APPLICABLE, never infer a seed from matching output."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "A-vs-B-outputs",
+      "fields_compared": 2,
+      "outcome": "identical",
+      "basis": "receipt.json#/temperature_comparison"
+    },
+    {
+      "id": "A-vs-C-outputs",
+      "fields_compared": 2,
+      "outcome": "identical",
+      "basis": "receipt.json#/seed_comparison"
+    }
+  ]
+}
