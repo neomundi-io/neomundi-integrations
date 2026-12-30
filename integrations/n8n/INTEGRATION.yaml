@@ -224,11 +224,11 @@ value:
     count from its own estimate, and it deliberately keeps the estimate out
     of its own GenAI metadata.
   neomundi_adds: >-
-    NeoMundi Agentic Metrology. Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Example and npm availability](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology).
+    NeoMundi Agentic Metrology. Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Connector patch 0.2.1](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) provides English workflow output, validates metadata JSON and updates the node fields and icons. [Example and npm availability](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology).
     Check provider token counts without a key, then choose which calls to send for measurement.
     Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.
   neomundi_adds_fr: >-
-    NeoMundi Agentic Metrology. La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. [Exemple et disponibilité sur npm](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology).
+    NeoMundi Agentic Metrology. La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. Le [correctif 0.2.1 du connecteur](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) traduit les sorties du workflow en anglais, valide les métadonnées JSON et actualise les champs et les icônes du nœud. [Exemple et disponibilité sur npm](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology).
     Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure.
     Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
   complements_not_replaces:
