@@ -660,12 +660,9 @@ export function recordDecision(
     signalsConsidered: signals.length,
     neomundiApplied: false,
     neomundiAppliedMeans:
-      'NeoMundi ne applique rien : il mesure et il emet. Tout arret vient du ' +
-      'workflow, et le signal du serveur garde `enforcement.applied: false`.',
+      'NeoMundi measures and emits signals. The workflow controls stopping. The server signal retains enforcement.applied: false.',
     effectMeasured: null,
     effectMeasuredMeans:
-      'aucune efficacite ne est mesuree par cet enregistrement : il dit ce ' +
-      'qui a ete DECIDE, jamais ce que la decision a PRODUIT. Mesurer un ' +
-      'effet demande un bras de comparaison et un plancher de bruit declare.',
+      'This record shows the decision. Measuring its effect requires a comparison arm and a declared noise floor.',
   };
 }

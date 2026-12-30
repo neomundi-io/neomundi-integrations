@@ -125,8 +125,8 @@ test('la separation est STRUCTURELLE, pas seulement documentee', () => {
       null,
       'un effet non nul serait une efficacite affirmee sans mesure',
     );
-    assert.match(d.neomundiAppliedMeans, /mesure|emet/i);
-    assert.match(d.effectMeasuredMeans, /DECIDE|PRODUIT/);
+    assert.match(d.neomundiAppliedMeans, /measures and emits/i);
+    assert.match(d.effectMeasuredMeans, /Measuring its effect/);
   }
 });
 
