@@ -48,7 +48,7 @@ evidence:
   #
   # COUNTED, never remembered: `python -m pytest -p no:cacheprovider`.
   level: e1
-  offline_tests: 96
+  offline_tests: 101
 
 compatibility:
   python: ["3.11", "3.12", "3.13"]

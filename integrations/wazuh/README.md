@@ -177,7 +177,7 @@ of alerts a day should measure a sample, not the stream.
 | | |
 |---|---|
 | Evidence level | **E1** — offline tests, no key, no cost |
-| Offline tests | 96 |
+| Offline tests | 101 |
 | Real observations submitted | **0** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Campaign | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Maturity | experimental |

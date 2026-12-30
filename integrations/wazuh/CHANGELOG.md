@@ -4,7 +4,7 @@ SemVer, independent of every other integration in this library.
 
 ## 0.1.0 — 2026-12-30
 
-First delivery. **E1**: 96 offline tests, no key, no socket, no cost.
+First delivery. **E1**: 101 offline tests, no key, no socket, no cost.
 
 ### Added
 

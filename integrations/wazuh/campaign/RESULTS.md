@@ -175,7 +175,7 @@ is one of them.
 
 ```bash
 cd integrations/wazuh
-python -m pytest -q                     # 90 offline tests, no key, no socket
+python -m pytest -q                     # 101 offline tests, no key, no socket
 python campaign/run_campaign.py --out campaign/results_replay.json
 ```
 
