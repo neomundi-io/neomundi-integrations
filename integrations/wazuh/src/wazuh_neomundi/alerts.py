@@ -195,12 +195,18 @@ def find_duplicates(alerts: Sequence[WazuhAlert]) -> dict[str, int]:
     would be worse than one that says what it saw. Alerts carrying no `id` are
     not counted -- an absent id is not a collision.
     """
-    seen: dict[str, int] = {}
+    # 🔴 The name is load-bearing, not cosmetic. `tools/test_missing_observations.py`
+    # treats `x.get(k, 0)` as a silent default that could hide a missing
+    # observation, and exempts exactly one case: a local frequency counter
+    # named `counts`. This IS that case -- a seed of zero here is arithmetic,
+    # not an assumption about anybody's data -- so it takes the name the
+    # library already reserved for it rather than a suppression comment.
+    counts: dict[str, int] = {}
     for alert in alerts:
         if alert.alert_id is None:
             continue
-        seen[alert.alert_id] = seen.get(alert.alert_id, 0) + 1
-    return {alert_id: count for alert_id, count in seen.items() if count > 1}
+        counts[alert.alert_id] = counts.get(alert.alert_id, 0) + 1
+    return {alert_id: count for alert_id, count in counts.items() if count > 1}
 
 
 def parse_alert(document: Mapping[str, Any]) -> WazuhAlert:
