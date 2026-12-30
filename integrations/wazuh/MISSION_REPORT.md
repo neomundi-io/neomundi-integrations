@@ -27,7 +27,7 @@ Classification: **PUBLIC**. Target: the institutional meeting of 13 January 2027
 |---|---|
 | Branch | `wazuh/e1-soc-assistant-20261230` |
 | Base | `7afee48` (`origin/main`, PR #194) |
-| Protocol frozen in | **`2bd7b2d`** — committed **before** any model call |
+| Protocol frozen in | **`2bd7b2d`** — committed **before** any model call; results arrived in its child **`f562592`**. ⚠ The ordering is a property of the branch and of PR #198, not of squash-merged `main` |
 | Wazuh targeted | **4.14.12** (GPL-2.0). 5.0.0 released 2026-12-15, engine now AGPL-3.0-or-later, **not read** beyond its `LICENSE` |
 | Wazuh artefacts pinned | index template + three ruleset files at `v4.14.12`, SHA-256 in `docs/PROVENANCE.md` |
 | NeoMundi API | `measurement_version` **3.8.0**, read from `GET /v1/health` on 2026-12-30 — a reading of the API, not of a measurement this integration produced |

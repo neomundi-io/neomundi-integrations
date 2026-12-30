@@ -3,8 +3,12 @@
 Classification: **PUBLIC**. Laboratory data throughout.
 
 Protocol: [`../docs/CAMPAIGN_PROTOCOL.md`](../docs/CAMPAIGN_PROTOCOL.md),
-committed in `2bd7b2d` **before** this file existed. Raw records, every
-prompt and every answer verbatim: [`results_20261230.json`](results_20261230.json).
+committed in **`2bd7b2d`** **before** this file existed — this file arrived in
+**`f562592`**, its child. ⚠ That ordering lives on the branch
+`wazuh/e1-soc-assistant-20261230` and on pull request #198, not on `main`,
+which squash-merges to a single commit; see `../docs/CAMPAIGN_PROTOCOL.md`.
+Raw records, every prompt and every answer verbatim:
+[`results_20261230.json`](results_20261230.json).
 
 Git blob id of that file: `15ebd18153d9184b9b86a5f4831cecf0ebc0196e`
 (`git hash-object`). ⚠ The SHA-256 of the bytes on disk is **not** published:

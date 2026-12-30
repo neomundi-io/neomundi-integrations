@@ -1,10 +1,20 @@
 # Campaign protocol — frozen before the calls
 
 **Status: FROZEN.** Committed before the first execution, so the expected
-outputs below cannot have been written after seeing the answers. The commit
-that introduced this file precedes the commit that introduced
-`campaign/results_*.json`, and `git log --follow` on the two paths is the
-check.
+outputs below cannot have been written after seeing the answers.
+
+🔴 **How to check that, and what the check depends on.** This file was
+introduced by commit **`2bd7b2d`**; `campaign/results_20261230.json` was
+introduced by **`f562592`**, which is its child. The ordering is therefore a
+property of the branch `wazuh/e1-soc-assistant-20261230`, **not** of `main`:
+this library squash-merges, so `main` carries a single commit and `git log
+--follow` against `main` cannot show the order.
+
+⚠ The durable records of that ordering are the **retained branch ref** (the
+repository does not delete branches on merge) and the **commit list on pull
+request #198**, which GitHub keeps after a squash. If either disappears, the
+freeze becomes a claim rather than a check — and this paragraph exists so that
+nobody has to discover it by trying.
 
 Classification: **PUBLIC**. Every input is laboratory data; no personal data,
 no credential, no customer record.
@@ -171,3 +181,24 @@ python campaign/run_campaign.py --out campaign/results.json
 `run_campaign.py` requires a reachable Ollama endpoint and submits nothing.
 It records the model digest it ran against, so a replay that drew a different
 model is visible rather than silent.
+
+---
+
+## 10. 🔴 Amendments after freezing — what was touched, and what was not
+
+A frozen document that gets edited silently is no longer frozen. So every
+change made to this file after the campaign ran is listed here, and the
+**frozen body — §1 to §9 — is untouched**: no situation, no expectation, no
+repetition count, no recorded field has been altered.
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-30 | the *how to check the freeze* paragraph at the top | the original said `git log --follow` was the check. That stops working the moment the branch is squash-merged, so it was replaced by the two records that do survive a squash: the retained branch ref and PR #198's commit list. **Verification metadata, not an expectation.** |
+
+⚠ **And one thing §7 does not know.** §7 says no NeoMundi observation was
+submitted. That was true of **this** campaign and remains true of it. A
+**separate, later** pass submitted four observations under explicit
+authorisation — [`../campaign/E2_RESULTS.md`](../campaign/E2_RESULTS.md). §7 is
+left as written rather than updated, because amending a frozen protocol to
+describe a pass it did not govern would be the error this section exists to
+prevent.
