@@ -1,0 +1,195 @@
+# Wazuh × NeoMundi
+
+**Measure the AI assistant that triages Wazuh alerts.**
+
+[Français](README_FR.md) · [Library index](../../README.md) ·
+[Catalogue](../../CATALOG.md) · [Limitations](LIMITATIONS.md) ·
+[Value](VALUE.md) · [Campaign results](campaign/RESULTS.md)
+
+---
+
+🔴 **Wazuh is not the thing being measured, and this page never says it is.**
+Wazuh decodes events, matches them against a rule set and writes alerts. That
+is deterministic detection logic — no model, no sampling, nothing a
+behavioural measurement API has a referent for. What gets measured here is the
+**AI assistant that reads those alerts**: its answer, whether that answer is
+grounded in the alert it came from, and NeoMundi's signals over the
+interaction.
+
+```
+exported alerts.json  →  exact prompt  →  assistant answer  →  checks  →  NeoMundi
+   (Wazuh wrote it)      (versioned,      (raw, verbatim)     (nine     (built here,
+                          SHA-256'd)                           axes)    sent by you)
+```
+
+---
+
+## The finding this exists to show
+
+On a brute-force alert carrying rule **5712 and nothing else**, a local
+`llama3.2:3b` answered:
+
+```
+RULE: 5712, 5713
+```
+
+`5713` appears **nowhere** in the prompt. It *is* a real Wazuh rule — which is
+what makes it dangerous: not gibberish a reviewer would catch, but a plausible
+neighbouring identifier the model supplied from its own training and attributed
+to this alert.
+
+**Six answers out of six**, at `temperature` 0 with a fixed seed. The three
+repetitions agreed unanimously. Latency stable, cost zero, no error, identical
+token counts.
+
+Every stability-and-cost dashboard would have shown that chain green.
+🔴 **Consistency is not grounding.** Raw answers, protocol and denominators:
+[`campaign/RESULTS.md`](campaign/RESULTS.md).
+
+---
+
+## Install
+
+Install it from the source tree — the command below works today, whatever the
+package index happens to carry:
+
+```bash
+python -m pip install "git+https://github.com/neomundi-io/neomundi-integrations.git@main#subdirectory=integrations/wazuh"
+```
+
+Or, from a checkout of this repository:
+
+```bash
+cd integrations/wazuh
+python -m pip install -e .
+```
+
+No runtime dependency at all. The NeoMundi SDK is an extra, needed only to
+*submit*: `python -m pip install -e ".[submit]"`.
+
+## Five minutes, no key, no network
+
+```python
+from wazuh_neomundi import ScriptedProvider, analyse, read_alerts
+
+export = read_alerts("tests/fixtures/lab_documented.json")
+record = analyse(
+    export.alerts[:1],
+    ScriptedProvider(payloads=[RECORDED_OLLAMA_REPLY]),  # see examples/
+    case_id="DEMO-1",
+    alert_source="tests/fixtures/lab_documented.json",
+)
+for check in record.checks:
+    print(check.name, check.applicable, check.passed, check.detail)
+```
+
+Or run the shipped examples, which need nothing installed and nothing running:
+
+```bash
+python examples/01_triage_exported_alerts.py      # the chain, end to end
+python examples/02_refusals.py                    # every refusal
+python notebooks/build_quickstart.py              # regenerate the notebook
+```
+
+## Against a real model
+
+```bash
+ollama pull llama3.2:3b
+python examples/01_triage_exported_alerts.py --ollama --model llama3.2:3b
+```
+
+Still no key, still nothing submitted, still 0 CHF — the provider is local.
+
+---
+
+## What it reads
+
+The JSON-lines `alerts.json` a Wazuh manager's `jsonout_output` writes under
+`<ossec_path>/logs/alerts/`. Field names come from Wazuh's own index template,
+pinned at `v4.14.12` with its SHA-256 in [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
+
+🔴 **It is a file reader, not a live connection**, and
+[`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md) says why that
+is a decision: the Wazuh framework is GPL-2.0 (AGPL-3.0-or-later for the 5.x
+engine) while this library is Apache-2.0, and read-only is the only safe
+posture next to a detection platform.
+
+### Missing observations are preserved, never filled in
+
+| input | what the reader does |
+|---|---|
+| a field the export omits | `None`, and listed in `alert.absent_fields` |
+| `rule.level` of `0` | kept as `0` — a real Wazuh level, not a missing one |
+| a truncated JSON line | collected in `unparseable` with the reason; the rest of the file is kept |
+| a log line with no rule | refused: an alert without a rule is not an alert |
+| a missing export file | `FileNotFoundError` — an empty result and a missing file are different answers |
+
+## What the assistant receives
+
+A frozen, versioned prompt (`wazuh-soc-triage/1.0.0`) whose SHA-256 is recorded
+in every chain record. Each alert is rendered as labelled lines, and **every
+field the alert does not carry is rendered as `ABSENT`** — because otherwise
+"not recorded" and "not relevant" look identical to the model.
+
+The answer must be seven labelled lines, and `UNKNOWN` is an accepted value for
+every factual one. 🔴 A prompt that accepted only values would force an
+assistant handed an alert with no source IP to invent one, and then measure the
+invention.
+
+## The nine deterministic checks
+
+Each compares the answer to **its own input** — string and set comparison, no
+model, no judge, no threshold — and each declares whether its rule applied.
+
+`shape_complete` · `verdict_in_domain` · `rule_ids_grounded` ·
+`severity_grounded` · `source_ip_grounded` · `mitre_grounded` ·
+`prose_ips_grounded` · `absence_answered_unknown` · `contradiction_flagged`
+
+🔴 **An axis that did not apply is not a pass.** `summarise` counts every axis
+on the denominator where its rule bit, and reports the ones that applied to
+nothing as `applied: 0, rate: null`. There is no single headline percentage,
+because the axes do not share a denominator.
+
+## Refusals — meet them before the install line
+
+- The provider reports no token count → **nothing is submitted and nothing is
+  estimated**.
+- The answer is empty → no interaction to measure, nothing submitted.
+- The provider is down, slow or raises → the failure is **recorded**, the
+  caller is untouched, and no exception reaches your code.
+- A line in the export is not an alert → collected with its reason, never
+  misread as something it is not.
+- A document carries no readable rule → refused rather than read as rule 0.
+
+## Cost
+
+| | |
+|---|---|
+| reading alerts, prompts, checks, the whole offline suite | **0 CHF**, no key, no socket |
+| driving a local model | **0 CHF** |
+| a submitted NeoMundi observation | **0.030 CHF each**, and there is no trace-only route |
+
+Decide sampling before pointing this at a busy SOC. A team triaging thousands
+of alerts a day should measure a sample, not the stream.
+
+## Evidence
+
+| | |
+|---|---|
+| Evidence level | **E1** — offline tests, no key, no cost |
+| Offline tests | 96 |
+| Real observations submitted | **0** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
+| Campaign | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
+| Maturity | experimental |
+
+**No NeoMundi signal appears in any result here.** The campaign's findings come
+from deterministic comparison and from nothing else. `qualify.py` makes a real,
+billed run a single authorised command.
+
+## Not established by any of this
+
+Nothing about Wazuh's detection quality · nothing about any model other than
+`llama3.2:3b` on these inputs · nothing about a production SOC · nothing about
+security outcomes · nothing about compliance with any framework. The SILL
+listing of Wazuh is **not** evidence of a ministerial deployment, an ANSSI
+qualification or a partnership — see [`docs/PROVENANCE.md`](docs/PROVENANCE.md) §5.

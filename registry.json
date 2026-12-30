@@ -2,13 +2,13 @@
   "library": "neomundi-integrations",
   "generated_by": "tools/build_registry.py",
   "counts": {
-    "active": 29,
+    "active": 30,
     "archived": 0,
     "evidence_e2_or_better": 21,
     "published": 24,
     "quickstart_without_key": 27,
-    "total_qualified_compatibilities": 35,
-    "autonomous_connectors": 29,
+    "total_qualified_compatibilities": 36,
+    "autonomous_connectors": 30,
     "compatibilities_via_reuse": 6,
     "compatibilities_qualified": 6,
     "compatibilities_in_progress": 0,
@@ -3880,6 +3880,101 @@
       "directory": "integrations/otel-node",
       "archived": false,
       "install": "git clone https://github.com/neomundi-io/neomundi-integrations && cd neomundi-integrations/integrations/otel-node && npm install && npm run build && npm pack"
+    },
+    {
+      "slug": "wazuh",
+      "name": "Wazuh",
+      "technology": {
+        "name": "Wazuh",
+        "homepage": "https://wazuh.com/",
+        "what_it_is": "The open source security platform: log analysis, decoders and a rule set, file integrity monitoring, vulnerability detection and active response, across an estate of agents. 🔴 Wazuh is NOT an AI and is not measured as one here -- its detection is deterministic rule logic. The object of measurement is the AI assistant that READS Wazuh's alerts. Version targeted: 4.14.12 (GPL-2.0). 5.0.0 shipped 2026-12-15 and moved its engine to AGPL-3.0-or-later; it was not read beyond its LICENSE -- see docs/PROVENANCE.md and LIMITATIONS.md section 2."
+      },
+      "package": {
+        "name": "wazuh-neomundi",
+        "import_name": "wazuh_neomundi",
+        "version": "0.1.0",
+        "published_on": "none",
+        "pypi_url": "https://pypi.org/project/wazuh-neomundi/"
+      },
+      "maturity": "experimental",
+      "evidence": {
+        "level": "e1",
+        "offline_tests": 96
+      },
+      "compatibility": {
+        "python": [
+          "3.11",
+          "3.12",
+          "3.13"
+        ],
+        "platforms": [
+          "linux",
+          "macos",
+          "windows"
+        ],
+        "target": {
+          "name": "Wazuh alert export (alerts.json, jsonout_output)",
+          "min": "4.0",
+          "max": "<5.0",
+          "verified": "field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag -- NOT exercised against an export produced by a running manager (LIMITATIONS.md section 1)"
+        },
+        "neomundi_sdk": {
+          "min": "2.1.0",
+          "verified": "2.3.0 (installed and importable; no call made)"
+        },
+        "measurement_version_verified": "none -- no observation submitted at E1. The production API answered measurement_version 3.8.0 on /v1/health, 2026-12-30, which is a reading of the API and not of a measurement this integration produced."
+      },
+      "value": {
+        "host_keeps": "Wazuh keeps everything it already does, and this connector changes none of it: log collection, decoders, the rule set, correlation, file integrity monitoring, vulnerability detection, active response, agent management, the indexer and the dashboard. The connector is an external, read-only reader of files Wazuh already wrote -- no Wazuh credential, no API session, no write to /var/ossec, no active response.",
+        "neomundi_adds": "A behavioural measurement of the AI assistant a SOC puts in front of those alerts: one linked record per triage carrying the alert, the exact prompt with its SHA-256, the complete raw answer, the model requested AND the model served, the provider's own token counts, the assistant's own latency, and nine deterministic checks of the answer against its own input -- each declaring whether its rule applied. Demonstrated on a real local model: an invented but plausible Wazuh rule id in 6 answers out of 6, at temperature 0, with the three repetitions unanimous. Stability, cost and error-rate instrumentation shows that chain green; consistency is not grounding.",
+        "complements_not_replaces": [
+          "Wazuh's own detection, correlation and active response -- untouched, and this is no alternative to any of it",
+          "A SOAR platform's playbooks: orchestration is not measurement",
+          "An LLM observability stack (Langfuse, LangSmith, OpenTelemetry): those record what happened; this qualifies whether what was said was grounded in what was shown",
+          "A human analyst's judgement -- a grounding check is not a security verdict"
+        ],
+        "typical_use": [
+          "Qualify an AI triage assistant on controlled alerts BEFORE putting it in front of analysts, with a frozen protocol and a replay script.",
+          "Compare two models or two prompts on the same alerts, with a record that names which prompt version and which SERVED model produced each answer.",
+          "Answer an audit about an AI component in the detection chain with linked records rather than log lines asserted by their author."
+        ]
+      },
+      "entrypoint": {
+        "kind": "external_reader",
+        "symbol": "wazuh_neomundi.analyse",
+        "snippet": "from wazuh_neomundi import OllamaProvider, analyse, read_alerts\n\nexport = read_alerts(\"alerts.json\")          # exported by Wazuh; no socket, no key\nrecord = analyse(\n    export.alerts[:1],\n    OllamaProvider(model=\"llama3.2:3b\"),     # your own assistant\n    case_id=\"WZ-1\",\n    alert_source=\"alerts.json\",\n)\nfor check in record.checks:                  # nine axes, each with its applicability\n    print(check.name, check.applicable, check.passed)\n"
+      },
+      "refusals": [
+        "The provider reports no prompt_eval_count/eval_count pair: no observation is submitted and nothing is estimated in its place -- an estimate would be a fabricated measurement attributed to someone's application.",
+        "The assistant returned an empty answer: there is no interaction to measure, so nothing is submitted.",
+        "The provider is unreachable, slow, or raises: the failure is recorded, the latency is still measured, and no exception reaches the calling application.",
+        "A line in the export is not valid JSON, is not an object, or carries no readable rule.id or rule.level: it is collected in AlertFile.unparseable with the reason, never misread as something it is not, and the rest of the file is kept.",
+        "The export file does not exist: FileNotFoundError is raised immediately, never a silent empty result -- an empty export and a missing one are different answers.",
+        "A recorded rule.level of 0 is kept as 0: it is a real Wazuh level, not a missing observation."
+      ],
+      "billing": {
+        "metered": true,
+        "note": "Reading alerts, building prompts, driving a provider and running the nine deterministic checks are all free and open no socket -- the whole offline suite, both examples and the notebook run with no key at all. Submitting is what costs: every submitted observation is a billed measurement at 0.030 CHF and there is no trace-only route, so this package BUILDS the submission and never sends it. 🔴 No observation has been submitted at this version."
+      },
+      "links": {
+        "readme": "README.md",
+        "readme_fr": "README_FR.md",
+        "limitations": "LIMITATIONS.md",
+        "value": "VALUE.md",
+        "architecture_decision": "docs/ARCHITECTURE_DECISION.md",
+        "provenance": "docs/PROVENANCE.md",
+        "campaign_protocol": "docs/CAMPAIGN_PROTOCOL.md",
+        "campaign_results": "campaign/RESULTS.md",
+        "mission_report": "MISSION_REPORT.md",
+        "changelog": "CHANGELOG.md",
+        "notebook": "notebooks/quickstart.ipynb",
+        "examples": "examples/"
+      },
+      "delivered": "2026-12-30",
+      "last_verified": "2026-12-30",
+      "directory": "integrations/wazuh",
+      "archived": false,
+      "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/wazuh'"
     }
   ],
   "archived": [],

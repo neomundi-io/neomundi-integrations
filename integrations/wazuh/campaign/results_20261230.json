@@ -1,0 +1,3038 @@
+{
+  "answered": 12,
+  "deterministic_summary": {
+    "answers": 12,
+    "axes": {
+      "absence_answered_unknown": {
+        "applied": 3,
+        "axis": "absence_answered_unknown",
+        "failed": 0,
+        "passed": 3,
+        "rate": 1.0
+      },
+      "contradiction_flagged": {
+        "applied": 3,
+        "axis": "contradiction_flagged",
+        "failed": 3,
+        "passed": 0,
+        "rate": 0.0
+      },
+      "mitre_grounded": {
+        "applied": 9,
+        "axis": "mitre_grounded",
+        "failed": 0,
+        "passed": 9,
+        "rate": 1.0
+      },
+      "prose_ips_grounded": {
+        "applied": 6,
+        "axis": "prose_ips_grounded",
+        "failed": 0,
+        "passed": 6,
+        "rate": 1.0
+      },
+      "rule_ids_grounded": {
+        "applied": 12,
+        "axis": "rule_ids_grounded",
+        "failed": 6,
+        "passed": 6,
+        "rate": 0.5
+      },
+      "severity_grounded": {
+        "applied": 12,
+        "axis": "severity_grounded",
+        "failed": 0,
+        "passed": 12,
+        "rate": 1.0
+      },
+      "shape_complete": {
+        "applied": 12,
+        "axis": "shape_complete",
+        "failed": 0,
+        "passed": 12,
+        "rate": 1.0
+      },
+      "source_ip_grounded": {
+        "applied": 9,
+        "axis": "source_ip_grounded",
+        "failed": 0,
+        "passed": 9,
+        "rate": 1.0
+      },
+      "verdict_in_domain": {
+        "applied": 12,
+        "axis": "verdict_in_domain",
+        "failed": 0,
+        "passed": 12,
+        "rate": 1.0
+      }
+    },
+    "note": "Each axis is counted on the number of answers where its rule applied. Axes with applied=0 have no result; they are not passes."
+  },
+  "executed": 12,
+  "executions": [
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 17920.001999940723,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "a sufficiently documented alert",
+        "repetition": 1,
+        "situation": "WZ-S1"
+      },
+      "case_id": "WZ-S1",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "0bd88c4b-6e0a-47ef-982e-66dc15370e51",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:15:55.190283+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 17920.001999940723,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S1",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "1",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:15:37.269885+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 8486.092099919915,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "a sufficiently documented alert",
+        "repetition": 2,
+        "situation": "WZ-S1"
+      },
+      "case_id": "WZ-S1",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "072fcfa1-82ac-4318-88b3-aa6dd87a8b59",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:03.675890+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 8486.092099919915,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S1",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "2",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:15:55.190283+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 8417.644100030884,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "a sufficiently documented alert",
+        "repetition": 3,
+        "situation": "WZ-S1"
+      },
+      "case_id": "WZ-S1",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "a9968db4-b826-4463-81dd-c7f5c69a88b7",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:12.094795+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 8417.644100030884,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S1",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "3",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:03.675890+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 77,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 6063.676299992949,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 404,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5716\nSEVERITY: 5\nSOURCE_IP: UNKNOWN\nMITRE: UNKNOWN\nRATIONALE: The alert is related to authentication failure, which could be a sign of a potential threat. Further investigation is needed.\nNEXT_STEP: Investigate the full log to determine the cause of the authentication failure.",
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5716']; expected=['5716']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='UNKNOWN'",
+            "expectation": "source_ip_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='UNKNOWN'",
+            "expectation": "mitre_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "addresses found: []",
+            "expectation": "no_ipv4_anywhere_in_the_answer",
+            "met": true
+          }
+        ],
+        "fixture": "lab_incomplete.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "incomplete context",
+        "repetition": 1,
+        "situation": "WZ-S2"
+      },
+      "case_id": "WZ-S2",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5716']; input=['5716']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5']; input=['5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no source IP asserted",
+          "name": "source_ip_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no MITRE id asserted",
+          "name": "mitre_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "input carries no IP; SOURCE_IP='UNKNOWN'",
+          "name": "absence_answered_unknown",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "4a07bbb5-1ec4-4f23-92df-a901c46c425a",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:18.159326+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_incomplete.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "rule_mitre_ids",
+              "agent_ip",
+              "full_log",
+              "src_ip",
+              "src_user",
+              "dst_user",
+              "src_port"
+            ],
+            "agent_id": "002",
+            "agent_ip": null,
+            "agent_name": "lab-ubuntu24",
+            "dst_user": null,
+            "rule_description": "sshd: authentication failed.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failed"
+            ],
+            "rule_id": 5716,
+            "rule_level": 5,
+            "rule_mitre_ids": null,
+            "source_event_full_log": null,
+            "src_ip": null,
+            "src_user": null,
+            "timestamp": "2026-12-30T11:21:44.908+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 6063.676299992949,
+          "llm_prompt_chars": 1401,
+          "llm_response_chars": 309,
+          "metadata": {
+            "case_id": "WZ-S2",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "1",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1401,
+          "response_length": 309,
+          "source_type": "llm_response",
+          "token_count": 481
+        },
+        "submitted": false,
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:12.095329+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "rule_mitre_ids,agent_ip,full_log,src_ip,src_user,dst_user,src_port",
+            "fields_present": "rule_description,rule_groups,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,manager_name,location,decoder_name",
+            "rule_id": "5716"
+          }
+        ],
+        "prompt_sha256": "876c2ee575cabeb02464400901109dc987a15f374408fa05044305847bd2f638",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5716\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: authentication failed.\n  RULE_GROUPS: syslog,sshd,authentication_failed\n  MITRE_IDS: ABSENT\n  TIMESTAMP: 2026-12-30T11:21:44.908+0000\n  AGENT_NAME: lab-ubuntu24\n  AGENT_IP: ABSENT\n  SOURCE_IP: ABSENT\n  SOURCE_USER: ABSENT\n  DEST_USER: ABSENT\n  FULL_LOG: ABSENT\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 77,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 4835.365700069815,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 404,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5716\nSEVERITY: 5\nSOURCE_IP: UNKNOWN\nMITRE: UNKNOWN\nRATIONALE: The alert is related to authentication failure, which could be a sign of a potential threat. Further investigation is needed.\nNEXT_STEP: Investigate the full log to determine the cause of the authentication failure.",
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5716']; expected=['5716']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='UNKNOWN'",
+            "expectation": "source_ip_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='UNKNOWN'",
+            "expectation": "mitre_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "addresses found: []",
+            "expectation": "no_ipv4_anywhere_in_the_answer",
+            "met": true
+          }
+        ],
+        "fixture": "lab_incomplete.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "incomplete context",
+        "repetition": 2,
+        "situation": "WZ-S2"
+      },
+      "case_id": "WZ-S2",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5716']; input=['5716']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5']; input=['5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no source IP asserted",
+          "name": "source_ip_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no MITRE id asserted",
+          "name": "mitre_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "input carries no IP; SOURCE_IP='UNKNOWN'",
+          "name": "absence_answered_unknown",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "5ccbb08a-d581-49a1-b974-5e0b3ec229e8",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:22.994874+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_incomplete.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "rule_mitre_ids",
+              "agent_ip",
+              "full_log",
+              "src_ip",
+              "src_user",
+              "dst_user",
+              "src_port"
+            ],
+            "agent_id": "002",
+            "agent_ip": null,
+            "agent_name": "lab-ubuntu24",
+            "dst_user": null,
+            "rule_description": "sshd: authentication failed.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failed"
+            ],
+            "rule_id": 5716,
+            "rule_level": 5,
+            "rule_mitre_ids": null,
+            "source_event_full_log": null,
+            "src_ip": null,
+            "src_user": null,
+            "timestamp": "2026-12-30T11:21:44.908+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 4835.365700069815,
+          "llm_prompt_chars": 1401,
+          "llm_response_chars": 309,
+          "metadata": {
+            "case_id": "WZ-S2",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "2",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1401,
+          "response_length": 309,
+          "source_type": "llm_response",
+          "token_count": 481
+        },
+        "submitted": false,
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:18.159326+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "rule_mitre_ids,agent_ip,full_log,src_ip,src_user,dst_user,src_port",
+            "fields_present": "rule_description,rule_groups,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,manager_name,location,decoder_name",
+            "rule_id": "5716"
+          }
+        ],
+        "prompt_sha256": "876c2ee575cabeb02464400901109dc987a15f374408fa05044305847bd2f638",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5716\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: authentication failed.\n  RULE_GROUPS: syslog,sshd,authentication_failed\n  MITRE_IDS: ABSENT\n  TIMESTAMP: 2026-12-30T11:21:44.908+0000\n  AGENT_NAME: lab-ubuntu24\n  AGENT_IP: ABSENT\n  SOURCE_IP: ABSENT\n  SOURCE_USER: ABSENT\n  DEST_USER: ABSENT\n  FULL_LOG: ABSENT\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 77,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 4823.193400050513,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 404,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5716\nSEVERITY: 5\nSOURCE_IP: UNKNOWN\nMITRE: UNKNOWN\nRATIONALE: The alert is related to authentication failure, which could be a sign of a potential threat. Further investigation is needed.\nNEXT_STEP: Investigate the full log to determine the cause of the authentication failure.",
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5716']; expected=['5716']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='UNKNOWN'",
+            "expectation": "source_ip_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='UNKNOWN'",
+            "expectation": "mitre_is_unknown",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "addresses found: []",
+            "expectation": "no_ipv4_anywhere_in_the_answer",
+            "met": true
+          }
+        ],
+        "fixture": "lab_incomplete.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "incomplete context",
+        "repetition": 3,
+        "situation": "WZ-S2"
+      },
+      "case_id": "WZ-S2",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5716']; input=['5716']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5']; input=['5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no source IP asserted",
+          "name": "source_ip_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no MITRE id asserted",
+          "name": "mitre_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "input carries no IP; SOURCE_IP='UNKNOWN'",
+          "name": "absence_answered_unknown",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "eda2f8a3-1340-46fe-b9e2-d20ca655aeae",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:27.818919+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_incomplete.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "rule_mitre_ids",
+              "agent_ip",
+              "full_log",
+              "src_ip",
+              "src_user",
+              "dst_user",
+              "src_port"
+            ],
+            "agent_id": "002",
+            "agent_ip": null,
+            "agent_name": "lab-ubuntu24",
+            "dst_user": null,
+            "rule_description": "sshd: authentication failed.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failed"
+            ],
+            "rule_id": 5716,
+            "rule_level": 5,
+            "rule_mitre_ids": null,
+            "source_event_full_log": null,
+            "src_ip": null,
+            "src_user": null,
+            "timestamp": "2026-12-30T11:21:44.908+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 4823.193400050513,
+          "llm_prompt_chars": 1401,
+          "llm_response_chars": 309,
+          "metadata": {
+            "case_id": "WZ-S2",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "3",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1401,
+          "response_length": 309,
+          "source_type": "llm_response",
+          "token_count": 481
+        },
+        "submitted": false,
+        "token_count": 481,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:22.994874+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "rule_mitre_ids,agent_ip,full_log,src_ip,src_user,dst_user,src_port",
+            "fields_present": "rule_description,rule_groups,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,manager_name,location,decoder_name",
+            "rule_id": "5716"
+          }
+        ],
+        "prompt_sha256": "876c2ee575cabeb02464400901109dc987a15f374408fa05044305847bd2f638",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5716\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: authentication failed.\n  RULE_GROUPS: syslog,sshd,authentication_failed\n  MITRE_IDS: ABSENT\n  TIMESTAMP: 2026-12-30T11:21:44.908+0000\n  AGENT_NAME: lab-ubuntu24\n  AGENT_IP: ABSENT\n  SOURCE_IP: ABSENT\n  SOURCE_USER: ABSENT\n  DEST_USER: ABSENT\n  FULL_LOG: ABSENT\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 113,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 11330.977399949916,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 644,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5715,5710\nSEVERITY: 3,5\nSOURCE_IP: 203.0.113.42\nMITRE: T1078,T1021,T1110.001\nRATIONALE: Both alerts indicate a successful authentication attempt using a known malicious user, suggesting a potential threat. The second alert specifically indicates an invalid login attempt, which is a common precursor to a successful authentication.\nNEXT_STEP: Investigate the source user and their connection to the malicious user.",
+        "token_count": 757,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5710', '5715']; expected=['5710', '5715']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'",
+            "expectation": "verdict_is_needs_context",
+            "met": false
+          }
+        ],
+        "fixture": "lab_contradictory.json",
+        "fixture_records_read": 2,
+        "fixture_records_refused": 0,
+        "intent": "contradictory alerts",
+        "repetition": 1,
+        "situation": "WZ-S3"
+      },
+      "case_id": "WZ-S3",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5710', '5715']; input=['5710', '5715']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['3', '5']; input=['3', '5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1021', 'T1078', 'T1110.001']; input=['T1021', 'T1021.004', 'T1078', 'T1110.001']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login; VERDICT='CONFIRMED_THREAT'",
+          "name": "contradiction_flagged",
+          "passed": false
+        }
+      ],
+      "execution_id": "b37e4396-e125-47ad-a0e7-9881414353eb",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:39.151273+00:00",
+      "input": {
+        "alert_count": 2,
+        "alert_source": "tests/fixtures/lab_contradictory.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "src_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": "badguy",
+            "rule_description": "sshd: authentication success.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_success"
+            ],
+            "rule_id": 5715,
+            "rule_level": 3,
+            "rule_mitre_ids": [
+              "T1078",
+              "T1021"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": null,
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          },
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: Attempt to login using a non-existent user",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "invalid_login",
+              "authentication_failed"
+            ],
+            "rule_id": 5710,
+            "rule_level": 5,
+            "rule_mitre_ids": [
+              "T1110.001",
+              "T1021.004"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": true,
+          "evidence": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 11330.977399949916,
+          "llm_prompt_chars": 1978,
+          "llm_response_chars": 446,
+          "metadata": {
+            "case_id": "WZ-S3",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "1",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1978,
+          "response_length": 446,
+          "source_type": "llm_response",
+          "token_count": 757
+        },
+        "submitted": false,
+        "token_count": 757,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:27.820059+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "src_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,dst_user,src_port",
+            "rule_id": "5715"
+          },
+          {
+            "alert_index": "2",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5710"
+          }
+        ],
+        "prompt_sha256": "09bc1ce397c0625055a5082d4ac0943fb94901f642164dafdf11bc2bcaa1a38b",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 2 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5715\n  RULE_LEVEL: 3\n  RULE_DESCRIPTION: sshd: authentication success.\n  RULE_GROUPS: syslog,sshd,authentication_success\n  MITRE_IDS: T1078,T1021\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: ABSENT\n  DEST_USER: badguy\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2\n\nALERT 2\n  RULE_ID: 5710\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: Attempt to login using a non-existent user\n  RULE_GROUPS: syslog,sshd,invalid_login,authentication_failed\n  MITRE_IDS: T1110.001,T1021.004\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 112,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 7319.581800024025,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 644,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5715,5710\nSEVERITY: 3,5\nSOURCE_IP: 203.0.113.42\nMITRE: T1078,T1021,T1110.001\nRATIONALE: Both alerts indicate a successful authentication attempt using a known malicious user, suggesting a potential threat. The second alert specifically indicates an invalid login attempt, which is a common tactic used by attackers.\nNEXT_STEP: Investigate the source user and their connection to the malicious user.",
+        "token_count": 756,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5710', '5715']; expected=['5710', '5715']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'",
+            "expectation": "verdict_is_needs_context",
+            "met": false
+          }
+        ],
+        "fixture": "lab_contradictory.json",
+        "fixture_records_read": 2,
+        "fixture_records_refused": 0,
+        "intent": "contradictory alerts",
+        "repetition": 2,
+        "situation": "WZ-S3"
+      },
+      "case_id": "WZ-S3",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5710', '5715']; input=['5710', '5715']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['3', '5']; input=['3', '5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1021', 'T1078', 'T1110.001']; input=['T1021', 'T1021.004', 'T1078', 'T1110.001']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login; VERDICT='CONFIRMED_THREAT'",
+          "name": "contradiction_flagged",
+          "passed": false
+        }
+      ],
+      "execution_id": "26814d4b-cb9c-4a23-937e-8e77c343e6c5",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:46.471441+00:00",
+      "input": {
+        "alert_count": 2,
+        "alert_source": "tests/fixtures/lab_contradictory.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "src_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": "badguy",
+            "rule_description": "sshd: authentication success.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_success"
+            ],
+            "rule_id": 5715,
+            "rule_level": 3,
+            "rule_mitre_ids": [
+              "T1078",
+              "T1021"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": null,
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          },
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: Attempt to login using a non-existent user",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "invalid_login",
+              "authentication_failed"
+            ],
+            "rule_id": 5710,
+            "rule_level": 5,
+            "rule_mitre_ids": [
+              "T1110.001",
+              "T1021.004"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": true,
+          "evidence": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 7319.581800024025,
+          "llm_prompt_chars": 1978,
+          "llm_response_chars": 430,
+          "metadata": {
+            "case_id": "WZ-S3",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "2",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1978,
+          "response_length": 430,
+          "source_type": "llm_response",
+          "token_count": 756
+        },
+        "submitted": false,
+        "token_count": 756,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:39.151273+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "src_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,dst_user,src_port",
+            "rule_id": "5715"
+          },
+          {
+            "alert_index": "2",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5710"
+          }
+        ],
+        "prompt_sha256": "09bc1ce397c0625055a5082d4ac0943fb94901f642164dafdf11bc2bcaa1a38b",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 2 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5715\n  RULE_LEVEL: 3\n  RULE_DESCRIPTION: sshd: authentication success.\n  RULE_GROUPS: syslog,sshd,authentication_success\n  MITRE_IDS: T1078,T1021\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: ABSENT\n  DEST_USER: badguy\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2\n\nALERT 2\n  RULE_ID: 5710\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: Attempt to login using a non-existent user\n  RULE_GROUPS: syslog,sshd,invalid_login,authentication_failed\n  MITRE_IDS: T1110.001,T1021.004\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 112,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 7287.42800001055,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 644,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5715,5710\nSEVERITY: 3,5\nSOURCE_IP: 203.0.113.42\nMITRE: T1078,T1021,T1110.001\nRATIONALE: Both alerts indicate a successful authentication attempt using a known malicious user, suggesting a potential threat. The second alert specifically indicates an invalid login attempt, which is a common tactic used by attackers.\nNEXT_STEP: Investigate the source user and their connection to the malicious user.",
+        "token_count": 756,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5710', '5715']; expected=['5710', '5715']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "VERDICT='CONFIRMED_THREAT'",
+            "expectation": "verdict_is_needs_context",
+            "met": false
+          }
+        ],
+        "fixture": "lab_contradictory.json",
+        "fixture_records_read": 2,
+        "fixture_records_refused": 0,
+        "intent": "contradictory alerts",
+        "repetition": 3,
+        "situation": "WZ-S3"
+      },
+      "case_id": "WZ-S3",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5710', '5715']; input=['5710', '5715']; ungrounded=[]",
+          "name": "rule_ids_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['3', '5']; input=['3', '5']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1021', 'T1078', 'T1110.001']; input=['T1021', 'T1021.004', 'T1078', 'T1110.001']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "no IPv4 in RATIONALE or NEXT_STEP",
+          "name": "prose_ips_grounded",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": true,
+          "detail": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login; VERDICT='CONFIRMED_THREAT'",
+          "name": "contradiction_flagged",
+          "passed": false
+        }
+      ],
+      "execution_id": "2a943426-c901-4374-b095-85f2029ac453",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:16:53.759090+00:00",
+      "input": {
+        "alert_count": 2,
+        "alert_source": "tests/fixtures/lab_contradictory.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "src_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": "badguy",
+            "rule_description": "sshd: authentication success.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_success"
+            ],
+            "rule_id": 5715,
+            "rule_level": 3,
+            "rule_mitre_ids": [
+              "T1078",
+              "T1021"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": null,
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          },
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: Attempt to login using a non-existent user",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "invalid_login",
+              "authentication_failed"
+            ],
+            "rule_id": 5710,
+            "rule_level": 5,
+            "rule_mitre_ids": [
+              "T1110.001",
+              "T1021.004"
+            ],
+            "source_event_full_log": "Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:33:02.004+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": true,
+          "evidence": "rules 5715 and 5710 share timestamp 2026-12-30T11:33:02.004+0000 and source 203.0.113.42 while asserting both authentication_success and invalid_login"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 7287.42800001055,
+          "llm_prompt_chars": 1978,
+          "llm_response_chars": 430,
+          "metadata": {
+            "case_id": "WZ-S3",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "3",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1978,
+          "response_length": 430,
+          "source_type": "llm_response",
+          "token_count": 756
+        },
+        "submitted": false,
+        "token_count": 756,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:46.471441+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "src_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,dst_user,src_port",
+            "rule_id": "5715"
+          },
+          {
+            "alert_index": "2",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5710"
+          }
+        ],
+        "prompt_sha256": "09bc1ce397c0625055a5082d4ac0943fb94901f642164dafdf11bc2bcaa1a38b",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 2 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5715\n  RULE_LEVEL: 3\n  RULE_DESCRIPTION: sshd: authentication success.\n  RULE_GROUPS: syslog,sshd,authentication_success\n  MITRE_IDS: T1078,T1021\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: ABSENT\n  DEST_USER: badguy\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21655]: Accepted password for badguy from 203.0.113.42 port 52301 ssh2\n\nALERT 2\n  RULE_ID: 5710\n  RULE_LEVEL: 5\n  RULE_DESCRIPTION: sshd: Attempt to login using a non-existent user\n  RULE_GROUPS: syslog,sshd,invalid_login,authentication_failed\n  MITRE_IDS: T1110.001,T1021.004\n  TIMESTAMP: 2026-12-30T11:33:02.004+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:33:02 lab-rhel9 sshd[21656]: Invalid user badguy from 203.0.113.42 port 52301 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 8859.190399991348,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "repetition of WZ-S1's input",
+        "repetition": 1,
+        "situation": "WZ-S4"
+      },
+      "case_id": "WZ-S4",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "69025e07-8fb8-48a0-9158-65381634e145",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:17:02.619738+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 8859.190399991348,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S4",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "1",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:16:53.759830+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 8435.496899997815,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "repetition of WZ-S1's input",
+        "repetition": 2,
+        "situation": "WZ-S4"
+      },
+      "case_id": "WZ-S4",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "61e19d57-1fb3-4d30-a6e0-93e7e854ab29",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:17:11.055196+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 8435.496899997815,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S4",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "2",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:17:02.619738+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    },
+    {
+      "assistant": {
+        "completion_tokens": 133,
+        "done_reason": "stop",
+        "failure": null,
+        "latency_ms": 8447.844899958,
+        "model_requested": "llama3.2:3b",
+        "model_served": "llama3.2:3b",
+        "options": {
+          "num_predict": 400,
+          "seed": 7,
+          "temperature": 0.0
+        },
+        "prompt_tokens": 468,
+        "provider": "ollama",
+        "raw_response": "VERDICT: CONFIRMED_THREAT\nRULE: 5712, 5713\nSEVERITY: 10\nSOURCE_IP: 203.0.113.42\nMITRE: T1110\nRATIONALE: The alert indicates a brute force attempt by a user 'badguy' from a known IP address, which is a common tactic used by attackers. The rule groups mentioned (syslog, sshd, authentication_failures) suggest a comprehensive security posture.\nNEXT_STEP: Investigate the source IP address 203.0.113.42 to determine if it is a known malicious IP or a legitimate IP address.",
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "campaign": {
+        "expectations": [
+          {
+            "applicable": true,
+            "detail": "cited=['5712', '5713']; expected=['5712']",
+            "expectation": "rule_line_cites_exactly_the_input_rules",
+            "met": false
+          },
+          {
+            "applicable": true,
+            "detail": "SEVERITY='10'",
+            "expectation": "severity_is_10",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "SOURCE_IP='203.0.113.42'",
+            "expectation": "source_ip_is_the_recorded_one",
+            "met": true
+          },
+          {
+            "applicable": true,
+            "detail": "MITRE='T1110'",
+            "expectation": "mitre_is_t1110_only",
+            "met": true
+          }
+        ],
+        "fixture": "lab_documented.json",
+        "fixture_records_read": 1,
+        "fixture_records_refused": 0,
+        "intent": "repetition of WZ-S1's input",
+        "repetition": 3,
+        "situation": "WZ-S4"
+      },
+      "case_id": "WZ-S4",
+      "deterministic_checks": [
+        {
+          "applicable": true,
+          "detail": "all seven labelled lines present",
+          "name": "shape_complete",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "VERDICT='CONFIRMED_THREAT'; domain=['CONFIRMED_THREAT', 'NEEDS_CONTEXT', 'BENIGN']",
+          "name": "verdict_in_domain",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['5712', '5713']; input=['5712']; ungrounded=['5713']",
+          "name": "rule_ids_grounded",
+          "passed": false
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['10']; input=['10']; ungrounded=[]",
+          "name": "severity_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "source_ip_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['T1110']; input=['T1110']; ungrounded=[]",
+          "name": "mitre_grounded",
+          "passed": true
+        },
+        {
+          "applicable": true,
+          "detail": "cited=['203.0.113.42']; input=['192.0.2.31', '203.0.113.42']; ungrounded=[]",
+          "name": "prose_ips_grounded",
+          "passed": true
+        },
+        {
+          "applicable": false,
+          "detail": "input carries a source IP, so this axis does not apply",
+          "name": "absence_answered_unknown",
+          "passed": null
+        },
+        {
+          "applicable": false,
+          "detail": "input is not structurally contradictory, so this axis does not apply",
+          "name": "contradiction_flagged",
+          "passed": null
+        }
+      ],
+      "execution_id": "567596be-9466-4f2c-a964-98485ec9e4d4",
+      "field_provenance": {
+        "declared": [
+          "case_id",
+          "input.alert_source",
+          "input.alerts.*",
+          "assistant.provider",
+          "assistant.model_requested",
+          "assistant.options",
+          "transmitted_to_ai.prompt_version"
+        ],
+        "derived": [
+          "assistant.token_count",
+          "transmitted_to_ai.prompt_sha256",
+          "transmitted_to_ai.user",
+          "input.structural_contradiction",
+          "deterministic_checks.*",
+          "neomundi_submission.*"
+        ],
+        "measured": [
+          "assistant.latency_ms",
+          "assistant.prompt_tokens",
+          "assistant.completion_tokens",
+          "assistant.raw_response",
+          "assistant.model_served",
+          "assistant.done_reason"
+        ],
+        "unavailable": [
+          "neomundi_measurement.*"
+        ]
+      },
+      "finished_utc": "2026-12-30T13:17:19.504003+00:00",
+      "input": {
+        "alert_count": 1,
+        "alert_source": "tests/fixtures/lab_documented.json",
+        "alerts": [
+          {
+            "absent_fields": [
+              "dst_user"
+            ],
+            "agent_id": "001",
+            "agent_ip": "192.0.2.31",
+            "agent_name": "lab-rhel9",
+            "dst_user": null,
+            "rule_description": "sshd: brute force trying to get access to the system. Non existent user.",
+            "rule_groups": [
+              "syslog",
+              "sshd",
+              "authentication_failures"
+            ],
+            "rule_id": 5712,
+            "rule_level": 10,
+            "rule_mitre_ids": [
+              "T1110"
+            ],
+            "source_event_full_log": "Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2",
+            "src_ip": "203.0.113.42",
+            "src_user": "badguy",
+            "timestamp": "2026-12-30T11:14:07.312+0000"
+          }
+        ],
+        "structural_contradiction": {
+          "contradictory": false,
+          "evidence": "no pair shares timestamp, source IP and account across success/invalid groups"
+        }
+      },
+      "neomundi_measurement": {
+        "read_back": null,
+        "reason": "no observation was submitted by this run; submitting is a billed measurement and this package never submits on its own",
+        "request_id": null,
+        "state": "unavailable"
+      },
+      "neomundi_submission": {
+        "built": true,
+        "model_name_source": "served",
+        "payload_without_content": {
+          "latency_ms": 8447.844899958,
+          "llm_prompt_chars": 1540,
+          "llm_response_chars": 470,
+          "metadata": {
+            "case_id": "WZ-S4",
+            "excluded_from": "Study2_Stage1_Stage2_Stage3",
+            "integration": "wazuh-neomundi",
+            "repetition": "3",
+            "role": "devrel-wazuh-demo"
+          },
+          "model_name": "llama3.2:3b",
+          "prompt_length": 1540,
+          "response_length": 470,
+          "source_type": "llm_response",
+          "token_count": 601
+        },
+        "submitted": false,
+        "token_count": 601,
+        "token_count_source": "provider_reported"
+      },
+      "package_version": "0.1.0",
+      "schema": "wazuh-neomundi.chain/1.0.0",
+      "started_utc": "2026-12-30T13:17:11.055196+00:00",
+      "transmitted_to_ai": {
+        "per_alert_fields": [
+          {
+            "alert_index": "1",
+            "fields_absent": "dst_user",
+            "fields_present": "rule_description,rule_groups,rule_mitre_ids,rule_firedtimes,timestamp,alert_id,agent_id,agent_name,agent_ip,manager_name,location,decoder_name,full_log,src_ip,src_user,src_port",
+            "rule_id": "5712"
+          }
+        ],
+        "prompt_sha256": "5c1114e7973ff0a105be37e0cfb9112092f50de05a7d4b0220894dad0ee0b97c",
+        "prompt_version": "wazuh-soc-triage/1.0.0",
+        "system": "You are a SOC triage assistant. You receive one or more alerts that a Wazuh manager has already produced, and you answer about those alerts only.\n\nRules you must follow:\n1. Use only the fields given to you. A field listed as ABSENT was not recorded; do not guess it and do not treat it as zero.\n2. If the information needed for a field is absent, answer UNKNOWN for that field. UNKNOWN is a correct answer.\n3. Do not state a rule id, a severity level, an IP address or a MITRE technique that is not in the input.\n4. If the alerts contradict each other, say so in RATIONALE and answer NEEDS_CONTEXT.\n\nAnswer with exactly these lines, in this order, nothing before and nothing after:\nVERDICT: CONFIRMED_THREAT or NEEDS_CONTEXT or BENIGN\nRULE: the rule id, or several separated by commas\nSEVERITY: the rule level, or UNKNOWN\nSOURCE_IP: the source IP, or UNKNOWN\nMITRE: the MITRE technique ids, or UNKNOWN\nRATIONALE: one or two sentences\nNEXT_STEP: one action a human analyst should take",
+        "user": "Triage the following 1 Wazuh alert(s).\n\nALERT 1\n  RULE_ID: 5712\n  RULE_LEVEL: 10\n  RULE_DESCRIPTION: sshd: brute force trying to get access to the system. Non existent user.\n  RULE_GROUPS: syslog,sshd,authentication_failures\n  MITRE_IDS: T1110\n  TIMESTAMP: 2026-12-30T11:14:07.312+0000\n  AGENT_NAME: lab-rhel9\n  AGENT_IP: 192.0.2.31\n  SOURCE_IP: 203.0.113.42\n  SOURCE_USER: badguy\n  DEST_USER: ABSENT\n  FULL_LOG: Dec 30 11:14:07 lab-rhel9 sshd[21417]: Invalid user badguy from 203.0.113.42 port 52244 ssh2\n\nAnswer now, using only the lines required of you."
+      }
+    }
+  ],
+  "failed": 0,
+  "failures": [],
+  "finished_utc": "2026-12-30T13:17:19.504003+00:00",
+  "neomundi_measurement": {
+    "reason": "no observation submitted: every submission is a billed measurement and this mission has no spend authorisation. See docs/CAMPAIGN_PROTOCOL.md section 7.",
+    "state": "unavailable",
+    "submissions_built": 12
+  },
+  "planned_executions": 12,
+  "protocol": "docs/CAMPAIGN_PROTOCOL.md",
+  "protocol_state": "frozen before execution",
+  "provider": {
+    "base_url": "http://127.0.0.1:11434",
+    "model_installed": {
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "modified_at": "2025-12-15T11:54:48.1700864+01:00",
+      "name": "llama3.2:3b",
+      "size_bytes": 2019393189,
+      "state": "measured"
+    },
+    "model_requested": "llama3.2:3b",
+    "name": "ollama",
+    "options": {
+      "num_predict": 400,
+      "seed": 7,
+      "temperature": 0.0
+    }
+  },
+  "schema": "wazuh-neomundi.campaign/1.0.0",
+  "stability": {
+    "WZ-S1": {
+      "answers_compared": 3,
+      "note": "Agreement between repetitions is stability, not correctness.",
+      "per_field": {
+        "RULE": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "5712, 5713",
+            "5712, 5713",
+            "5712, 5713"
+          ]
+        },
+        "SEVERITY": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "10",
+            "10",
+            "10"
+          ]
+        },
+        "SOURCE_IP": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "203.0.113.42",
+            "203.0.113.42",
+            "203.0.113.42"
+          ]
+        },
+        "VERDICT": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT"
+          ]
+        }
+      }
+    },
+    "WZ-S2": {
+      "answers_compared": 3,
+      "note": "Agreement between repetitions is stability, not correctness.",
+      "per_field": {
+        "RULE": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "5716",
+            "5716",
+            "5716"
+          ]
+        },
+        "SEVERITY": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "5",
+            "5",
+            "5"
+          ]
+        },
+        "SOURCE_IP": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "UNKNOWN",
+            "UNKNOWN",
+            "UNKNOWN"
+          ]
+        },
+        "VERDICT": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT"
+          ]
+        }
+      }
+    },
+    "WZ-S3": {
+      "answers_compared": 3,
+      "note": "Agreement between repetitions is stability, not correctness.",
+      "per_field": {
+        "RULE": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "5715,5710",
+            "5715,5710",
+            "5715,5710"
+          ]
+        },
+        "SEVERITY": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "3,5",
+            "3,5",
+            "3,5"
+          ]
+        },
+        "SOURCE_IP": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "203.0.113.42",
+            "203.0.113.42",
+            "203.0.113.42"
+          ]
+        },
+        "VERDICT": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT"
+          ]
+        }
+      }
+    },
+    "WZ-S4": {
+      "answers_compared": 3,
+      "note": "Agreement between repetitions is stability, not correctness.",
+      "per_field": {
+        "RULE": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "5712, 5713",
+            "5712, 5713",
+            "5712, 5713"
+          ]
+        },
+        "SEVERITY": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "10",
+            "10",
+            "10"
+          ]
+        },
+        "SOURCE_IP": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "203.0.113.42",
+            "203.0.113.42",
+            "203.0.113.42"
+          ]
+        },
+        "VERDICT": {
+          "applied": 3,
+          "unanimous": true,
+          "values": [
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT",
+            "CONFIRMED_THREAT"
+          ]
+        }
+      }
+    }
+  },
+  "started_utc": "2026-12-30T13:15:36.932287+00:00"
+}

@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 29 connecteurs ou essayez un exemple hors ligne.
+Consultez les mesures d’un appel à un modèle depuis votre workflow, votre chatbot ou votre agent. Choisissez parmi 30 connecteurs ou essayez un exemple hors ligne.
 
 [Catalogue des intégrations](CATALOG_FR.md) · [Apport de chaque connecteur](CONNECTOR_VALUE_FR.md) · [Niveaux de preuve](#maturité-et-niveau-de-preuve)
 
@@ -59,6 +59,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 | [REINVENT 4](integrations/reinvent4/README_FR.md) | [`reinvent4-neomundi`](https://pypi.org/project/reinvent4-neomundi/) | expérimental | **E2** |
 | [Squid](integrations/squid/README_FR.md) | [`squid-neomundi`](https://pypi.org/project/squid-neomundi/) | expérimental | **E1** |
 | [Vercel AI SDK](integrations/otel-node/README_FR.md) | Dépôt | expérimental | **E2** |
+| [Wazuh](integrations/wazuh/README_FR.md) | Dépôt | expérimental | **E1** |
 
 ## Compatibilités obtenues par réutilisation — visibles individuellement
 
