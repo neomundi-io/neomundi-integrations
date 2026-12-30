@@ -182,9 +182,7 @@ export interface ConsumerAction {
 }
 
 const PHRASE_SANS_EFFET =
-  'aucune efficacite ne est mesuree par cet enregistrement. Il dit ce qui a ' +
-  'ete FAIT, jamais ce que cela a PRODUIT. Une variation mesuree ne serait ' +
-  'pas davantage une relation causale.';
+  'This record describes the action taken. A measured change alone cannot establish a causal effect.';
 
 /**
  * Valider la jointure d'une action à sa décision d'origine.
@@ -244,16 +242,12 @@ export function recordAction(
     status = ACTION_ATTEMPTED;
     claimedStatus = ACTION_EXECUTED;
     downgradedBecause =
-      'statut « executed » declare SANS attestation : aucun identifiant ' +
-      'd observation NeoMundi relisible n a ete fourni. Une action declaree ' +
-      'n est pas une action executee.';
+      'Executed was declared without attestation. Supply a retrievable NeoMundi observation ID to attest execution.';
   } else if (claim.status === ACTION_EXECUTED && !join.valid) {
     status = ACTION_ATTEMPTED;
     claimedStatus = ACTION_EXECUTED;
     downgradedBecause =
-      'statut « executed » declare mais la jointure a la decision est ' +
-      `refusee (${join.refusedBecause}) : on ne saurait pas de quelle ` +
-      'decision cette action decoule.';
+      `The link to the decision was refused (${join.refusedBecause}). The originating decision could not be established.`;
   }
 
   // ------------------------------------------- de quoi comparer, plus tard

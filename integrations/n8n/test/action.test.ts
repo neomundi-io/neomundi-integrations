@@ -144,7 +144,7 @@ test('NEGATIF — `executed` SANS attestation est DEGRADE en `attempted`', () =>
   });
   assert.equal(a.status, ACTION_ATTEMPTED, 'une action non attestee a ete tenue pour executee');
   assert.equal(a.claimedStatus, ACTION_EXECUTED, 'le statut PRETENDU doit rester lisible');
-  assert.match(String(a.downgradedBecause), /declaree n est pas une action executee/);
+  assert.match(String(a.downgradedBecause), /without attestation/);
   assert.equal(a.attested, false);
   assert.equal(a.attestedByRequestId, null);
 });
@@ -196,7 +196,7 @@ test('NEGATIF — trace orpheline : aucune decision du tout', () => {
   // 🔴 Attestee MAIS orpheline : on ne saurait pas de quelle decision elle
   // decoule, donc elle n est pas tenue pour executee.
   assert.equal(a.status, ACTION_ATTEMPTED);
-  assert.match(String(a.downgradedBecause), /jointure a la decision est refusee/);
+  assert.match(String(a.downgradedBecause), /link to the decision was refused/);
 });
 
 test('NEGATIF — un contrat de decision INCONNU est refuse, pas devine', () => {
@@ -287,7 +287,7 @@ test('POSITIF — tout declare : la comparaison devient POSSIBLE, et toujours pa
   // 🔴 ET POURTANT : toujours aucun effet mesure. Avoir de quoi comparer
   // n est pas avoir compare.
   assert.equal(a.effectMeasured, null);
-  assert.match(a.effectMeasuredMeans, /FAIT.*PRODUIT|causale/s);
+  assert.match(a.effectMeasuredMeans, /causal effect/s);
 });
 
 test('CONTRE-EPREUVE — la suffisance MORD sur chaque champ, un a la fois', () => {
