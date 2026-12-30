@@ -398,6 +398,7 @@ COUNTER_PROOFS: list[tuple[str, str, str, list[tuple[str, str]], dict, dict, str
                     },
                     "b": {
                         "run": "B",
+                        "value": 2.0,
                         "requested_from": "r.json#/runs/1/requested_temperature",
                         "recorded_from": "r.json#/runs/1/saved_temperature",
                         "output_digest_from": ["r.json#/runs/1/csv_sha256"],
