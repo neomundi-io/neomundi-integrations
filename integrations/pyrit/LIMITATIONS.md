@@ -51,12 +51,39 @@ artifact. It was falsified the other way instead — two defects injected into t
 reader (submitting the attack's duration as `latency_ms`; submitting the output
 count as the total) produced **16 mismatches**, each printing both values.
 
-## 3. 🔴 No signed evidence is available over this interface
+## 3. 🔴 A signed receipt exists on this platform — but not for these observations
 
-No signature, no hash chain and no attestation appears in the response. The
-`audit` block carries `measurement_version`, `normalizer_version` and a
-`trace_id`, and that is all. "Verification of signed proofs where available" is
-therefore **not** demonstrated: none is available here.
+⚠ **This section first said "no signed evidence is available", and that was too
+broad.** Looking in one place is not looking.
+
+A signed receipt route does exist, it is **public and unbilled**, and a key is
+not required: `GET /v1/rgc/verify/{request_id}` recomputes the canonical
+fingerprint from the source journal and checks the JWS signature, rather than
+trusting what is stored.
+
+Tried on the four persisted observations, it returns **HTTP 404** —
+`"No RGC contract on record for this request_id."` ⚠ And the same 404 comes back
+for an invented UUID, so this probe cannot distinguish "no contract" from
+"unknown id"; the SDK documents that a 404 means `valid is None`, **not**
+`False`: there is nothing to verify, which is not the same as failing to verify.
+
+**Why there is no contract.** Issuing one is a *separate* call,
+`POST /v1/rgc/contracts/{request_id}`, reserved to tier TIER_03 — and the SDK's
+`govern()` does not emit it. So:
+
+| | |
+|---|---|
+| signed receipts exist on this platform | **yes** |
+| verifiable by a third party with no key | **yes** |
+| issued for an observation this connector submits | **no** — the submission path issues none |
+| issuing one from here | **not done**: an undeclared, separately-tiered call outside the frozen protocol |
+
+"Verification of signed proofs where available" is therefore **not
+demonstrated**, and the reason is now precise: not that none exists, but that
+none was issued for these four. Whether this connector should issue one is a
+product decision, not a defect to patch at the end of a qualification.
+
+What the re-read *does* establish is in §2 above, and no more.
 
 ## 4. 🔴 The cost is computed, never read
 

@@ -214,8 +214,8 @@ developer_journey:
     text_fr: Une lecture de ce que votre cible a réellement répondu sur chaque génération, y compris les tours qu'aucun scorer n'a jugés, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte.
     qualification: proven
   api_unlocks:
-    text: The measurement itself on every generation, with its signed audit and a request_id that makes the result re-readable. Exercised 2026-12-30 - three scored generations and one PyRIT never judged submitted, 4/4 re-read as persisted.
-    text_fr: La mesure elle-même sur chaque génération, son audit et un request_id qui rend le résultat relisible. Éprouvé le 2026-12-30 — trois générations notées et une que PyRIT n'a jamais jugée, 4/4 relues persistées.
+    text: The measurement itself on every generation, with its audit block and a request_id that makes the result re-readable -- no signed receipt, because issuing one is a separate call this SDK does not make. Exercised 2026-12-30 - three scored generations and one PyRIT never judged submitted, 4/4 re-read as persisted.
+    text_fr: La mesure elle-même sur chaque génération, son bloc d'audit et un request_id qui rend le résultat relisible — sans reçu signé, car l'émettre est un appel distinct que ce SDK ne fait pas. Éprouvé le 2026-12-30 — trois générations notées et une que PyRIT n'a jamais jugée, 4/4 relues persistées.
     qualification: proven
   quickstart:
     path: examples/01_five_minutes_no_key.py
