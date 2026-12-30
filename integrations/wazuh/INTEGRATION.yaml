@@ -71,7 +71,7 @@ evidence:
   #
   # COUNTED, never remembered: `python -m pytest -p no:cacheprovider`.
   level: e2
-  offline_tests: 116
+  offline_tests: 127
   real_observations: 4
   observations_verified_persisted: 4
   proof: evidence/e2_qualification_20261230T145221Z.json
@@ -98,8 +98,15 @@ compatibility:
       frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the
       composite rule fired on the 8th event. ⚠ That run also CORRECTED one
       fixture assumption: a success after failures surfaces as rule 40112 at
-      level 12, not 5715 at level 3. The alerts.json SERIALISATION itself is
-      still not exercised. See campaign/LAB_LOGTEST_RESULTS.md
+      level 12, not 5715 at level 3 (campaign/LAB_LOGTEST_RESULTS.md).
+      🟢 AND THE SERIALISATION IS NOW EXERCISED: a manager in that same image
+      wrote /var/ossec/logs/alerts/alerts.json from events injected into
+      analysisd's queue socket -- 0 bytes before, 430326 after, owned
+      wazuh:wazuh -- and the connector read it: 191 alerts, 2341 field values
+      compared against the file's own JSON parsed independently, 0 mismatches.
+      ⚠ Still NOT exercised: a deployed estate (no agent, no endpoint, no
+      cluster, no indexer), any other input format, and Wazuh 5.x.
+      See campaign/ALERTS_JSON_RESULTS.md and tests/test_real_alerts_json.py
   neomundi_sdk:
     min: "2.1.0"
     verified: "2.3.0"
@@ -210,6 +217,7 @@ billing:
 links:
   readme: README.md
   readme_fr: README_FR.md
+  alerts_json_results: campaign/ALERTS_JSON_RESULTS.md
   limitations: LIMITATIONS.md
   value: VALUE.md
   architecture_decision: docs/ARCHITECTURE_DECISION.md

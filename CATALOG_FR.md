@@ -1713,10 +1713,10 @@
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
 | Python | 3.11, 3.12, 3.13 |
 | Plateformes | linux, macos, windows |
-| Cible vérifiée | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag. 🟢 Rule 5712's full metadata was then CONFIRMED field for field by a real wazuh-logtest run in wazuh/wazuh-manager:4.14.12 -- level 10, frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the composite rule fired on the 8th event. ⚠ That run also CORRECTED one fixture assumption: a success after failures surfaces as rule 40112 at level 12, not 5715 at level 3. The alerts.json SERIALISATION itself is still not exercised. See campaign/LAB_LOGTEST_RESULTS.md (bornes 4.0 → <5.0) |
+| Cible vérifiée | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag. 🟢 Rule 5712's full metadata was then CONFIRMED field for field by a real wazuh-logtest run in wazuh/wazuh-manager:4.14.12 -- level 10, frequency 8, groups, MITRE, PCI/GDPR/NIST/TSC all identical, and the composite rule fired on the 8th event. ⚠ That run also CORRECTED one fixture assumption: a success after failures surfaces as rule 40112 at level 12, not 5715 at level 3 (campaign/LAB_LOGTEST_RESULTS.md). 🟢 AND THE SERIALISATION IS NOW EXERCISED: a manager in that same image wrote /var/ossec/logs/alerts/alerts.json from events injected into analysisd's queue socket -- 0 bytes before, 430326 after, owned wazuh:wazuh -- and the connector read it: 191 alerts, 2341 field values compared against the file's own JSON parsed independently, 0 mismatches. ⚠ Still NOT exercised: a deployed estate (no agent, no endpoint, no cluster, no indexer), any other input format, and Wazuh 5.x. See campaign/ALERTS_JSON_RESULTS.md and tests/test_real_alerts_json.py (bornes 4.0 → <5.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.0 |
 | `measurement_version` vérifiée | **3.8.0** |
-| Tests hors ligne | 116 |
+| Tests hors ligne | 127 |
 | Observations réelles | 4, dont 4 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-30 · dernière vérification 2026-12-30 |

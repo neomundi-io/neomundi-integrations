@@ -122,6 +122,14 @@ c'est une décision : le cadriciel Wazuh est en GPL-2.0 (AGPL-3.0-or-later pour
 le moteur 5.x) alors que cette bibliothèque est en Apache-2.0, et la lecture
 seule est la seule posture sûre à côté d'une plateforme de détection.
 
+🟢 **Et il a été éprouvé contre un vrai fichier.** Un gestionnaire Wazuh a
+écrit `alerts.json` à partir d'événements contrôlés injectés dans la file
+d'analysisd — 0 octet avant, 430 326 après — et le connecteur l'a lu :
+**191 alertes, 2 341 valeurs de champ confrontées au JSON du fichier lui-même,
+0 écart**. ⚠ Toujours pas éprouvés : un parc déployé, tout autre format
+d'entrée, et Wazuh 5.x. Voir
+[`campaign/ALERTS_JSON_RESULTS.md`](campaign/ALERTS_JSON_RESULTS.md).
+
 ### Les observations manquantes sont conservées, jamais comblées
 
 | entrée | ce que fait le lecteur |
@@ -189,22 +197,24 @@ flux.
 | | |
 |---|---|
 | Niveau de preuve | **E2** — tests hors ligne, plus des observations réelles soumises et relues. 🔴 Périmètre : [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
-| Tests hors ligne | 116 |
+| Tests hors ligne | 127 |
 | Observations réelles soumises | **4**, relues persistées **4 / 4**, `measurement_version` 3.8.0 |
+| ⚠ Limite de comparaison | le SDK installé (2.3.0) n'a vérifié que les `measurement_version` **3.3.0, 3.3.1, 3.5.0** et a averti à chaque appel. **Ces nombres ne sont pas comparables, à entrée égale, avec des mesures prises sous ces versions** — voir [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Coût | **4 soumissions ; coût calculé 0,120 CHF au tarif déclaré** — ⚠ le **montant facturé n'a pas été vérifié**, l'API ne rend aucun champ de coût |
 | Campagne sur fixtures | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Mesures E2 | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
 | Moteur Wazuh réel | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
+| `alerts.json` réel, écrit par le gestionnaire | [`campaign/ALERTS_JSON_RESULTS.md`](campaign/ALERTS_JSON_RESULTS.md) — 2 341 valeurs, 0 écart |
 | Anomalie de répétabilité | [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md) |
 | Protocole de l'étape suivante (**non lancé**) | [`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md) |
 | Maturité | experimental |
 
-⚠ **E2 ne lève pas la réserve sur `alerts.json`, et la réserve n'affaiblit pas
-E2.** Ce sont deux bouts de chaîne différents : la réserve porte sur l'entrée —
-les documents d'alerte sont des fichiers de laboratoire dont la sérialisation en
-`alerts.json` n'a jamais été éprouvée, même si le moteur a confirmé leurs
-métadonnées de règle — et E2 porte sur la sortie, une soumission persistée et
-relue. Aucune des deux ne couvre l'autre.
+⚠ **E2 et l'entrée restent deux bouts de chaîne différents.** La réserve de
+sérialisation a depuis été levée sur ses propres termes — un `alerts.json`
+écrit par un gestionnaire a été produit et lu — mais cette levée est un fait
+**d'entrée** et ne change rien à E2, qui est une soumission persistée et relue.
+Aucune des deux n'a jamais couvert l'autre, et le périmètre E2 est exactement
+ce qu'il était.
 
 ### 🔴 Ce que les signaux NeoMundi ont montré, et ce qu'ils n'ont pas montré
 

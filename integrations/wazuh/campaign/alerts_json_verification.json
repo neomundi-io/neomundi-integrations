@@ -1,0 +1,140 @@
+{
+  "alerts_file": "campaign/alerts_json_real_20261230.json",
+  "comparison": {
+    "field_values_compared": 2341,
+    "mismatches": [],
+    "per_field": {
+      "agent_id": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "agent_ip": {
+        "absent_both": 191,
+        "compared": 0
+      },
+      "agent_name": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "alert_id": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "decoder_name": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "dst_user": {
+        "absent_both": 191,
+        "compared": 0
+      },
+      "full_log": {
+        "absent_both": 181,
+        "compared": 10
+      },
+      "location": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "manager_name": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_description": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_firedtimes": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_groups": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_id": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_level": {
+        "absent_both": 0,
+        "compared": 191
+      },
+      "rule_mitre_ids": {
+        "absent_both": 181,
+        "compared": 10
+      },
+      "src_ip": {
+        "absent_both": 181,
+        "compared": 10
+      },
+      "src_port": {
+        "absent_both": 182,
+        "compared": 9
+      },
+      "src_user": {
+        "absent_both": 181,
+        "compared": 10
+      },
+      "timestamp": {
+        "absent_both": 0,
+        "compared": 191
+      }
+    }
+  },
+  "from_injected_events": {
+    "agents": [
+      "000:1da05e9cf58a"
+    ],
+    "count": 10,
+    "levels": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      10,
+      5,
+      5
+    ],
+    "location": "/lab/auth.log",
+    "rule_ids": [
+      5710,
+      5710,
+      5710,
+      5710,
+      5710,
+      5710,
+      5710,
+      5712,
+      5710,
+      5710
+    ],
+    "source_ips": [
+      "198.51.100.9",
+      "203.0.113.42"
+    ]
+  },
+  "records": {
+    "connector_alerts": 191,
+    "connector_unparseable": [
+      {
+        "line": 192,
+        "reason": "not valid JSON: Unterminated string starting at"
+      }
+    ],
+    "source_documents": 191,
+    "source_unparseable": [
+      {
+        "line": 192,
+        "reason": "Unterminated string starting at"
+      }
+    ],
+    "total_records_seen": 192
+  },
+  "schema": "wazuh-neomundi.alertsjson-verification/1.0.0",
+  "verified_utc": "2026-12-30T16:22:11.513516+00:00",
+  "what_this_verifies": "the connector's extracted fields against the same file's own JSON, parsed independently of the connector. Nothing about the assistant, nothing about NeoMundi, nothing about whether Wazuh's verdicts were right."
+}
