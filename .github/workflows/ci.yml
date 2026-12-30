@@ -37,7 +37,27 @@ jobs:
       # coute : le 2026-12-01, CINQ des dix paquets publies servaient sur
       # pypi.org une page affirmant qu'ils n'y etaient pas. Le depot, lui,
       # etait deja correct -- donc aucun test n'etait rouge.
+      # 🔴 POURQUOI `!cancelled()` SUR CHAQUE CONTROLE QUI SUIT.
+      #
+      # Par defaut, le premier `run:` qui echoue arrete le job : les controles
+      # suivants ne tournent JAMAIS et personne ne sait s'ils seraient passes.
+      # Mesure du 2026-12-30, deux fois dans la journee :
+      #
+      #   - ici, `check_mirror` a echoue (npm a publie 0.2.1 huit minutes apres
+      #     le dernier passage vert de `main`) et a masque `pytest tools/`,
+      #     donc 87 epreuves neuves n'ont jamais ete executees en CI ;
+      #   - dans `neomundi-technical-architecture`, un doublon d identifiants a
+      #     masque une borne d assemblage depassee depuis 18 commits. La
+      #     seconde cause n est apparue qu une fois la premiere levee.
+      #
+      # ⚠ CE N EST PAS UN ASSOUPLISSEMENT, et la distinction est entiere :
+      #   - aucun controle n est desactive, saute ou rendu non bloquant ;
+      #   - un echec reste un echec et le JOB reste rouge ;
+      #   - la fusion reste bloquee exactement comme avant.
+      # Seule change la QUANTITE DE VERITE rapportee par une execution : toutes
+      # les causes, pas la premiere seulement.
       - name: A published package does not deny being published
+        if: ${{ !cancelled() }}
         run: python tools/check_pypi_consistency.py --source
 
       # 🔴 Un MIROIR qui derive de son depot canonique, et personne ne le
@@ -47,15 +67,18 @@ jobs:
       # `check_pypi_consistency` verifie si la PROSE nie sa propre
       # publication, ce qui est une autre question.
       - name: A mirror has not drifted from its canonical repository
+        if: ${{ !cancelled() }}
         run: python tools/check_mirror.py
 
       # The index is generated, so a stale index is a defect, not a chore.
       - name: The generated index is current
+        if: ${{ !cancelled() }}
         run: python tools/render_index.py --check
 
       # Le garde-fou de publication a lui-meme une suite, depuis que ses
       # quatre branches ont ete exercees a la main une fois de trop.
       - name: The release gate keeps its own promises
+        if: ${{ !cancelled() }}
         run: python -m pytest tools/ -q
 
       # 🔴 Un test qui lit le DEPOT ne peut pas tourner contre une roue
@@ -63,17 +86,31 @@ jobs:
       # Mesure le 2026-11-29 : 4 modules portaient ce motif, tous proteges
       # depuis. Ce controle empeche un cinquieme de passer inapercu.
       - name: No test reads the repository without a guard
+        if: ${{ !cancelled() }}
         run: |
           python tools/check_tests_offrepo.py --valider
           python tools/check_tests_offrepo.py
 
       - name: Discover the integration matrix
         id: discover
+        if: ${{ !cancelled() }}
         run: python tools/ci_matrix.py >> "$GITHUB_OUTPUT"
 
   tests:
     name: ${{ matrix.slug }} · Python ${{ matrix.python }} · ${{ matrix.os }}
     needs: conformance
+    # 🔴 `needs: conformance` est une dependance de DONNEES, pas une barriere.
+    # `tools/ci_matrix.py` DECOUVRE la matrice depuis le registre ; elle ne
+    # depend d aucun controle. Sans la condition ci-dessous, un seul controle
+    # rouge dans `conformance` SAUTE toute la matrice -- le 2026-12-30, un
+    # echec de miroir n8n a ainsi empeche les suites des 29 integrations de
+    # tourner, dont des epreuves neuves sur un autre connecteur.
+    #
+    # ⚠ Les deux conditions sont necessaires : la matrice doit avoir ete
+    # DECOUVERTE (sinon `fromJson` echoue sur une chaine vide), et le job ne
+    # doit pas avoir ete annule. Un echec de controle reste un echec : le job
+    # `conformance` demeure rouge, et la fusion reste bloquee.
+    if: ${{ !cancelled() && needs.conformance.outputs.matrix != '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -102,7 +139,8 @@ jobs:
     timeout-minutes: 20
     # An empty matrix is legal and this job simply does not run, so the
     # workflow stays correct on a library with no node integration.
-    if: ${{ fromJson(needs.conformance.outputs.node_matrix).include[0] != null }}
+    if: ${{ !cancelled() && needs.conformance.outputs.node_matrix != ''
+      && fromJson(needs.conformance.outputs.node_matrix).include[0] != null }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.conformance.outputs.node_matrix) }}
@@ -130,6 +168,7 @@ jobs:
   build:
     name: ${{ matrix.slug }} · distributions
     needs: conformance
+    if: ${{ !cancelled() && needs.conformance.outputs.slugs != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
