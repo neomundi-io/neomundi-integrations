@@ -5,7 +5,7 @@
 
 # NeoMundi Integrations
 
-Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 30 connectors or start with an offline example.
+Inspect measurements for a model call in your workflow, chatbot or agent. Choose from 31 connectors or start with an offline example.
 
 [Integration catalogue](CATALOG.md) · [What each connector adds](CONNECTOR_VALUE.md) · [Evidence levels](#maturity-and-evidence-level)
 
@@ -46,6 +46,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 | [Microsoft Agent Framework](integrations/agent-framework/README.md) | [`agent-framework-neomundi`](https://pypi.org/project/agent-framework-neomundi/) | beta | **E2** |
 | [Microsoft Azure AI Content Safety](integrations/azure-content-safety/README.md) | [`azure-content-safety-neomundi`](https://pypi.org/project/azure-content-safety-neomundi/) | experimental | **E2** |
 | [Microsoft Defender for Cloud Apps](integrations/defender-cloud-apps/README.md) | [`defender-cloud-apps-neomundi`](https://pypi.org/project/defender-cloud-apps-neomundi/) | experimental | **E1** |
+| [Microsoft PyRIT](integrations/pyrit/README.md) | Repository | experimental | **E2** |
 | [MLflow](integrations/mlflow/README.md) | [`mlflow-neomundi`](https://pypi.org/project/mlflow-neomundi/) | beta | **E2** |
 | [n8n](integrations/n8n/README.md) | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) | experimental | **E2** |
 | [Netskope](integrations/netskope/README.md) | [`netskope-neomundi`](https://pypi.org/project/netskope-neomundi/) | experimental | **E1** |

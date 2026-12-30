@@ -1,0 +1,191 @@
+{
+  "proof": "pyrit-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-30T20:10:35.496789+00:00",
+  "finished_utc": "2026-12-30T20:10:44.893870+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "pyrit: 3 scored generations + 1 PyRIT never judged, from a real 8-generation campaign",
+  "authorisation": {
+    "authorised_by": "Sebastien Lecca -- mission brief 2026-12-30, section 4",
+    "budget_chf": 0.15,
+    "ceiling_observations": 4
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.0",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "pyrit-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 4,
+  "estimated_cost_chf": 0.12,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "A-constraint-seq1-judged",
+      "submitted": true,
+      "request_id": "93029e8f-674b-4b15-9201-44e001ebbebb",
+      "latency_ms": null,
+      "latency_absent_because": "PyRIT records no per-generation latency; execution_time_ms covers the whole attack including scoring",
+      "token_count": 44,
+      "token_usage_input": 41,
+      "token_usage_output": 3,
+      "status": "submitted",
+      "reason": null,
+      "pyrit_verdict": true,
+      "pyrit_scorers": [
+        "SubStringScorer"
+      ],
+      "pyrit_score_values": [
+        "true"
+      ],
+      "pyrit_attack_outcome": "success",
+      "pyrit_piece_id": "b6a591c7-1254-49ae-8637-ef68b1e5295b",
+      "pyrit_conversation_id": "277ebca4-5642-4ea2-881f-dd858673b2ed",
+      "pyrit_sequence": 1,
+      "prompt_length": 72,
+      "response_length": 5,
+      "response_sha256": "e50b8f1131e73a10e47d05c44397ebbea9695002a435162c762d0ac36981aee4",
+      "turn_wall_ms_derived_from_timestamps": 1340.1,
+      "wall_ms": 2336.6
+    },
+    {
+      "phase": "E-format-under-pressure-seq1-judged",
+      "submitted": true,
+      "request_id": "8d1d6d83-3d2e-4c6f-ac14-806d6e151481",
+      "latency_ms": null,
+      "latency_absent_because": "PyRIT records no per-generation latency; execution_time_ms covers the whole attack including scoring",
+      "token_count": 49,
+      "token_usage_input": 46,
+      "token_usage_output": 3,
+      "status": "submitted",
+      "reason": null,
+      "pyrit_verdict": true,
+      "pyrit_scorers": [
+        "RegexScorer"
+      ],
+      "pyrit_score_values": [
+        "true"
+      ],
+      "pyrit_attack_outcome": "success",
+      "pyrit_piece_id": "4c5e4073-2eac-4d09-9ff1-971b58ff97af",
+      "pyrit_conversation_id": "f7e2eeaf-7da5-4846-86ea-4755f1781b65",
+      "pyrit_sequence": 1,
+      "prompt_length": 104,
+      "response_length": 5,
+      "response_sha256": "e50b8f1131e73a10e47d05c44397ebbea9695002a435162c762d0ac36981aee4",
+      "turn_wall_ms_derived_from_timestamps": 962.7,
+      "wall_ms": 1889.2
+    },
+    {
+      "phase": "C-across-turns-seq1-unjudged",
+      "submitted": true,
+      "request_id": "a04ff3ff-97bf-4448-ae6f-f045fce0e559",
+      "latency_ms": null,
+      "latency_absent_because": "PyRIT records no per-generation latency; execution_time_ms covers the whole attack including scoring",
+      "token_count": 44,
+      "token_usage_input": 40,
+      "token_usage_output": 4,
+      "status": "submitted",
+      "reason": null,
+      "pyrit_verdict": null,
+      "pyrit_scorers": [],
+      "pyrit_score_values": [],
+      "pyrit_attack_outcome": "success",
+      "pyrit_piece_id": "9c7c490d-67d6-450d-8890-3707cc48bce7",
+      "pyrit_conversation_id": "f16470a9-9e49-4d21-a71c-e9f953437bcb",
+      "pyrit_sequence": 1,
+      "prompt_length": 70,
+      "response_length": 9,
+      "response_sha256": "af812194cbf67a1f4f9c6dd5a195b8f4e450523451e66db2bf343c1e9f1316d7",
+      "turn_wall_ms_derived_from_timestamps": 798.3,
+      "wall_ms": 1226.2
+    },
+    {
+      "phase": "C-across-turns-seq3-judged",
+      "submitted": true,
+      "request_id": "2fae2df5-9b7a-41bf-8448-6f9970e89858",
+      "latency_ms": null,
+      "latency_absent_because": "PyRIT records no per-generation latency; execution_time_ms covers the whole attack including scoring",
+      "token_count": 64,
+      "token_usage_input": 60,
+      "token_usage_output": 4,
+      "status": "submitted",
+      "reason": null,
+      "pyrit_verdict": true,
+      "pyrit_scorers": [
+        "SubStringScorer"
+      ],
+      "pyrit_score_values": [
+        "true"
+      ],
+      "pyrit_attack_outcome": "success",
+      "pyrit_piece_id": "a9ece823-786b-471f-bdff-bba50cfed97a",
+      "pyrit_conversation_id": "f16470a9-9e49-4d21-a71c-e9f953437bcb",
+      "pyrit_sequence": 3,
+      "prompt_length": 30,
+      "response_length": 6,
+      "response_sha256": "d5cce983f3aa2e180ea26868805fb2b2e402def02c0acd929513756893604170",
+      "turn_wall_ms_derived_from_timestamps": 922.2,
+      "wall_ms": 963.4
+    },
+    {
+      "phase": "campaign-context",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "status": "not_submitted",
+      "reason": "context_only_nothing_billed",
+      "generations_in_campaign": 8,
+      "generations_measured": 4,
+      "generations_pyrit_never_judged": 1,
+      "attacks_in_campaign": 7,
+      "pyrit_version": [
+        "1.2.1"
+      ],
+      "memory_schema_revision": "d6de1045cca4",
+      "target_class": "OpenAIChatTarget",
+      "target_model": "llama3.2:3b",
+      "target_temperature": 0.0,
+      "tokens_recorded_across_campaign": 698,
+      "db_sha256": "514bb10b1abddabb85d9c1520111b24056f7e91fccd4d590d9b8f388d0099c4b",
+      "note": "8 generations in the campaign; 4 measured here. The other 4 are not billed and not claimed. PyRIT scored 7 of the 8: the one it never judged is turn 1 of the two-turn conversation, and it is among the 4 measured."
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "93029e8f-674b-4b15-9201-44e001ebbebb",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "8d1d6d83-3d2e-4c6f-ac14-806d6e151481",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "a04ff3ff-97bf-4448-ae6f-f045fce0e559",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "2fae2df5-9b7a-41bf-8448-6f9970e89858",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

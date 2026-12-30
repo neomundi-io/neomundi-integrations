@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyrit-neomundi"
+version = "0.1.0"
+description = "Read-only NeoMundi measurement connector for Microsoft PyRIT: reads the SQLite memory a finished campaign already wrote and measures every generation the target produced -- including the turns PyRIT's own scorers never judged."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "neomundi>=2.3.0",
+]
+
+# 🔴 `pyrit` is deliberately NOT a dependency. This connector imports nothing
+# from it: it reads a SQLite file structurally, by column name, with the
+# standard library's `sqlite3`. PyRIT pulls over a hundred packages --
+# transformers, datasets, pyarrow, azure-identity, fastapi, pandas among them
+# -- and none of that belongs in an offline test suite. A test reads this
+# package's syntax tree to establish the absence rather than asserting it.
+[project.optional-dependencies]
+host = [
+    "pyrit>=1.2.1,<1.3",
+]
+dev = [
+    "pytest>=8.0",
+]
+examples = []
+
+[project.urls]
+Homepage = "https://github.com/neomundi-io/neomundi-integrations/tree/main/integrations/pyrit"
+Source = "https://github.com/neomundi-io/neomundi-integrations"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyrit_neomundi"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
