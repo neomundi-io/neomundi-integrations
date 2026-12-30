@@ -6,7 +6,7 @@ Check whether a model provider reported token usage for a call your workflow alr
 
 This directory preserves the historical **0.1.1** release and its tests on self-hosted n8n 2.50.5. New releases come from the dedicated repository linked above. Availability on n8n Cloud is unconfirmed.
 
-**NeoMundi Agentic Metrology.** Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Connector patch 0.2.1](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) provides English workflow output, validates metadata JSON and updates the node fields and icons. [Example and npm availability](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology).
+**NeoMundi Agentic Metrology.** Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Connector patch 0.2.1](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) provides English workflow output, validates metadata JSON and updates the node fields and icons. [Try the workflow without an API key](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology) and find the `classify` step that goes from 151 to 152 synthetic tokens. Integrators can then offer premium monitoring for real calls using a NeoMundi key and credit-based measurements.
 
 ## 1. Install on self-hosted n8n
 
