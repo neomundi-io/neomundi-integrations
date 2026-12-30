@@ -1,0 +1,110 @@
+{
+  "schema": "neomundi.provenance.manifest/1",
+  "dossier_id": "molecular-02-records-2026-12-27",
+  "note": "REAL retained artifact, copied UNMODIFIED from neomundi-station-public, campagnes/molecular-02/records/2026-12-27/receipt.json at commit 7b10af979fde2846f1bcbc694610e765ddb70085. Nothing in this dossier was edited. The seed divergence on run C is a PRE-EXISTING, PUBLISHED finding (integrations/reinvent4/docs/SEED_PROVENANCE.md, REINVENT4 issue #379), not something this tool discovered.",
+  "update_20261230": "Every claim below now carries a pointer into receipt.json. 🔴 The first version declared `outputs_identical` and the parameter values inline, so editing the manifest alone flipped a finding with the receipt byte-identical. PROV-EFFECT-01@2.0.0 resolves the requested value, the recorded value and the recorded output digests per side.",
+  "artifacts": [
+    {
+      "path": "receipt.json",
+      "sha256": "03835348222bcf83b45749cc62be1fc2146683289b6485e0289d01a158f037a8",
+      "role": "launch receipt"
+    }
+  ],
+  "runs": [
+    { "id": "A" },
+    { "id": "B" },
+    { "id": "C" }
+  ],
+  "parameters": [
+    {
+      "run": "A",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/0/requested_seed",
+      "recorded_from": "receipt.json#/runs/0/saved_seed"
+    },
+    {
+      "run": "B",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/1/requested_seed",
+      "recorded_from": "receipt.json#/runs/1/saved_seed"
+    },
+    {
+      "run": "C",
+      "name": "seed",
+      "requested_from": "receipt.json#/runs/2/requested_seed",
+      "recorded_from": "receipt.json#/runs/2/saved_seed"
+    },
+    {
+      "run": "A",
+      "name": "temperature",
+      "requested_from": "receipt.json#/runs/0/requested_temperature",
+      "recorded_from": "receipt.json#/runs/0/saved_temperature"
+    },
+    {
+      "run": "B",
+      "name": "temperature",
+      "requested_from": "receipt.json#/runs/1/requested_temperature",
+      "recorded_from": "receipt.json#/runs/1/saved_temperature"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "parameter": "temperature",
+      "a": {
+        "run": "A",
+        "requested_from": "receipt.json#/runs/0/requested_temperature",
+        "recorded_from": "receipt.json#/runs/0/saved_temperature",
+        "output_digest_from": [
+          "receipt.json#/runs/0/csv_sha256",
+          "receipt.json#/runs/0/ordered_sha256"
+        ]
+      },
+      "b": {
+        "run": "B",
+        "requested_from": "receipt.json#/runs/1/requested_temperature",
+        "recorded_from": "receipt.json#/runs/1/saved_temperature",
+        "output_digest_from": [
+          "receipt.json#/runs/1/csv_sha256",
+          "receipt.json#/runs/1/ordered_sha256"
+        ]
+      },
+      "basis": "The host exports temperature as applied: saved_temperature equals requested_temperature on both sides, read from the receipt. On the LSTM prior of this campaign the sampler of REINVENT 4.9.34 applies the setting to Transformer models only. ⚠ The digests compared are the receipt's OWN record of the CSVs; the CSV files are not retained in this dossier and are therefore not re-hashed here."
+    },
+    {
+      "parameter": "seed",
+      "a": {
+        "run": "A",
+        "requested_from": "receipt.json#/runs/0/requested_seed",
+        "recorded_from": "receipt.json#/runs/0/saved_seed",
+        "output_digest_from": [
+          "receipt.json#/runs/0/csv_sha256",
+          "receipt.json#/runs/0/ordered_sha256"
+        ]
+      },
+      "b": {
+        "run": "C",
+        "requested_from": "receipt.json#/runs/2/requested_seed",
+        "recorded_from": "receipt.json#/runs/2/saved_seed",
+        "output_digest_from": [
+          "receipt.json#/runs/2/csv_sha256",
+          "receipt.json#/runs/2/ordered_sha256"
+        ]
+      },
+      "basis": "🔴 A and C REQUEST the same seed, supplied two ways. The pair varies nothing, so it must bind on nothing: a seed is never inferred from matching output. This entry exists to pin that, and the rule reads the requested values rather than taking this sentence's word for it. C's recorded seed is null -- PROV-PARAM-01 reports that separately."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "A-vs-B-outputs",
+      "fields_compared": 2,
+      "outcome": "identical",
+      "basis": "⚠ DECLARED, not read: receipt.json#/temperature_comparison carries two booleans, not a count, so PROV-EMPTY-01 reports on this manifest's internal consistency here and says so. The digests themselves ARE read, by PROV-EFFECT-01."
+    },
+    {
+      "id": "A-vs-C-outputs",
+      "fields_compared": 2,
+      "outcome": "identical",
+      "basis": "⚠ DECLARED, not read, for the same reason. receipt.json#/seed_comparison."
+    }
+  ]
+}

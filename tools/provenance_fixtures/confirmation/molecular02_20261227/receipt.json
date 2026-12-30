@@ -1,0 +1,79 @@
+{
+  "campaign": "molecular-02",
+  "contract_sha256": "dba03bd7473f3a31036ba6caaec9baa2047c9089e8cdbf67c2440eb7cc24c8aa",
+  "utc": "2026-12-27T13:55:20.331574+00:00",
+  "runs": [
+    {
+      "case": "A",
+      "ok": true,
+      "start": "2026-12-27T13:55:20.331794+00:00",
+      "args": [
+        "input.toml"
+      ],
+      "requested_seed": 123,
+      "requested_temperature": 0.5,
+      "input_sha256": "3805aaa858014864116a0dfe51ecabca642c234070243c08cb2a5adcc08d73bb",
+      "returncode": 0,
+      "rows": 46,
+      "saved_seed": 123,
+      "seed_field_present": true,
+      "saved_temperature": 0.5,
+      "csv_sha256": "44134d1fb4c009c69fd820a83afdecebd8d179c4c3717ac24e1d8941def8b1bd",
+      "config_sha256": "3d30e66f6cc6e37a62751f6a90533d89bcbd212538824c5d602b8aee38258ba8",
+      "ordered_sha256": "8e9f0d285b600ec6c80679bf5021d19710e0de16437bed9de3e1d039936372c4",
+      "end": "2026-12-27T13:55:26.211241+00:00"
+    },
+    {
+      "case": "B",
+      "ok": true,
+      "start": "2026-12-27T13:55:26.211676+00:00",
+      "args": [
+        "input.toml"
+      ],
+      "requested_seed": 123,
+      "requested_temperature": 2.0,
+      "input_sha256": "ee175207e3066081f0aa6c3bc6a3ff36775108b961f51c9c344c7fa532ed3dba",
+      "returncode": 0,
+      "rows": 46,
+      "saved_seed": 123,
+      "seed_field_present": true,
+      "saved_temperature": 2.0,
+      "csv_sha256": "44134d1fb4c009c69fd820a83afdecebd8d179c4c3717ac24e1d8941def8b1bd",
+      "config_sha256": "a611bf423d6cce5b0bb46bb09e763e93de8e9ac5fd6d4fe2a40eb90449328c5b",
+      "ordered_sha256": "8e9f0d285b600ec6c80679bf5021d19710e0de16437bed9de3e1d039936372c4",
+      "end": "2026-12-27T13:55:31.058765+00:00"
+    },
+    {
+      "case": "C",
+      "ok": true,
+      "start": "2026-12-27T13:55:31.059157+00:00",
+      "args": [
+        "-s",
+        "123",
+        "input.toml"
+      ],
+      "requested_seed": 123,
+      "requested_temperature": 0.5,
+      "input_sha256": "e6f2434c18340aca19fa04d08dda8790cf5d35362eec8813c65673db1c0aa364",
+      "returncode": 0,
+      "rows": 46,
+      "saved_seed": null,
+      "seed_field_present": true,
+      "saved_temperature": 0.5,
+      "csv_sha256": "44134d1fb4c009c69fd820a83afdecebd8d179c4c3717ac24e1d8941def8b1bd",
+      "config_sha256": "56d6baef37441f4a97e0f9c7aa3f23758a15b19f38c4eaf3c83f7868e3cc6743",
+      "ordered_sha256": "8e9f0d285b600ec6c80679bf5021d19710e0de16437bed9de3e1d039936372c4",
+      "end": "2026-12-27T13:55:35.954398+00:00"
+    }
+  ],
+  "complete": true,
+  "temperature_comparison": {
+    "csv_sha256": true,
+    "ordered_sha256": true
+  },
+  "seed_comparison": {
+    "csv_sha256": true,
+    "ordered_sha256": true
+  },
+  "finished": "2026-12-27T13:55:35.954742+00:00"
+}
