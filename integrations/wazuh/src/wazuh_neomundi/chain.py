@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from .alerts import WazuhAlert
+from .alerts import WazuhAlert, find_duplicates
 from .checks import CheckResult, detect_contradiction, run_checks
 from .measurement import Refusal, Submission, build_submission
 from .prompt import AnalystPrompt, build_prompt
@@ -126,6 +126,10 @@ class ChainRecord:
                 "alert_count": len(self.alerts),
                 "alerts": self._alert_block(),
                 "structural_contradiction": detect_contradiction(self.alerts).as_dict(),
+                # 🔴 A redelivered export bills twice for one event. Reported
+                # in the record so a duplicate is visible to whoever reads it,
+                # not merely available to whoever thinks to look.
+                "duplicate_alert_ids": find_duplicates(self.alerts),
             },
             "transmitted_to_ai": {
                 "prompt_version": self.prompt.prompt_version,
@@ -189,6 +193,7 @@ class ChainRecord:
                     "transmitted_to_ai.prompt_sha256",
                     "transmitted_to_ai.user",
                     "input.structural_contradiction",
+                    "input.duplicate_alert_ids",
                     "deterministic_checks.*",
                     "neomundi_submission.*",
                 ],

@@ -173,3 +173,28 @@ def test_the_whole_run_opens_no_socket(
         alert_source="fixture",
     )
     assert record.reply is not None
+
+
+def test_a_duplicated_input_is_visible_in_the_record(
+    documented_alert: WazuhAlert, good_answer: str
+) -> None:
+    """🔴 A redelivered export bills twice for one event, so the record names
+    the collision rather than leaving it to whoever thinks to look."""
+    payload = analyse(
+        [documented_alert, documented_alert],
+        _provider(ollama_payload(good_answer)),
+        case_id="WZ-DUP",
+        alert_source="fixture",
+    ).as_dict()
+    assert payload["input"]["duplicate_alert_ids"] == {documented_alert.alert_id: 2}
+    assert payload["input"]["alert_count"] == 2
+
+
+def test_a_clean_input_reports_no_duplicate(documented_alert: WazuhAlert, good_answer: str) -> None:
+    payload = analyse(
+        [documented_alert],
+        _provider(ollama_payload(good_answer)),
+        case_id="WZ-S1",
+        alert_source="fixture",
+    ).as_dict()
+    assert payload["input"]["duplicate_alert_ids"] == {}

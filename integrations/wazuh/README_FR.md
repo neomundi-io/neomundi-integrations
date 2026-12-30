@@ -126,6 +126,7 @@ seule est la seule posture sûre à côté d'une plateforme de détection.
 | une ligne JSON tronquée | collectée dans `unparseable` avec le motif ; le reste du fichier est gardé |
 | une ligne de journal sans règle | refusée : une alerte sans règle n'est pas une alerte |
 | un fichier d'export absent | `FileNotFoundError` — un résultat vide et un fichier absent ne sont pas la même réponse |
+| le même `id` d'alerte deux fois (export redélivré) | **signalé** par `find_duplicates`, et porté dans l'enregistrement de chaîne — jamais supprimé en silence : réduire de moitié le fichier d'autrui n'est pas la décision d'un lecteur |
 
 ## Ce que reçoit l'assistant
 
@@ -183,7 +184,7 @@ flux.
 | | |
 |---|---|
 | Niveau de preuve | **E1** — tests hors ligne, sans clé, sans coût |
-| Tests hors ligne | 102 |
+| Tests hors ligne | 108 |
 | Observations réelles soumises | **0** — voir [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Campagne | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Maturité | experimental |

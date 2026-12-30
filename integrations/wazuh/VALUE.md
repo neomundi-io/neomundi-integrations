@@ -85,7 +85,7 @@ raw answers included.
 ## 6. The arithmetic, stated honestly
 
 **What it costs to try: nothing.** The whole offline suite, both examples and
-the notebook run with no key, no socket and no provider — 102 offline tests,
+the notebook run with no key, no socket and no provider — 108 offline tests,
 0 CHF. Driving a real local model is free too.
 
 **What a measured observation costs:** 0.030 CHF each at the rate this

@@ -123,6 +123,7 @@ posture next to a detection platform.
 | a truncated JSON line | collected in `unparseable` with the reason; the rest of the file is kept |
 | a log line with no rule | refused: an alert without a rule is not an alert |
 | a missing export file | `FileNotFoundError` — an empty result and a missing file are different answers |
+| the same alert `id` twice (a redelivered export) | **reported** by `find_duplicates`, and carried in the chain record — never silently dropped, because halving somebody's file is not a reader's call |
 
 ## What the assistant receives
 
@@ -177,7 +178,7 @@ of alerts a day should measure a sample, not the stream.
 | | |
 |---|---|
 | Evidence level | **E1** — offline tests, no key, no cost |
-| Offline tests | 102 |
+| Offline tests | 108 |
 | Real observations submitted | **0** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Campaign | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Maturity | experimental |

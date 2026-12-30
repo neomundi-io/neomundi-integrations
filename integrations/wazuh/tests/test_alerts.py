@@ -10,6 +10,7 @@ from conftest import write_jsonl
 from wazuh_neomundi import (
     UnparseableLine,
     WazuhAlert,
+    find_duplicates,
     iter_alert_lines,
     parse_alert,
     read_alerts,
@@ -141,3 +142,43 @@ def test_raw_keeps_everything_the_dataclass_does_not(documented_alert: WazuhAler
 def test_reading_opens_no_socket(fixtures_dir: Path, no_socket: None) -> None:
     export = read_alerts(fixtures_dir / "lab_documented.json")
     assert len(export.alerts) == 1
+
+
+# ------------------------------------------------- redelivered exports
+
+
+def test_a_redelivered_export_is_reported_as_duplicated(tmp_path: Path) -> None:
+    """🔴 A replayed export costs money: the same alert triaged twice bills
+    two measurements for one event."""
+    line = '{"id":"1798934047.182344","rule":{"id":"5712","level":10}}'
+    path = tmp_path / "alerts.json"
+    path.write_text("\n".join([line, line]) + "\n", encoding="utf-8")
+    export = read_alerts(path)
+    assert len(export.alerts) == 2
+    assert find_duplicates(export.alerts) == {"1798934047.182344": 2}
+
+
+def test_distinct_alerts_are_not_reported_as_duplicates(
+    documented_alert: WazuhAlert, incomplete_alert: WazuhAlert
+) -> None:
+    assert find_duplicates([documented_alert, incomplete_alert]) == {}
+
+
+def test_an_absent_id_is_not_a_collision() -> None:
+    """Two alerts with no `id` are two unknowns, not one repeated alert."""
+    pair = [
+        parse_alert({"rule": {"id": "5712", "level": 10}}),
+        parse_alert({"rule": {"id": "5715", "level": 3}}),
+    ]
+    assert all(alert.alert_id is None for alert in pair)
+    assert find_duplicates(pair) == {}
+
+
+def test_find_duplicates_reports_and_does_not_drop(
+    documented_alert: WazuhAlert,
+) -> None:
+    """⚠ It reports. A reader that silently halved somebody's file would be
+    worse than one that says what it saw."""
+    doubled = [documented_alert, documented_alert, documented_alert]
+    assert find_duplicates(doubled) == {documented_alert.alert_id: 3}
+    assert len(doubled) == 3

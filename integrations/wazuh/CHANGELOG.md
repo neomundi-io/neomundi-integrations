@@ -4,7 +4,7 @@ SemVer, independent of every other integration in this library.
 
 ## 0.1.0 — 2026-12-30
 
-First delivery. **E1**: 102 offline tests, no key, no socket, no cost.
+First delivery. **E1**: 108 offline tests, no key, no socket, no cost.
 
 ### Added
 
@@ -21,6 +21,9 @@ First delivery. **E1**: 102 offline tests, no key, no socket, no cost.
   its own denominator.
 - `detect_contradiction`: one structural case, named — same instant, same
   source, same account, both `authentication_success` and `invalid_login`.
+- `find_duplicates`: reports alert ids appearing twice -- a redelivered export
+  would otherwise bill two measurements for one event. It **reports** and never
+  deduplicates; the count is carried in every chain record.
 - `build_submission`: the post-hoc NeoMundi submission, **built and never
   sent**, with its refusals.
 - `analyse`: one `ChainRecord` linking alert → prompt → answer → checks →

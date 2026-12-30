@@ -39,6 +39,7 @@ __all__ = [
     "AlertFile",
     "UnparseableLine",
     "WazuhAlert",
+    "find_duplicates",
     "iter_alert_lines",
     "parse_alert",
     "read_alerts",
@@ -178,6 +179,28 @@ class AlertFile:
     @property
     def total_records(self) -> int:
         return len(self.alerts) + len(self.unparseable)
+
+
+def find_duplicates(alerts: Sequence[WazuhAlert]) -> dict[str, int]:
+    """Alert ids appearing more than once, with how many times.
+
+    🔴 **A redelivered export is a real risk and it costs money.** Wazuh writes
+    a unique `id` per alert (`<timestamp>.<offset>`); an export replayed, or two
+    overlapping exports concatenated, carries the same ids twice. Triaging the
+    same alert twice bills two measurements for one event and puts two answers
+    in the record for one alert.
+
+    ⚠ **This reports; it does not deduplicate.** Dropping a record is a
+    decision about someone's data, and a reader that silently halved a file
+    would be worse than one that says what it saw. Alerts carrying no `id` are
+    not counted -- an absent id is not a collision.
+    """
+    seen: dict[str, int] = {}
+    for alert in alerts:
+        if alert.alert_id is None:
+            continue
+        seen[alert.alert_id] = seen.get(alert.alert_id, 0) + 1
+    return {alert_id: count for alert_id, count in seen.items() if count > 1}
 
 
 def parse_alert(document: Mapping[str, Any]) -> WazuhAlert:
