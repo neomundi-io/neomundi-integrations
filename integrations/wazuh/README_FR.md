@@ -197,7 +197,7 @@ flux.
 | | |
 |---|---|
 | Niveau de preuve | **E2** — tests hors ligne, plus des observations réelles soumises et relues. 🔴 Périmètre : [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
-| Tests hors ligne | 127 |
+| Tests hors ligne | 128 |
 | Observations réelles soumises | **4**, relues persistées **4 / 4**, `measurement_version` 3.8.0 |
 | ⚠ Limite de comparaison | le SDK installé (2.3.0) n'a vérifié que les `measurement_version` **3.3.0, 3.3.1, 3.5.0** et a averti à chaque appel. **Ces nombres ne sont pas comparables, à entrée égale, avec des mesures prises sous ces versions** — voir [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Coût | **4 soumissions ; coût calculé 0,120 CHF au tarif déclaré** — ⚠ le **montant facturé n'a pas été vérifié**, l'API ne rend aucun champ de coût |

@@ -45,6 +45,20 @@ def record() -> dict:
     return json.loads(RECORD.read_text(encoding="utf-8"))
 
 
+def test_the_committed_file_carries_no_carriage_return() -> None:
+    """🔴 Checked FIRST, because it is what makes the digest below portable.
+
+    The manager wrote this file on Linux, so it is LF-only. This repository's
+    `.gitattributes` sets `* text=auto eol=lf`, which keeps the checkout LF on
+    every platform including Windows, where `core.autocrlf` would otherwise
+    rewrite it and break a byte-for-byte digest.
+
+    ⚠ Asserted separately so that if that attribute ever changes, the failure
+    says *why* instead of only reporting a digest that no longer matches.
+    """
+    assert b"\r" not in REAL.read_bytes()
+
+
 def test_the_committed_file_is_the_one_the_manager_wrote(record: dict) -> None:
     """🔴 The digest ties the committed bytes to the manager's own snapshot.
 

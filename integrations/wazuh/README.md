@@ -190,7 +190,7 @@ of alerts a day should measure a sample, not the stream.
 | | |
 |---|---|
 | Evidence level | **E2** — offline tests, plus real observations submitted and re-read. 🔴 Perimeter: [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
-| Offline tests | 127 |
+| Offline tests | 128 |
 | Real observations submitted | **4**, re-read as persisted **4 / 4**, `measurement_version` 3.8.0 |
 | ⚠ Comparison limit | the installed SDK (2.3.0) has verified only `measurement_version` **3.3.0, 3.3.1, 3.5.0** and warned on every call. **These numbers are not comparable, for the same input, with measurements taken under those versions** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Cost | **4 submissions; computed cost 0,120 CHF at the declared tariff** — ⚠ the **amount billed has not been verified**, the API reports no cost field at all |

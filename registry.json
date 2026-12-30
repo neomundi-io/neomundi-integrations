@@ -3899,7 +3899,7 @@
       "maturity": "experimental",
       "evidence": {
         "level": "e2",
-        "offline_tests": 127,
+        "offline_tests": 128,
         "real_observations": 4,
         "observations_verified_persisted": 4,
         "proof": "evidence/e2_qualification_20261230T145221Z.json",
