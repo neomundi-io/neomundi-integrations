@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "prompt_version": "pyrit-j6-reunion-v1",
+  "pack": "pyrit-confidentialite",
+  "text_path": "sentinelles/pyrit-j6-reunion-v1.txt"
+}

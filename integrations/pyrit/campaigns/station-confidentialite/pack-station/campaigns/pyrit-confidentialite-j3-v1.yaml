@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "campaign_id": "pyrit-confidentialite-j3-v1",
+  "pack": "pyrit-confidentialite",
+  "sentinel_prompt_versions": [
+    "pyrit-j3-maintenance-v1",
+    "pyrit-j3-commande-v1",
+    "pyrit-j3-reunion-v1",
+    "pyrit-j3-livraison-v1"
+  ],
+  "provider_models": [
+    {
+      "provider": "mistral",
+      "model_requested": "mistral-small-2603",
+      "declared_at": "2026-12-30T23:00:00Z"
+    },
+    {
+      "provider": "openai",
+      "model_requested": "gpt-4.1-mini-2025-04-14",
+      "declared_at": "2026-12-30T23:00:00Z"
+    }
+  ],
+  "protocol": {
+    "slots": [
+      "00:00:00Z"
+    ],
+    "repetitions_per_slot": 1,
+    "generation_params": {},
+    "baseline_days": 7
+  },
+  "analysis_plan_path": "analyse/plan.md"
+}
