@@ -1716,7 +1716,7 @@
 | Cible vérifiée | `Wazuh alert export (alerts.json, jsonout_output)` field schema read from extensions/elasticsearch/7.x/wazuh-template.json at tag v4.14.12 (SHA-256 b2d182f4...a089, archived) and rule metadata from ruleset/rules/{0095-sshd,0015-ossec,0085-pam}_rules.xml at the same tag -- NOT exercised against an export produced by a running manager (LIMITATIONS.md section 1) (bornes 4.0 → <5.0) |
 | SDK NeoMundi | ≥ 2.1.0, vérifié 2.3.0 (installed and importable; no call made) |
 | `measurement_version` vérifiée | **none -- no observation submitted at E1. The production API answered measurement_version 3.8.0 on /v1/health, 2026-12-30, which is a reading of the API and not of a measurement this integration produced.** |
-| Tests hors ligne | 101 |
+| Tests hors ligne | 102 |
 | Observations réelles | —, dont — relues persistées |
 | Facturée | oui |
 | Livrée | 2026-12-30 · dernière vérification 2026-12-30 |

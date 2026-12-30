@@ -183,7 +183,7 @@ flux.
 | | |
 |---|---|
 | Niveau de preuve | **E1** — tests hors ligne, sans clé, sans coût |
-| Tests hors ligne | 101 |
+| Tests hors ligne | 102 |
 | Observations réelles soumises | **0** — voir [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Campagne | 12 exécutions, 12 répondues, 0 échec — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | Maturité | experimental |

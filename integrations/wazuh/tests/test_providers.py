@@ -121,3 +121,18 @@ def test_ollama_options_are_declared_not_implicit() -> None:
 
 def test_ollama_assumes_no_remote_host() -> None:
     assert OllamaProvider(model="m").base_url == "http://127.0.0.1:11434"
+
+
+def test_the_no_socket_guard_actually_bites(no_socket: None) -> None:
+    """🔴 Falsifies the guard every other test in this suite relies on.
+
+    Thirteen tests assert "this path opens no socket" by running under the
+    `no_socket` fixture. That assertion is worth exactly as much as the
+    fixture's ability to FAIL, so this test makes a real `OllamaProvider`
+    reach for the network under the same fixture and requires it to be
+    stopped. A guard that cannot fail is not a measurement -- and an inert
+    one would be worse than none, because it reassures.
+    """
+    provider = OllamaProvider(model="llama3.2:3b")
+    with pytest.raises(AssertionError, match="must not open a network socket"):
+        provider.generate(system="s", user="u")
