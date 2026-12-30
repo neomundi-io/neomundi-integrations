@@ -152,3 +152,24 @@ compared — is **not** run here and is not claimed.
 
 🔴 **Not** for anyone looking for a runtime filter. PyRIT protects nothing, and
 this connector does not make it do so.
+
+## 7. Return on the spend — what is known, and what is not
+
+A connector's cost side is exact. Its benefit side, here, is not — and inventing
+a figure for it would be the sort of thing this whole document exists to avoid.
+
+| | |
+|---|---|
+| **cost, known** | 0.030 CHF per submitted observation (TIER_03), nothing else: no runtime overhead on the campaign, no key to run the reader, no dependency on PyRIT |
+| | 🔴 Computed at the declared tariff. `cost` is absent from every API response, so the **amount actually billed is not verified** |
+| **what a campaign costs** | an 8-generation campaign measured in full: 0.240 CHF. A 1 000-turn Crescendo campaign at `sample_rate=1.0`: 30 CHF — which is why sampling is deterministic and `estimate()` exists |
+| **benefit, known** | the unjudged population becomes measurable at all. On this campaign that is **1 generation in 8**; a two-turn attack leaves 1 of 2 unjudged, a ten-turn attack 9 of 10 |
+| **benefit, NOT established** | that measuring it changes a decision. One intermediate turn is not a result, and no divergence between the two judgements occurred — see section 3 |
+
+**What would settle it**, and is not run here: the same target, one campaign, the
+measurements compared against the scorer verdicts on a corpus where some answers
+are known to be defective. Until that exists, the defensible claim is narrow and
+is the one made throughout: **PyRIT leaves a population unjudged, and this
+connector makes it measurable and re-readable.** Whether that measurement earns
+its 0.030 CHF is an open question with a writable protocol, not a number to put
+in a table.
