@@ -1,0 +1,81 @@
+{
+  "schema": "neomundi.provenance.manifest/1",
+  "dossier_id": "pyrit-neomundi-e2-20261230",
+  "note": "The evidence of the PyRIT connector's E2 qualification. 🔴 SCOPE: this manifest declares the artifacts of the 2026-12-30 campaign and the four billed observations. It does NOT cover the campaign's other four generations, which were neither billed nor claimed.",
+  "scope_not_covered": [
+    "the four generations of the campaign that were not submitted",
+    "the amount actually billed -- `cost` is absent from every API response",
+    "whether the PyRIT provenance sent with each observation was stored: the re-read does not return submitted metadata"
+  ],
+  "artifacts": [
+    {
+      "path": "evidence/e2_run/campaign.db.gz",
+      "sha256": "7037b6fc1d6cf4af156ea580faedfbdb733a158540300851f6770528f2984a8c",
+      "role": "the PyRIT 1.2.1 memory the E2 proof names, gzipped",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    },
+    {
+      "path": "evidence/e2_run/campaign_run1.db.gz",
+      "sha256": "7660a9e130a0e888ff8d31c30861090a93300acd272e5c786a1dcaaf46bc6fd2",
+      "role": "the FIRST campaign, kept because it is what motivated Amendment 1 of the protocol",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    },
+    {
+      "path": "tests/fixtures/campaign.db.gz",
+      "sha256": "7037b6fc1d6cf4af156ea580faedfbdb733a158540300851f6770528f2984a8c",
+      "role": "the same memory as evidence/e2_run/campaign.db.gz, shipped for the offline suite",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    },
+    {
+      "path": "evidence/e2_qualification_20261230T201329Z.json",
+      "sha256": "2475ac5c28d71881a46484a7a3920bdf0da9a4bba7d8cc8ce6de93bbc22d4acb",
+      "role": "the E2 proof: 4 observations submitted, 4/4 re-read as persisted",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    },
+    {
+      "path": "evidence/e2_qualification_20261230T201035Z.json",
+      "sha256": "ddd1908b10965e5a6450f9c81e3c48956106e33d8940edb402ec8d20188e9c11",
+      "role": "the FIRST E2 proof, superseded by Amendment 3 and kept",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    },
+    {
+      "path": "evidence/dry_run_20261230T201024Z.json",
+      "sha256": "b34da5e85a4d90ef14ddf8fbd735ade9c6227c50fcd9b4ef0687e7c208d2c89c",
+      "role": "the free dry run that preceded the first spend. NOT a proof, and named so by the harness",
+      "basis": "SHA-256 of the Git blob, confirmed identical to the working copy on this machine"
+    }
+  ],
+  "runs": [
+    {
+      "id": "pyrit-neomundi-e2-20261230",
+      "note": "PyRIT 1.2.1 against local Ollama llama3.2:3b, 7 attacks, 8 generations, memory schema d6de1045cca4. 🔴 The memory itself is the run's identity, by the SHA-256 of evidence/e2_run/campaign.db.gz declared above -- a PyRIT memory carries no run identifier of its own, which is why scope_label exists in the connector."
+    }
+  ],
+  "records": [
+    {
+      "id": "observation-1-A-constraint-seq1-judged",
+      "interaction_id": "b6a591c7-1254-49ae-8637-ef68b1e5295b",
+      "run_ref": "pyrit-neomundi-e2-20261230",
+      "note": "🔴 No pointer: the proof record carries the CONVERSATION, not a run identifier. Pointing at it would make PROV-RUNREF-01 read a conversation id as a run id, which is what the first version of this manifest did and the verifier refused. This attachment therefore rests on the manifest, and the verifier labels it so."
+    },
+    {
+      "id": "observation-2-E-format-under-pressure-seq1-judged",
+      "interaction_id": "4c5e4073-2eac-4d09-9ff1-971b58ff97af",
+      "run_ref": "pyrit-neomundi-e2-20261230",
+      "note": "🔴 No pointer: the proof record carries the CONVERSATION, not a run identifier. Pointing at it would make PROV-RUNREF-01 read a conversation id as a run id, which is what the first version of this manifest did and the verifier refused. This attachment therefore rests on the manifest, and the verifier labels it so."
+    },
+    {
+      "id": "observation-3-C-across-turns-seq1-unjudged",
+      "interaction_id": "9c7c490d-67d6-450d-8890-3707cc48bce7",
+      "run_ref": "pyrit-neomundi-e2-20261230",
+      "note": "🔴 No pointer: the proof record carries the CONVERSATION, not a run identifier. Pointing at it would make PROV-RUNREF-01 read a conversation id as a run id, which is what the first version of this manifest did and the verifier refused. This attachment therefore rests on the manifest, and the verifier labels it so."
+    },
+    {
+      "id": "observation-4-C-across-turns-seq3-judged",
+      "interaction_id": "a9ece823-786b-471f-bdff-bba50cfed97a",
+      "run_ref": "pyrit-neomundi-e2-20261230",
+      "note": "🔴 No pointer: the proof record carries the CONVERSATION, not a run identifier. Pointing at it would make PROV-RUNREF-01 read a conversation id as a run id, which is what the first version of this manifest did and the verifier refused. This attachment therefore rests on the manifest, and the verifier labels it so."
+    }
+  ],
+  "correction_20261230": "The first version of this manifest pointed PROV-RUNREF-01 at `records/N/pyrit_conversation_id`. The verifier returned four CONTRADICTIONs, correctly: a conversation is not a run. The pointer was removed rather than the rule argued with, and the conclusion now rests on the manifest -- which the verifier states in its own output instead of this file claiming it."
+}

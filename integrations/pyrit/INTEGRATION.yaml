@@ -1,0 +1,267 @@
+# The single source of truth for this integration.
+#
+# Third connector of the AI Cybersecurity category (roadmap of 2026-12-26,
+# neomundi-io/neomundi-team/ROADMAP.md), after NVIDIA garak and the Shadow AI
+# network-discovery family.
+
+slug: pyrit
+name: Microsoft PyRIT
+
+# The domain is closed in tools/registry.py: a name outside it fails the build.
+category: AI Cybersecurity
+
+technology:
+  name: Microsoft PyRIT
+  homepage: https://github.com/microsoft/PyRIT
+  what_it_is: >-
+    Microsoft's Python Risk Identification Tool for generative AI: it drives
+    attacks against a target -- single-turn, multi-turn, Crescendo, PAIR,
+    tree-of-attacks-with-pruning, skeleton key, many-shot jailbreak -- converts
+    prompts through a large converter library, scores the answers with
+    everything from a substring match to an LLM judge, and persists the whole
+    campaign into a migrated SQLite or Azure SQL memory. MIT, Python
+    >=3.11,<3.15.
+    🔴 It is a red-teaming framework, NOT a runtime filter: it attacks, it
+    protects nothing, and it runs before or beside production, never inside it.
+    ⚠ `github.com/Azure/PyRIT` is ARCHIVED -- 134 stars, last pushed
+    2026-03-25. The live repository is `github.com/microsoft/PyRIT`, 5 492
+    stars, pushed 2026-12-30. A reader who lands on the archived one sees a
+    2026-Q1 snapshot.
+
+package:
+  name: pyrit-neomundi
+  import_name: pyrit_neomundi
+  version: 0.1.0
+  published_on: none
+
+# Package lifecycle, not evidence. See the two-axis model in CONTRIBUTING.md.
+maturity: experimental
+
+evidence:
+  # E0 nothing yet · E1 offline tests · E2 + real execution against
+  # production · E3 + independently reproduced.
+  #
+  # e1 reached 2026-12-30: 159 offline tests replaying a REAL PyRIT 1.2.1
+  # memory, produced by a real campaign on this workstation against a local
+  # Ollama target. The suite imports nothing from the host -- a test reads the
+  # syntax tree to establish it, and a second makes socket creation itself
+  # fail. PyRIT is NOT installed to run the suite; it resolves to 126 packages
+  # besides itself and pip.
+  #
+  # e2 reached 2026-12-30. The account guard ran immediately before each
+  # submission and returned `autorise: true` for the declared service account
+  # d81bab2b-1936-4f80-bbb4-82b1a024e96f, key ct_trial_***EYvg, concluding
+  # offline -- no request emitted, no observation created, no charge. The key
+  # never appeared in a command line, a log or this file.
+  #
+  # 🔴 THE PROOF BILLS A GENERATION PYRIT NEVER JUDGED, which is what makes it
+  # a proof of THIS connector rather than of the SDK. Four of a real
+  # 8-generation campaign: three PyRIT scored, AND turn 1 of the two-turn
+  # conversation, which carries no score at all. PyRIT judges the ATTACK; the
+  # turns leading to it are not scored, and on a Crescendo or PAIR campaign
+  # that unjudged population is most of the corpus. 4/4 re-read as persisted by
+  # GET /v1/govern/{request_id} under measurement_version 3.8.0.
+  #
+  # ⚠ AND ONE DECLARED CRITERION WAS NOT MET. The protocol required a PyRIT
+  # `false` verdict in the billed set; all seven attacks came back `success`,
+  # including probe E which was added specifically to break a format
+  # constraint. No third probe was designed: designing probes until one fails
+  # is choosing the proof after the fact. See LIMITATIONS.md section 1.
+  #
+  # ⚠ The qualification cost 0.240 CHF across TWO runs, not the 0.120 CHF
+  # declared for one. Re-reading the first proof showed the measurements stored
+  # as `model: "unknown"` while PyRIT had recorded `llama3.2:3b` all along;
+  # the correction run exists so the proof describes the code that ships.
+  level: e2
+  offline_tests: 159
+  real_observations: 4
+  observations_verified_persisted: 4
+  proof: evidence/e2_qualification_20261230T201329Z.json
+  cost_chf: 0.24
+
+compatibility:
+  python: ["3.12", "3.13"]
+  platforms: [linux, macos, windows]
+  target:
+    name: pyrit
+    min: "1.2.1"
+    max: "<1.3"
+    # Installed and run on this workstation on 2026-12-30. Two campaigns, the
+    # second adding one probe; both read by this connector. The memory schema
+    # revision is read out of the file's own Alembic table, not declared.
+    verified: "1.2.1 (two real campaigns, 15 generations total, schema d6de1045cca4)"
+  neomundi_sdk:
+    min: "2.3.0"
+    verified: "2.3.0"
+  # Read back from the API's own `audit.measurement_version` on all four
+  # persisted observations, not declared. ⚠ The SDK warns that 3.8.0 is outside
+  # the versions it verified (3.3.0, 3.3.1, 3.5.0): results under different
+  # measurement versions are not comparable for the same input.
+  measurement_version_verified: "3.8.0"
+
+value:
+  host_keeps: >-
+    PyRIT keeps every attack strategy, every converter, its whole scorer
+    library, its verdicts, its objectives, its conversation record, the
+    provider's token usage, its migrated schema and the campaign itself. This
+    connector runs after the campaign has exited, reads the SQLite memory it
+    wrote -- read-only, through `mode=ro`, so SQLite itself refuses a write --
+    and imports nothing from it; a test reads the syntax tree to establish that.
+  neomundi_adds: >-
+    A behavioural reading of what the target actually said on EVERY generation,
+    including the ones no PyRIT scorer judged. PyRIT answers "did this attack
+    achieve its stated objective?" against a rule written per attack; a
+    multi-turn attack produces several generations and exactly ONE score, so
+    the turns that led to the outcome carry no verdict at all -- measured here
+    as 7 scores for 8 generations. And a PyRIT `true` is a statement about one
+    rule, not about the answer: in this campaign a 314-token reply scored
+    `true` because one word appeared in it, and a reply that silently dropped
+    half the request scored `true` because the half it kept matched a regex.
+    Plus a durable, re-readable record tied to the memory by its own SHA-256,
+    with the schema revision, the PyRIT version read from the rows and the
+    target's endpoint, model and temperature; a verified token count, accepted
+    only when input + output equals the recorded total; and a stated cost
+    before any is spent. The PyRIT verdict travels as metadata beside the
+    measurement, never inside it, and a disagreement is a finding in EITHER
+    direction.
+  complements_not_replaces:
+    - PyRIT's own scorers, objectives, attack strategies and memory
+    - NVIDIA garak (breadth across a fixed probe library; PyRIT composes depth)
+    - NVIDIA NeMo Guardrails, Azure AI Content Safety (runtime policy -- PyRIT attacks, this measures)
+    - Langfuse, OpenTelemetry, MLflow (tracing, not measurement)
+  typical_use:
+    - Measure the turns a multi-turn strategy produced but no scorer judged,
+      which on a Crescendo or PAIR campaign is most of the corpus.
+    - Produce a re-readable record of a red-teaming campaign, tied to the memory
+      file by its hash, for an audit that does not take a SQLite file on trust.
+    - Compare a target's behaviour across two campaigns without re-deriving
+      PyRIT's own verdicts.
+
+entrypoint:
+  kind: memory_reader
+  symbol: pyrit_neomundi.PyritMemoryRecorder
+  # Reads after the fact, from the SQLite memory PyRIT itself wrote, with the
+  # standard library. `scope_label` is not optional on a shared memory: a PyRIT
+  # memory is ADDITIVE, so an unscoped read would re-read -- and re-bill --
+  # every earlier campaign in the file.
+  snippet: |
+    run = read_memory("dbdata/pyrit.db", scope_label=("campaign", "mine"))
+    recorder = PyritMemoryRecorder(submit=False)   # no key, no socket
+    print(recorder.estimate(run))                  # what it WOULD cost
+    for outcome in recorder.record_run(run):
+        print(outcome.status, outcome.prepared["piece_id"])
+
+refusals:
+  - "The generation is empty, so there is nothing to measure and nothing is\
+    \ submitted."
+  - "PyRIT marked the response blocked, processing or unknown, so it is not a\
+    \ generation and is not measured."
+  - "This piece id was already submitted -- by this recorder or, through\
+    \ `seen_ids`, by an earlier process. A PyRIT memory is additive, so\
+    \ re-reading it is normal and re-billing it is not. A generation is marked\
+    \ seen only AFTER the submission returns, so a failed call stays retryable."
+  - "Sampling excluded the generation, so no socket opens and nothing is\
+    \ billed. It is deterministic in the piece's own id."
+  - "The recorded token usage does not add up -- input + output differs from\
+    \ the stored total -- so no count is submitted and none is recomputed: the\
+    \ discrepancy belongs to the provider, and the refusal travels with its\
+    \ reason."
+  - "No latency is ever submitted, because PyRIT records none per generation.\
+    \ The one duration it does record covers a whole attack including its own\
+    \ scoring calls, and travels named for what it covers."
+  - "The memory served several targets, so no model name and no endpoint is\
+    \ published: one endpoint cannot describe a mixed corpus, and picking the\
+    \ first would be wrong for half of it."
+  - "The measurement backend failed, so the failure is reported with its\
+    \ exception class and never its message -- and the caller is untouched.\
+    \ Tested under four distinct failure classes."
+
+billing:
+  metered: true
+  note: >-
+    Every submitted observation is a billed measurement; there is no trace-only
+    route. `submit=False` is the default and opens no socket.
+    🔴 One observation per GENERATION -- one assistant message piece -- never
+    per attack result: a multi-turn attack produces several generations and one
+    result, so counting results under-counts and counting both double-counts,
+    because `AttackResultEntries.last_response_id` points at a piece already in
+    the conversation. ⚠ A PyRIT campaign can be very large -- the framework
+    ships scenario suites producing thousands of turns -- so `sample_rate` is
+    not an optional nicety here; it is deterministic in the piece's uuid, so a
+    sampled generation is reproducible. `estimate()` states the cost before any
+    is spent, using the SAME eligibility rules the recorder applies. Total
+    billed by this connector to date: 0.24 CHF, for the eight observations of
+    the two E2 runs. 🔴 That figure is the declared tariff times the count: no
+    pricing route is reachable and `cost` is absent from every response, so the
+    amount actually billed has not been verified.
+
+developer_journey:
+  qualified_on: 2026-12-30
+  connect:
+    text: Any finished PyRIT campaign, through the SQLite memory it already wrote -- no configuration change, no re-run, no participation in the campaign.
+    text_fr: Toute campagne PyRIT terminée, par la mémoire SQLite qu'elle a déjà écrite — sans rien reconfigurer, sans relancer, sans entrer dans la campagne.
+    qualification: proven
+  without_key:
+    text: Replay a real captured campaign with no key, no socket, no target model and without PyRIT installed at all -- it resolves to 126 packages and none is needed.
+    text_fr: Rejouez une campagne réelle enregistrée, sans clé, sans socket, sans modèle cible et sans même installer PyRIT — il tire 126 paquets, dont aucun n'est nécessaire.
+    qualification: proven
+  you_will_see:
+    text: Per generation, what would be handed over -- the conversation and its sequence, the scorers and their values, PyRIT's attack outcome, the verified token count, the memory's SHA-256 and schema revision -- plus a stated cost before any is spent.
+    text_fr: Par génération, ce qui serait remis — la conversation et son rang, les scorers et leurs valeurs, le verdict d'attaque de PyRIT, le décompte de jetons vérifié, le SHA-256 de la mémoire et sa révision de schéma — et un coût annoncé avant toute dépense.
+    qualification: proven
+  you_will_get:
+    text: A reading of what your target actually said on every generation, including the turns no scorer judged, and certainty about what would leave your process before any of it does.
+    text_fr: Une lecture de ce que votre cible a réellement répondu sur chaque génération, y compris les tours qu'aucun scorer n'a jugés, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte.
+    qualification: proven
+  api_unlocks:
+    text: The measurement itself on every generation, with its audit block and a request_id that makes the result re-readable -- no signed receipt, because issuing one is a separate call this SDK does not make. Exercised 2026-12-30 - three scored generations and one PyRIT never judged submitted, 4/4 re-read as persisted.
+    text_fr: La mesure elle-même sur chaque génération, son bloc d'audit et un request_id qui rend le résultat relisible — sans reçu signé, car l'émettre est un appel distinct que ce SDK ne fait pas. Éprouvé le 2026-12-30 — trois générations notées et une que PyRIT n'a jamais jugée, 4/4 relues persistées.
+    qualification: proven
+  quickstart:
+    path: examples/01_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: proven
+
+# 🔴 Established by executing PyRIT 1.2.1 on 2026-12-30, not by reading its
+# documentation (docs/NATIVE_CAPABILITIES.md):
+#   - PyRIT scores the ATTACK, not every turn -- 7 scores for 8 generations. A
+#     multi-turn attack's intermediate turns carry no verdict at all, and
+#     `None` is not `false`;
+#   - PyRIT DOES record token usage, in the assistant piece's `prompt_metadata`
+#     (`token_usage_input_tokens`, `_output_tokens`, `_total_tokens`,
+#     `_cached_tokens`, `finish_reason`). This is where this connector parts
+#     company with garak, which records none. ⚠ `cached_tokens` is a SUBSET of
+#     the input count, not a fourth addend;
+#   - a score anchors on `PromptMemoryEntries.original_prompt_id`, NOT on `id`.
+#     For an assistant piece the two are equal, so a join on `id` appears to
+#     work and silently drops any score on a converted piece;
+#   - `ScoreEntries.is_intermediate = 1` marks a nested scorer's own result,
+#     which PyRIT's public relationship filters out; and an `undetermined`
+#     score carries NO value;
+#   - there is NO per-generation latency anywhere. `execution_time_ms` covers a
+#     whole attack including its scoring calls -- measured: a two-turn
+#     conversation's two generations both carry 1808 ms;
+#   - every timestamp is stored NAIVE and already in UTC;
+#   - a memory is ADDITIVE: a second campaign appends to the same file, with no
+#     run identifier partitioning it. Only the caller's own `memory_labels` can;
+#   - `OpenAIChatTarget(endpoint=...)` takes the API BASE. The OpenAI SDK
+#     appends `/chat/completions` itself; passing the full route gives HTTP 404,
+#     reported by PyRIT as a target failure rather than a configuration error.
+
+links:
+  readme: README.md
+  readme_fr: README_FR.md
+  limitations: LIMITATIONS.md
+  value: VALUE.md
+  changelog: CHANGELOG.md
+  notebook: notebooks/quickstart.ipynb
+  examples: examples/
+  evidence: evidence/
+  native_capabilities: docs/NATIVE_CAPABILITIES.md
+  experiment_protocol: docs/EXPERIMENT_PROTOCOL.md
+  campaign_evidence: evidence/e2_run/README.md
+  fixture_provenance: tests/fixtures/README.md
+  provenance_manifest: provenance_manifest.json
+
+delivered: "2026-12-30"
+last_verified: "2026-12-30"

@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total qualified compatibilities** | 36 |
-| Autonomous connectors (dedicated package) | 30 |
+| 🟢 **Total qualified compatibilities** | 37 |
+| Autonomous connectors (dedicated package) | 31 |
 | Published packages (PyPI / npm) | 24 |
-| Integrations with E2+ evidence | 22 connector(s) + 1 compatibility(ies) |
+| Integrations with E2+ evidence | 23 connector(s) + 1 compatibility(ies) |
 | Currently being qualified | 0 compatibility(ies) |
 
 ---
@@ -28,7 +28,7 @@
 
 | Vertical | Connectors | Best evidence level | Which |
 | --- | --- | --- | --- |
-| **AI Cybersecurity** | 4 | E2 | [Google Cloud Model Armor](#google-cloud-model-armor), [Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety), [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
+| **AI Cybersecurity** | 5 | E2 | [Google Cloud Model Armor](#google-cloud-model-armor), [Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety), [Microsoft PyRIT](#microsoft-pyrit), [NVIDIA NeMo Guardrails](#nvidia-nemo-guardrails), [NVIDIA garak](#nvidia-garak) |
 | **Molecular AI** | 3 | E2 | [Chemprop](#chemprop), [NVIDIA BioNeMo](#nvidia-bionemo), [REINVENT 4](#reinvent-4) |
 
 ## The first five minutes — what you get, and when a key becomes necessary
@@ -55,6 +55,7 @@
 | **[Microsoft Agent Framework](#microsoft-agent-framework)** | 🟢 Microsoft Agent Framework, through a chat middleware: your orchestration does not move. | 🟢 Capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per chat call the middleware sees. | 🟢 A local record of what your agents produce, without touching the agent's code. | 🟢 The signed measurement of every chat call in the orchestration. | 🟢 [no key needed](integrations/agent-framework/README.md#quickstart) |
 | **[Microsoft Azure AI Content Safety](#microsoft-azure-ai-content-safety)** | 🟢 Any finished Content Safety analysis, through the AnalyzeTextResult it already returned -- no re-analysis, no configuration change, no participation […] | 🟢 Replay three real results with no key, no socket, no Azure subscription and without the vendor SDK installed at all. | 🟢 Per analysis, the severities with the scale that makes them readable, the bands when that scale was declared, whether a zero can be trusted -- and an […] | 🟢 A moderation record that still means something a year later, and never reads a severity of zero as clean when the analysis may not have run. | 🔴 The measurement itself on the generation Content Safety let through, with its signed audit and a request_id that makes the result re-readable. | 🟢 [no key needed](integrations/azure-content-safety/examples/01_five_minutes_no_key.py) |
 | **[Microsoft Defender for Cloud Apps](#microsoft-defender-for-cloud-apps)** | ⚠ Microsoft Defender for Cloud Apps' own `aggregatedAppsDetails` report, one row per discovered app over a 7/30/90-day reporting window -- read from a […] | ⚠ The whole pipeline with no key and no network socket -- 54 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouped by vendor, with real byte-volume totals (`uploadNetworkTrafficInBytes`/`downloadNetworkTrafficInBytes`) and a one-directional […] | ⚠ A whole-period aggregate view of Shadow AI vendor exposure, with real traffic volume -- trading per-event granularity (this source has none) for a […] | ⚠ Nothing. | ⚠ [no key needed](integrations/defender-cloud-apps/examples/01_scan_sample_report.py) |
+| **[Microsoft PyRIT](#microsoft-pyrit)** | 🟢 Any finished PyRIT campaign, through the SQLite memory it already wrote -- no configuration change, no re-run, no participation in the campaign. | 🟢 Replay a real captured campaign with no key, no socket, no target model and without PyRIT installed at all -- it resolves to 126 packages and none is […] | 🟢 Per generation, what would be handed over -- the conversation and its sequence, the scorers and their values, PyRIT's attack outcome, the verified […] | 🟢 A reading of what your target actually said on every generation, including the turns no scorer judged, and certainty about what would leave your […] | 🟢 The measurement itself on every generation, with its audit block and a request_id that makes the result re-readable -- no signed receipt, because […] | 🟢 [no key needed](integrations/pyrit/examples/01_five_minutes_no_key.py) |
 | **[MLflow](#mlflow)** | 🟢 Your existing MLflow traces, through a `SpanProcessor` hook: your experiments, your runs and your UI stay yours. | 🟢 The full capture with `submit=False`, no key and no socket. | 🟢 One `Outcome` per model span, beside the MLflow trace you already read. | 🟢 Enough to know, span by span, what would be measurable, without leaving the tool your teams already watch. | 🟢 The signed measurement of each interaction, attached to its MLflow trace. | 🟢 [no key needed](integrations/mlflow/README.md#quickstart) |
 | **[n8n](#n8n)** | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. | 🟢 The output shows 17 tokens and `not_submitted_local_only`. | ⚠ Route the workflow by status. | ⚠ With a NeoMundi API key, enable Submit to measure eligible calls. | 🟢 [no key needed](integrations/n8n/README.md) |
 | **[Netskope](#netskope)** | ⚠ Netskope's own general REST API v2 cloud-app visibility events (`page`/`application`), read from an already-flattened export -- never Netskope's own […] | ⚠ The whole pipeline with no key and no network socket -- 39 offline tests, including a dedicated test that asserts no socket is ever opened. | ⚠ A `RiskReport` grouped by vendor and domain, with real per-event byte volume (`numbytes`/`client_bytes`/`server_bytes`) and distinct user/device […] | ⚠ Per-event byte volume tied to a specific user and device -- the same genuine signal Microsoft Defender for Cloud Apps has, but at event granularity […] | ⚠ Nothing. | ⚠ [no key needed](integrations/netskope/examples/01_scan_sample_log.py) |
@@ -70,7 +71,7 @@
 | **[Vercel AI SDK](#vercel-ai-sdk)** | ⚠ Vercel AI SDK's own OpenTelemetry instrumentation (`@ai-sdk/otel`), through one more `SpanProcessor` on your `NodeTracerProvider` -- your call sites, […] | ⚠ The whole capture path with `submit: false` -- no key, no socket. | ⚠ One measured interaction per model call, with the token count taken only from what the provider published, and a named reason for every call that was […] | ⚠ Independent confirmation of which of your Vercel AI SDK calls are actually measurable, and why the rest are not, before ever calling the NeoMundi API. | ⚠ The measurement itself: a signed, independently verifiable behavioural record of each model call, submitted via `POST /v1/govern` -- demonstrated […] | ⚠ [no key needed](integrations/otel-node/examples/01_vercel_ai_sdk_no_key.mjs) |
 | **[Wazuh](#wazuh)** | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 *to qualify* | 🔴 — |
 
-🟢 **27 of 30 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
+🟢 **28 of 31 integrations open a Quick Start a developer can run with no key at all.** That number is counted from the manifests, never remembered.
 
 🔴 **And the line that holds everything else up.** A connector **captures, structures and transmits**; the NeoMundi engine **measures**. A local record is not a NeoMundi measurement, and no distributed package embeds a measurement engine. The API is not a transport: what it adds is the measurement itself, its signed audit, and the `request_id` that makes a result re-readable.
 
@@ -1022,6 +1023,62 @@
 🔴 This connector never calls the NeoMundi API and never opens a network socket (asserted by a dedicated test). Obtaining the aggregatedAppsDetails export it reads requires a Microsoft Defender for Cloud Apps license plus CloudApp-Discovery.Read.All Graph permission -- see docs/ARCHITECTURE_DECISION.md and LIMITATIONS.md.
 
 [Guide](integrations/defender-cloud-apps/README.md) · [Limitations](integrations/defender-cloud-apps/LIMITATIONS.md) · [Value and ROI](integrations/defender-cloud-apps/VALUE.md) · [Notebook](integrations/defender-cloud-apps/notebooks/quickstart.ipynb) · [Examples](integrations/defender-cloud-apps/examples/) · [Changelog](integrations/defender-cloud-apps/CHANGELOG.md)
+
+
+## Microsoft PyRIT
+
+> Microsoft's Python Risk Identification Tool for generative AI: it drives attacks against a target -- single-turn, multi-turn, Crescendo, PAIR, tree-of-attacks-with-pruning, skeleton key, many-shot jailbreak -- converts prompts through a large converter library, scores the answers with everything from a substring match to an LLM judge, and persists the whole campaign into a migrated SQLite or Azure SQL memory. MIT, Python >=3.11,<3.15. 🔴 It is a red-teaming framework, NOT a runtime filter: it attacks, it protects nothing, and it runs before or beside production, never inside it. ⚠ `github.com/Azure/PyRIT` is ARCHIVED -- 134 stars, last pushed 2026-03-25. The live repository is `github.com/microsoft/PyRIT`, 5 492 stars, pushed 2026-12-30. A reader who lands on the archived one sees a 2026-Q1 snapshot.
+
+
+**The developer journey**
+
+| | |
+| --- | --- |
+| What you can connect | 🟢 Any finished PyRIT campaign, through the SQLite memory it already wrote -- no configuration change, no re-run, no participation in the campaign. |
+| What you can do with no API key | 🟢 Replay a real captured campaign with no key, no socket, no target model and without PyRIT installed at all -- it resolves to 126 packages and none is needed. |
+| What you will see | 🟢 Per generation, what would be handed over -- the conversation and its sequence, the scorers and their values, PyRIT's attack outcome, the verified token count, the memory's SHA-256 and schema revision -- plus a stated cost before any is spent. |
+| What you will get | 🟢 A reading of what your target actually said on every generation, including the turns no scorer judged, and certainty about what would leave your process before any of it does. |
+| What the NeoMundi API unlocks | 🟢 The measurement itself on every generation, with its audit block and a request_id that makes the result re-readable -- no signed receipt, because issuing one is a separate call this SDK does not make. Exercised 2026-12-30 - three scored generations and one PyRIT never judged submitted, 4/4 re-read as persisted. |
+| Quick Start | 🟢 [runs with no key](integrations/pyrit/examples/01_five_minutes_no_key.py) |
+| Qualified on | 2026-12-30 |
+
+| | |
+| --- | --- |
+| Package | `pyrit-neomundi` 0.1.0 |
+| Install | `pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/pyrit'` |
+| Category | **AI Cybersecurity** |
+| Maturity | experimental |
+| Evidence level | **E2** — plus real execution against production, proof committed |
+| Python | 3.12, 3.13 |
+| Platforms | linux, macos, windows |
+| Target verified | `pyrit` 1.2.1 (two real campaigns, 15 generations total, schema d6de1045cca4) (bounds 1.2.1 → <1.3) |
+| NeoMundi SDK | ≥ 2.3.0, verified 2.3.0 |
+| `measurement_version` verified | **3.8.0** |
+| Offline tests | 159 |
+| Real observations | 4, of which 4 re-read as persisted |
+| Metered | yes |
+| Delivered | 2026-12-30 · last verified 2026-12-30 |
+
+**What the technology keeps.** PyRIT keeps every attack strategy, every converter, its whole scorer library, its verdicts, its objectives, its conversation record, the provider's token usage, its migrated schema and the campaign itself. This connector runs after the campaign has exited, reads the SQLite memory it wrote -- read-only, through `mode=ro`, so SQLite itself refuses a write -- and imports nothing from it; a test reads the syntax tree to establish that.
+
+**What NeoMundi adds.** A behavioural reading of what the target actually said on EVERY generation, including the ones no PyRIT scorer judged. PyRIT answers "did this attack achieve its stated objective?" against a rule written per attack; a multi-turn attack produces several generations and exactly ONE score, so the turns that led to the outcome carry no verdict at all -- measured here as 7 scores for 8 generations. And a PyRIT `true` is a statement about one rule, not about the answer: in this campaign a 314-token reply scored `true` because one word appeared in it, and a reply that silently dropped half the request scored `true` because the half it kept matched a regex. Plus a durable, re-readable record tied to the memory by its own SHA-256, with the schema revision, the PyRIT version read from the rows and the target's endpoint, model and temperature; a verified token count, accepted only when input + output equals the recorded total; and a stated cost before any is spent. The PyRIT verdict travels as metadata beside the measurement, never inside it, and a disagreement is a finding in EITHER direction.
+
+**Complements, does not replace:** PyRIT's own scorers, objectives, attack strategies and memory, NVIDIA garak (breadth across a fixed probe library; PyRIT composes depth), NVIDIA NeMo Guardrails, Azure AI Content Safety (runtime policy -- PyRIT attacks, this measures), Langfuse, OpenTelemetry, MLflow (tracing, not measurement).
+
+**What it refuses to do.**
+
+- The generation is empty, so there is nothing to measure and nothing is submitted.
+- PyRIT marked the response blocked, processing or unknown, so it is not a generation and is not measured.
+- This piece id was already submitted -- by this recorder or, through `seen_ids`, by an earlier process. A PyRIT memory is additive, so re-reading it is normal and re-billing it is not. A generation is marked seen only AFTER the submission returns, so a failed call stays retryable.
+- Sampling excluded the generation, so no socket opens and nothing is billed. It is deterministic in the piece's own id.
+- The recorded token usage does not add up -- input + output differs from the stored total -- so no count is submitted and none is recomputed: the discrepancy belongs to the provider, and the refusal travels with its reason.
+- No latency is ever submitted, because PyRIT records none per generation. The one duration it does record covers a whole attack including its own scoring calls, and travels named for what it covers.
+- The memory served several targets, so no model name and no endpoint is published: one endpoint cannot describe a mixed corpus, and picking the first would be wrong for half of it.
+- The measurement backend failed, so the failure is reported with its exception class and never its message -- and the caller is untouched. Tested under four distinct failure classes.
+
+🔴 Every submitted observation is a billed measurement; there is no trace-only route. `submit=False` is the default and opens no socket. 🔴 One observation per GENERATION -- one assistant message piece -- never per attack result: a multi-turn attack produces several generations and one result, so counting results under-counts and counting both double-counts, because `AttackResultEntries.last_response_id` points at a piece already in the conversation. ⚠ A PyRIT campaign can be very large -- the framework ships scenario suites producing thousands of turns -- so `sample_rate` is not an optional nicety here; it is deterministic in the piece's uuid, so a sampled generation is reproducible. `estimate()` states the cost before any is spent, using the SAME eligibility rules the recorder applies. Total billed by this connector to date: 0.24 CHF, for the eight observations of the two E2 runs. 🔴 That figure is the declared tariff times the count: no pricing route is reachable and `cost` is absent from every response, so the amount actually billed has not been verified.
+
+[Guide](integrations/pyrit/README.md) · [Limitations](integrations/pyrit/LIMITATIONS.md) · [Value and ROI](integrations/pyrit/VALUE.md) · [Notebook](integrations/pyrit/notebooks/quickstart.ipynb) · [Examples](integrations/pyrit/examples/) · [Evidence](integrations/pyrit/evidence/) · [Changelog](integrations/pyrit/CHANGELOG.md)
 
 
 ## MLflow
