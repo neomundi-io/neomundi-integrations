@@ -54,9 +54,11 @@ one.** Specifically:
   one;
 * there is **no completeness guarantee** — the reader can only see what the
   export contains, and it has no way to know an export is partial;
-* the alert documents it was exercised on were **not produced by a Wazuh
-  manager** (`LIMITATIONS.md` §1), which is a separate and larger gap than the
-  file-versus-API one.
+* 🟢 **This one is now closed**: a Wazuh manager wrote an `alerts.json` from
+  controlled events and the connector read it, 2 341 field values compared with
+  0 mismatches — `campaign/ALERTS_JSON_RESULTS.md`. ⚠ What the closure does
+  *not* cover is a deployed estate: no agent, no endpoint, no cluster, no
+  indexer.
 
 The mission that produced this connector was explicitly allowed to deliver a
 file-based integration provided it designated it as such. This section is that
@@ -127,7 +129,7 @@ handed JSON — and it was the JSON that was defective.
 
 | if | then |
 |---|---|
-| a lab Wazuh manager becomes available | keep the file reader, add `wazuh-logtest`-generated alerts as fixtures, and raise the evidence claim about the *documents* |
+| ~~a lab Wazuh manager becomes available~~ | 🟢 **done, 2026-12-30** — a throwaway container produced both a `wazuh-logtest` transcript and a real `alerts.json`; the fixtures were deliberately left unchanged so the frozen protocol stays comparable |
 | a spend authorisation is granted | run `qualify.py`, publish the proof, move to E2 |
 | Wazuh 5.x alert schema is read | add a declared compatibility, with its own verification — never by assumption |
 | a user needs streaming | that is a different connector against the indexer, not a change to this one |

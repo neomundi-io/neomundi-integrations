@@ -4,7 +4,7 @@ SemVer, independent of every other integration in this library.
 
 ## 0.1.0 — 2026-12-30
 
-First delivery. **E2**: 116 offline tests with no key, no socket and no cost,
+First delivery. **E2**: 128 offline tests with no key, no socket and no cost,
 plus **4** real observations submitted and **4/4** re-read as persisted.
 
 ### Added
@@ -87,6 +87,29 @@ plus **4** real observations submitted and **4/4** re-read as persisted.
   rule 40112 at level 12, not 5715 at level 3. The fixtures are deliberately
   unchanged — the protocol is frozen. `campaign/LAB_LOGTEST_RESULTS.md`.
 
+### A real manager-written `alerts.json`, 2026-12-30
+
+- 🟢 **The serialisation reserve is lifted.** A manager in
+  `wazuh/wazuh-manager:4.14.12` wrote `/var/ossec/logs/alerts/alerts.json` from
+  controlled events injected into **analysisd's own queue socket** — 0 bytes
+  before, **430 326** after, owned `wazuh:wazuh`. `wazuh-logtest` was **not**
+  used: a transcript renamed would not be this evidence.
+- 🟢 The connector read that file: **191 alerts, 2 341 field values compared**
+  against the file's own JSON parsed independently of the connector,
+  **0 mismatches**, and 0 fields invented where the source had none.
+- 🟢 The real rule-5712 alert matches the fixture on **17 of 19** fields; the
+  two differences — `data.srcport`, `agent.id` — were already declared
+  laboratory-authored in `docs/PROVENANCE.md`.
+- ⚠ The snapshot's last record is a **truncated JSON object**, because the file
+  is appended to continuously. It is refused with a reason by both the
+  connector and an independent parser, and a test asserts that.
+- ⚠ Two earlier attempts failed and are reported: `docker cp` lands the file
+  unreadable (0640 `wazuh:wazuh`), and hashing the live path then streaming it
+  compares two states — **the integrity guard refused, correctly**.
+- 🟢 The host was left byte-for-byte as found: three services active throughout,
+  71 G free, the same two pre-existing images, no `/var/ossec`, no published
+  port, no configuration change. `campaign/ALERTS_JSON_RESULTS.md`.
+
 ### Known limitations at this version
 
 - No Wazuh instance produced the alerts it was tested on; the reason is
@@ -95,5 +118,6 @@ plus **4** real observations submitted and **4/4** re-read as persisted.
   outside this version's claims (§2).
 - Four NeoMundi observations exist and **establish no detection capability**
   (§3). The campaign on fixtures still carries no NeoMundi signal at all.
-- `wazuh-logtest` prints a transcript, not an `alerts.json` document: the field
-  values are confirmed, the serialisation is not.
+- 🟢 The serialisation is **no longer** a limitation (see above). What remains:
+  no deployed estate (no agent, no endpoint, no cluster, no indexer), no other
+  input format, and no claim about Wazuh 5.x.

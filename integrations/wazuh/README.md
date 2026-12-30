@@ -119,6 +119,13 @@ is a decision: the Wazuh framework is GPL-2.0 (AGPL-3.0-or-later for the 5.x
 engine) while this library is Apache-2.0, and read-only is the only safe
 posture next to a detection platform.
 
+🟢 **And it has been read against a real one.** A Wazuh manager wrote
+`alerts.json` from controlled events injected into analysisd's queue socket —
+0 bytes before, 430 326 after — and the connector read it: **191 alerts,
+2 341 field values compared against the file's own JSON, 0 mismatches**.
+⚠ Still not exercised: a deployed estate, any other input format, and Wazuh
+5.x. See [`campaign/ALERTS_JSON_RESULTS.md`](campaign/ALERTS_JSON_RESULTS.md).
+
 ### Missing observations are preserved, never filled in
 
 | input | what the reader does |
@@ -183,22 +190,24 @@ of alerts a day should measure a sample, not the stream.
 | | |
 |---|---|
 | Evidence level | **E2** — offline tests, plus real observations submitted and re-read. 🔴 Perimeter: [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) §0 |
-| Offline tests | 116 |
+| Offline tests | 128 |
 | Real observations submitted | **4**, re-read as persisted **4 / 4**, `measurement_version` 3.8.0 |
+| ⚠ Comparison limit | the installed SDK (2.3.0) has verified only `measurement_version` **3.3.0, 3.3.1, 3.5.0** and warned on every call. **These numbers are not comparable, for the same input, with measurements taken under those versions** — see [`LIMITATIONS.md`](LIMITATIONS.md) §3 |
 | Cost | **4 submissions; computed cost 0,120 CHF at the declared tariff** — ⚠ the **amount billed has not been verified**, the API reports no cost field at all |
 | Campaign on fixtures | 12 executions, 12 answered, 0 failed — [`campaign/RESULTS.md`](campaign/RESULTS.md) |
 | E2 measurements | [`campaign/E2_RESULTS.md`](campaign/E2_RESULTS.md) |
 | Real Wazuh engine | [`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md) |
+| Real manager-written `alerts.json` | [`campaign/ALERTS_JSON_RESULTS.md`](campaign/ALERTS_JSON_RESULTS.md) — 2 341 field values, 0 mismatches |
 | Repeatability anomaly | [`campaign/ANOMALY_REPEATABILITY_20261230.md`](campaign/ANOMALY_REPEATABILITY_20261230.md) |
 | Next-step protocol (**not run**) | [`docs/PROTOCOL_REPEATABILITY.md`](docs/PROTOCOL_REPEATABILITY.md) |
 | Maturity | experimental |
 
-⚠ **E2 does not lift the `alerts.json` reserve, and the reserve does not
-weaken E2.** They are different ends of the chain: the reserve is on the input
-side — the alert documents are laboratory files whose serialisation into
-`alerts.json` was never exercised, even though the engine confirmed their rule
-metadata — and E2 is on the output side, a submission that persisted and was
-re-read. Neither covers the other.
+⚠ **E2 and the input side remain different ends of the chain.** The
+serialisation reserve has since been lifted on its own terms — a
+manager-written `alerts.json` was produced and read — but that lift is an
+**input-side** fact and changes nothing about E2, which is a submission that
+persisted and was re-read. Neither ever covered the other, and the E2
+perimeter is exactly what it was.
 
 ### 🔴 What the NeoMundi signals did and did not show
 

@@ -8,7 +8,7 @@ Classification: **PUBLIC**. Target: the institutional meeting of 13 January 2027
 
 | | |
 |---|---|
-| Reading an exported Wazuh `alerts.json` | **works** — 116 offline tests, no key, no socket (asserted by a fixture that is itself falsified) |
+| Reading an exported Wazuh `alerts.json` | **works** — 128 offline tests, no key, no socket (asserted by a fixture that is itself falsified) |
 | Building the exact prompt from an alert, versioned and hashed | **works** |
 | Driving a real AI assistant on it | **works** — 12 real executions against a local `llama3.2:3b` |
 | Nine deterministic grounding checks | **work**, and they caught two real defects |

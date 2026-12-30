@@ -5,22 +5,45 @@ before quoting any number it produces.
 
 ---
 
-## 1. ⚠ No Wazuh instance produced the alert FILES — but the engine confirmed their rules
+## 1. 🟢 LIFTED — a real manager-written `alerts.json` has been read
 
-🟢 **Partly lifted on 2026-12-30.** A real `wazuh-logtest` run inside
-`wazuh/wazuh-manager:4.14.12` confirmed rule 5712's metadata **field for
-field** against `tests/fixtures/lab_documented.json`, and the composite rule
-fired on the 8th event as its `frequency: 8` declares. It also **corrected**
-one assumption: a success after failures surfaces as rule **40112 at level
-12**, not 5715 at level 3. Full account, kept separate from the campaigns:
-[`campaign/LAB_LOGTEST_RESULTS.md`](campaign/LAB_LOGTEST_RESULTS.md).
+**Lifted on 2026-12-30**, and here is exactly what was lifted and what was not.
 
-🔴 **What remains true.** `wazuh-logtest` prints a transcript, not the JSON
-document the manager writes to `alerts.json`. The field *values* are
-confirmed; the *serialisation* is not, and no agent, no endpoint and no
-deployed estate was involved.
+A Wazuh manager running in `wazuh/wazuh-manager:4.14.12` (image digest
+`sha256:f7886406…`) wrote `/var/ossec/logs/alerts/alerts.json` from controlled
+synthetic events injected into **analysisd's own queue socket**. The file was
+**0 bytes before injection and 430 326 after**, owned `wazuh:wazuh`, and its
+SHA-256 taken **inside the container** matches the committed copy. The
+connector then read it: **191 alerts, 2 341 field values compared against the
+file's own JSON parsed independently, 0 mismatches.**
 
-### The original limitation, kept for the record
+🟢 **So the serialisation is no longer unexercised.** The reserve that said
+"`wazuh-logtest` prints a transcript, not the JSON document the manager writes"
+is **withdrawn**: the manager's own JSON document has now been produced and
+read. Full account: [`campaign/ALERTS_JSON_RESULTS.md`](campaign/ALERTS_JSON_RESULTS.md),
+and the suite keeps it verified — `tests/test_real_alerts_json.py`.
+
+🟢 And the fixture holds against the real article: the real rule-5712 alert
+matches `tests/fixtures/lab_documented.json` on **17 of 19** fields, the two
+differences being `data.srcport` and `agent.id` — both already declared
+laboratory-authored in [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
+
+### 🔴 What is NOT lifted, stated so the lift cannot be over-read
+
+* **No deployed estate.** One manager, eleven log lines, one session, events
+  injected at the manager's **own** surface — no agent enrolled, no real
+  endpoint, no cluster, no Filebeat, no indexer.
+* **No other input format.** Not the Wazuh RESTful API, not the
+  `wazuh-alerts-*` indices, not `archives.json` — see §8.
+* **No claim about Wazuh 5.x.** The image is pinned at 4.14.12 — see §2.
+* **Nothing about the AI, and nothing about NeoMundi.** No assistant ran in
+  that pass and no observation was submitted; the E2 perimeter is unchanged by
+  it — see §3 and `campaign/E2_RESULTS.md` §0.
+* ⚠ **A live file ends mid-line.** The snapshot's last record is a truncated
+  JSON object; the reader refuses it with a reason, and a test asserts that it
+  does rather than tidying it away.
+
+### The original limitation, kept for the record because it was published
 
 This connector reads **exported files**, and the files it was exercised on are
 **laboratory documents**, not the output of a running Wazuh manager.
@@ -157,6 +180,9 @@ deliberately does not flag it — a test asserts that it does not.
 Not the Wazuh RESTful API, not the indexer's `wazuh-alerts-*` indices, not
 `archives.json`, not the Filebeat stream. One format, documented, and the
 reader refuses what it cannot read rather than half-reading it.
+
+🟢 That one format is now **exercised against a manager-written file** (§1),
+which is a statement about `alerts.json` and about nothing else on this list.
 
 ## 9. Token counts come from the provider, so a silent provider stops the chain
 
