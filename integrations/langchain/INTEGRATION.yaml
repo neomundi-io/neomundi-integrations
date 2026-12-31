@@ -47,11 +47,11 @@ evidence:
   # 🟢 COMPTE, jamais retenu : 97 collectees apres le rebase sur #81,
   # qui a apporte ses propres epreuves du modele SERVI. Il valait 59
   # avant le parcours sans cle, 86 apres, et 97 apres #81.
-  # 🟢 COMPTE le 2026-12-31 : `pytest --collect-only` rend **120** apres la
-  # qualification LangGraph -- 20 epreuves neuves sur un vrai `StateGraph`,
+  # 🟢 COMPTE le 2026-12-31 : `pytest --collect-only` rend **121** apres la
+  # qualification LangGraph -- 21 epreuves neuves sur un vrai `StateGraph`,
   # plus deux sur la recette. ⚠ Il disait 97 alors que la suite en portait
   # deja 98 avant ce changement : quatrieme compteur perime en trois jours.
-  offline_tests: 120
+  offline_tests: 121
   real_observations: 6
   observations_verified_persisted: 6
   proof: evidence/real_execution_20261125T234924Z.json

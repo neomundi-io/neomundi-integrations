@@ -231,6 +231,19 @@ fields of an observation. Correlate on `request_id` instead.
 `metadata=` on the handler is per-handler and static, so attaching the node
 name would mean one handler per node, which reintroduces § 13.3.
 
+🟢 **What IS carried, read off the wire rather than off the code**: the
+submitted body's `metadata.client_trace_id` is the **model call's own
+LangChain `run_id`**, byte for byte, and distinct per call. So a graph run can
+be reconstructed afterwards — but only if the application logs the lineage
+itself, because the parent chain is what the record does not carry. ⚠ And
+`run_id` is still not a server-side identity (§ 7): `request_id` remains the
+only reliable correlation key against the API.
+
+Measured on the three submissions of a four-step graph: the whole submitted
+body is `source_type`, `mode`, `raw_metrics`, `llm_prompt`, `llm_response` and
+`metadata` — no `plan`, no `compute`, no `graph:step`, no `thread_id`, no
+`LangGraph` anywhere in it.
+
 ### 13.3 🔴 Two handler instances bill the same interaction twice
 
 langchain-core de-duplicates a handler **instance**, not a handler **role**.

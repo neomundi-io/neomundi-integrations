@@ -16,6 +16,7 @@ fails -- rather than skips -- when the repository's own suite runs without it.
 
 from __future__ import annotations
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, TypedDict
@@ -348,3 +349,26 @@ def test_one_handler_shared_by_concurrent_graph_runs_records_every_call():
     assert len(handler.outcomes) == 12, "four runs of three model calls"
     assert recorder.count == 12
     assert len({o.run_id for o in handler.outcomes}) == 12, "every run id is distinct"
+
+
+def test_the_submitted_body_carries_the_run_id_and_none_of_the_graphs_shape(client, recorder):
+    """🔴 Both halves of LIMITATIONS.md § 13.2, read off the wire.
+
+    The claim "the graph's shape never reaches the record" is only worth
+    something if a test fails when a future change starts sending it.
+    """
+    handler = NeoMundiCallbackHandler(client)
+    run_graph(handler)
+
+    bodies = recorder.bodies()
+    assert len(bodies) == 3
+
+    # What IS carried: the model call's own LangChain run_id, per call.
+    sent = [b["metadata"]["client_trace_id"] for b in bodies]
+    assert sent == [o.run_id for o in handler.outcomes]
+    assert len(set(sent)) == 3, "one identifier per model call, never shared"
+
+    # What is NOT: anything describing the graph around that call.
+    blob = json.dumps(bodies)
+    for absent in ("plan", "compute", "summarise", "graph:step", "seq:step", "thread_id"):
+        assert absent not in blob, f"{absent!r} reached the submitted record"

@@ -35,12 +35,14 @@ unmodified, so the version stays 0.3.0 and no release is implied.
   network. 🔴 It **demonstrates** the duplication trap rather than describing
   it: two distinct handler instances, one at compile time and one at invoke
   time, each submit.
-- `tests/test_langgraph_compatibility.py` — 20 tests over a real `StateGraph`:
+- `tests/test_langgraph_compatibility.py` — 21 tests over a real `StateGraph`:
   one observation per model call, none for a deterministic node, none for a
   real `ToolNode`, the provider's own count, an incoherent count refused, a
   model raising inside a node, sampling at zero, **six** distinct API failures
   none of which reach the graph, the duplication trap, and concurrency both
-  isolated and shared. The suite goes from 98 to **120** collected.
+  isolated and shared, and the submitted body confronted field by field with what
+  LIMITATIONS.md § 13.2 claims it carries. The suite goes from 98 to **121**
+  collected.
 - `langgraph>=1.0,<2.0` in the `dev` and `examples` extras. 🔴 Never a runtime
   dependency: the handler needs no adapter, and LangGraph is there only so the
   claim can be falsified.
