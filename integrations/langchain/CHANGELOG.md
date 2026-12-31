@@ -3,6 +3,63 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+🔴 **No package change.** The LangGraph qualification below added documentation,
+tests and a manifest declaration — **not one line** of `src/langchain_neomundi/`.
+That is the finding, not an omission: the handler already reached LangGraph
+unmodified, so the version stays 0.3.0 and no release is implied.
+
+### Added
+
+- 🟢 **LangGraph qualified as an explicit compatibility, E2.** Measured
+  2026-12-31 against the protocol frozen beforehand in
+  `docs/EXPERIMENT_PROTOCOL.md`: one real four-step LangGraph 1.3.6 graph,
+  three model calls to a local Ollama 0.40.25 (`llama3.2:3b`), **3 observations
+  submitted and 3/3 re-read as persisted** under `measurement_version` 3.8.0,
+  0.09 CHF. The graph's deterministic step ran (42) and carried no observation.
+  Proof: `evidence/langgraph_e2_qualification_20261231T105756Z.json`.
+
+  What made a second package unnecessary, and it was measured rather than
+  assumed: a handler passed in `config={"callbacks": [...]}` to `graph.invoke()`
+  is delivered by LangGraph to the chat models **inside the nodes**, with the
+  provider's own `usage_metadata`, three levels of lineage (graph root → node →
+  model call) and no observation attributed to a node that computes. See
+  `docs/ARCHITECTURE_DECISION.md`.
+
+- `docs/ARCHITECTURE_DECISION.md` and `docs/EXPERIMENT_PROTOCOL.md`.
+- `qualify.py`, the E2 probe for the shared `tools/qualify_e2.py` harness. It
+  accepts a `chat_model`, so the offline suite drives the probe's real logic
+  with no socket.
+- `examples/03_langgraph_recipe.py` — a real graph, no key, no provider, no
+  network. 🔴 It **demonstrates** the duplication trap rather than describing
+  it: two distinct handler instances, one at compile time and one at invoke
+  time, each submit.
+- `tests/test_langgraph_compatibility.py` — 21 tests over a real `StateGraph`:
+  one observation per model call, none for a deterministic node, none for a
+  real `ToolNode`, the provider's own count, an incoherent count refused, a
+  model raising inside a node, sampling at zero, **six** distinct API failures
+  none of which reach the graph, the duplication trap, and concurrency both
+  isolated and shared, and the submitted body confronted field by field with what
+  LIMITATIONS.md § 13.2 claims it carries. The suite goes from 98 to **121**
+  collected.
+- `langgraph>=1.0,<2.0` in the `dev` and `examples` extras. 🔴 Never a runtime
+  dependency: the handler needs no adapter, and LangGraph is there only so the
+  claim can be falsified.
+
+### Fixed
+
+- Two defects of my own, both found by running the probe rather than reading it,
+  and kept here because the second will bite the next integration too:
+  - the probe's graph state had no reducer, so each node **replaced** the
+    accumulated replies and the control record reported one reply for three
+    model calls;
+  - `Annotated` in a `TypedDict` under `from __future__ import annotations`
+    raised `NameError` inside `StateGraph`. `typing.get_type_hints` resolves a
+    deferred annotation against `sys.modules[cls.__module__]`, and a probe
+    loaded by `spec_from_file_location` was never registered there. The shared
+    harness now registers it.
+
 ## 0.3.0 — released 2026-12-27
 
 Le parcours sans cle -- `local.py`, `Outcome.prepared`, `summary()` --

@@ -105,3 +105,47 @@ Named plainly, because the gaps are part of the assessment:
 4. **A worked dashboard.** The signals are transported; turning a series into
    an alert is left to the consuming system by design, but a reference
    example would shorten the path from measurement to decision.
+
+## 6. LangGraph agents, specifically
+
+**Qualified E2 on 2026-12-31**, with no extra package to install and no
+adapter to maintain: see [the README section](README.md#langgraph-through-langchains-own-callbacks--no-adapter)
+and [`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md).
+
+### Why an agentic workflow changes the arithmetic
+
+A chain has one model call to account for. A LangGraph agent has one **per
+node, per loop iteration, per retry** — and that is exactly where the
+accountability gap opens. An agent that answered correctly on Monday and
+drifts on Friday shows nothing unusual in latency, cost or error rate: the
+graph completes, the tools return, the traces are green. What changed is the
+**behaviour of the model calls inside it**, which is the one thing a tracing
+stack records without measuring.
+
+| what you already have | what it tells you about a LangGraph agent |
+|---|---|
+| LangSmith / Langfuse traces | the graph ran, in what order, how fast, for how much |
+| OpenTelemetry spans | the same, in your own observability stack |
+| the graph's state | what each node decided |
+| **NeoMundi** | **what the model's behaviour was, measured, signed and re-readable** |
+
+### The ROI case, stated plainly
+
+Three lines of configuration — one handler, one `config={"callbacks": [...]}` —
+cover every model call of every node of an existing graph. No per-call-site
+instrumentation, no second package, no code to maintain when the graph is
+rewired. The arithmetic of § 4 applies unchanged, with one correction specific
+to agents: **count model calls, not graph runs.** A four-node graph with one
+tool loop is three to five billed observations per run, not one. The
+`sample_rate` control exists for exactly that, and it is deterministic in the
+run id, so a sampled agent run is reproducible rather than a coin flip.
+
+### 🔴 And the conflation to refuse, because an agent invites it
+
+An agentic workflow makes it tempting to say *"the mission was measured"*. It
+was not. What is measured is **each model interaction**; the tool executions
+carry no observation at all, and whether the agent achieved its goal is never
+measured here. A signed record establishes that an interaction happened and
+what its measured behaviour was — not that the answer was right, not that the
+tool did what it claimed, and not that the mission succeeded. Selling it as
+more than that is the fastest way to make a real capability untrustworthy.

@@ -64,6 +64,15 @@ def load_probe(slug: str):
     spec = importlib.util.spec_from_file_location(f"qualify_{slug}", path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
+    # 🔴 Registered BEFORE execution, and not as a convenience.
+    # `typing.get_type_hints` resolves a deferred annotation against
+    # `sys.modules[cls.__module__].__dict__`. A probe loaded only through
+    # `spec_from_file_location` is absent from `sys.modules`, so any
+    # `TypedDict` it declares under `from __future__ import annotations`
+    # fails with `NameError` the moment a host library reads its hints --
+    # measured on 2026-12-31 with LangGraph's `StateGraph`, which calls
+    # `get_type_hints` on the state schema.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     for attr in ("PROBE_NAME", "probe"):
         if not hasattr(module, attr):
@@ -215,7 +224,23 @@ def main() -> int:
         "account": {
             # No key material, not even a fragment: the account identity is
             # established by the guard, not by bytes of the key.
-            "note": "service verification account; guard authorised before this run",
+            #
+            # 🔴 Conditional, and it was not always. Until 2026-12-31 this
+            # line read "guard authorised before this run" in EVERY proof,
+            # including a `--dry-run` that reads no key, touches no account
+            # and submits nothing -- so the sentence had no referent and
+            # was true by default. A proof file is the first thing an
+            # evaluator reads, and a true-by-default sentence there is
+            # worse than an absent one: it reassures. What the guard
+            # actually established still belongs beside the file, in the
+            # mission report, because this harness never runs the guard
+            # itself and cannot witness it.
+            "note": (
+                "service verification account; the guard is run separately and its"
+                " result is recorded in the integration's mission report"
+                if submit
+                else "dry run: no key was read and no account was touched"
+            ),
         },
         "versions": {"neomundi": neomundi.__version__, "python": sys.version.split()[0]},
         "metadata_applied": metadata,

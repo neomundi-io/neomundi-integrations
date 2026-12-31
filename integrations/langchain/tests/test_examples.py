@@ -61,7 +61,15 @@ def test_refusals_example_runs_offline_and_shows_each_distinct_refusal():
 # 🔴 La liste est EXPLICITE, donc un exemple neuf n est pas execute tant
 # qu il n y est pas. `00_cinq_minutes_sans_cle.py` est le Quick Start sans
 # cle : s il cesse de tourner, la premiere valeur promise disparait.
-@pytest.mark.parametrize("name", ["00_cinq_minutes_sans_cle.py", "01_minimal.py", "02_refusals.py"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "00_cinq_minutes_sans_cle.py",
+        "01_minimal.py",
+        "02_refusals.py",
+        "03_langgraph_recipe.py",
+    ],
+)
 def test_example_is_syntactically_valid(name):
     source = (EXAMPLES / name).read_text(encoding="utf-8")
     compile(source, name, "exec")
@@ -111,3 +119,32 @@ def test_minimal_example_explains_a_missing_optional_provider():
     assert result.returncode == 3, (result.returncode, result.stderr)
     assert "pip install" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_langgraph_recipe_runs_offline_and_shows_what_it_claims():
+    """The LangGraph recipe must demonstrate its four claims, not assert them.
+
+    🔴 Including the duplication trap. A recipe that only *described* it
+    would be a sentence; running it is what makes the warning checkable.
+    """
+    pytest.importorskip("langgraph", reason="langgraph is an optional test dependency")
+    result = subprocess.run(
+        [sys.executable, str(EXAMPLES / "03_langgraph_recipe.py")],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+
+    # Three model calls measured, and the deterministic step measured never.
+    assert out.count("3 for 3 model calls") == 4
+    assert "the deterministic step produced NO outcome" in out
+    # Each claimed situation produces its own, correct status.
+    assert "not_submitted_no_token_count" in out
+    assert "skipped_sampling" in out
+    # The graph answered every time: instrumentation disturbs nothing.
+    assert out.count("total=42, 3 replies") == 5
+    # The duplication trap, shown rather than described.
+    assert "compile-time handler : 3 outcome(s)" in out
+    assert "invoke-time  handler : 3 outcome(s)" in out
