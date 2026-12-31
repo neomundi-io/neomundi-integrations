@@ -171,9 +171,9 @@ developer_journey:
     text_fr: La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé.
     qualification: proven
   api_unlocks:
-    text: The measurement itself on the generation Model Armor let through, with its signed audit and a request_id that makes the result re-readable. NOT YET EXERCISED - no Google Cloud project.
-    text_fr: La mesure elle-même sur la génération que Model Armor a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun projet Google Cloud.
-    qualification: to_qualify
+    text: The December 27 provider run produced a measurement retrieved by request_id. The archived readback reports HTTP 200 and persisted=true.
+    text_fr: L’essai fournisseur du 27 décembre a produit une mesure retrouvée par request_id. Le relevé de relecture indique HTTP 200 et persisted=true.
+    qualification: declared
   quickstart:
     path: examples/01_five_minutes_no_key.py
     runs_without_key: true

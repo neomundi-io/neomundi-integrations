@@ -4,7 +4,7 @@
 
 Le gain dépend de l’endroit où la mesure arrive. Dans un workflow, elle peut déclencher une revue. Dans une trace, elle permet de retrouver la mesure associée à un appel. Dans un dossier de validation, elle permet de retrouver l’observation qui étaye un contrôle.
 
-## Les 13 connecteurs
+## Comparatifs de 13 connecteurs
 
 Les preuves d’exécution ci-dessous attestent le fonctionnement documenté du connecteur. La colonne « Essai comparatif » décrit le test à mener ou le résultat publié. Les essais n8n et LlamaIndex sont reproductibles.
 
@@ -26,9 +26,32 @@ Les preuves d’exécution ci-dessous attestent le fonctionnement documenté du 
 
 Le comparatif de réservation n8n utilise un nœud HTTP et l’API REST. Le nœud dédié dispose de sa propre preuve d’exécution.
 
-## Les 4 compatibilités par réutilisation
+## Autres connecteurs du registre
 
-Ces recettes ont une preuve hors ligne. La dernière colonne indique ce qu’il reste à observer sur le service.
+| Connecteur | Résultat et portée | Source |
+| --- | --- | --- |
+| Chemprop | Une réponse à « ce résultat est-il reproductible ? » avec sa raison, au lieu d'un répertoire de fichiers qui a l'air complet. | [E1](integrations/chemprop/README.md) |
+| Cloudflare One | Une base de politique avec une véritable attribution utilisateur -- quels fournisseurs IA sont atteints, par qui, et si chacun est autorisé -- un avantage réel sur Squid, dont l'access log ne porte aucun champ d'identité. | [E1](integrations/cloudflare-one/README.md) |
+| Fiddler | Le nombre qui compte vraiment avant toute dépense : summary.billed_observations -- combien de mesures facturées cette fenêtre produirait, ce qui n'est jamais le nombre de portées. | [E1](integrations/fiddler/README.md) |
+| FinRobot | Pour chaque appel pris en charge, le statut, le nombre de jetons déclaré et la latence. | [E2](integrations/finrobot/evidence/e2_qualification_20261229T094900Z.json) |
+| Google Cloud Model Armor | La certitude qu'une analyse incomplète ne se lira jamais comme une analyse propre, dans la charge utile comme dans tout ce qui en sera conservé. | [E2](integrations/model-armor/evidence/2026-12-27/e2.json) |
+| Microsoft Azure AI Content Safety | Un enregistrement de modération qui veut encore dire quelque chose un an plus tard, et qui ne lit jamais une sévérité nulle comme propre quand l'analyse n'a peut-être pas tourné. | [E2](integrations/azure-content-safety/evidence/e2-20261227.json) |
+| Microsoft Defender for Cloud Apps | Une vue agrégée sur toute une période de l'exposition aux fournisseurs Shadow AI, avec un volume de trafic réel -- contre la granularité par événement (cette source n'en a aucune), un signal qu'aucun des quatre autres connecteurs ne peut offrir. | [E1](integrations/defender-cloud-apps/README.md) |
+| Microsoft PyRIT | Une lecture de ce que votre cible a réellement répondu sur chaque génération, y compris les tours qu'aucun scorer n'a jugés, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte. | [E2](integrations/pyrit/evidence/e2_qualification_20261230T201329Z.json) |
+| Netskope | Un volume en octets par événement, lié à un utilisateur et un appareil précis -- le même signal réel que Microsoft Defender for Cloud Apps, mais au niveau de l'événement plutôt qu'en agrégat sur toute une période. | [E1](integrations/netskope/README.md) |
+| NVIDIA BioNeMo | Une réponse à « quelqu'un hors de l'éditeur peut-il réellement obtenir ceci ? », que la lecture naïve du registre confond avec « porte-t-il une empreinte ? ». | [E1](integrations/bionemo/README.md) |
+| NVIDIA garak | Une lecture de ce que votre cible a réellement répondu sur chaque tentative, y compris celles que les détecteurs ont jugées manquées, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte. | [E2](integrations/garak/evidence/e2_qualification_20261227T012325Z.json) |
+| NVIDIA NeMo Guardrails | Le coût réel de votre protection à côté de ce qu'elle protège, et la certitude de ce qui sortirait de votre processus avant que rien n'en sorte. | [E2](integrations/nemo-guardrails/evidence/e2_qualification_20261226T225515Z.json) |
+| OpenGateLLM | Une soumission simulée et un refus que vous pouvez examiner avant de connecter une base réelle. | [E2](integrations/opengatellm/evidence/e2_qualification_20261224T140600Z.json) |
+| Palo Alto AI Access Security | L'attribution par conversation et la précision d'horodatage les plus riches des cinq connecteurs de ce backlog, avec le seul champ qui pourrait porter du contenu réel délibérément jamais lu, par conception. | [E1](integrations/palo-alto-ai-access/README.md) |
+| REINVENT 4 | Vérifier si le JSON conserve la graine fournie au lancement. | [E2](integrations/reinvent4/evidence/e2_qualification_20261226T225643Z.json) |
+| Squid | Une base de politique : quels fournisseurs IA sont atteints depuis ce réseau, et si chacun figure sur votre liste d'autorisation -- jamais une mesure de ce qui a été dit. | [E1](integrations/squid/README.md) |
+| Vercel AI SDK | Une confirmation indépendante des appels Vercel AI SDK réellement mesurables, et pourquoi les autres ne le sont pas, avant même d'appeler l'API NeoMundi. | [E2](integrations/otel-node/evidence/e2_qualification_20261226T230047Z.json) |
+| Wazuh | Un relevé permet de retrouver une règle ajoutée par l’assistant et de la comparer à l’alerte source. | [E2](integrations/wazuh/evidence/e2_qualification_20261230T145221Z.json) |
+
+## Les 6 compatibilités par réutilisation
+
+Chaque recette précise la portée de son essai. La dernière colonne indique ce qu’il reste à observer sur le service.
 
 | Outil | Ce que NeoMundi apporte | Recette et vérification sur le service |
 | --- | --- | --- |
@@ -36,6 +59,8 @@ Ces recettes ont une preuve hors ligne. La dernière colonne indique ce qu’il 
 | **Fiddler** via OpenTelemetry | Faire voyager l’identifiant de mesure dans la trace destinée à Fiddler. | [Recette](integrations/otel/examples/03_fiddler_recipe.py). Vérifier que le compte reçoit et affiche le span et que l’identifiant permet de retrouver la mesure. |
 | **ValidMind** via OpenTelemetry et le SDK ValidMind | Rattacher les références de la mesure au dossier de validation du modèle correspondant. | [Recette](integrations/otel/examples/04_validmind_recipe.py). Vérifier la réception des références et leur relecture depuis le dossier du modèle. |
 | **Credo AI** via OpenTelemetry et le SDK Credo AI | Associer les références de mesure et l’empreinte du dossier à un contrôle ou à un modèle. | [Recette](integrations/otel/examples/05_credoai_recipe.py). Vérifier le rattachement au bon objet, le type de preuve et la relecture depuis l’interface. |
+| **Pydantic AI** via OpenTelemetry | Mesurer les appels de modèle d'un agent Pydantic AI sans aucun code d'adaptation -- son instrumentation suit déjà les conventions OTel GenAI que ce paquet lit, donc NeoMundiSpanProcessor se branche sur le même fournisseur de trace et lit directement le span de chat de l'agent. | [E2](integrations/otel/README.md#pydantic-ai-through-its-own-instrumentation--no-adapter-at-all). E2 atteint le 2026-12-27 : trois runs d'agent réels contre un Ollama local (llama3.2:3b) via l'instrumentation PROPRE de Pydantic AI 2.84.0, décomptes de jetons pris de ce que le fournisseur a publié (34, 38, 39), 3/3 relues persistées sous measurement_version 3.8.0, 0,09 CHF. 🔴 La veille, cette entrée disait l'inverse, et la correction vaut davantage que le résultat : la sonde rapportait `no_outcome` à chaque tour et cela avait été consigné comme un défaut de Pydantic AI. C'en était pas un. `Outcome.__bool__` renvoie `submitted`, donc le `if outcome` de la sonde demandait « a-t-elle été facturée ? » et non « existe-t-elle ? », et lisait comme absente toute issue non soumise. L'hôte n'y était pour rien ; les spans arrivaient correctement depuis le début. Trouvé en pilotant la sonde sur httpx.MockTransport et en lisant le processeur directement. Deux tests de non-régression le verrouillent, dont un qui éprouve le piège de `__bool__` lui-même. ⚠ Ce que l'E2 n'établit toujours pas : le volume, la concurrence, un autre fournisseur qu'Ollama, un autre modèle que llama3.2:3b. |
+| **Microsoft Semantic Kernel** via OpenTelemetry | Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions OTel GenAI que ce paquet lit, dès que SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS est activé. | [E1](integrations/otel/README.md#microsoft-semantic-kernel-through-its-own-instrumentation--no-adapter). E1 hors ligne uniquement : les deux configurations tournent contre un substitut minimal ChatCompletionClientBase, jamais contre un compte fournisseur réel. Un détail de câblage est propre à cet hôte : son traceur se lie au fournisseur OpenTelemetry global au moment de l'import, donc trace.set_tracer_provider(...) doit s'exécuter avant le premier import du module de diagnostic de semantic_kernel -- posé après, chaque span part silencieusement dans le vide. Mesuré directement avant que la recette ne soit corrigée. |
 
 ## Datadog
 

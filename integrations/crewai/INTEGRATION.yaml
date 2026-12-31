@@ -152,53 +152,32 @@ billing:
 # ⚠ Nothing is embellished here: a capability absent from the published
 # artefact says so.
 developer_journey:
-  qualified_on: 2026-12-03
-  # What you can connect / Ce que vous pouvez connecter
+  qualified_on: '2026-12-31'
   connect:
-    text: >-
-      CrewAI crews, through its event listeners.
-    text_fr: >-
-      Les équipages CrewAI, par ses listeners d'événements.
+    text: Model calls made by a CrewAI crew through its events.
+    text_fr: Les appels de modèle d’un équipage CrewAI via ses événements.
     qualification: declared
-  # What you can do with no API key / Ce que vous pouvez faire sans clé
   without_key:
-    text: >-
-      Nothing is testable from PyPI: the package is not published there. 32
-      offline tests exist in the repository, at evidence level E2 (three
-      real model calls measured on 2026-12-11).
-    text_fr: >-
-      Rien n'est éprouvable depuis PyPI : le paquet n'y est pas publié. 32
-      épreuves hors ligne existent dans le dépôt, au niveau de preuve E2
-      (trois vrais appels de modèle mesurés le 2026-12-11).
-    qualification: to_qualify
-  # What you will see / Ce que vous allez voir
-  you_will_see:
-    text: >-
-      To qualify. No claim is carried here before publication.
-    text_fr: >-
-      À qualifier. Aucune affirmation n'est portée ici avant publication.
-    qualification: to_qualify
-  # What you will get / Ce que vous allez obtenir
-  you_will_get:
-    text: >-
-      To qualify.
-    text_fr: >-
-      À qualifier.
-    qualification: to_qualify
-  # What the NeoMundi API unlocks / Ce que l'API NeoMundi débloque
-  api_unlocks:
-    text: >-
-      The measurement of every model call a crew task makes, submitted and
-      re-read as persisted against a real model on 2026-12-11.
-    text_fr: >-
-      La mesure de chaque appel de modèle d'une tâche d'équipage, soumise et
-      relue comme enregistrée contre un vrai modèle le 2026-12-11.
+    text: Install from source and inspect events with submit=False. The dedicated package is unavailable on PyPI.
+    text_fr: Installer depuis le dépôt et examiner les événements avec submit=False. Le paquet dédié est absent de PyPI.
     qualification: declared
-  # Quick Start
+  you_will_see:
+    text: A GenAI span in the application collector and the model requested by CrewAI.
+    text_fr: Un span GenAI dans le collecteur de l’application et le modèle demandé par CrewAI.
+    qualification: declared
+  you_will_get:
+    text: The December 11 record links each of three calls to a measurement retrieved by its identifier.
+    text_fr: Le relevé du 11 décembre contient trois appels, chacun associé à une mesure retrouvée par son identifiant.
+    qualification: declared
+  api_unlocks:
+    text: Submit a measurement and read it back. The public record includes three HTTP 200 readbacks.
+    text_fr: Soumettre la mesure et retrouver sa persistance. Le relevé public contient trois relectures HTTP 200.
+    qualification: declared
   quickstart:
     path: README.md
-    runs_without_key: false
-    qualification: to_qualify
+    runs_without_key: true
+    qualification: declared
+    path_fr: README_FR.md
 
 links:
   readme: README.md

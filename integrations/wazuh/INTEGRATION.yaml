@@ -236,3 +236,30 @@ links:
 
 delivered: "2026-12-30"
 last_verified: "2026-12-30"
+
+developer_journey:
+  qualified_on: '2026-12-31'
+  connect:
+    text: Triage assistant responses to exported Wazuh alerts.
+    text_fr: Les réponses de l’assistant de triage à des alertes Wazuh exportées.
+    qualification: declared
+  without_key:
+    text: Replay the example alerts and recorded responses.
+    text_fr: Rejouer les alertes et les réponses enregistrées de l’exemple.
+    qualification: declared
+  you_will_see:
+    text: Checks show whether rule identifiers cited in the response occur in the alert.
+    text_fr: Des contrôles indiquent si les identifiants de règle cités figurent dans l’alerte.
+    qualification: declared
+  you_will_get:
+    text: A record lets the reviewer compare an extra rule cited by the assistant with the source alert.
+    text_fr: Un relevé permet de retrouver une règle ajoutée par l’assistant et de la comparer à l’alerte source.
+    qualification: declared
+  api_unlocks:
+    text: Record the assistant interaction measurement and retrieve it as documented in the December 30 E2 record.
+    text_fr: Consigner la mesure de l’interaction avec l’assistant et la retrouver dans le relevé E2 du 30 décembre.
+    qualification: declared
+  quickstart:
+    path: examples/01_triage_exported_alerts.py
+    runs_without_key: true
+    qualification: declared
