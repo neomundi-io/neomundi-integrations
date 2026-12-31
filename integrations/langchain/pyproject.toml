@@ -53,6 +53,11 @@ dev = [
     # falsify. Floored at 1.0 because the callback delivery this relies on
     # was introspected on the 1.x surface (verified on 1.3.6).
     "langgraph>=1.0,<2.0",
+    # `tests/test_qualify_provider.py` exercises the probe's
+    # `openai_compatible` path, which reaches a hosted model over an
+    # OpenAI-compatible endpoint. 🔴 Not a runtime dependency: the handler is
+    # provider-agnostic, and `qualify.py` ships in no wheel.
+    "langchain-openai>=1.0",
 ]
 
 # Only what `examples/` and the notebook drive. Never a runtime dependency

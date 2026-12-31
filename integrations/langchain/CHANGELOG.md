@@ -5,6 +5,63 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+🔴 **Still no package change.** The OVH requalification below touched the probe,
+the documentation and the manifest — **not one line** of
+`src/langchain_neomundi/`. That was hypothesis H5 of its protocol, and it held:
+the package is byte-identical across both qualifications. The version stays
+0.3.0 and no release is implied.
+
+### Added
+
+- 🟢 **LangGraph requalified from the registered OVH inference VM, 2026-12-31.**
+  Second protocol frozen beforehand
+  (`docs/EXPERIMENT_PROTOCOL_OVH_20261231.md`), same four-step graph and same
+  three prompts, against `ministral-3b-2512` over an OpenAI-compatible
+  endpoint: **3 observations submitted, 3/3 re-read as persisted** under
+  `measurement_version` 3.8.0, deterministic step **42**, token counts 15/17/18
+  taken from what the provider published, 0.09 CHF. Proof:
+  `evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json`.
+  🔴 **The original workstation proof is retained, not retired.** Both files
+  live side by side and the catalogue names both.
+
+- `qualify.py` gains a **declared** provider switch.
+  `NEOMUNDI_QUALIFY_PROVIDER` selects `ollama` (default, historical) or
+  `openai_compatible`, whose base URL and model must be stated — a default base
+  URL would silently point a qualification at the wrong service — and whose key
+  is read from the environment, never from an argument.
+  🔴 `require_ovh_model_host()` runs on **both** paths.
+
+### Fixed
+
+- 🔴 **The `openai_compatible` path imported its client BEFORE checking its
+  configuration**, so a machine missing the optional `langchain-openai` died on
+  `ModuleNotFoundError` and the operator was told the wrong thing — the refusal
+  they had actually earned never fired. Found by the new test, not by reading
+  the code. ⚠ The same ordering defect was caught by CI once already, in
+  `examples/01_minimal.py`; `tests/test_qualify_provider.py` locks this one, and
+  a missing client now produces an instruction rather than a traceback.
+
+### Added, continued
+
+- `tests/test_qualify_provider.py` — 10 tests over the probe's provider switch:
+  the host check fires for **both** providers, a missing base URL and a missing
+  key are each refused **by name**, an unknown provider is refused naming what
+  was set, the key is read from the environment rather than an argument, and the
+  real probe driven offline still yields three measured calls plus a control
+  record carrying its provider. The suite goes from 121 to **131** collected.
+- `langchain-openai>=1.0` in the `dev` extra. 🔴 Never a runtime dependency.
+
+### Measured
+
+- 🔴 **The pinned VM does not expose Ollama on its own loopback**, which is what
+  `qualify.py` assumed. Its Ollama container runs inside a pod whose network is
+  `none`, publishes no port, and from inside that namespace the measurement API
+  is unreachable (`000` against `200` from the host). `llama3.2:3b` **is** there
+  with its original digest `a80c4f17acd5` — and a probe still cannot use it,
+  because one process needs the model and the API at once. Recorded in
+  `LIMITATIONS.md` § 14.1 rather than worked around.
+
+
 🔴 **No package change.** The LangGraph qualification below added documentation,
 tests and a manifest declaration — **not one line** of `src/langchain_neomundi/`.
 That is the finding, not an omission: the handler already reached LangGraph

@@ -183,6 +183,36 @@ Runnable, with no key and no provider: [`examples/03_langgraph_recipe.py`](examp
 A real four-step graph — three nodes that call the model, one that computes — ran once.
 Three model calls produced three observations; the deterministic step produced **none**.
 
+### Requalified on OVH — 2026-12-31
+
+The section above was first proved on a developer workstation. It was then
+**requalified from the registered OVH inference VM**, against a second protocol
+frozen beforehand
+([`docs/EXPERIMENT_PROTOCOL_OVH_20261231.md`](docs/EXPERIMENT_PROTOCOL_OVH_20261231.md)).
+Both proofs are kept: a requalification does not retire the run it repeats.
+
+| | original run | OVH requalification |
+|---|---|---|
+| driven from | a developer workstation | **the registered OVH inference VM** |
+| model | `llama3.2:3b`, local Ollama | **`ministral-3b-2512`**, hosted, OpenAI-compatible endpoint |
+| observations | 3 submitted, 3/3 persisted | **3 submitted, 3/3 persisted** |
+| token counts | 38 / 37 / 36 | **15 / 17 / 18**, `model_source` `served` |
+| deterministic step | 42, no observation | **42, no observation** |
+| `measurement_version` | 3.8.0 | **3.8.0** |
+| NeoMundi cost | 0.09 CHF | **0.09 CHF** |
+| proof | [`langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json) | [`langgraph_ovh_e2_qualification_20261231T141735Z.json`](evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json) |
+
+🔴 **The hypothesis under test was H5: that the connector would not have to
+change.** It did not. `src/langchain_neomundi/` is byte-identical across both
+runs; only the probe gained a declared provider switch. A compatibility that
+needed package changes to reach a second model service would be a weaker claim
+than the one published here.
+
+⚠ **Three deviations, declared before the shot rather than explained after**:
+the model differs (`llama3.2:3b` is not offered by that endpoint, so the two
+runs are **not** a model-to-model comparison), the model is hosted rather than
+local, and Python is 3.12.3. The protocol names all three.
+
 ### What NeoMundi adds to a LangGraph agent, and what it does not
 
 LangGraph keeps the graph: state, edges, checkpoints, retries, human-in-the-loop, and
@@ -264,7 +294,7 @@ The decision is **deterministic in the run id**, so a sampled trace is reproduci
 
 | | |
 |---|---|
-| Offline test suite | **121 tests**, green on Python 3.11–3.13. No network, no key, no cost. 21 of them drive a real LangGraph graph. |
+| Offline test suite | **131 tests**, green on Python 3.11–3.13. No network, no key, no cost. 21 of them drive a real LangGraph graph, and 10 the E2 probe's provider switch. |
 | Real execution | **6 observations** submitted to `https://api.neomundi.io` and 6/6 read back as persisted, from a real LangChain chain driving a real local LLM. See [`evidence/`](evidence/). |
 | Measurement version | Production serves **3.5.0**, which `neomundi` 2.2.0 verified on live evidence on 2026-11-26. Every `Outcome` records the version that served it; the **SDK** warns when that version is not one it verified, and this handler adds no second warning. See [LIMITATIONS.md](LIMITATIONS.md) §1. |
 | Maturity | **Beta.** The callback surface is stable; the package is new. |

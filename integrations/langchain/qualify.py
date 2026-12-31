@@ -185,13 +185,30 @@ def _default_chat_model():
         )
 
     if PROVIDER == "openai_compatible":
-        from langchain_openai import ChatOpenAI
-
+        # 🔴 The configuration checks come BEFORE the client import, and the
+        # order is not cosmetic: with the import first, a machine missing the
+        # optional `langchain-openai` dies on ModuleNotFoundError and the
+        # operator is told the wrong thing -- the refusal they actually earned
+        # never fires. The same ordering defect was caught by CI once already,
+        # in `examples/01_minimal.py`, and `tests/test_qualify_provider.py`
+        # now locks this one.
         if not MODEL_BASE_URL:
-            raise SystemExit("REFUSED: NEOMUNDI_QUALIFY_BASE_URL is not set.")
+            raise SystemExit(
+                "REFUSED: NEOMUNDI_QUALIFY_BASE_URL is not set. A default base "
+                "URL would silently point a qualification at the wrong service."
+            )
         api_key = os.environ.get(MODEL_API_KEY_ENV, "").strip()
         if not api_key:
-            raise SystemExit(f"REFUSED: {MODEL_API_KEY_ENV} is not set.")
+            raise SystemExit(f"REFUSED: {MODEL_API_KEY_ENV} is not set in the environment.")
+
+        try:
+            from langchain_openai import ChatOpenAI
+        except ModuleNotFoundError as exc:  # pragma: no cover - environment, not logic
+            raise SystemExit(
+                "REFUSED: provider 'openai_compatible' needs `langchain-openai`. "
+                "Install it: pip install langchain-openai"
+            ) from exc
+
         return ChatOpenAI(
             model=MODEL,
             base_url=MODEL_BASE_URL,
