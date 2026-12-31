@@ -215,6 +215,10 @@ l'API.
   qu'une fois. **Deux instances distinctes, une à chaque niveau, soumettent chacune —
   deux mesures facturées pour une seule interaction.**
   `examples/03_langgraph_recipe.py` démontre les deux.
+- **Relire une observation est une lecture, pas une mesure.** `GET /v1/govern/{request_id}`
+  confirme la persistance sans créer une seconde observation ni débiter à nouveau ; le run E2
+  ci-dessus a emprunté exactement cette route pour ses 3/3. `scripts/readback.py
+  <preuve.json>` le fait pour un fichier de preuve entier.
 - **Chaque refus survit au graphe.** Aucun décompte de jetons déclaré, votre modèle lève,
   l'API est injoignable, l'échantillonnage a exclu le run : le graphe répond dans tous
   les cas et rien n'est inventé. Voir [Les quatre refus](#les-quatre-refus).

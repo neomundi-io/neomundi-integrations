@@ -213,6 +213,10 @@ makes the record re-readable from the API.
   time and at invoke time is de-duplicated by langchain-core and bills once. **Two
   distinct instances, one at each level, each submit — two billed measurements of one
   interaction.** `examples/03_langgraph_recipe.py` demonstrates both.
+- **Reading an observation back is a read, not a measurement.** `GET /v1/govern/{request_id}`
+  confirms persistence without creating a second observation or debiting again; the E2 run
+  above used exactly that route for its 3/3. `scripts/readback.py <evidence.json>` does it
+  for a whole proof file.
 - **Every refusal survives the graph.** No token count declared, your model raised, the
   API unreachable, sampling excluded the run: the graph answers in every case and
   nothing is invented. See [Four refusals](#four-refusals).
