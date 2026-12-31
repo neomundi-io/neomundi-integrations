@@ -1005,6 +1005,10 @@ def _catalog_entry(integration: Integration, *, fr: bool) -> str:
         install = f"`npm install --legacy-peer-deps --ignore-scripts {integration.package_name}@{version}`"
     lines = [f"\n## {integration.name}{state}\n"]
     lines.append(f"> {tech.get('what_it_is', '').strip()}\n")
+    for route in value.get("documented_routes", []):
+        guide = route["guide_fr"] if fr else route["guide"]
+        scope = route["text_fr"] if fr else route["text"]
+        lines.append(f"[{route['name']}]({guide}) · {scope}\n")
     journey = _journey_detail(integration, fr=fr)
     if journey:
         lines.append(journey)

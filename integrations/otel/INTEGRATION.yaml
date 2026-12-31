@@ -97,6 +97,12 @@ compatibility:
   measurement_version_verified: "3.5.0 (E2, 2026-11-26)"
 
 value:
+  documented_routes:
+    - name: Datadog
+      text: The GenAI span can carry the measurement identifier to the trace exporter. Readback in a Datadog account remains to be demonstrated.
+      text_fr: Le span GenAI peut transmettre l’identifiant de mesure à l’exporteur de traces. La relecture dans un compte Datadog reste à démontrer.
+      guide: CONNECTOR_VALUE.md#datadog
+      guide_fr: CONNECTOR_VALUE_FR.md#datadog
   host_keeps: >-
     OpenTelemetry keeps the instrumentation, the pipeline, the exporters,
     the sampling and the tracing backend you already run. The processor is

@@ -424,7 +424,7 @@
         "examples": "examples/"
       },
       "delivered": null,
-      "last_verified": "2026-11-29",
+      "last_verified": "2026-12-11",
       "directory": "integrations/crewai",
       "archived": false,
       "install": "pip install 'git+https://github.com/neomundi-io/neomundi-integrations.git#subdirectory=integrations/crewai'"
@@ -3404,6 +3404,15 @@
         "measurement_version_verified": "3.5.0 (E2, 2026-11-26)"
       },
       "value": {
+        "documented_routes": [
+          {
+            "name": "Datadog",
+            "text": "The GenAI span can carry the measurement identifier to the trace exporter. Readback in a Datadog account remains to be demonstrated.",
+            "text_fr": "Le span GenAI peut transmettre l’identifiant de mesure à l’exporteur de traces. La relecture dans un compte Datadog reste à démontrer.",
+            "guide": "CONNECTOR_VALUE.md#datadog",
+            "guide_fr": "CONNECTOR_VALUE_FR.md#datadog"
+          }
+        ],
         "host_keeps": "OpenTelemetry keeps the instrumentation, the pipeline, the exporters, the sampling and the tracing backend you already run. The processor is added next to your exporters and replaces nothing.",
         "neomundi_adds": "Signed, independently verifiable behavioural measurement of a model call you already trace, using the latency the trace observed -- and the NeoMundi request_id written into the same trace. It never turns a span's token count into a measurement: a span cannot prove where that count came from.",
         "complements_not_replaces": [

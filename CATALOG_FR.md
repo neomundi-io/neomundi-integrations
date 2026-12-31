@@ -335,7 +335,7 @@
 | Tests hors ligne | 32 |
 | Observations réelles | 3, dont 3 relues persistées |
 | Facturée | oui |
-| Livrée | None · dernière vérification 2026-11-29 |
+| Livrée | None · dernière vérification 2026-12-11 |
 
 **Ce que la technologie garde.** CrewAI keeps the crew, the agents, the tasks, the event bus and its own product telemetry. Nothing is replaced and no model call is rewritten, blocked or read.
 
@@ -1515,6 +1515,8 @@
 ## OpenTelemetry
 
 > The vendor-neutral tracing standard. Instrumentations for model clients (contrib openai-v2, OpenLLMetry and others) emit GenAI spans that the application exports to the backend it already runs.
+
+[Datadog](CONNECTOR_VALUE_FR.md#datadog) · Le span GenAI peut transmettre l’identifiant de mesure à l’exporteur de traces. La relecture dans un compte Datadog reste à démontrer.
 
 
 **Le parcours développeur**
