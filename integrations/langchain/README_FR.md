@@ -146,6 +146,79 @@ chain = {"context": retriever | format_docs, "question": RunnablePassthrough()} 
 chain.invoke(question, config={"callbacks": [handler]})
 ```
 
+## LangGraph par les rappels propres à LangChain — aucun adaptateur
+
+**Qualifié E2 le 2026-12-31.** LangGraph n'exige aucun paquet `langgraph-neomundi` ni
+aucun code propre à LangGraph : un gestionnaire passé dans
+`config={"callbacks": [...]}` à `graph.invoke()` est délivré par LangGraph aux modèles
+de chat **à l'intérieur des nœuds**.
+
+```python
+from langchain_neomundi import NeoMundiCallbackHandler
+
+handler = NeoMundiCallbackHandler(api_key=..., base_url="https://api.neomundi.io")
+graph = builder.compile()  # VOTRE graphe, inchangé
+graph.invoke(state, config={"callbacks": [handler]})
+
+for outcome in handler.outcomes:  # un par appel de modèle, dans l'ordre du graphe
+    print(outcome.status, outcome.token_count, outcome.request_id)
+```
+
+Exécutable, sans clé et sans fournisseur : [`examples/03_langgraph_recipe.py`](examples/03_langgraph_recipe.py).
+
+### Ce qui a été mesuré, et sur quoi
+
+| | |
+|---|---|
+| LangGraph | **1.3.6** (MIT) |
+| langchain-core | **1.9.8** |
+| fournisseur | Ollama **0.40.25**, local, `llama3.2:3b` |
+| observations | **3** soumises, **3/3** relues comme persistées, `measurement_version` 3.8.0 |
+| coût | **0,09 CHF** |
+| protocole, figé d'abord | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) |
+| preuve | [`evidence/langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json) |
+| la décision et ses mesures | [`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md) |
+
+Un graphe réel de quatre étapes — trois nœuds qui appellent le modèle, un qui calcule —
+a tourné une fois. Trois appels de modèle ont produit trois observations ; l'étape
+déterministe n'en a produit **aucune**.
+
+### Ce que NeoMundi apporte à un agent LangGraph, et ce qu'il n'apporte pas
+
+LangGraph garde le graphe : l'état, les arêtes, les points de reprise, les reprises sur
+erreur, l'intervention humaine, et la pile de traçage que vous exécutez déjà (LangSmith,
+Langfuse, OpenTelemetry). NeoMundi ajoute **la mesure comportementale signée et
+vérifiable indépendamment de chaque appel de modèle à l'intérieur de ce graphe**, avec un
+état mesuré / non mesuré explicite et un `request_id` qui rend le relevé relisable depuis
+l'API.
+
+🔴 **Cinq choses qu'il n'établit pas, et qu'il est facile de confondre :**
+
+| ce n'est pas la même chose | ce qui est réellement établi |
+|---|---|
+| un appel de modèle a été observé | l'interaction a été mesurée, rien de plus |
+| un outil s'est exécuté | **rien** — l'exécution d'un outil ne porte aucune observation |
+| la mission a réussi | jamais mesuré ici ; un relevé signé n'est pas une réussite |
+| le relevé est intact | l'intégrité, qui ne dit rien du contenu de la réponse |
+| la réponse était exacte | non mesuré par un relevé signé |
+
+### Quatre choses à savoir avant de le brancher
+
+- **Il mesure des appels de modèle, pas des nœuds.** Un nœud qui appelle directement le
+  SDK d'un fournisseur, en contournant `langchain-core`, n'émet aucun rappel et n'est
+  **pas mesuré, silencieusement**. Passez par un modèle de chat LangChain.
+- **La forme du graphe n'est pas portée dans l'observation.** Le nom du nœud,
+  l'étiquette `graph:step:N` et l'identifiant de fil du point de reprise sont tous
+  visibles du rappel et **absents** du relevé soumis. Corrélez sur `request_id`.
+- 🔴 **Posez UN gestionnaire, à UN seul niveau.** La *même* instance posée à la fois à la
+  compilation et à l'invocation est dédoublonnée par langchain-core et n'est facturée
+  qu'une fois. **Deux instances distinctes, une à chaque niveau, soumettent chacune —
+  deux mesures facturées pour une seule interaction.**
+  `examples/03_langgraph_recipe.py` démontre les deux.
+- **Chaque refus survit au graphe.** Aucun décompte de jetons déclaré, votre modèle lève,
+  l'API est injoignable, l'échantillonnage a exclu le run : le graphe répond dans tous
+  les cas et rien n'est inventé. Voir [Les quatre refus](#les-quatre-refus).
+
 ## Les quatre refus
 
 C'est la partie qui mérite d'être lue. Une couche d'instrumentation qui devine, ou qui échoue en silence, produit des mesures fabriquées — ce qui est pire que de ne rien mesurer. Donc :
@@ -189,7 +262,7 @@ La décision est **déterministe selon l'identifiant d'exécution** : un échant
 
 | | |
 |---|---|
-| Suite hors ligne | **97 tests**, verts sur Python 3.11–3.13. Aucun réseau, aucune clé, aucun coût. |
+| Suite hors ligne | **120 tests**, verts sur Python 3.11–3.13. Aucun réseau, aucune clé, aucun coût. 20 d'entre eux pilotent un vrai graphe LangGraph. |
 | Exécution réelle | **6 observations** soumises à `https://api.neomundi.io` et **6/6 relues comme persistées**, depuis une vraie chaîne LangChain pilotant un vrai LLM local. Voir [`evidence/`](evidence/). |
 | Version de mesure | La production sert **3.5.0**, que `neomundi` 2.2.0 a vérifiée sur preuve réelle le 2026-11-26. Chaque `Outcome` enregistre la version qui l'a servi ; c'est le **SDK** qui avertit quand cette version n'est pas l'une de celles qu'il a vérifiées, et ce gestionnaire n'ajoute pas de second avertissement. Voir [LIMITATIONS.md](LIMITATIONS.md) §1. |
 | Maturité | **Bêta.** La surface de rappels est stable ; le paquet est neuf. |

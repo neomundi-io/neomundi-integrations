@@ -166,3 +166,119 @@ Not done here, each a separate decision:
 - **Updating `PRODUCT_ARCHITECTURE.md`**, which belongs to another
   repository.
 - **The contract parity defect** in the SDK, as its own mission.
+
+---
+
+# Mission report — LangGraph compatibility, 2026-12-31
+
+A second, separate mission against the same package. Its question was not
+*"what should we build"* but *"does anything need building at all"*.
+
+## 8. The answer: nothing in `src/`
+
+**Not one line of `src/langchain_neomundi/` changed.** LangGraph 1.3.6 is
+reached by the 0.3.0 handler unmodified, so the deliverable is a
+**compatibility obtained by reuse** — the method already applied to Pydantic AI
+over `otel-neomundi` — and not a `langgraph-neomundi` package.
+
+The five measurements that decided it, all offline and free, are in
+[`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md). The short
+version: callbacks reach the nodes' chat models; token counts are the
+provider's; a deterministic node and a real `ToolNode` are not measured; the
+same handler attached twice is de-duplicated; every refusal survives the graph.
+
+## 9. E2, and what the proof is worth
+
+| | |
+|---|---|
+| protocol, frozen **before** measuring | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md), commit `a02392e` |
+| observations submitted | **3** — one per model call, none for the deterministic step |
+| re-read as persisted | **3/3**, HTTP 200, `measurement_version` 3.8.0 |
+| provider token counts | 38, 37, 36 — `model_source` `served` on all three |
+| cost | **0.09 CHF**, ceiling 0.12 CHF enforced before sending |
+| proof | [`evidence/langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json) |
+
+All four success criteria fixed in § 7 of the protocol were met, and the
+control is carried **inside** the proof file — `model_calling_nodes: 3`,
+`outcomes_recorded: 3`, `deterministic_step_result: 42`,
+`node_replies_collected: 3` — so H1 and H4 are checkable from the artefact
+alone rather than from this report.
+
+## 10. 🔴 The service-account guard: what actually ran
+
+`tools/qualify_e2.py` wrote, into this proof as into every other,
+*"service verification account; guard authorised before this run"*. **That
+sentence was unconditional** — it appeared even in a `--dry-run` that reads no
+key and touches no account — so it is not evidence and is not cited as such.
+It has been made conditional in the harness as part of this mission.
+
+What is actually established, stated here because the harness cannot witness
+it: `verification_account_guard.py` **was run before the measurement and
+returned exit 0**, `AUTORISE`, confirming the key belongs to the service
+account `d81bab2b-1936-4f80-bbb4-82b1a024e96f`
+(`sebastienlecca+ctverify@gmail.com`).
+
+⚠ **And by which route it concluded, which matters.** The guard reported
+*"Verification hors ligne — aucune requete emise, aucune observation creee,
+aucun debit"*: it matched the key's recorded fingerprint locally, and did
+**not** read `client_id` back from `GET /v1/reports/snapshot`. So what is
+established is *this key is the service account's registered key*, not *the
+API answered under that account id on this date*. Those are different claims
+and only the first was made.
+
+Observations carry `role=devrel-verify` and
+`excluded_from=Study2_Stage1_Stage2_Stage3`, so they never enter Station's
+scientific data. No pilot account was touched and `NEOMUNDI_API_KEY` was never
+used.
+
+## 11. Two defects of mine, and one that will outlive this mission
+
+Both were found by **running** the probe, never by reading it.
+
+- The probe's graph state had no reducer, so each node **replaced** the
+  accumulated replies: the control record reported one reply for three model
+  calls. A control that under-reports is worse than none — it would have been
+  read as a defect of the host.
+- 🔴 **`Annotated` in a `TypedDict` under `from __future__ import annotations`
+  raised `NameError` inside `StateGraph`.** `typing.get_type_hints` resolves a
+  deferred annotation against `sys.modules[cls.__module__].__dict__`, and a
+  probe loaded by `spec_from_file_location` is **not registered there**. Any
+  future probe whose host library reads its type hints would have paid the same
+  hour, so the fix went into the shared harness — `sys.modules[spec.name] =
+  module` before `exec_module` — and not only into this probe.
+
+## 12. What is explicitly NOT claimed
+
+- **E3 is not reached.** It requires an independent third party to reproduce
+  this, with a verifiable reference. Nothing here substitutes for that.
+- **No PyPI release.** The package is unchanged at 0.3.0; nothing was published
+  and nothing is announced as published.
+- **A compatibility's `evidence_level` is declared, not computed.**
+  `check_conformance.py` verifies a proof file for a connector's level and does
+  not do so for a compatibility's. This E2 is worth exactly the proof named
+  beside it — which is why the proof exists.
+- **Volume, concurrency in production, another provider, another model**: none
+  of them. Three sequential model calls in one graph run are three sequential
+  model calls. Concurrency is covered offline only.
+- **LangGraph Platform**, the hosted service: out of scope entirely.
+
+## 13. The outside developer's path, exercised from a clean environment
+
+Preparing for E3 means the path has to work for someone who has none of this
+repository. Measured on 2026-12-31, in a **fresh virtual environment** with no
+NeoMundi source on `PYTHONPATH`:
+
+```sh
+python -m venv fresh && fresh/Scripts/python -m pip install langchain-neomundi langgraph
+PYTHONPATH= fresh/Scripts/python 03_langgraph_recipe.py
+```
+
+Resolved from PyPI: `langchain-neomundi` **0.3.0**, `langgraph` **1.3.6**,
+`langchain-core` 1.9.8, `neomundi` 2.3.1. The recipe ran to completion, **exit
+0**, with no key, no provider and no socket — so the key-free LangGraph path is
+**exercised from the published artefact**, not only from this tree.
+
+🔴 **This is not E3.** E3 requires an *independent third party* to reproduce
+the qualification and leave a verifiable reference. Running the published
+artefact ourselves removes one obstacle from their path; it does not stand in
+for them.

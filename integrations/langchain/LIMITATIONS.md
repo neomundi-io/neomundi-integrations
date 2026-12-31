@@ -199,3 +199,75 @@ immutable, so 0.2.0 keeps it; the source here is corrected, and
 `tests/test_package_metadata.py` now confronts the declarations with
 `pyproject.toml`, so the next release cannot ship the same drift. To read
 the installed version reliably, use `importlib.metadata`.
+
+## 13. LangGraph is reached without an adapter — and here is where that stops
+
+**Qualified E2 on 2026-12-31** against the protocol frozen beforehand in
+[`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md). One real
+four-step LangGraph 1.3.6 graph, three model calls to a local Ollama 0.40.25
+(`llama3.2:3b`), **3 observations submitted and 3/3 re-read as persisted**
+under `measurement_version` 3.8.0, 0.09 CHF. Proof:
+[`evidence/langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json).
+
+Five limits, each measured rather than assumed.
+
+### 13.1 It measures model calls, not nodes
+
+A LangGraph node is an arbitrary Python function. The handler sees it only
+through LangChain's callbacks, so a node that calls a provider SDK **directly**
+— `openai.chat.completions.create(...)`, an HTTP request, anything bypassing
+`langchain-core` — emits no callback at all and is **silently not measured**.
+Nothing warns, because nothing happened. Go through a LangChain chat model.
+
+### 13.2 The graph's shape is visible to the callback and absent from the observation
+
+Measured on LangGraph 1.3.6: each node arrives as an `on_chain_start` carrying
+its name (`plan`, `act`, …) and a `graph:step:N` tag, and the model call's
+`parent_run_id` is that node's `run_id`. So three levels of lineage exist —
+graph root → node → model call — and **none of it reaches the submitted
+record**. The node name, the step tag and the checkpoint `thread_id` are not
+fields of an observation. Correlate on `request_id` instead.
+
+`metadata=` on the handler is per-handler and static, so attaching the node
+name would mean one handler per node, which reintroduces § 13.3.
+
+### 13.3 🔴 Two handler instances bill the same interaction twice
+
+langchain-core de-duplicates a handler **instance**, not a handler **role**.
+Measured:
+
+| attachment | outcomes | billed |
+|---|---|---|
+| one instance, at invoke time | 3 for 3 model calls | 3 |
+| the **same** instance at compile time *and* invoke time | 3 | 3 |
+| **two distinct instances**, one at each level | 3 **each** | **6** |
+
+The third row is a real duplication risk and it is the developer's to avoid:
+attach one handler, at one level.
+`tests/test_langgraph_compatibility.py::test_two_distinct_handlers_each_measure_and_that_is_the_trap`
+asserts it, so this paragraph cannot quietly become false.
+
+### 13.4 A tool execution carries no observation, which is correct and worth stating
+
+A real `ToolNode` running `add_numbers(17, 25) → 42` inside a ReAct loop
+produced **two** outcomes — one per model turn — and none for the tool. The
+handler implements no `on_tool_*` hook, so a tool run is not measured and no AI
+measurement is attributed to it. ⚠ The consequence is symmetrical: if you need
+to know that a tool ran, this package will not tell you. Read the graph's own
+state.
+
+### 13.5 Three sequential calls are three sequential calls
+
+The E2 run establishes nothing about volume, production concurrency, any
+provider other than Ollama, or any model other than `llama3.2:3b`. Concurrency
+is covered **offline only**, by
+`tests/test_langgraph_compatibility.py::test_concurrent_graph_runs_stay_isolated`
+and its shared-handler sibling, over `httpx.MockTransport`.
+
+And nothing here concerns **LangGraph Platform**, the hosted service: every
+measurement above is the open-source library, in-process.
+
+⚠ One honesty note the catalogue cannot enforce: a compatibility's
+`evidence_level` is **declared**, not computed. `check_conformance.py` verifies
+a proof file for a *connector's* level and does not do so for a
+compatibility's. The E2 above is worth exactly the proof named beside it.

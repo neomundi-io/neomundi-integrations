@@ -224,7 +224,23 @@ def main() -> int:
         "account": {
             # No key material, not even a fragment: the account identity is
             # established by the guard, not by bytes of the key.
-            "note": "service verification account; guard authorised before this run",
+            #
+            # 🔴 Conditional, and it was not always. Until 2026-12-31 this
+            # line read "guard authorised before this run" in EVERY proof,
+            # including a `--dry-run` that reads no key, touches no account
+            # and submits nothing -- so the sentence had no referent and
+            # was true by default. A proof file is the first thing an
+            # evaluator reads, and a true-by-default sentence there is
+            # worse than an absent one: it reassures. What the guard
+            # actually established still belongs beside the file, in the
+            # mission report, because this harness never runs the guard
+            # itself and cannot witness it.
+            "note": (
+                "service verification account; the guard is run separately and its"
+                " result is recorded in the integration's mission report"
+                if submit
+                else "dry run: no key was read and no account was touched"
+            ),
         },
         "versions": {"neomundi": neomundi.__version__, "python": sys.version.split()[0]},
         "metadata_applied": metadata,

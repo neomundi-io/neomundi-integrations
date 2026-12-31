@@ -13,10 +13,10 @@
 
 | | |
 | --- | --- |
-| 🟢 **Total de compatibilités qualifiées** | 37 |
+| 🟢 **Total de compatibilités qualifiées** | 38 |
 | Connecteurs autonomes (paquet dédié) | 31 |
 | Paquets publiés (PyPI / npm) | 24 |
-| Intégrations avec preuve E2+ | 23 connecteur(s) + 1 compatibilité(s) |
+| Intégrations avec preuve E2+ | 23 connecteur(s) + 2 compatibilité(s) |
 | En cours de qualification | 0 compatibilité(s) |
 
 ---
@@ -82,6 +82,7 @@
 
 | Outil / Plateforme | Catégorie | Bénéfice | Type d'intégration | Preuve | Statut | Via |
 | --- | --- | --- | --- | --- | --- | --- |
+| **[LangGraph](#langgraph-langchain)** | AI agent / graph orchestration framework (Python) | Mesurer chaque appel de modèle d'un agent LangGraph, sans adaptateur ni second paquet -- le gestionnaire passé dans `config={"callbacks": [...]}` à […] | Reuse via LangChain's own callback propagation (no dedicated package) | **E2** | 🟢 qualifiée | [LangChain](#langchain) |
 | **[OVHcloud AI Endpoints](#ovhcloud-ai-endpoints-litellm)** | Sovereign / EU cloud LLM hosting | Mesurer chaque complétion de chat routée vers les modèles hébergés par OVHcloud -- route native de LiteLLM ou point de terminaison compatible OpenAI […] | Reuse via LiteLLM's native `ovhcloud/` provider (no dedicated package) | **E1** | 🟢 qualifiée | [LiteLLM](#litellm) |
 | **[Fiddler](#fiddler-opentelemetry)** | AI observability / model monitoring | Porter la mesure signée de NeoMundi (request_id, trace_id) jusqu'à la surface d'observabilité OTLP de Fiddler, sans paquet supplémentaire ni seconde […] | Reuse via OpenTelemetry OTLP ingestion (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 | **[ValidMind](#validmind-opentelemetry)** | AI model risk management / model validation | Rattacher les trois références d'une mesure NeoMundi (request_id, trace_id, measurement_version) au dossier de validation du bon modèle, via le cadre […] | Reuse via the official validmind SDK (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
@@ -90,6 +91,24 @@
 | **[Microsoft Semantic Kernel](#microsoft-semantic-kernel-opentelemetry)** | AI agent / orchestration framework | Mesurer une completion de chat Semantic Kernel sans aucun code d'adaptation -- son instrumentation de diagnostic de modèle suit déjà les conventions […] | Reuse via Semantic Kernel's own model-diagnostics instrumentation (no dedicated package) | **E1** | 🟢 qualifiée | [OpenTelemetry](#opentelemetry) |
 
 ---
+
+
+## LangGraph (LangChain)
+
+> Mesurer chaque appel de modèle d'un agent LangGraph, sans adaptateur ni second paquet -- le gestionnaire passé dans `config={"callbacks": [...]}` à `graph.invoke()` est délivré aux modèles de chat à l'intérieur des nœuds, avec les décomptes de jetons du fournisseur lui-même, et un nœud qui calcule au lieu de générer n'est pas mesuré du tout.
+
+| | |
+| --- | --- |
+| Catégorie | AI agent / graph orchestration framework (Python) |
+| Type d'intégration | Reuse via LangChain's own callback propagation (no dedicated package) |
+| Réutilise | [LangChain](#langchain) (integrations/langchain/) |
+| Niveau de preuve | **E2** — plus real execution against production, proof committed |
+| Statut | 🟢 qualifiée |
+| Documentation | [README.md#langgraph-through-langchains-own-callbacks--no-adapter](integrations/langchain/README.md#langgraph-through-langchains-own-callbacks--no-adapter) |
+| Démonstration reproductible | [examples/03_langgraph_recipe.py](integrations/langchain/examples/03_langgraph_recipe.py) |
+| Logo | ⚠ Logo non affiché : usage non autorisé à ce jour — décision du propriétaire en attente. |
+
+🔴 E2 atteint le 2026-12-31 contre le protocole figé au préalable dans docs/EXPERIMENT_PROTOCOL.md : un graphe LangGraph 1.3.6 réel de quatre étapes, trois appels de modèle vers un Ollama 0.40.25 local (llama3.2:3b), trois observations soumises et 3/3 relues comme persistées sous measurement_version 3.8.0, 0,09 CHF. L'étape déterministe du graphe s'est exécutée (42) et ne porte aucune observation : aucune mesure IA n'est attribuée à une étape qui ne génère rien. ⚠ Ce que cela n'établit PAS, mesuré et non supposé. (1) Le gestionnaire mesure des APPELS DE MODÈLE : un nœud qui appelle directement le SDK d'un fournisseur, en contournant langchain-core, n'émet aucun rappel et n'est pas mesuré, silencieusement. (2) La forme du graphe est visible du rappel et n'est PAS portée dans l'observation -- le nom du nœud, l'étiquette `graph:step:N` et l'identifiant de fil du point de reprise sont tous absents du relevé soumis. (3) 🔴 Deux instances DISTINCTES du gestionnaire, l'une posée à la compilation et l'autre à l'invocation, produisent chacune une issue -- deux mesures facturées pour une seule interaction. La même instance posée deux fois est dédoublonnée par langchain-core et n'est facturée qu'une fois ; deux instances ne le sont pas. (4) Trois appels de modèle séquentiels dans un graphe ne disent rien du volume, de la concurrence en production, d'un autre fournisseur qu'Ollama ni d'un autre modèle que llama3.2:3b. (5) Rien ici ne concerne LangGraph Platform, le service hébergé.
 
 
 ## OVHcloud AI Endpoints (LiteLLM)
@@ -651,7 +670,7 @@
 | Cible vérifiée | `langchain-core` 1.8.5 (bornes 1.0 → <2.0) |
 | SDK NeoMundi | ≥ 2.2.0, vérifié 2.2.0 |
 | `measurement_version` vérifiée | **3.5.0** |
-| Tests hors ligne | 97 |
+| Tests hors ligne | 120 |
 | Observations réelles | 6, dont 6 relues persistées |
 | Facturée | oui |
 | Livrée | 2026-11-26 · dernière vérification 2026-11-26 |

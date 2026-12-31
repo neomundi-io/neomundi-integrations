@@ -66,6 +66,7 @@ Open your tool’s guide for an example, the data it needs and the limits of the
 
 | Tool | Via | Evidence | Status |
 | --- | --- | --- | --- |
+| [LangGraph](CATALOG.md#langgraph-langchain) | [LangChain](CATALOG.md#langchain) | **E2** | 🟢 qualified |
 | [OVHcloud AI Endpoints](CATALOG.md#ovhcloud-ai-endpoints-litellm) | [LiteLLM](CATALOG.md#litellm) | **E1** | 🟢 qualified |
 | [Fiddler](CATALOG.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |
 | [ValidMind](CATALOG.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG.md#opentelemetry) | **E1** | 🟢 qualified |

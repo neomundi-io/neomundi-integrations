@@ -66,6 +66,7 @@ Ouvrez le guide de votre outil pour trouver un exemple, les données requises et
 
 | Outil | Via | Preuve | Statut |
 | --- | --- | --- | --- |
+| [LangGraph](CATALOG_FR.md#langgraph-langchain) | [LangChain](CATALOG_FR.md#langchain) | **E2** | 🟢 qualifiée |
 | [OVHcloud AI Endpoints](CATALOG_FR.md#ovhcloud-ai-endpoints-litellm) | [LiteLLM](CATALOG_FR.md#litellm) | **E1** | 🟢 qualifiée |
 | [Fiddler](CATALOG_FR.md#fiddler-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |
 | [ValidMind](CATALOG_FR.md#validmind-opentelemetry) | [OpenTelemetry](CATALOG_FR.md#opentelemetry) | **E1** | 🟢 qualifiée |

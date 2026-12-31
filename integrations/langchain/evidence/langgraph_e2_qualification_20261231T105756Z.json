@@ -1,0 +1,112 @@
+{
+  "proof": "langchain-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-31T10:57:56.628282+00:00",
+  "finished_utc": "2026-12-31T10:58:19.861822+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "langchain / LangGraph compatibility: one real 4-step graph, 3 model calls, against a local Ollama",
+  "authorisation": {
+    "authorised_by": "Sebastien Lecca (mission ecrite 2026-12-31) : compatibilite LangGraph",
+    "budget_chf": 0.12,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; guard authorised before this run"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.10"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "langchain-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "langgraph-model-call-1",
+      "submitted": true,
+      "request_id": "9778e193-9144-4aff-bda6-02e9cbe5f8bb",
+      "latency_ms": 4141.000000061467,
+      "token_count": 38,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cbbf-e4a6-7132-8f8b-9cee9358f1b5",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "langgraph-model-call-2",
+      "submitted": true,
+      "request_id": "56446ec5-c1c1-4b9d-b2f3-4e655dd6f099",
+      "latency_ms": 250.0,
+      "token_count": 37,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cbbf-fa61-7255-bccb-6396d198d16e",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "langgraph-model-call-3",
+      "submitted": true,
+      "request_id": "a21ba84d-7d6d-476a-aee0-49b816870fed",
+      "latency_ms": 296.9999999040738,
+      "token_count": 36,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "llama3.2:3b",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cbc0-0df0-77e9-95aa-46e39dbc253e",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "graph-control",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "status": "control_not_an_observation",
+      "reason": "Not an observation: the graph's own result, so H1 and H4 are checkable from this file.",
+      "model_calling_nodes": 3,
+      "outcomes_recorded": 3,
+      "deterministic_step_result": 42,
+      "deterministic_step_expected": 42,
+      "node_replies_collected": 3,
+      "graph_wall_ms": 17757.1,
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "9778e193-9144-4aff-bda6-02e9cbe5f8bb",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "56446ec5-c1c1-4b9d-b2f3-4e655dd6f099",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "a21ba84d-7d6d-476a-aee0-49b816870fed",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

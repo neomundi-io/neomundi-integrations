@@ -148,6 +148,75 @@ chain = {"context": retriever | format_docs, "question": RunnablePassthrough()} 
 chain.invoke(question, config={"callbacks": [handler]})
 ```
 
+## LangGraph through LangChain's own callbacks — no adapter
+
+**Qualified E2 on 2026-12-31.** LangGraph needs no `langgraph-neomundi` package and no
+LangGraph-specific code: a handler passed in `config={"callbacks": [...]}` to
+`graph.invoke()` is delivered by LangGraph to the chat models **inside the nodes**.
+
+```python
+from langchain_neomundi import NeoMundiCallbackHandler
+
+handler = NeoMundiCallbackHandler(api_key=..., base_url="https://api.neomundi.io")
+graph = builder.compile()  # YOUR graph, unchanged
+graph.invoke(state, config={"callbacks": [handler]})
+
+for outcome in handler.outcomes:  # one per model call, in graph order
+    print(outcome.status, outcome.token_count, outcome.request_id)
+```
+
+Runnable, with no key and no provider: [`examples/03_langgraph_recipe.py`](examples/03_langgraph_recipe.py).
+
+### What was measured, and on what
+
+| | |
+|---|---|
+| LangGraph | **1.3.6** (MIT) |
+| langchain-core | **1.9.8** |
+| provider | Ollama **0.40.25**, local, `llama3.2:3b` |
+| observations | **3** submitted, **3/3** re-read as persisted, `measurement_version` 3.8.0 |
+| cost | **0.09 CHF** |
+| protocol, frozen first | [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) |
+| proof | [`evidence/langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json) |
+| the decision and its evidence | [`docs/ARCHITECTURE_DECISION.md`](docs/ARCHITECTURE_DECISION.md) |
+
+A real four-step graph — three nodes that call the model, one that computes — ran once.
+Three model calls produced three observations; the deterministic step produced **none**.
+
+### What NeoMundi adds to a LangGraph agent, and what it does not
+
+LangGraph keeps the graph: state, edges, checkpoints, retries, human-in-the-loop, and
+whatever tracing you already run (LangSmith, Langfuse, OpenTelemetry). NeoMundi adds
+**signed, independently verifiable behavioural measurement of each model call inside
+that graph**, with an explicit measured / not-measured state and a `request_id` that
+makes the record re-readable from the API.
+
+🔴 **Five things it does not establish, and they are easy to conflate:**
+
+| not the same thing | what is actually established |
+|---|---|
+| a model call was observed | the interaction was measured, nothing more |
+| a tool executed | **nothing** — a tool run carries no observation at all |
+| the mission succeeded | never measured here; a signed record is not a success |
+| the record is intact | integrity, which says nothing about the answer's content |
+| the answer was correct | not measured by a signed record |
+
+### Four things to know before you wire it up
+
+- **It measures model calls, not nodes.** A node that calls a provider SDK directly,
+  bypassing `langchain-core`, emits no callback and is **silently not measured**. Go
+  through a LangChain chat model.
+- **The graph's shape is not carried into the observation.** The node name, the
+  `graph:step:N` tag and the checkpoint thread id are all visible to the callback and
+  **absent** from the submitted record. Correlate on `request_id`.
+- 🔴 **Attach ONE handler, at ONE level.** The *same* instance attached both at compile
+  time and at invoke time is de-duplicated by langchain-core and bills once. **Two
+  distinct instances, one at each level, each submit — two billed measurements of one
+  interaction.** `examples/03_langgraph_recipe.py` demonstrates both.
+- **Every refusal survives the graph.** No token count declared, your model raised, the
+  API unreachable, sampling excluded the run: the graph answers in every case and
+  nothing is invented. See [Four refusals](#four-refusals).
+
 ## Four refusals
 
 This is the part worth reading. An instrumentation layer that guesses, or that fails quietly, produces fabricated measurements — which is worse than measuring nothing. So:
@@ -191,7 +260,7 @@ The decision is **deterministic in the run id**, so a sampled trace is reproduci
 
 | | |
 |---|---|
-| Offline test suite | **97 tests**, green on Python 3.11–3.13. No network, no key, no cost. |
+| Offline test suite | **120 tests**, green on Python 3.11–3.13. No network, no key, no cost. 20 of them drive a real LangGraph graph. |
 | Real execution | **6 observations** submitted to `https://api.neomundi.io` and 6/6 read back as persisted, from a real LangChain chain driving a real local LLM. See [`evidence/`](evidence/). |
 | Measurement version | Production serves **3.5.0**, which `neomundi` 2.2.0 verified on live evidence on 2026-11-26. Every `Outcome` records the version that served it; the **SDK** warns when that version is not one it verified, and this handler adds no second warning. See [LIMITATIONS.md](LIMITATIONS.md) §1. |
 | Maturity | **Beta.** The callback surface is stable; the package is new. |
