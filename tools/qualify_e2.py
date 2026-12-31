@@ -97,6 +97,13 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    # These probes consume recorded artifacts or exchange trace data without
+    # invoking a model. New probes default to the live-model restriction.
+    if args.slug not in {"garak", "pyrit", "reinvent4", "langfuse"}:
+        from qualification_host import require_ovh_model_host
+
+        require_ovh_model_host()
+
     submit = not args.dry_run
     allowed_by_budget = int(args.budget_chf / COST_PER_OBSERVATION_CHF)
     ceiling = min(args.max_billed, allowed_by_budget)

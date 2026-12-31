@@ -20,6 +20,13 @@ engine, and it must never grow into one.
 5. **Never commit a real key.** `tests/test_rag_and_contract.py` scans the
    tree for a live key prefix. Keep it passing.
 
+## Qualification runs
+
+Use the registered OVH inference VM for the probe and Ollama, including dry runs.
+Use the offline tests or the fake-model LangGraph example on a developer machine.
+The original frozen protocol describes the historical run. Follow the repository
+contribution guide for subsequent runs and retain separate evidence.
+
 ## Tests
 
 `pytest` must run offline, with no key and no cost. Every test goes through

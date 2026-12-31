@@ -6,6 +6,16 @@ Une intégration est acceptée quand elle est **utile, honnête et prouvable**.
 Ce document dit précisément ce que ces trois mots veulent dire ici, pour que
 personne n'ait à deviner ni à débattre.
 
+## Qualifier un modèle
+
+Exécuter la sonde et l’inférence réelle sur la VM OVH de qualification identifiée
+dans le registre privé, avec le transport déjà documenté. Avant toute soumission,
+vérifier le compte et le budget. Si la VM ou le modèle est indisponible, arrêter
+la qualification. Sur un poste personnel, utiliser la suite hors ligne avec un
+modèle simulé. Le lanceur contrôle l’identité de l’instance même avec `--dry-run`,
+qui désactive la soumission mais appelle le modèle. Les scripts de preuve autonomes
+doivent appliquer le même contrôle avant de construire le client du modèle.
+
 ## Préserver les données manquantes
 
 Chaque connecteur distingue un résultat négatif, un zéro ou une liste vide d’une information absente. Conserver la valeur inconnue sous la forme `null`, expliquer pourquoi un champ est omis ou refuser la mesure si une donnée indispensable manque. Conserver les valeurs observées `false` et `0`. Préciser la source de chaque affirmation. Une configuration exportée établit ce qui a été enregistré. L’exécution et son effet exigent des preuves distinctes.
