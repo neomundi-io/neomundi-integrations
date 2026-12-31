@@ -29,8 +29,26 @@ which **three** call the model and one is deterministic. The deterministic
 step sits between two model-calling nodes on purpose -- a measurement that
 leaked onto it would show up as a fourth observation.
 
-Needs Ollama on the registered OVH inference VM (`llama3.2:3b`) and `langgraph`. Neither is a dependency
-of the shipped package.
+Always driven FROM the registered OVH inference VM, whatever the model
+service. Two providers, selected by `NEOMUNDI_QUALIFY_PROVIDER`:
+
+* `ollama` (default) -- Ollama on the VM's own loopback, the historical path.
+* `openai_compatible` -- a remotely hosted model over an OpenAI-compatible
+  endpoint, declared by `NEOMUNDI_QUALIFY_BASE_URL` and
+  `NEOMUNDI_QUALIFY_MODEL`, with its key read from
+  `NEOMUNDI_QUALIFY_MODEL_API_KEY` in the environment and never from an
+  argument.
+
+🔴 **Why the second provider exists, measured rather than assumed.** On
+2026-12-31 the pinned VM did **not** expose Ollama on its own loopback: the
+container runs inside a pod whose network is `none`, publishes no port, and
+from inside that namespace `https://api.neomundi.io` is unreachable (`000`,
+against `200` from the host). One process needs both the model and the
+measurement API, so a local-only model service cannot satisfy this probe on
+that host as configured.
+
+`langgraph` and the chosen provider's client are not dependencies of the
+shipped package.
 """
 
 from __future__ import annotations
@@ -41,13 +59,33 @@ import time
 from pathlib import Path
 from typing import Any, TypedDict
 
-PROBE_NAME = (
-    "langchain / LangGraph compatibility: one real 4-step graph, "
-    "3 model calls, against Ollama on the registered OVH inference VM"
-)
+#: Which model service the probe drives. `ollama` is the historical path and
+#: stays the default so the 2026-12-31 protocol keeps describing what it ran.
+#: `openai_compatible` exists because the registered OVH inference VM does NOT
+#: expose Ollama on its own loopback -- measured 2026-12-31: the Ollama
+#: container runs inside a pod whose network is `none`, with no published
+#: port, and from inside that namespace the measurement API is unreachable
+#: (`000` against `200` from the host). A probe needs the model AND the API
+#: from one process, so a remotely hosted, OpenAI-compatible model is the
+#: configuration that satisfies both.
+PROVIDER = os.environ.get("NEOMUNDI_QUALIFY_PROVIDER", "ollama")
+PROVIDERS = ("ollama", "openai_compatible")
 
 OLLAMA = "http://127.0.0.1:11434"
 MODEL = os.environ.get("NEOMUNDI_QUALIFY_MODEL", "llama3.2:3b")
+#: Required for `openai_compatible`. Declared, never guessed -- a default
+#: base URL would silently point a qualification at the wrong service.
+MODEL_BASE_URL = os.environ.get("NEOMUNDI_QUALIFY_BASE_URL", "")
+#: 🔴 Read from the environment, never from an argument: `ps` and shell
+#: history keep arguments. The caller is responsible for putting it there
+#: without it ever reaching a command line, a log or a file.
+MODEL_API_KEY_ENV = "NEOMUNDI_QUALIFY_MODEL_API_KEY"
+
+PROBE_NAME = "langchain / LangGraph compatibility: one real 4-step graph, 3 model calls, " + (
+    "against Ollama on the registered OVH inference VM"
+    if PROVIDER == "ollama"
+    else f"from the registered OVH inference VM against {MODEL} over an OpenAI-compatible endpoint"
+)
 
 #: One question per model-calling node, in graph order.
 QUESTIONS = {
@@ -127,19 +165,42 @@ def _build_graph(chat_model: Any):
 
 
 def _default_chat_model():
+    # 🔴 The host check runs for EVERY provider, not only the local one. The
+    # restriction is about where a qualification is driven from, which stays
+    # true when the model itself is remote.
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
     from qualification_host import require_ovh_model_host
 
     require_ovh_model_host()
-    from langchain_ollama import ChatOllama
 
-    return ChatOllama(
-        model=MODEL,
-        base_url=OLLAMA,
-        temperature=0,
-        num_predict=24,
-        client_kwargs={"trust_env": False, "follow_redirects": False},
-    )
+    if PROVIDER == "ollama":
+        from langchain_ollama import ChatOllama
+
+        return ChatOllama(
+            model=MODEL,
+            base_url=OLLAMA,
+            temperature=0,
+            num_predict=24,
+            client_kwargs={"trust_env": False, "follow_redirects": False},
+        )
+
+    if PROVIDER == "openai_compatible":
+        from langchain_openai import ChatOpenAI
+
+        if not MODEL_BASE_URL:
+            raise SystemExit("REFUSED: NEOMUNDI_QUALIFY_BASE_URL is not set.")
+        api_key = os.environ.get(MODEL_API_KEY_ENV, "").strip()
+        if not api_key:
+            raise SystemExit(f"REFUSED: {MODEL_API_KEY_ENV} is not set.")
+        return ChatOpenAI(
+            model=MODEL,
+            base_url=MODEL_BASE_URL,
+            api_key=api_key,
+            temperature=0,
+            max_tokens=24,
+        )
+
+    raise SystemExit(f"REFUSED: NEOMUNDI_QUALIFY_PROVIDER={PROVIDER!r} is not one of {PROVIDERS}.")
 
 
 def probe(
@@ -210,6 +271,9 @@ def probe(
                 "Not an observation: the graph's own result, so H1 and H4 are "
                 "checkable from this file."
             ),
+            "provider": PROVIDER,
+            "model_requested": MODEL,
+            "model_base_url": MODEL_BASE_URL or OLLAMA,
             "model_calling_nodes": MODEL_CALLING_NODES,
             "outcomes_recorded": len(outcomes),
             "deterministic_step_result": final.get("total"),
