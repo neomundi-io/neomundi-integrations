@@ -282,3 +282,73 @@ Resolved from PyPI: `langchain-neomundi` **0.3.0**, `langgraph` **1.3.6**,
 the qualification and leave a verifiable reference. Running the published
 artefact ourselves removes one obstacle from their path; it does not stand in
 for them.
+
+---
+
+# Mission report — LangGraph requalified on OVH, 2026-12-31
+
+A third mission against the same package, and again **not one line of
+`src/langchain_neomundi/`**. Its question was narrow: does the published
+compatibility hold when the qualification is driven from the registered OVH
+inference VM rather than a developer workstation?
+
+## 14. The result
+
+| | |
+|---|---|
+| protocol, frozen **before any inference** | [`docs/EXPERIMENT_PROTOCOL_OVH_20261231.md`](docs/EXPERIMENT_PROTOCOL_OVH_20261231.md), commit `6406f21` |
+| driven from | the registered OVH inference VM, host check passed on site |
+| model | `ministral-3b-2512`, hosted, OpenAI-compatible endpoint |
+| observations submitted | **3** — one per model call, none for the deterministic step |
+| re-read as persisted | **3/3**, HTTP 200, `measurement_version` 3.8.0 |
+| token counts | 15 / 17 / 18, `model_source` `served` on all three |
+| deterministic step | **42** |
+| NeoMundi cost | **0.09 CHF**, ceiling 3 enforced before sending |
+| proof | [`evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json`](evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json) |
+
+All five success criteria fixed in § 8 of that protocol were met, including
+**H5**: the shipped package is byte-identical across both qualifications.
+
+## 15. 🔴 The host check, stated precisely
+
+`require_ovh_model_host()` was executed **on the VM** and passed; the same code
+with its identity path pointed elsewhere **refused**. Both halves matter — a
+check that cannot fail is not a check. The SHA-256 of the instance identity
+equals the pin already published in `tools/qualification_host.py`. No address,
+hostname or account identifier is reproduced in this repository.
+
+## 16. 🔴 The service-account guard, and the sentence that is now conditional
+
+`verification_account_guard.py` ran **before** the protocol was frozen and
+returned exit `0`, `AUTORISE`, on the service account. ⚠ **By its offline
+fingerprint route** — it reported *"Vérification hors ligne — aucune requête
+émise"* — so what is established is *this key is the service account's
+registered key*, not *the API answered under that account id today*.
+
+🟢 And the proof file now says so itself: the harness line that used to read
+*"guard authorised before this run"* in **every** proof, dry runs included, was
+made conditional during the previous mission. This proof reads *"the guard is
+run separately and its result is recorded in the integration's mission
+report"* — which is this section.
+
+## 17. The authorisation, which is not the previous one
+
+The historical run was authorised for the historical run. This one carries its
+own: the owner's written mission of 2026-12-31, *"Requalifier la compatibilité
+LangGraph sur OVH"*, fixing three observations, 0.09 CHF projected and a 0.12
+CHF ceiling. The proof records that authorisation verbatim, not the earlier one.
+
+## 18. What this does NOT establish
+
+- **Not a model-to-model comparison.** `llama3.2:3b` is not offered by the
+  endpoint used; `ministral-3b-2512` was substituted and declared before the
+  shot. The two runs share a graph, not a model.
+- **Not a statement about volume or concurrency.** Three sequential model calls
+  in one graph run, twice, are six sequential model calls.
+- **Not E3.** That requires an independent third party, and nothing here
+  substitutes for it.
+- **Not a verified model-side cost.** The endpoint returns no billed amount; the
+  proof carries the token totals instead, so the arithmetic is anyone's to do.
+- **Not a qualification of the VM's own Ollama path**, which § 14.1 of
+  `LIMITATIONS.md` records as unusable by this probe and which this run does not
+  exercise.

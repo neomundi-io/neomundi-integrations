@@ -1,0 +1,115 @@
+{
+  "proof": "langchain-neomundi E2 qualification",
+  "dry_run": false,
+  "started_utc": "2026-12-31T14:17:35.736591+00:00",
+  "finished_utc": "2026-12-31T14:17:44.201894+00:00",
+  "api_base_url": "https://api.neomundi.io",
+  "probe": "langchain / LangGraph compatibility: one real 4-step graph, 3 model calls, from the registered OVH inference VM against ministral-3b-2512 over an OpenAI-compatible endpoint",
+  "authorisation": {
+    "authorised_by": "Sebastien-Lecca-mission-ecrite-2026-12-31-requalification-LangGraph-OVH",
+    "budget_chf": 0.12,
+    "ceiling_observations": 3
+  },
+  "account": {
+    "note": "service verification account; the guard is run separately and its result is recorded in the integration's mission report"
+  },
+  "versions": {
+    "neomundi": "2.3.1",
+    "python": "3.12.3"
+  },
+  "metadata_applied": {
+    "role": "devrel-verify",
+    "excluded_from": "Study2_Stage1_Stage2_Stage3",
+    "integration": "langchain-neomundi",
+    "qualification": "e2"
+  },
+  "billed_observations": 3,
+  "estimated_cost_chf": 0.09,
+  "measurement_versions_served": [
+    "3.8.0"
+  ],
+  "records": [
+    {
+      "phase": "langgraph-model-call-1",
+      "submitted": true,
+      "request_id": "7e0eba90-42ca-4ffa-a3c4-fa33c6970723",
+      "latency_ms": 247.09220696240664,
+      "token_count": 15,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "ministral-3b-2512",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cc76-a547-7118-9f59-608c718e5dd4",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "langgraph-model-call-2",
+      "submitted": true,
+      "request_id": "6c38ed8c-68bb-4246-b165-fc4d2b89ae88",
+      "latency_ms": 223.9346639253199,
+      "token_count": 17,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "ministral-3b-2512",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cc76-a970-77a8-b795-86f6206c9de3",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "langgraph-model-call-3",
+      "submitted": true,
+      "request_id": "f994b8cd-e79d-43a3-8f7d-c92c69896cde",
+      "latency_ms": 232.263338053599,
+      "token_count": 18,
+      "status": "submitted",
+      "reason": null,
+      "model_name": "ministral-3b-2512",
+      "model_source": "served",
+      "measurement_version": "3.8.0",
+      "langgraph_run_id": "01a2cc76-b08b-71bc-9d7d-5f07c5b863f9",
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    },
+    {
+      "phase": "graph-control",
+      "submitted": false,
+      "request_id": null,
+      "latency_ms": null,
+      "token_count": null,
+      "status": "control_not_an_observation",
+      "reason": "Not an observation: the graph's own result, so H1 and H4 are checkable from this file.",
+      "provider": "openai_compatible",
+      "model_requested": "ministral-3b-2512",
+      "model_base_url": "https://api.mistral.ai/v1",
+      "model_calling_nodes": 3,
+      "outcomes_recorded": 3,
+      "deterministic_step_result": 42,
+      "deterministic_step_expected": 42,
+      "node_replies_collected": 3,
+      "graph_wall_ms": 5213.0,
+      "host": "langchain-neomundi handler, unmodified, inside LangGraph"
+    }
+  ],
+  "readback": [
+    {
+      "request_id": "7e0eba90-42ca-4ffa-a3c4-fa33c6970723",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "6c38ed8c-68bb-4246-b165-fc4d2b89ae88",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    },
+    {
+      "request_id": "f994b8cd-e79d-43a3-8f7d-c92c69896cde",
+      "http_status": 200,
+      "persisted": true,
+      "measurement_version": "3.8.0"
+    }
+  ],
+  "note": "Prompts and responses are deliberately absent. Observations are marked role=devrel-verify and must be excluded from any analysis."
+}

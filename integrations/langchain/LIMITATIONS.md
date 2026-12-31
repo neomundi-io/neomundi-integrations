@@ -284,3 +284,71 @@ measurement above is the open-source library, in-process.
 `evidence_level` is **declared**, not computed. `check_conformance.py` verifies
 a proof file for a *connector's* level and does not do so for a
 compatibility's. The E2 above is worth exactly the proof named beside it.
+
+## 14. The OVH requalification, and the host assumption it broke
+
+**Requalified 2026-12-31 from the registered OVH inference VM**, against a
+second protocol frozen beforehand
+([`docs/EXPERIMENT_PROTOCOL_OVH_20261231.md`](docs/EXPERIMENT_PROTOCOL_OVH_20261231.md)):
+3 observations submitted, **3/3 re-read as persisted** under
+`measurement_version` 3.8.0, deterministic step 42, token counts 15/17/18 taken
+from what the provider published, 0.09 CHF. Proof:
+[`evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json`](evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json).
+🔴 **The original workstation proof is retained, not retired** — § 13 still
+stands, and both files live side by side.
+
+### 14.1 🔴 The pinned VM does not expose Ollama on its own loopback
+
+`qualify.py` shipped with `OLLAMA = "http://127.0.0.1:11434"`, i.e. it assumed a
+local Ollama on whichever host the qualification runs from. Measured on the
+pinned VM:
+
+| measured | result |
+|---|---|
+| Ollama on the host's `127.0.0.1:11434` | **`000`** — nothing listening |
+| the Ollama container | running, inside a pod whose network is **`none`** |
+| published ports, any container of that pod | **none** |
+| Ollama inside the pod's network namespace | `127.0.0.1:11434` |
+| `llama3.2:3b` inside that namespace | present, digest **`a80c4f17acd5`** |
+| the measurement API from the pod namespace | **`000`** |
+| the measurement API from the host namespace | **`200`** |
+
+So the historical model is present on that host with its original digest, and a
+probe still cannot use it: one process needs the model **and** the measurement
+API, and no single network namespace there offers both. This is a property of
+the host as configured, recorded rather than worked around.
+
+### 14.2 What changed, and what deliberately did not
+
+`qualify.py` gained a **declared** provider switch —
+`NEOMUNDI_QUALIFY_PROVIDER` selects `ollama` (default, historical) or
+`openai_compatible`, whose base URL and model must be stated because a default
+would silently point a qualification at the wrong service. The host check runs
+on **both** paths: the restriction is about where a qualification is driven
+from, which stays true when the model is remote.
+
+🟢 **`src/langchain_neomundi/` was not touched**, and that was the point: it was
+hypothesis **H5** of the protocol. A compatibility that needed package changes
+to reach a second model service would be a weaker claim than the published one.
+
+### 14.3 Three deviations, and what they forbid concluding
+
+The model differs — `llama3.2:3b` is not offered by the endpoint used, so
+`ministral-3b-2512`, a pinned 3B-class model, was substituted. ⚠ **The two runs
+are therefore not a model-to-model comparison**, and neither the protocol nor
+this section claims one. The model is also hosted rather than local, and the
+interpreter is 3.12.3 rather than 3.12.10.
+
+What the two runs together *do* establish is narrower and still useful: the
+compatibility holds across **two hosts, two model services and two providers**,
+with the shipped package unchanged in both.
+
+### 14.4 Cost: calculated, and what is verified
+
+The **NeoMundi** cost is verified by the proof: 3 billed observations at the
+TIER_03 tariff, 0.09 CHF, under a ceiling of 3 enforced before sending. The
+**model-side** cost is a separate matter and is **not verified here**: the
+endpoint returns no billed amount in its responses. What the proof does carry is
+the token totals — 15, 17 and 18, i.e. **50 tokens across the three calls** — so
+anyone holding the provider's tariff can compute it. An estimate is not printed
+in its place.

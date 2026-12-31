@@ -183,6 +183,37 @@ Un graphe réel de quatre étapes — trois nœuds qui appellent le modèle, un 
 a tourné une fois. Trois appels de modèle ont produit trois observations ; l'étape
 déterministe n'en a produit **aucune**.
 
+### Requalifié sur OVH — 2026-12-31
+
+La section ci-dessus a d'abord été prouvée sur un poste de développement. Elle a
+ensuite été **requalifiée depuis la VM d'inférence OVH enregistrée**, contre un
+second protocole figé au préalable
+([`docs/EXPERIMENT_PROTOCOL_OVH_20261231.md`](docs/EXPERIMENT_PROTOCOL_OVH_20261231.md)).
+Les deux preuves sont conservées : une requalification ne retire pas le tir
+qu'elle répète.
+
+| | tir d'origine | requalification OVH |
+|---|---|---|
+| piloté depuis | un poste de développement | **la VM d'inférence OVH enregistrée** |
+| modèle | `llama3.2:3b`, Ollama local | **`ministral-3b-2512`**, hébergé, point de terminaison compatible OpenAI |
+| observations | 3 soumises, 3/3 persistées | **3 soumises, 3/3 persistées** |
+| décomptes de jetons | 38 / 37 / 36 | **15 / 17 / 18**, `model_source` `served` |
+| étape déterministe | 42, aucune observation | **42, aucune observation** |
+| `measurement_version` | 3.8.0 | **3.8.0** |
+| coût NeoMundi | 0,09 CHF | **0,09 CHF** |
+| preuve | [`langgraph_e2_qualification_20261231T105756Z.json`](evidence/langgraph_e2_qualification_20261231T105756Z.json) | [`langgraph_ovh_e2_qualification_20261231T141735Z.json`](evidence/langgraph_ovh_e2_qualification_20261231T141735Z.json) |
+
+🔴 **L'hypothèse éprouvée était H5 : que le connecteur n'ait pas à changer.** Il
+n'a pas changé. `src/langchain_neomundi/` est identique à l'octet entre les deux
+tirs ; seule la sonde a reçu un sélecteur de fournisseur déclaré. Une
+compatibilité qui exigerait de modifier le paquet pour atteindre un second
+service de modèle serait une affirmation plus faible que celle publiée ici.
+
+⚠ **Trois écarts, déclarés avant le tir et non expliqués après** : le modèle
+diffère (`llama3.2:3b` n'est pas offert par ce point de terminaison, donc les
+deux tirs ne sont **pas** une comparaison de modèle à modèle), le modèle est
+hébergé et non local, et Python est en 3.12.3. Le protocole nomme les trois.
+
 ### Ce que NeoMundi apporte à un agent LangGraph, et ce qu'il n'apporte pas
 
 LangGraph garde le graphe : l'état, les arêtes, les points de reprise, les reprises sur
@@ -266,7 +297,7 @@ La décision est **déterministe selon l'identifiant d'exécution** : un échant
 
 | | |
 |---|---|
-| Suite hors ligne | **121 tests**, verts sur Python 3.11–3.13. Aucun réseau, aucune clé, aucun coût. 21 d'entre eux pilotent un vrai graphe LangGraph. |
+| Suite hors ligne | **131 tests**, verts sur Python 3.11–3.13. Aucun réseau, aucune clé, aucun coût. 21 d'entre eux pilotent un vrai graphe LangGraph, et 10 le sélecteur de fournisseur de la sonde E2. |
 | Exécution réelle | **6 observations** soumises à `https://api.neomundi.io` et **6/6 relues comme persistées**, depuis une vraie chaîne LangChain pilotant un vrai LLM local. Voir [`evidence/`](evidence/). |
 | Version de mesure | La production sert **3.5.0**, que `neomundi` 2.2.0 a vérifiée sur preuve réelle le 2026-11-26. Chaque `Outcome` enregistre la version qui l'a servi ; c'est le **SDK** qui avertit quand cette version n'est pas l'une de celles qu'il a vérifiées, et ce gestionnaire n'ajoute pas de second avertissement. Voir [LIMITATIONS.md](LIMITATIONS.md) §1. |
 | Maturité | **Bêta.** La surface de rappels est stable ; le paquet est neuf. |
