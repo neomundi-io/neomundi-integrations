@@ -29,22 +29,24 @@ which **three** call the model and one is deterministic. The deterministic
 step sits between two model-calling nodes on purpose -- a measurement that
 leaked onto it would show up as a fourth observation.
 
-Needs a local Ollama (`llama3.2:3b`) and `langgraph`. Neither is a dependency
+Needs Ollama on the registered OVH inference VM (`llama3.2:3b`) and `langgraph`. Neither is a dependency
 of the shipped package.
 """
 
 from __future__ import annotations
 
 import os
+import sys
 import time
+from pathlib import Path
 from typing import Any, TypedDict
 
 PROBE_NAME = (
     "langchain / LangGraph compatibility: one real 4-step graph, "
-    "3 model calls, against a local Ollama"
+    "3 model calls, against Ollama on the registered OVH inference VM"
 )
 
-OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+OLLAMA = "http://127.0.0.1:11434"
 MODEL = os.environ.get("NEOMUNDI_QUALIFY_MODEL", "llama3.2:3b")
 
 #: One question per model-calling node, in graph order.
@@ -125,9 +127,19 @@ def _build_graph(chat_model: Any):
 
 
 def _default_chat_model():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+    from qualification_host import require_ovh_model_host
+
+    require_ovh_model_host()
     from langchain_ollama import ChatOllama
 
-    return ChatOllama(model=MODEL, base_url=OLLAMA, temperature=0, num_predict=24)
+    return ChatOllama(
+        model=MODEL,
+        base_url=OLLAMA,
+        temperature=0,
+        num_predict=24,
+        client_kwargs={"trust_env": False, "follow_redirects": False},
+    )
 
 
 def probe(

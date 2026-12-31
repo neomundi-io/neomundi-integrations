@@ -113,6 +113,16 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    sys.path.insert(0, str(REPO_ROOT.parents[1] / "tools"))
+    from qualification_host import require_ovh_model_host
+
+    require_ovh_model_host()
+    model = ChatOllama(
+        model=MODEL,
+        temperature=0,
+        base_url="http://127.0.0.1:11434",
+        client_kwargs={"trust_env": False, "follow_redirects": False},
+    )
     api_key = os.environ.get("NEOMUNDI_VERIFICATION_KEY", "").strip()
     if not api_key:
         print(
@@ -137,7 +147,7 @@ def main() -> int:
     print("NeoMundi x LangChain -- real execution proof")
     print("=" * 72)
     print(f"  api base            : {BASE_URL}")
-    print(f"  llm                 : {MODEL} (local Ollama, free)")
+    print(f"  llm                 : {MODEL} (Ollama on the registered OVH inference VM)")
     print(f"  sdk                 : neomundi {neomundi.__version__}")
     print(f"  submit              : {submit}")
     print(
@@ -157,7 +167,7 @@ def main() -> int:
         print("\n[1/4] Plain chain, five real LLM calls, each measured")
         handler = NeoMundiCallbackHandler(client, submit=submit, metadata=TECHNICAL_METADATA)
         prompt = ChatPromptTemplate.from_messages([("human", "{question}")])
-        chain = prompt | ChatOllama(model=MODEL, temperature=0)
+        chain = prompt | model
 
         for question in QUESTIONS:
             answer = chain.invoke({"question": question}, config={"callbacks": [handler]})
@@ -182,7 +192,7 @@ def main() -> int:
                 "question": RunnablePassthrough(),
             }
             | rag_prompt
-            | ChatOllama(model=MODEL, temperature=0)
+            | model
         )
         rag_answer = rag_chain.invoke(RAG_QUESTION, config={"callbacks": [rag_handler]})
         rag_outcome = rag_handler.last_outcome
@@ -255,7 +265,7 @@ def main() -> int:
         "started_utc": started.isoformat(),
         "finished_utc": datetime.now(UTC).isoformat(),
         "api_base_url": BASE_URL,
-        "llm": {"provider": "ollama", "model": MODEL, "host": "local", "cost": "free"},
+        "llm": {"provider": "ollama", "model": MODEL, "host": "OVH inference VM"},
         "versions": {
             "neomundi": neomundi.__version__,
             "langchain_neomundi": __import__("langchain_neomundi").__version__,

@@ -127,3 +127,10 @@ Anything less is recorded as **E2 NOT REACHED**, with the reason.
   to the callback and are **not** carried into the submitted observation. This
   run does not change that and does not claim otherwise.
 - No claim is made about LangGraph Platform, the hosted service.
+
+## 2026-12-31 — subsequent qualifications
+
+The workstation provider in section 3 describes the completed historical run.
+For a new qualification, run the graph and its model on the registered OVH
+inference VM. Follow the [current qualification recipe](../../../CONTRIBUTING.md#running-model-qualifications)
+and freeze a new protocol before collecting separate evidence.

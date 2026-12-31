@@ -6,6 +6,16 @@ An integration is accepted when it is **useful, honest and provable**. This
 document says exactly what those three words mean here, so nobody has to
 guess and nobody has to argue.
 
+## Running model qualifications
+
+Run both the qualification probe and live inference on the registered OVH inference VM.
+Use the private environment register and its existing transport to reach the VM.
+Run the account and budget checks before submitting observations. If the VM or model
+is unavailable, stop. A workstation can run the offline suite with a fake model.
+The qualification CLI checks the cloud instance identity even with `--dry-run`:
+that option disables submission but still drives the model. Apply the same guard
+to standalone proof scripts before constructing a live model client.
+
 ## Preserve missing observations
 
 Every connector must distinguish an observed negative, zero or empty list from missing evidence. Preserve unknown values as null, omit unsupported fields with an explicit reason, or refuse a measurement when a required input is missing. Keep recorded zero and false unchanged. Report the source of each claim. A field in an exported configuration establishes what was recorded. Execution and effect require separate evidence.
