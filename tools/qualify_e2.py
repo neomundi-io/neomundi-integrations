@@ -64,6 +64,15 @@ def load_probe(slug: str):
     spec = importlib.util.spec_from_file_location(f"qualify_{slug}", path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
+    # 🔴 Registered BEFORE execution, and not as a convenience.
+    # `typing.get_type_hints` resolves a deferred annotation against
+    # `sys.modules[cls.__module__].__dict__`. A probe loaded only through
+    # `spec_from_file_location` is absent from `sys.modules`, so any
+    # `TypedDict` it declares under `from __future__ import annotations`
+    # fails with `NameError` the moment a host library reads its hints --
+    # measured on 2026-12-31 with LangGraph's `StateGraph`, which calls
+    # `get_type_hints` on the state schema.
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     for attr in ("PROBE_NAME", "probe"):
         if not hasattr(module, attr):
