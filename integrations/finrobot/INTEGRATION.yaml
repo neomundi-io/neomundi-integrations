@@ -158,3 +158,30 @@ links:
 
 delivered: 2026-12-29
 last_verified: 2026-12-29
+
+developer_journey:
+  qualified_on: '2026-12-31'
+  connect:
+    text: Model calls in the FinRobot V2 question-answering workflow.
+    text_fr: Les appels de modèle du workflow de questions-réponses FinRobot V2.
+    qualification: declared
+  without_key:
+    text: Run the example with a scripted provider response.
+    text_fr: Exécuter l’exemple avec une réponse fournisseur simulée.
+    qualification: declared
+  you_will_see:
+    text: A locally recorded call and a refusal in the offline example.
+    text_fr: Un appel mesuré localement et un refus dans l’exemple hors ligne.
+    qualification: declared
+  you_will_get:
+    text: The status, reported token count and latency of each supported call.
+    text_fr: Pour chaque appel pris en charge, le statut, le nombre de jetons déclaré et la latence.
+    qualification: declared
+  api_unlocks:
+    text: Three workflow measurements were submitted and retrieved in the December 29 E2 record.
+    text_fr: Le 29 décembre, trois mesures du workflow ont été soumises et retrouvées dans le relevé E2.
+    qualification: declared
+  quickstart:
+    path: examples/01_five_minutes_no_key.py
+    runs_without_key: true
+    qualification: declared

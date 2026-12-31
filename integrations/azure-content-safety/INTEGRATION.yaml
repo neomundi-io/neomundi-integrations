@@ -166,9 +166,9 @@ developer_journey:
     text_fr: Un enregistrement de modération qui veut encore dire quelque chose un an plus tard, et qui ne lit jamais une sévérité nulle comme propre quand l'analyse n'a peut-être pas tourné.
     qualification: proven
   api_unlocks:
-    text: The measurement itself on the generation Content Safety let through, with its signed audit and a request_id that makes the result re-readable. NOT YET EXERCISED - no Azure subscription.
-    text_fr: La mesure elle-même sur la génération que Content Safety a laissée passer, son audit signé et un request_id qui rend le résultat relisible. PAS ENCORE ÉPROUVÉ — aucun abonnement Azure.
-    qualification: to_qualify
+    text: The December 27 provider run produced a measurement retrieved by request_id. The archived readback reports HTTP 200 and persisted=true.
+    text_fr: L’essai fournisseur du 27 décembre a produit une mesure retrouvée par request_id. Le relevé de relecture indique HTTP 200 et persisted=true.
+    qualification: declared
   quickstart:
     path: examples/01_five_minutes_no_key.py
     runs_without_key: true
