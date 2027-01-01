@@ -16,7 +16,7 @@ Consultez les mesures d’un appel à un modèle depuis votre workflow, votre ch
 
 ## Essayer n8n sans clé API
 
-1. Sur n8n auto-hébergé, ouvrez **Settings → Community nodes → Install** et installez [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi).
+1. Sur n8n Cloud, activez les nœuds communautaires vérifiés et recherchez **NeoMundi** dans le canevas. Sur n8n auto-hébergé, ouvrez **Settings → Community nodes → Install** et installez [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi).
 2. [Ouvrez l’exemple JSON](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json), choisissez **Download raw file** puis **Import from File** dans n8n.
 3. Laissez **Submit** désactivé. Cliquez sur **Execute workflow** puis ouvrez **NeoMundi**.
 

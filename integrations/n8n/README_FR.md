@@ -4,9 +4,9 @@ Votre fournisseur a-t-il indiqué combien de jetons le modèle a utilisés ? Vé
 
 **[Guide d’installation actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé)** · [n8n-nodes-neomundi sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi)
 
-Ce dossier conserve la version historique **0.1.1** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. La disponibilité sur n8n Cloud reste à confirmer.
+Ce dossier conserve la version historique **0.1.1** et ses tests sur n8n 2.50.5 auto-hébergé. Les nouvelles versions proviennent du dépôt dédié indiqué ci-dessus. NeoMundi est un nœud communautaire vérifié sur n8n Cloud.
 
-**NeoMundi Agentic Metrology.** La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. Le [correctif 0.2.1 du connecteur](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) traduit les sorties du workflow en anglais, valide les métadonnées JSON et actualise les champs et les icônes du nœud. [Essayez le workflow sans clé API](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology) et repérez l’étape `classify` qui passe de 151 à 152 jetons fictifs. Les intégrateurs peuvent ensuite proposer un suivi premium des appels réels avec une clé NeoMundi et des mesures facturées en crédits.
+**NeoMundi Agentic Metrology.** La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. La [version 0.2.2 du connecteur sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.2.2) précise le motif du refus lorsque le fournisseur déclare zéro jeton de sortie. Même si le total est positif, le nœud ne peut pas valider le décompte. [Essayez le workflow sans clé API](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology) et repérez l’étape `classify` qui passe de 151 à 152 jetons fictifs. Les intégrateurs peuvent ensuite proposer un suivi premium des appels réels avec une clé NeoMundi et des mesures facturées en crédits.
 
 ## 1. Installer le nœud sur votre instance n8n
 
@@ -133,6 +133,6 @@ L’API ne propose pas de traçage seul. Vérifiez les conditions de votre compt
 | Licence | **MIT** — ce dossier seulement ; le dépôt est Apache-2.0 (voir [NOTICE](NOTICE)) |
 | Scanner officiel n8n | 🟢 **passe** `@n8n/scan-community-package` |
 | Version historique | [npm 0.1.0](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.1.0) |
-| n8n Cloud | Disponibilité à confirmer. La vérification communautaire est une étape distincte. |
+| n8n Cloud | NeoMundi est un nœud communautaire vérifié sur n8n Cloud. |
 | Contrats signés pour les quatre observations historiques | Aucun. Leur relecture nécessite une clé API. |
 | Contrats signés pour les vingt observations du 2026-12-28 | 🟢 **20 sur 20**, vérifiées **sans aucune clé** sur `GET /v1/rgc/verify/{request_id}`. ⚠ Le contrat doit avoir été **émis** d'abord, et l'émettre demande une clé. |
