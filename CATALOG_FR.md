@@ -1173,7 +1173,7 @@
 
 | | |
 | --- | --- |
-| Ce que vous pouvez connecter | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. Testé avec n8n 2.50.5. La disponibilité sur n8n Cloud reste à confirmer. |
+| Ce que vous pouvez connecter | 🟢 Installez `n8n-nodes-neomundi` depuis npm sur n8n auto-hébergé. Testé avec n8n 2.50.5. NeoMundi est un nœud communautaire vérifié sur n8n Cloud. |
 | Ce que vous pouvez faire sans clé API | 🟢 Laissez Submit désactivé et testez l’exemple manuel de 17 jetons fictifs. Le nœud ne fait aucun appel réseau dans cet exemple. |
 | Ce que vous allez voir | 🟢 La sortie indique 17 jetons et `not_submitted_local_only`. Les décomptes absents ou estimés ont chacun leur motif de refus. |
 | Ce que vous allez obtenir | ⚠ Orientez le workflow selon le statut. Si AI Agent renvoie seulement du texte, utilisez un nœud HTTP Request qui conserve le bloc d’usage du fournisseur. |
@@ -1183,7 +1183,7 @@
 
 | | |
 | --- | --- |
-| Paquet | `n8n-nodes-neomundi` 0.2.1 (version historique de ce dépôt) |
+| Paquet | `n8n-nodes-neomundi` 0.2.2 (version historique de ce dépôt) |
 | Installation | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Guide actuel](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#installer-sur-n8n-auto-hébergé) |
 | Maturité | experimental |
 | Niveau de preuve | **E2** — plus real execution against production, proof committed |
@@ -1199,7 +1199,7 @@
 
 **Ce que la technologie garde.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
 
-**Ce que NeoMundi ajoute.** NeoMundi Agentic Metrology. La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. Le [correctif 0.2.1 du connecteur](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) traduit les sorties du workflow en anglais, valide les métadonnées JSON et actualise les champs et les icônes du nœud. [Essayez le workflow sans clé API](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology) et repérez l’étape `classify` qui passe de 151 à 152 jetons fictifs. Les intégrateurs peuvent ensuite proposer un suivi premium des appels réels avec une clé NeoMundi et des mesures facturées en crédits. Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. La disponibilité sur n8n Cloud reste à confirmer.
+**Ce que NeoMundi ajoute.** NeoMundi Agentic Metrology. La version 0.2.0 de [Campaign 001](https://station.neomundi.org/agentic-mission-001.html) rassemble les étapes et les reçus dans un manifeste et compare plusieurs passes de la même mission. La [version 0.2.2 du connecteur sur npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.2.2) précise le motif du refus lorsque le fournisseur déclare zéro jeton de sortie. Même si le total est positif, le nœud ne peut pas valider le décompte. [Essayez le workflow sans clé API](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README_FR.md#neomundi-agentic-metrology) et repérez l’étape `classify` qui passe de 151 à 152 jetons fictifs. Les intégrateurs peuvent ensuite proposer un suivi premium des appels réels avec une clé NeoMundi et des mesures facturées en crédits. Vérifiez sans clé les jetons déclarés par le fournisseur, puis choisissez les appels à transmettre pour mesure. Testé sur n8n 2.50.5 auto-hébergé. NeoMundi est un nœud communautaire vérifié sur n8n Cloud.
 
 **Complète, ne remplace pas :** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
 

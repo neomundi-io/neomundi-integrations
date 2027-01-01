@@ -1173,7 +1173,7 @@
 
 | | |
 | --- | --- |
-| What you can connect | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. Tested with n8n 2.50.5. Availability on n8n Cloud is unconfirmed. |
+| What you can connect | 🟢 Install `n8n-nodes-neomundi` from npm on self-hosted n8n. Tested with n8n 2.50.5. NeoMundi is a verified community node on n8n Cloud. |
 | What you can do with no API key | 🟢 Keep Submit off and try the manual example with 17 simulated tokens. The node makes no network requests in this example. |
 | What you will see | 🟢 The output shows 17 tokens and `not_submitted_local_only`. Missing or estimated token counts give distinct refusal reasons. |
 | What you will get | ⚠ Route the workflow by status. If AI Agent returns only text, use an HTTP Request node that preserves the provider’s usage block. |
@@ -1183,7 +1183,7 @@
 
 | | |
 | --- | --- |
-| Package | `n8n-nodes-neomundi` 0.2.1 (historical release in this repository) |
+| Package | `n8n-nodes-neomundi` 0.2.2 (historical release in this repository) |
 | Install | [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi) · [Current guide](https://github.com/neomundi-io/n8n-nodes-neomundi#install-on-self-hosted-n8n) |
 | Maturity | experimental |
 | Evidence level | **E2** — plus real execution against production, proof committed |
@@ -1199,7 +1199,7 @@
 
 **What the technology keeps.** n8n keeps the workflow, the nodes, the AI Agent, its LangChain sub-nodes, its executions and its own OpenTelemetry tracing. Nothing is replaced and no model call is rewritten, blocked or read. And it keeps a property worth naming: n8n already distinguishes a provider-published count from its own estimate, and it deliberately keeps the estimate out of its own GenAI metadata.
 
-**What NeoMundi adds.** NeoMundi Agentic Metrology. Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Connector patch 0.2.1](https://github.com/neomundi-io/n8n-nodes-neomundi/tree/n8n-v0.2.1-review.1) provides English workflow output, validates metadata JSON and updates the node fields and icons. [Try the workflow without an API key](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology) and find the `classify` step that goes from 151 to 152 synthetic tokens. Integrators can then offer premium monitoring for real calls using a NeoMundi key and credit-based measurements. Check provider token counts without a key, then choose which calls to send for measurement. Tested on self-hosted n8n 2.50.5. Availability on n8n Cloud is unconfirmed.
+**What NeoMundi adds.** NeoMundi Agentic Metrology. Version 0.2.0, used in [Campaign 001](https://station.neomundi.org/agentic-mission-001.html?lang=en), builds a manifest of mission steps and receipts and compares runs of the same mission. [Connector 0.2.2 on npm](https://www.npmjs.com/package/n8n-nodes-neomundi/v/0.2.2) clarifies the refusal message when the provider reports zero completion tokens. Even with a positive total, the node cannot verify the count. [Try the workflow without an API key](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/README.md#neomundi-agentic-metrology) and find the `classify` step that goes from 151 to 152 synthetic tokens. Integrators can then offer premium monitoring for real calls using a NeoMundi key and credit-based measurements. Check provider token counts without a key, then choose which calls to send for measurement. Tested on self-hosted n8n 2.50.5. NeoMundi is a verified community node on n8n Cloud.
 
 **Complements, does not replace:** n8n's own OpenTelemetry tracing (workflow, node and agent spans), which carries no provider token count by default, Langfuse and the community observability nodes, which trace an interaction rather than measure it, your tracing backend.
 

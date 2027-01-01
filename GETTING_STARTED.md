@@ -66,7 +66,7 @@ from **Settings → Community nodes**. [Try it without an API key](https://githu
 Import the sample workflow with 5 simulated tokens.
 With **Submit** off, the node sends nothing.
 If AI Agent returns only text, use HTTP Request to preserve the provider's usage data.
-Availability on n8n Cloud is unconfirmed.
+NeoMundi is a verified community node on n8n Cloud.
 
 ## 2. Your first observation — no key, no provider, nothing leaves the process
 

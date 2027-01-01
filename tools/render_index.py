@@ -460,7 +460,7 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
         if fr:
             return (
                 "## Essayer n8n sans clé API\n\n"
-                "1. Sur n8n auto-hébergé, ouvrez **Settings → Community nodes → Install** "
+                "1. Sur n8n Cloud, activez les nœuds communautaires vérifiés et recherchez **NeoMundi** dans le canevas. Sur n8n auto-hébergé, ouvrez **Settings → Community nodes → Install** "
                 f"et installez [`{first.package_name}`]({N8N_NPM}).\n"
                 f"2. [Ouvrez l’exemple JSON]({example}), choisissez **Download raw file** "
                 "puis **Import from File** dans n8n.\n"
@@ -472,7 +472,7 @@ def _render_quickstart(active: list[Integration], *, fr: bool) -> str:
             )
         return (
             "## Try n8n without an API key\n\n"
-            "1. On self-hosted n8n, open **Settings → Community nodes → Install** and install "
+            "1. On n8n Cloud, find **NeoMundi** in the node picker with verified community nodes enabled. On self-hosted n8n, open **Settings → Community nodes → Install** and install "
             f"[`{first.package_name}`]({N8N_NPM}).\n"
             f"2. [Open the example JSON]({example}), choose **Download raw file**, then "
             "**Import from File** in n8n.\n"

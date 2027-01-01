@@ -16,7 +16,7 @@ Inspect measurements for a model call in your workflow, chatbot or agent. Choose
 
 ## Try n8n without an API key
 
-1. On self-hosted n8n, open **Settings → Community nodes → Install** and install [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi).
+1. On n8n Cloud, find **NeoMundi** in the node picker with verified community nodes enabled. On self-hosted n8n, open **Settings → Community nodes → Install** and install [`n8n-nodes-neomundi`](https://www.npmjs.com/package/n8n-nodes-neomundi).
 2. [Open the example JSON](https://github.com/neomundi-io/n8n-nodes-neomundi/blob/main/examples/00_local_token_usage.json), choose **Download raw file**, then **Import from File** in n8n.
 3. Leave **Submit** off. Click **Execute workflow** and open **NeoMundi**.
 
