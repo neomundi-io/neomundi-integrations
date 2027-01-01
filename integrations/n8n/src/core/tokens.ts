@@ -101,27 +101,16 @@ export function providerTokenCount(
   const prompt = positiveInt(tokenUsage.promptTokens);
   const completion = positiveInt(tokenUsage.completionTokens);
 
-  // 2. 🔴 CHECKED BEFORE `totalTokens`, and that order is the point.
-  //
-  //    n8n#43273: with AWS Bedrock (and Claude extended thinking) n8n
-  //    records a REAL `tokenUsage` whose `completionTokens` is 0. The
-  //    `totalTokens` beside it is then prompt-only -- a positive number
-  //    that UNDERSTATES the interaction.
-  //
-  //    If `totalTokens` were read first, that wrong count would be
-  //    submitted and look perfectly well-formed. A response that reached
-  //    the workflow is never zero completion tokens, so this signature is
-  //    a defect, not a measurement.
+  // Check completion before trusting a total. A zero can indicate dropped
+  // usage (n8n#43273), but the input alone cannot establish the cause.
   if (tokenUsage.completionTokens !== undefined && completion === null) {
     return {
       ok: false,
       status: REFUSALS.INVALID_TOKEN_COUNT,
       reason:
         'tokenUsage.completionTokens is present but not a positive integer ' +
-        '(n8n#43273: some providers have their real usage dropped and ' +
-        'completion recorded as 0). Any totalTokens beside it is ' +
-        'prompt-only and would understate the interaction, so nothing is ' +
-        'submitted.',
+        '(see n8n#43273). The node cannot verify a count from this block, ' +
+        'even if totalTokens is positive.',
     };
   }
 
